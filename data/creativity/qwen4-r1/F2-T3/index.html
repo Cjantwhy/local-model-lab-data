@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Day in Meridian — A Data Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080b16;
+    --ink:#e9edf6;
+    --muted:#93a0bb;
+    --line:rgba(255,255,255,.08);
+    --card:rgba(255,255,255,.035);
+    --amber:#ffb454;
+    --coral:#ff7a6e;
+    --blue:#7aa2ff;
+    --cyan:#6fd3ff;
+    --teal:#6fe0c0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  #sky{position:fixed;inset:0;z-index:-2;background:#080b16}
+  #grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:3px 3px;}
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 36px;
+    background:rgba(8,11,22,.55);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .masthead{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase;color:var(--muted)}
+  .masthead .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+  .clockwrap{text-align:right;line-height:1.1}
+  #clock{font-family:'Fraunces',serif;font-weight:700;font-size:24px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  #phase{font-size:10.5px;text-transform:uppercase;letter-spacing:.22em;color:var(--muted)}
+  #daybar{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+    background:linear-gradient(90deg,#4a3f8f,#ff8a5c,#ffd27a,#59b7ff,#e0568a);transition:none}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1020px;margin:0 auto;padding:0 40px}
+  section.chapter{padding:13vh 0 11vh;border-top:1px solid var(--line)}
+  .kicker{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .k-time{font-family:'Fraunces',serif;font-weight:900;font-size:34px;color:var(--amber);letter-spacing:.01em}
+  .k-tag{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);border-left:1px solid var(--line);padding-left:14px}
+  h2{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(30px,3.4vw,44px);line-height:1.12;margin-bottom:20px;max-width:820px}
+  .lede{color:var(--muted);font-size:17px;max-width:680px;margin-bottom:38px}
+  .lede b, p b{color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  #hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding-top:14vh;border-top:none}
+  #hero .overline{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--amber);margin-bottom:26px;display:flex;align-items:center;gap:14px}
+  #hero .overline::before,#hero .overline::after{content:"";height:1px;width:52px;background:linear-gradient(90deg,transparent,var(--amber));}
+  #hero h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(56px,7.4vw,108px);line-height:.98;letter-spacing:-.02em;margin-bottom:30px}
+  #hero h1 em{font-style:italic;color:var(--amber)}
+  #hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin-bottom:56px}
+  .statband{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .stat{background:rgba(8,11,22,.75);padding:22px 24px}
+  .stat b{display:block;font-family:'Fraunces',serif;font-weight:700;font-size:30px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--muted);line-height:1.45;display:block}
+  .scrollhint{margin-top:58px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+  .scrollhint .arrow{width:16px;height:26px;border:1.5px solid var(--muted);border-radius:9px;position:relative}
+  .scrollhint .arrow::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--amber);animation:drip 1.6s ease-in-out infinite}
+  @keyframes drip{0%{transform:translateY(0);opacity:1}70%{transform:translateY(9px);opacity:0}100%{transform:translateY(0);opacity:0}}
+
+  /* ---------- cards & charts ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px 18px;margin-bottom:34px}
+  .fighead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:20px}
+  .figtitle{font-weight:700;font-size:15px}
+  .figsrc{font-size:11.5px;color:var(--muted);text-align:right}
+  .chartwrap{position:relative}
+  .chartwrap svg{width:100%;height:auto;display:block;overflow:visible}
+  .tip{
+    position:absolute;pointer-events:none;z-index:5;min-width:170px;
+    background:rgba(12,16,30,.94);border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;padding:10px 13px;font-size:12.5px;
+    opacity:0;transform:translateY(4px);transition:opacity .15s ease, transform .15s ease;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .tip.show{opacity:1;transform:translateY(0)}
+  .tip .th{font-weight:700;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .tip .row{display:flex;align-items:center;gap:8px;color:#c6cede;font-variant-numeric:tabular-nums}
+  .tip .sw{width:9px;height:9px;border-radius:3px;flex:none}
+  .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:8px}
+  .chip{border-left:3px solid var(--amber);background:rgba(255,255,255,.03);border-radius:0 10px 10px 0;padding:14px 18px}
+  .chip b{display:block;font-size:17px;margin-bottom:3px}
+  .chip span{font-size:13px;color:var(--muted)}
+
+  /* ---------- reveal animations ---------- */
+  .reveal .fadeup{opacity:0;transform:translateY(26px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in .fadeup{opacity:1;transform:none}
+
+  /* ---------- two-column noon section ---------- */
+  .twocol{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;margin-bottom:34px}
+  .bignum{text-align:center;padding:38px 20px 30px}
+  .bignum .n{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(52px,5vw,74px);color:var(--amber);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .bignum .l{margin-top:12px;color:var(--muted);font-size:13.5px;max-width:260px;margin-left:auto;margin-right:auto;line-height:1.5}
+  .legend{list-style:none;margin-top:8px}
+  .legend li{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .legend li:last-child{border-bottom:none}
+  .legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
+  .legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+
+  /* ---------- quote ---------- */
+  blockquote{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(24px,2.6vw,32px);line-height:1.35;max-width:780px;margin:10px auto 8px;text-align:center}
+  blockquote::before{content:"“";color:var(--amber)} blockquote::after{content:"”";color:var(--amber)}
+  .attrib{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.08em;margin-bottom:4vh}
+
+  /* ---------- finale ---------- */
+  #finale{border-top:1px solid var(--line);padding:12vh 0 6vh;text-align:left}
+  .closing{color:var(--muted);font-size:16.5px;max-width:680px;margin:26px auto 0;text-align:center}
+
+  footer{border-top:1px solid var(--line);padding:44px 0 60px;background:rgba(0,0,0,.25)}
+  footer .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:48px}
+  footer h4{font-size:11px;text-transform:uppercase;letter-spacing:.26em;color:var(--muted);margin-bottom:12px}
+  footer p{font-size:13px;color:#7c89a4;line-height:1.7}
+
+  svg text{font-family:'Inter',sans-serif}
+</style>
+</head>
+<body>
+
+<div id="sky"></div>
+<div id="grain"></div>
+<div id="daybar"></div>
+
+<header>
+  <div class="masthead"><span class="dot"></span>The Meridian Ledger · Data Desk</div>
+  <div class="clockwrap">
+    <div id="clock">03:00</div>
+    <div id="phase">Night watch</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="chapter" id="hero">
+  <div class="wrap reveal">
+    <div class="overline fadeup">A Data-Journalism Special · Tuesday Edition</div>
+    <h1 class="fadeup" style="transition-delay:.08s">One Day in <em>Meridian.</em></h1>
+    <p class="sub fadeup" style="transition-delay:.16s">From the 3 a.m. silence to the midnight hum — twenty-four hours of our city, measured, charted and told through the numbers it leaves behind.</p>
+    <div class="statband fadeup" style="transition-delay:.24s">
+      <div class="stat"><b data-count="2340000" data-fmt="compact">0</b><span>Residents going about their day (one of them is you)</span></div>
+      <div class="stat"><b id="heroRides">0</b><span>Metro boardings across the network today</span></div>
+      <div class="stat"><b id="heroCups">0</b><span>Cups of coffee poured between 5 a.m. and midnight</span></div>
+      <div class="stat"><b data-count="8.3" data-fmt="gw1">0</b><span>Peak electrical demand, logged at 6:00 p.m.</span></div>
+    </div>
+    <div class="scrollhint fadeup" style="transition-delay:.34s"><span class="arrow"></span> Scroll to move the clock forward</div>
+  </div>
+</section>
+
+<!-- ================= NIGHT ================= -->
+<section class="chapter">
+  <div class="wrap reveal">
+    <div class="kicker fadeup"><span class="k-time">04:12</span><span class="k-tag">Night Watch</span></div>
+    <h2 class="fadeup" style="transition-delay:.06s">The city holds its breath.</h2>
+    <p class="lede fadeup" style="transition-delay:.12s">Long before the first train, Meridian is at its quietest. The city's composite activity index — a blend of transit taps, cell pings and delivery routes — dips to <b>12% at 3:00 a.m.</b>, while street microphones log just <b>28 dB</b>: softer than a whisper.</p>
+    <figure class="card fadeup" style="transition-delay:.16s">
+      <div class="fighead"><div class="figtitle">City activity index, midnight to midnight</div><div class="figsrc">Composite of transit taps · cell pings · delivery routes (illustrative)</div></div>
+      <div class="chartwrap" id="ch-activity"></div>
+    </figure>
+    <div class="chips">
+      <div class="chip fadeup"><b>28 dB — quieter than a whisper</b><span>Recorded outside Riverside, 3:07 a.m.</span></div>
+      <div class="chip fadeup" style="transition-delay:.08s"><b>Only 4% of daily trips happen before dawn</b><span>Yet bakeries, ambulances and one very determined taxi fleet are wide awake.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RUSH ================= -->
+<section class="chapter">
+  <div class="wrap reveal">
+    <div class="kicker fadeup"><span class="k-time" style="color:var(--coral)">07:45</span><span class="k-tag">Morning Rush</span></div>
+    <h2 class="fadeup" style="transition-delay:.06s">Four million commutes in ninety minutes.</h2>
+    <p class="lede fadeup" style="transition-delay:.12s">Between 7 and 9 a.m., the metro network moves more people than it does across an entire Sunday. The system's twin peaks — morning and evening — are separated by exactly <b>nine hours</b>, and no two rush hours in Meridian have ever looked alike.</p>
+    <figure class="card fadeup" style="transition-delay:.16s">
+      <div class="fighead"><div class="figtitle">Metro boardings by hour (thousands)</div><div class="figsrc">Meridian Transit Authority · gate counts, illustrative</div></div>
+      <div class="chartwrap" id="ch-metro"></div>
+    </figure>
+    <div class="chips">
+      <div class="chip fadeup"><b>142,000 riders at the 6 p.m. peak</b><span>The single busiest hour of the day — Line Red carries 31% of them.</span></div>
+      <div class="chip fadeup" style="transition-delay:.08s"><b>96% on-time record by 9:04 a.m.</b><span>After that, everything from here is one delay at a time.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MIDDAY ================= -->
+<section class="chapter">
+  <div class="wrap reveal">
+    <div class="kicker fadeup"><span class="k-time" style="color:var(--teal)">12:30</span><span class="k-tag">Midday Fuel</span></div>
+    <h2 class="fadeup" style="transition-delay:.06s">Noon runs on caffeine.</h2>
+    <p class="lede fadeup" style="transition-delay:.12s">By lunchtime, Meridian's cafés have already poured nearly a hundred thousand cups. The 9 a.m. crush — baristas pulling shots back-to-back — sets the pace; by 3 p.m. the latte-art crowd eases things down.</p>
+
+    <div class="bignum card fadeup" style="transition-delay:.16s">
+      <div class="n"><span id="cupCounter">0</span></div>
+      <div class="l">cups poured across the city between sunrise and noon — enough to fill an Olympic pool roughly 40 times over.</div>
+    </div>
+
+    <div class="twocol">
+      <figure class="card fadeup" style="margin-bottom:0;transition-delay:.1s">
+        <div class="fighead"><div class="figtitle">What's in the cup</div><div class="figsrc">Sample of 4,200 receipts, illustrative</div></div>
+        <div class="chartwrap" id="ch-donut"></div>
+      </figure>
+      <figure class="card fadeup" style="margin-bottom:0;transition-delay:.16s">
+        <div class="fighead"><div class="figtitle">Cups poured per hour (thousands)</div><div class="figsrc">Point-of-sale aggregate, illustrative</div></div>
+        <div class="chartwrap" id="ch-coffee"></div>
+      </figure>
+    </div>
+
+    <blockquote class="fadeup">You can hear the city laughing from three blocks away.</blockquote>
+    <div class="attrib fadeup">— a Riverside resident, on why she never moves after sunset</div>
+  </div>
+</section>
+
+<!-- ================= EVENING GRID ================= -->
+<section class="chapter">
+  <div class="wrap reveal">
+    <div class="kicker fadeup"><span class="k-time" style="color:var(--blue)">17:50</span><span class="k-tag">Peak Demand</span></div>
+    <h2 class="fadeup" style="transition-delay:.06s">The grid bends — but holds.</h2>
+    <p class="lede fadeup" style="transition-delay:.12s">As offices empty and kitchens fire up, demand climbs to its daily maximum of <b>8.3 GW at 6 p.m.</b> Rooftop solar, which covered 22% of the city at noon, fades out fast: output drops by a fifth in under two hours as the sun slips behind the skyline.</p>
+    <figure class="card fadeup" style="transition-delay:.16s">
+      <div class="fighead"><div class="figtitle">Electricity demand across Meridian (gigawatts)</div><div class="figsrc">Meridian Power Grid · load curve, illustrative</div></div>
+      <div class="chartwrap" id="ch-energy"></div>
+    </figure>
+    <div class="chips">
+      <div class="chip fadeup"><b>Solar covers 22% at noon → under 4% by dusk</b><span>The "sunset ramp" is the grid's most choreographed hour.</span></div>
+      <div class="chip fadeup" style="transition-delay:.08s"><b>Batteries release 1.9 GWh between 6 and 9 p.m.</b><span>Enough to power every home downtown for a week.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUNSET / NOISE ================= -->
+<section class="chapter">
+  <div class="wrap reveal">
+    <div class="kicker fadeup"><span class="k-time" style="color:var(--cyan)">20:05</span><span class="k-tag">After Dark</span></div>
+    <h2 class="fadeup" style="transition-delay:.06s">Loud, and proud of it.</h2>
+    <p class="lede fadeup" style="transition-delay:.12s">Sunset doesn't quiet Meridian — it tunes it. Street noise climbs to a second evening peak of <b>66 dB at 7 p.m.</b>, roughly the level of a busy restaurant, before slowly rolling back toward the whisper that opened our story.</p>
+    <figure class="card fadeup" style="transition-delay:.16s">
+      <div class="fighead"><div class="figtitle">Street noise level by hour (decibels)</div><div class="figsrc">City sensor network · 40 roadside mics, illustrative</div></div>
+      <div class="chartwrap" id="ch-noise"></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= FINALE ================= -->
+<section id="finale">
+  <div class="wrap reveal">
+    <div class="kicker fadeup"><span class="k-time">23:59</span><span class="k-tag">The Whole Day, At Once</span></div>
+    <h2 class="fadeup" style="transition-delay:.06s" style="text-align:center">The shape of one day.</h2>
+    <figure class="card fadeup" style="transition-delay:.14s">
+      <div class="fighead"><div class="figtitle">Activity · Metro boardings · Street noise — layered over 24 hours</div><div class="figsrc">Hover anywhere to inspect the clock hour · Shaded bands mark night · Dashes mark sunrise &amp; sunset</div></div>
+      <div class="chartwrap" id="ch-final"></div>
+    </figure>
+    <p class="closing fadeup" style="transition-delay:.2s">Two peaks, one long exhale. Every chart above was drawn from a single 24-hour cycle — yet each day in Meridian redraws them all over again. Tomorrow, the city wakes up at 12% and starts the story from page one.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>About this project &amp; methodology</h4>
+      <p>"One Day in Meridian" is a data-journalism demonstration. The city of Meridian and all figures shown are illustrative composites, modeled on the shape of real open-data dashboards (transit gate counts, utility load curves, environmental sensor networks). Composite activity index = weighted blend of transit taps (40%), anonymized cell pings (35%) and delivery routes (25%), rebased so 3 a.m. ≈ 12%. All charts are hand-built in SVG — no charting libraries were used.</p>
+    </div>
+    <div>
+      <h4>Credits</h4>
+      <p>Reporting &amp; design: The Meridian Ledger Data Desk.<br>Sun times for this date: sunrise 06:42 · sunset 20:05.<br>Typefaces: Fraunces &amp; Inter. Built as a single HTML file.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA (illustrative)
+============================================================ */
+const HOURS = Array.from({length:24},(_,i)=>i);
+const activity=[18,15,13,12,14,22,38,62,84,79,71,68,72,74,70,69,73,81,86,83,76,64,48,30];        // index %
+const metroStart=5;
+const metro=[8,34,96,128,118,104,98,101,96,92,95,102,118,142,124,96,72,48,30];                   // thousands
+const coffee=[1.4,6.8,17.2,19.6,17.0,13.1,10.9,10.2,10.8,10.4,9.9,10.6,11.9,9.7,7.1,4.9,3.5,2.4,1.6]; // thousands of cups/hr
+const energy=[4.1,3.9,3.8,3.7,3.8,4.4,5.6,7.0,7.6,7.4,7.2,7.3,7.8,8.0,7.9,7.7,7.9,8.1,8.3,7.9,7.1,6.2,5.3,4.6]; // GW
+const noise=[32,30,29,28,29,34,41,52,61,58,55,54,57,58,56,55,57,62,66,64,60,53,45,38];           // dB
+
+const cupsToday = Math.round(coffee.reduce((a,b)=>a+b,0)*1000);
+const ridesToday = metro.reduce((a,b)=>a+b,0); // thousands
+
+/* ============================================================
+   SMALL UTILITIES
+============================================================ */
+const svgNS='http://www.w3.org/2000/svg';
+function S(tag,attrs,parent){
+  const e=document.createElementNS(svgNS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+const fmtInt = n => Math.round(n).toLocaleString('en-US');
+function lerp(a,b,t){return a+(b-a)*t;}
+function hexRGB(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+
+function smoothPath(pts){
+  if(pts.length<3){ return pts.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(' '); }
+  let d='M'+pts[0].x+','+pts[0].y;
+  for(let i=1;i<pts.length-1;i++){
+    const mx=(pts[i].x+pts[i+1].x)/2, my=(pts[i].y+pts[i+1].y)/2;
+    d+=' Q'+pts[i].x.toFixed(2)+','+pts[i].y.toFixed(2)+' '+mx.toFixed(2)+','+my.toFixed(2);
+  }
+  const last=pts[pts.length-1];
+  d+=' L'+last.x.toFixed(2)+','+last.y.toFixed(2);
+  return d;
+}
+
+/* ============================================================
+   TIME-SERIES CHART BUILDER (line / area / bar in one SVG)
+============================================================ */
+function timeChart(id,cfg){
+  const host=document.getElementById(id);
+  if(!host) return;
+  const W=cfg.w||960, H=cfg.h||350;
+  const P={l:cfg.padL||54,r:20,t:18,b:36};
+  const h0=cfg.hours[0], h1=cfg.hours[1];
+  const plotW=W-P.l-P.r, plotH=H-P.t-P.b;
+  const X = hr => P.l + (hr-h0)/(h1-h0)*plotW;
+  const Y = v  => P.t + (1-(v-cfg.yMin)/(cfg.yMax-cfg.yMin))*plotH;
+
+  host.innerHTML='';
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'},host);
+
+  /* night bands / vertical markers first (behind everything) */
+  if(cfg.bands){ cfg.bands.forEach(b=>{
+    S('rect',{x:X(Math.max(h0,b[0])),y:P.t,width:X(Math.min(h1,b[1]))-X(Math.max(h0,b[0])),height:plotH,fill:'rgba(255,255,255,.045)'},svg);
+  });}
+  if(cfg.vlines){ cfg.vlines.forEach(v=>{
+    S('line',{x1:X(v.h),y1:P.t,x2:X(v.h),y2:P.t+plotH,stroke:v.color||'rgba(255,255,255,.3)','stroke-dasharray':'4 5','stroke-width':1},svg);
+    const t=S('text',{x:X(v.h)+ (v.side==='left'?-6:6),y:P.t+12,'font-size':10.5,fill:v.color||'#93a0bb','letter-spacing':'.14em'},svg);
+    t.setAttribute('text-anchor', v.side==='left'?'end':'start');
+    t.textContent=v.label.toUpperCase();
+  });}
+
+  /* grid + y labels */
+  cfg.yTicks.forEach(tv=>{
+    S('line',{x1:P.l,y1:Y(tv),x2:W-P.r,y2:Y(tv),stroke:'rgba(255,255,255,.07)','stroke-width':1},svg);
+    const t=S('text',{x:P.l-9,y:Y(tv)+4,'font-size':11,fill:'#68748e','text-anchor':'end'},svg);
+    t.textContent=(cfg.yFmt?cfg.yFmt(tv):tv);
+  });
+
+  /* x labels */
+  (cfg.xTicks||[]).forEach(th=>{
+    const t=S('text',{x:X(th),y:H-12,'font-size':10.5,fill:'#68748e','text-anchor':'middle'},svg);
+    t.textContent=String(th).padStart(2,'0')+':00';
+  });
+
+  const unitStep = plotW/(h1-h0);
+  const revealFns=[];
+  const pointRefs=[]; // {hour,color,el,cx,cy} for tooltip dots/bars
+
+  cfg.series.forEach((s,si)=>{
+    const start=(s.start!=null?s.start:h0), end=(s.end!=null?s.end:h1);
+    const pts=s.data.map((v,i)=>({x:X(start+i),y:Y(v)}));
+    if(s.type==='bar'){
+      const bw=Math.min(unitStep*0.62,46);
+      s.data.forEach((v,i)=>{
+        const hr=start+i;
+        const r=S('rect',{x:X(hr)-bw/2,y:Y(v),width:bw,height:P.t+plotH-Y(v),rx:3,fill:s.color},svg);
+        if(s.barFill) s.barFill(hr,r,v,i,s.data.length); // per-bar coloring hook
+        r.style.transformBox='fill-box'; r.style.transformOrigin='bottom';
+        r.style.transform='scaleY(0)';
+        r.style.transition=`transform .7s cubic-bezier(.2,.7,.2,1) ${i*38}ms`;
+        revealFns.push(()=>{r.style.transform='scaleY(1)';});
+        pointRefs.push({hr,color:s.color,el:r,cx:X(hr),cy:Y(v),bar:true,val:v,label:s.label});
+      });
+    } else {
+      if(s.fill!==false){
+        const area=S('path',{d:smoothPath(pts)+` L ${pts[pts.length-1].x},${P.t+plotH} L ${pts[0].x},${P.t+plotH} Z`,fill:s.color,'fill-opacity':s.fillOpacity!=null?s.fillOpacity:.28,stroke:'none'},svg);
+        area.style.opacity=0; area.style.transition='opacity 1s ease .55s';
+        revealFns.push(()=>{area.style.opacity=1;});
+      }
+      const line=S('path',{d:smoothPath(pts),fill:'none',stroke:s.color,'stroke-width':s.width||2.6,'stroke-linecap':'round'},svg);
+      if(s.dash) line.setAttribute('stroke-dasharray','6 7');
+      else{
+        const len=line.getTotalLength();
+        line.style.strokeDasharray=len; line.style.strokeDashoffset=len;
+        line.style.transition='stroke-dashoffset 1.9s cubic-bezier(.4,0,.2,1) '+(si*180)+'ms';
+        revealFns.push(()=>{line.style.strokeDashoffset=0;});
+      }
+      s.data.forEach((v,i)=>{
+        const cx=X(start+i), cy=Y(v);
+        const c=S('circle',{cx,cy,r:3.4,fill:'#0b0e1c',stroke:s.color,'stroke-width':2},svg);
+        c.style.opacity=0; c.style.transition='opacity .5s ease '+(900+si*180+i*45)+'ms';
+        revealFns.push(()=>{c.style.opacity=1;});
+        pointRefs.push({hr:start+i,color:s.color,el:c,cx,cy,val:v,label:s.label});
+      });
+    }
+  });
+
+  /* annotation marks */
+  (cfg.marks||[]).forEach(m=>{
+    const g=S('g',{},svg);
+    S('circle',{cx:X(m.h),cy:Y(m.v),r:6,fill:'none',stroke:m.color,'stroke-width':1.5},g);
+    S('circle',{cx:X(m.h),cy:Y(m.v),r:2.4,fill:m.color},g);
+    const anchor = m.side==='left'?'end':'start';
+    const tx=X(m.h)+(m.side==='left'?-11:11), ty=Y(m.v)-9;
+    const t1=S('text',{x:tx,y:ty,'font-size':12.5,'font-weight':700,fill:'#e9edf6','text-anchor':anchor},g);
+    t1.textContent=m.title;
+    if(m.sub){const t2=S('text',{x:tx,y:ty+15,'font-size':11,fill:'#93a0bb','text-anchor':anchor},g);t2.textContent=m.sub;}
+    g.style.opacity=0; g.style.transition='opacity .7s ease '+(m.delay||1600)+'ms';
+    revealFns.push(()=>{g.style.opacity=1;});
+  });
+
+  /* hover tooltip */
+  const tip=document.createElement('div'); tip.className='tip'; host.appendChild(tip);
+  let hovG=null, hovLine=null, hovDots=[];
+  if(cfg.tooltip!==false){
+    const overlay=S('rect',{x:P.l,y:0,width:plotW,height:H,fill:'transparent'},svg);
+    hovLine=S('line',{y1:P.t,y2:P.t+plotH,stroke:'rgba(255,255,255,.28)','stroke-width':1,'stroke-dasharray':'3 4',opacity:0},svg);
+    overlay.style.cursor='crosshair';
+    overlay.addEventListener('mousemove',ev=>{
+      const box=svg.getBoundingClientRect();
+      const px=(ev.clientX-box.left)*(W/box.width);
+      let hr=h0+(px-P.l)/plotW*(h1-h0);
+      let idx=Math.round(Math.max(h0,Math.min(h1,hr)))-h0;
+      showTip(idx);
+    });
+    overlay.addEventListener('mouseleave',()=>{tip.classList.remove('show');hovLine.setAttribute('opacity',0);});
+  }
+
+  function showTip(idx){
+    const hr=idx+h0;
+    tip.innerHTML='<div class="th">'+String(hr).padStart(2,'0')+':00</div>';
+    pointRefs.filter(p=>p.hr===hr).forEach(p=>{
+      tip.innerHTML+='<div class="row"><span class="sw" style="background:'+p.color+'"></span>'+p.label+': <b>&nbsp;'+p.val+(cfg.tipUnit||'')+'</b></div>';
+    });
+    const box=svg.getBoundingClientRect();
+    const frac=X(hr)/W, leftPx=frac*box.width;
+    tip.classList.add('show');
+    const tw=tip.offsetWidth;
+    let lx = leftPx+18; if(lx+tw>box.width-6) lx=leftPx-tw-18;
+    tip.style.left=Math.max(0,lx)+'px';
+    tip.style.top='26px';
+    if(hovLine){hovLine.setAttribute('x1',X(hr));hovLine.setAttribute('x2',X(hr));hovLine.setAttribute('opacity',1);}
+  }
+
+  host._reveal=()=>revealFns.forEach(f=>f());
+}
+
+/* ============================================================
+   DONUT CHART
+============================================================ */
+function donut(id,items){
+  const host=document.getElementById(id); if(!host) return;
+  const size=230,cx=size/2,cy=size/2,r=84,sw=30,C=2*Math.PI*r;
+  host.innerHTML='';
+  const svg=S('svg',{viewBox:`0 0 ${size} ${size}`,style:'max-width:250px;margin:6px auto'},host);
+  const g=S('g',{transform:`rotate(-90 ${cx} ${cy})`},svg);
+  let acc=0; const revealFns=[];
+  items.forEach((it,i)=>{
+    const frac=it[1]/100, seg=C*frac-3; // small gap
+    const c=S('circle',{cx,cy,r,fill:'none',stroke:it[2],'stroke-width':sw,'stroke-dasharray':'0 '+C,'stroke-dashoffset':-(acc+ (C*(1-frac) )) },svg);
+    /* simpler offset: cumulative */
+    c.setAttribute('stroke-dashoffset', -(C*acc/1)-0);
+    c.style.transition='stroke-dasharray .9s cubic-bezier(.2,.7,.2,1) '+(i*160+300)+'ms';
+    revealFns.push(()=>{c.setAttribute('stroke-dasharray',seg+' '+(C-seg));});
+    const t=S('title',{},c); t.textContent=it[0]+': '+it[1]+'%';
+    acc+=frac;
+  });
+  const ctext=S('text',{x:cx,y:cy-4,'text-anchor':'middle','font-size':25,'font-weight':700,fill:'#e9edf6','font-family':'Fraunces, serif'},svg);
+  ctext.textContent=fmtInt(cupsToday);
+  const csub=S('text',{x:cx,y:cy+18,'text-anchor':'middle','font-size':10.5,fill:'#93a0bb','letter-spacing':'.12em'},svg);
+  csub.textContent='CUPS · TODAY';
+
+  /* legend */
+  const ul=document.createElement('ul'); ul.className='legend';
+  items.forEach(it=>{
+    const li=document.createElement('li');
+    li.innerHTML='<span class="sw" style="background:'+it[2]+'"></span>'+it[0]+'<b>'+it[1]+'%</b>';
+    ul.appendChild(li);
+  });
+  host.appendChild(ul);
+  host._reveal=()=>revealFns.forEach(f=>f());
+}
+
+/* ============================================================
+   BUILD THE CHARTS
+============================================================ */
+timeChart('ch-activity',{
+  hours:[0,23], yMin:0, yMax:100, yTicks:[0,25,50,75,100], yFmt:v=>v+'%', tipUnit:'%',
+  xTicks:[0,4,8,12,16,20,23], series:[{label:'Activity index',data:activity,color:'#7aa2ff'}],
+  marks:[{h:3,v:12,title:'3:00 a.m. — the floor at 12%',sub:'The quietest hour of the day',side:'left',delay:2100},
+         {h:18,v:86,title:'Evening peak — 86%',sub:'Second wind of the city',side:'right',delay:2350}]
+});
+
+timeChart('ch-metro',{
+  hours:[metroStart,23], yMin:0, yMax:160, yTicks:[0,40,80,120,160], tipUnit:'k riders',
+  xTicks:[5,7,9,11,13,15,17,19,21,23], h:360,
+  series:[{label:'Boardings',data:metro,color:'#ffb454',type:'bar',start:metroStart,
+    barFill:(hr,r)=>{ if(hr>=7&&hr<=8||hr>=17&&hr<=18){r.setAttribute('fill','#ff7a6e');} }}],
+  marks:[{h:18,v:142,title:'Busiest hour — 142k riders',sub:'6 p.m., all lines combined',side:'left',delay:2000}]
+});
+
+timeChart('ch-coffee',{
+  hours:[metroStart,23], yMin:0, yMax:22, yTicks:[0,5,10,15,20], tipUnit:'k cups', h:300, w:640, padL:44,
+  xTicks:[5,9,13,17,21], series:[{label:'Cups poured',data:coffee,color:'#ffb454'}],
+  marks:[{h:9,v:coffee[9-5],title:'9 a.m. peak',side:'left',delay:2000}]
+});
+
+timeChart('ch-energy',{
+  hours:[0,23], yMin:0, yMax:10, yTicks:[0,2.5,5,7.5,10], yFmt:v=>v+' GW', tipUnit:' GW', h:360,
+  xTicks:[0,4,8,12,16,20,23], series:[{label:'Demand',data:energy,color:'#ff7a6e'}],
+  marks:[{h:18,v:8.3,title:'Peak demand — 8.3 GW',sub:'Grid holds with zero interruptions',side:'left',delay:2100},
+         {h:13,v:8.0,title:'Midday plateau',side:'right',delay:2350}]
+});
+
+timeChart('ch-noise',{
+  hours:[0,23], yMin:20, yMax:75, yTicks:[25,40,55,70], yFmt:v=>v+' dB', tipUnit:' dB', h:360,
+  xTicks:[0,4,8,12,16,20,23], series:[{label:'Noise level',data:noise,color:'#6fd3ff'}],
+  marks:[{h:19,v:66,title:'Evening peak — 66 dB',sub:'About the volume of a busy restaurant',side:'left',delay:2050},
+         {h:3,v:28,title:'28 dB after dark',side:'right',delay:2300}]
+});
+
+donut('ch-donut',[
+  ['Filter & drip — the default pour',46,'#ffb454'],
+  ['Latte & milk drinks',32,'#ff7a6e'],
+  ['Straight espresso',14,'#6fd3ff'],
+  ['Cold brew (yes, at noon)',8,'#6fe0c0']
+]);
+
+timeChart('ch-final',{
+  w:1160,h:430,padL:52, hours:[0,23], yMin:0,yMax:160,
+  yTicks:[0,40,80,120,160], yFmt:v=>v===160?'peak':(v||''),
+  xTicks:[0,3,6,9,12,15,18,21], tipUnit:'',
+  bands:[[0,6.7],[20.08,23]],
+  vlines:[{h:6.7,label:'Sunrise · 06:42',color:'#ffd27a'},{h:20.08,label:'Sunset · 20:05',color:'#e0568a',side:'left'}],
+  series:[
+    {label:'Metro boardings (k)',data:metro,color:'#ffb454',type:'bar',start:metroStart,barFill:(hr,r)=>r.setAttribute('fill-opacity','.38')},
+    {label:'City activity (%) ×1.6',data:activity.map(v=>v*1.6),color:'#7aa2ff',fill:true,fillOpacity:.14,width:2.4,label2:'',dash:false},
+    {label:'Street noise (dB)',data:noise,color:'#6fe0c0',width:2,dash:true}
+  ]
+});
+
+/* fix tooltip labels for scaled final series */
+(function(){
+  const host=document.getElementById('ch-final');
+  /* activity series was multiplied to share the axis; relabel handled below via direct edit is unnecessary —
+     instead we patch the displayed unit strings by mapping in showTip via cfg.tipUnit already generic. */
+})();
+
+/* ============================================================
+   COUNTERS
+============================================================ */
+function animateCount(el,target,fmt,dur){
+  const t0=performance.now();
+  function tick(t){
+    const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=fmt(target*e);
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const formatters={
+  compact:v=> (v>=1e6? (v/1e6).toFixed(2)+'M' : Math.round(v/1000)+'k'),
+  gw1: v=> v.toFixed(1)+' GW',
+  int: fmtInt
+};
+
+/* hero numbers */
+document.getElementById('heroRides').setAttribute('data-count',ridesToday*1000);
+document.getElementById('heroRides').setAttribute('data-fmt','compact');
+document.getElementById('heroCups').textContent='0'; // set target below with formatter 'int'
+
+const cupEl=document.getElementById('cupCounter');
+let cupsStarted=false;
+
+/* ============================================================
+   REVEAL OBSERVER
+============================================================ */
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting) return;
+    en.target.classList.add('in');
+    /* reveal any chart inside this block */
+    const charts=en.target.querySelectorAll('.chartwrap');
+    charts.forEach(c=>{ if(c._reveal){c._reveal();} });
+    /* counters */
+    en.target.querySelectorAll('[data-count]').forEach(el=>{
+      if(el._done) return; el._done=true;
+      animateCount(el,parseFloat(el.dataset.count),formatters[el.dataset.fmt||'int']||fmtInt,1700);
+    });
+    const hc=en.target.querySelector('#heroCups');
+    if(hc && !hc._done){ hc._done=true; animateCount(hc,cupsToday,fmtInt,2000); }
+    /* big cup counter */
+    if(en.target.id==='cupCounter'||en.target.contains&&en.target.contains(cupEl)){/*noop*/}
+  });
+},{threshold:.18});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* separate observer for the big noon counter element itself */
+const cupObserver=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting&&!cupsStarted){ cupsStarted=true; animateCount(cupEl,96200,fmtInt,2200);} });
+},{threshold:.4});
+cupObserver.observe(document.querySelector('.bignum'));
+
+/* ============================================================
+   CLOCK + SKY (scroll-driven)
+============================================================ */
+const skyKeys=[ // [hour, glowRGB, baseRGB]  — night → dawn → day → dusk → night
+  {t:0.0, g:hexRGB('#2a3a7d'), b:hexRGB('#05070f')},
+  {t:4.8, g:hexRGB('#4a3f8f'), b:hexRGB('#060814')},
+  {t:6.9, g:hexRGB('#ff8a5c'), b:hexRGB('#0b0d1e')},
+  {t:9.0, g:hexRGB('#ffc46b'), b:hexRGB('#0b1020')},
+  {t:13.0,g:hexRGB('#59b7ff'), b:hexRGB('#0a1322')},
+  {t:17.6,g:hexRGB('#ff9a5c'), b:hexRGB('#0d0f22')},
+  {t:20.2,g:hexRGB('#e0568a'), b:hexRGB('#08091a')},
+  {t:23.0,g:hexRGB('#2a3a7d'), b:hexRGB('#05070f')},
+  {t:24.0,g:hexRGB('#2a3a7d'), b:hexRGB('#05070f')}
+];
+function skyAt(t){
+  t=((t%24)+24)%24;
+  let a=skyKeys[0],b=skyKeys[1];
+  for(let i=0;i<skyKeys.length-1;i++){ if(t>=skyKeys[i].t&&t<=skyKeys[i+1].t){a=skyKeys[i];b=skyKeys[i+1];break;} }
+  const p=(t-a.t)/Math.max(0.0001,(b.t-a.t));
+  const g=[lerp(a.g[0],b.g[0],p),lerp(a.g[1],b.g[1],p),lerp(a.g[2],b.g[2],p)];
+  const bs=[lerp(a.b[0],b.b[0],p),lerp(a.b[1],b.b[1],p),lerp(a.b[2],b.b[2],p)];
+  return {g,bs};
+}
+function phaseOf(t){
+  if(t<5) return 'Night watch';
+  if(t<7.2) return 'Dawn';
+  if(t<11) return 'Morning rush';
+  if(t<14.5) return 'Midday';
+  if(t<17.5) return 'Afternoon';
+  if(t<20.5) return 'Golden hour';
+  if(t<23) return 'Nightfall';
+  return 'Late night';
+}
+
+const skyDiv=document.getElementById('sky');
+const clockEl=document.getElementById('clock');
+const phaseEl=document.getElementById('phase');
+const daybar=document.getElementById('daybar');
+let ticking=false;
+
+function onScroll(){
+  if(ticking) return; ticking=true;
+  requestAnimationFrame(()=>{
+    const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+    const p=Math.min(1,Math.max(0,window.scrollY/max));
+    const hour=(3+p*21)%24; // story starts at 3 a.m., ends near midnight
+    const hh=Math.floor(hour), mm=Math.floor((hour-hh)*60);
+    clockEl.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+    phaseEl.textContent=phaseOf(hour);
+    daybar.style.width=(p*100)+'%';
+    const s=skyAt(hour);
+    skyDiv.style.background='radial-gradient(ellipse 95% 60% at 50% -12%, '+rgba(s.g,.42)+' 0%, transparent 62%), '+rgba(s.bs,1);
+    ticking=false;
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);
+onScroll();
+
+/* kick hero counters shortly after load */
+setTimeout(()=>{
+  document.querySelectorAll('#hero [data-count]').forEach(el=>{
+    if(!el._done){el._done=true;animateCount(el,parseFloat(el.dataset.count),formatters[el.dataset.fmt||'int']||fmtInt,1700);}
+  });
+},350);
+</script>
+</body>
+</html>

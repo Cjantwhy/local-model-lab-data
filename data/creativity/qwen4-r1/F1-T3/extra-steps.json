@@ -1,0 +1,1 @@
+[{"do":"scroll","y":0},{"do":"wait","ms":800},{"do":"click","x":1213,"y":440},{"do":"wait","ms":2500},{"do":"shot","name":"weather-clear"},{"do":"fullPage","name":"weather-clear"}]

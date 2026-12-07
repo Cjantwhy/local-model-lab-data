@@ -1,0 +1,1 @@
+[{"do":"clickText","text":"btnLamp"},{"do":"wait","ms":1800},{"do":"shot","name":"lamp-off"},{"do":"clickText","text":"btnLamp"},{"do":"clickText","text":"btnSpin"},{"do":"wait","ms":3000},{"do":"shot","name":"spin"}]

@@ -1,0 +1,55 @@
+{
+  "id": "F3-T2",
+  "pageErrors": [
+    {
+      "phase": "load",
+      "msg": "Unary operator used immediately before exponentiation expression. Parenthesis must be used to disambiguate operator precedence"
+    }
+  ],
+  "consoleErrors": [],
+  "notes": [],
+  "rafTo2s": 0,
+  "rafEarly": 0,
+  "shot3": {
+    "region": "viewport",
+    "flat": 1,
+    "topShare": 1,
+    "lumStd": 0,
+    "lumMean": 13.6,
+    "topColor": "rgb(8,8,16)",
+    "blank": true
+  },
+  "rafLate": 0,
+  "shot8": {
+    "region": "viewport",
+    "flat": 1,
+    "topShare": 1,
+    "lumStd": 0,
+    "lumMean": 13.6,
+    "topColor": "rgb(8,8,16)",
+    "blank": true
+  },
+  "nanLoad": [],
+  "probe": {
+    "ranges": 0,
+    "ariaSliders": 0
+  },
+  "rafAfterProbe": 0,
+  "nanProbe": [],
+  "shotProbe": {
+    "region": "viewport",
+    "flat": 1,
+    "topShare": 1,
+    "lumStd": 0,
+    "lumMean": 13.6,
+    "topColor": "rgb(8,8,16)",
+    "blank": true
+  },
+  "seconds": 14,
+  "tries": 1,
+  "flags": [
+    "pageerror(load)",
+    "blank(viewport)"
+  ],
+  "ok": false
+}

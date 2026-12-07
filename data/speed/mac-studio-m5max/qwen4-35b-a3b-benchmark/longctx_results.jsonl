@@ -1,0 +1,12 @@
+{"ctx": 32768, "config": "no-mtp", "question": 0, "prompt_tokens": 18061, "gen_tokens": 600, "ttft": 9.66, "gen_tps": 83.12, "prefill_tps": 1869.5, "wall": 16.9}
+{"ctx": 32768, "config": "no-mtp", "question": 1, "prompt_tokens": 18047, "gen_tokens": 600, "ttft": 0.31, "gen_tps": 82.16, "prefill_tps": 58987.9, "wall": 7.6}
+{"ctx": 32768, "config": "mtp best", "question": 0, "prompt_tokens": 18061, "gen_tokens": 600, "ttft": 10.7, "gen_tps": 93.55, "prefill_tps": 1688.0, "wall": 17.1}
+{"ctx": 32768, "config": "mtp best", "question": 1, "prompt_tokens": 18047, "gen_tokens": 600, "ttft": 0.36, "gen_tps": 90.12, "prefill_tps": 49692.6, "wall": 7.0}
+{"ctx": 65536, "config": "no-mtp", "question": 0, "prompt_tokens": 38663, "gen_tokens": 408, "ttft": 20.88, "gen_tps": 81.05, "prefill_tps": 1851.8, "wall": 25.9}
+{"ctx": 65536, "config": "no-mtp", "question": 1, "prompt_tokens": 38649, "gen_tokens": 482, "ttft": 0.31, "gen_tps": 80.31, "prefill_tps": 123984.7, "wall": 6.3}
+{"ctx": 65536, "config": "mtp best", "question": 0, "prompt_tokens": 38663, "gen_tokens": 269, "ttft": 23.19, "gen_tps": 95.2, "prefill_tps": 1667.1, "wall": 26.0}
+{"ctx": 65536, "config": "mtp best", "question": 1, "prompt_tokens": 38649, "gen_tokens": 600, "ttft": 0.34, "gen_tps": 86.71, "prefill_tps": 115026.1, "wall": 7.3}
+{"ctx": 131072, "config": "no-mtp", "question": 0, "prompt_tokens": 80721, "gen_tokens": 574, "ttft": 44.89, "gen_tps": 75.06, "prefill_tps": 1798.1, "wall": 52.6}
+{"ctx": 131072, "config": "no-mtp", "question": 1, "prompt_tokens": 80707, "gen_tokens": 600, "ttft": 0.33, "gen_tps": 74.8, "prefill_tps": 245669.2, "wall": 8.4}
+{"ctx": 131072, "config": "mtp best", "question": 0, "prompt_tokens": 80721, "gen_tokens": 600, "ttft": 49.97, "gen_tps": 88.01, "prefill_tps": 1615.5, "wall": 56.8}
+{"ctx": 131072, "config": "mtp best", "question": 1, "prompt_tokens": 80707, "gen_tokens": 600, "ttft": 0.36, "gen_tps": 81.73, "prefill_tps": 225414.6, "wall": 7.7}

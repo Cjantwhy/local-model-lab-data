@@ -1,0 +1,1803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e141b">
+<title>Under the Eaves · Copperlane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600&family=IBM+Plex+Mono:wght@400&family=Spectral:ital,wght@0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --night: #0e141b;
+    --sky: #1b2530;
+    --mist: #cfd8de;
+    --muted: #a6aeb4;
+    --rain: #7d93a8;
+    --amber: #f0b264;
+    --light: #ffd9a0;
+    --brass: #c8933f;
+    --cream: #efe6d5;
+    --ink: #21262e;
+    --stamp: #8d3a2c;
+    --slate: #4b5763;
+    --moss: #55684f;
+    --rule: #c8933f45;
+    --display: "Cormorant Garamond", Georgia, serif;
+    --body: "Spectral", Georgia, serif;
+    --mono: "IBM Plex Mono", monospace;
+    --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+    --deckle: polygon(0 .8%, 3% .3%, 7% .8%, 12% 0, 17% .7%, 23% .35%, 28% .8%, 33% .2%, 39% .85%, 44% .35%, 50% .7%, 56% .1%, 62% .8%, 68% .35%, 73% .8%, 80% .2%, 87% .65%, 93% .05%, 99.65% .65%, 100% 17%, 99.65% 30%, 100% 42%, 99.75% 61%, 100% 76%, 99.6% 92%, 100% 99.45%, 93% 100%, 87% 99.35%, 80% 99.85%, 73% 99.4%, 66% 99.85%, 59% 99.3%, 53% 100%, 46% 99.4%, 40% 99.9%, 34% 99.3%, 28% 99.85%, 21% 99.4%, 14% 100%, 8% 99.35%, .3% 99.9%, 0 85%, .3% 71%, 0 49%, .3% 37%, 0 25%, .3% 12%);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--cream); font: 400 18px/1.75 var(--body); }
+  html { scroll-padding-top: 64px; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  button, a, [tabindex="0"] { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 1px solid var(--light); outline-offset: 5px; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h2 { font: 500 52px/.98 var(--display); letter-spacing: -.025em; }
+  .wrap { width: min(1080px, calc(100% - 96px)); margin-inline: auto; }
+  .section { padding-block: 140px; }
+  .mono { font-family: var(--mono); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .masthead {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: clamp(24px, 6.667vw, 96px);
+    border-bottom: 1px solid #c8933f43;
+    background: #0e141bd1;
+    backdrop-filter: blur(24px);
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    font: 500 20px/1 var(--display);
+    letter-spacing: .08em;
+  }
+  .wordmark svg { width: 13px; height: 17px; color: var(--brass); }
+  .masthead nav { display: flex; align-items: center; gap: clamp(18px, 3.1vw, 45px); }
+  .masthead nav a {
+    position: relative;
+    padding-block: 8px;
+    color: #cfd8deaa;
+    white-space: nowrap;
+    font: 400 11px/1.4 var(--mono);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    transition: color 220ms;
+  }
+  .masthead nav a::after {
+    position: absolute;
+    content: "";
+    inset: auto 0 3px;
+    height: 1px;
+    background: var(--brass);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms;
+  }
+  .masthead nav a:hover, .masthead nav a:focus-visible { color: var(--light); }
+  .masthead nav a:hover::after, .masthead nav a:focus-visible::after { transform: scaleX(1); }
+
+  .hero {
+    height: 100svh;
+    min-height: 840px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #1b2530;
+  }
+  .sky, .town, .weather, .glass, .pointer-light, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sky {
+    overflow: hidden;
+    background: radial-gradient(ellipse at 51% 45%, #9baeb428, transparent 54%), linear-gradient(180deg, #1b2530, #39485a);
+    animation: sky-in 900ms ease-out both;
+  }
+  .cloud {
+    position: absolute;
+    left: -47vw;
+    width: 61vw;
+    height: 210px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #2a3644 0 32%, transparent 72%);
+    filter: blur(90px);
+    opacity: .64;
+    animation: cloud-drift 32s linear infinite;
+  }
+  .cloud:nth-child(1) { top: 13%; animation-delay: -7s; }
+  .cloud:nth-child(2) { top: 27%; animation-delay: -16s; }
+  .cloud:nth-child(3) { top: 3%; animation-delay: -25s; }
+  @keyframes sky-in { from { opacity: .25; } to { opacity: 1; } }
+  @keyframes cloud-drift {
+    0% { transform: translateX(0); opacity: 0; }
+    16%, 77% { opacity: .64; }
+    100% { transform: translateX(128vw); opacity: 0; }
+  }
+  .hero-shade {
+    z-index: 1;
+    background:
+      radial-gradient(ellipse at 50% 42%, transparent 31%, #0a111970 84%),
+      linear-gradient(0deg, #0e141b 0, #0e141b56 14%, transparent 33%, transparent 75%, #0b111862 100%);
+  }
+  .pointer-light {
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 120ms;
+    background: radial-gradient(circle 240px at var(--light-x, 50%) var(--light-y, 50%), #ffd9a01f, transparent 100%);
+    mix-blend-mode: screen;
+  }
+  .hero.has-pointer .pointer-light { opacity: 1; }
+  .weather { z-index: 6; }
+  .roof {
+    position: absolute;
+    z-index: 5;
+    top: 64px;
+    left: 50%;
+    width: min(900px, 100%);
+    height: 220px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: roof-in 700ms ease-out both;
+  }
+  @keyframes roof-in {
+    from { transform: translate(-50%, -40px); opacity: .3; }
+    to { transform: translate(-50%, 0); opacity: 1; }
+  }
+  .glass { z-index: 7; overflow: hidden; }
+  .glass > svg { width: 100%; height: 100%; transform: translate(var(--glass-x, 0px), var(--glass-y, 0px)); }
+  .running { animation: glass-run var(--run-time, 12s) linear infinite; animation-delay: var(--run-delay, 0s); }
+  @keyframes glass-run {
+    0% { transform: translateY(-9px); opacity: 0; }
+    22%, 74% { opacity: 1; }
+    100% { transform: translateY(21px); opacity: 0; }
+  }
+
+  .shop-sign {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 30%;
+    width: 560px;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+  .enamel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 200px;
+    border: 2px solid #c8933fb5;
+    border-radius: 4px;
+    background: radial-gradient(ellipse at 50% 65%, #2c2b2a 0, #1a2028 68%);
+    box-shadow: 0 17px 44px #080a0eb0, 0 0 35px #efb27913, inset 0 0 35px #0006, inset 0 0 2px #fbe4ac;
+  }
+  .enamel::before, .enamel::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
+  .enamel::before { inset: 7px; border: 1px solid #c8933f48; border-radius: 2px; }
+  .enamel::after { background: var(--grain); opacity: .1; mix-blend-mode: soft-light; }
+  .bolt {
+    position: absolute;
+    top: 15px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid #8e7954;
+    border-radius: 50%;
+    background: linear-gradient(139deg, #3d3224 40%, #a48b5e 50%, #3a3229 65%);
+    box-shadow: 1px 2px 2px #000b;
+  }
+  .bolt:first-of-type { left: 15px; }
+  .bolt:nth-of-type(2) { right: 15px; }
+  .crest {
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    width: 80px;
+    height: 13px;
+    transform: translateX(-50%);
+    color: #c8933f95;
+  }
+  .enamel h1 {
+    padding: 16px 0 0 .14em;
+    color: #f5e7cf;
+    font: 600 74px/.84 var(--display);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-shadow: 0 0 24px #f0b26459, 0 2px 5px #040508;
+    animation: lettering 1200ms 400ms cubic-bezier(.19, .79, .25, 1) both;
+  }
+  .enamel h1 span { display: block; }
+  @keyframes lettering { from { opacity: 0; letter-spacing: .28em; } to { opacity: 1; letter-spacing: .14em; } }
+  .tagline { margin-top: 24px; color: var(--mist); font: italic 300 22px/1.3 var(--body); text-shadow: 0 2px 14px #04070d; }
+  .rain-motto {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    color: #d9ad69;
+    font: 400 11px/1.4 var(--mono);
+    letter-spacing: .2em;
+  }
+  .rain-motto::before, .rain-motto::after { content: ""; width: 21px; height: 1px; background: #c8933f75; }
+
+  .status {
+    position: absolute;
+    z-index: 8;
+    top: max(51.8%, 455px);
+    right: clamp(35px, 6.667vw, 96px);
+    width: 460px;
+    color: var(--ink);
+    color-scheme: light;
+    filter: drop-shadow(0 18px 20px #0e141baa);
+    transform: rotate(-1.2deg);
+    animation: paper-stamp 220ms 1800ms cubic-bezier(.2,.89,.34,1.1) both;
+  }
+  .paper {
+    position: relative;
+    isolation: isolate;
+    clip-path: var(--deckle);
+    background: radial-gradient(ellipse at 45% 40%, #f4ecdd, transparent 79%), linear-gradient(112deg, #d9cdb6, #efe6d5 9%, #efe6d5 91%, #d9cdb6);
+  }
+  .paper::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    opacity: .06;
+    background: var(--grain);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .status-paper { min-height: 330px; padding: 23px 28px 20px; }
+  .status.replay { animation: paper-stamp 220ms cubic-bezier(.2,.89,.34,1.1) both; }
+  @keyframes paper-stamp {
+    0% { transform: scale(1.15) rotate(-3deg); opacity: 0; }
+    48% { opacity: 1; }
+    68% { transform: scale(.985) rotate(-1.55deg); }
+    100% { transform: scale(1) rotate(-1.2deg); opacity: 1; }
+  }
+  .gauge-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #21262eaa;
+    font: 400 11px/1.4 var(--mono);
+    letter-spacing: .16em;
+  }
+  .gauge-eyebrow::after { content: ""; flex: 1; height: 1px; background: #21262e2e; }
+  .status-lockup { display: flex; align-items: center; justify-content: space-between; gap: 5px; height: 83px; }
+  .status-head {
+    color: var(--stamp);
+    white-space: nowrap;
+    font: 600 58px/.89 var(--display);
+    letter-spacing: -.048em;
+    animation: ink-bloom 500ms 1800ms ease-out both;
+  }
+  .status.replay .status-head { animation: ink-bloom 500ms ease-out both; }
+  @keyframes ink-bloom { 0% { text-shadow: 0 0 9px currentColor; } 100% { text-shadow: 0 0 0 transparent; } }
+  .status:not([data-wet="true"]) .status-head { color: var(--slate); font-size: 44px; }
+  .status-head small { display: block; margin-bottom: 4px; font-size: 20px; letter-spacing: .04em; }
+  .gauge-drawing { flex: 0 0 96px; width: 96px; height: 96px; overflow: visible; }
+  .bucket { transform-origin: 48px 51px; }
+  .gauge-drop { opacity: 0; }
+  [data-wet="true"] .bucket { animation: tip 3s 2.04s infinite; }
+  [data-wet="true"] .gauge-drop { animation: gauge-drop 3s 2.04s infinite; }
+  @keyframes tip {
+    0%, 89%, 100% { transform: rotate(0); }
+    92% { transform: rotate(21deg); }
+    95% { transform: rotate(-5deg); }
+    97% { transform: rotate(0); }
+  }
+  @keyframes gauge-drop {
+    0%, 91%, 100% { opacity: 0; transform: translateY(-3px); }
+    92% { opacity: .8; }
+    98% { opacity: 0; transform: translateY(14px); }
+  }
+  .status-copy { font: 400 17px/1.33 var(--body); }
+  .status-copy + .status-copy { margin-top: 7px; }
+  .ledger {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    align-items: start;
+    gap: 7px;
+    margin-top: 14px;
+    padding-top: 9px;
+    border-top: 1px solid #21262e37;
+    font: 400 10px/1.25 var(--mono);
+  }
+  .ledger-title { padding-top: 4px; color: #21262eb0; letter-spacing: .12em; }
+  .ledger-days { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; padding: 0; margin: 0; list-style: none; }
+  .ledger-day { display: grid; justify-items: center; gap: 3px; }
+  .ledger-letter { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid transparent; }
+  .ledger-day[aria-current="date"] .ledger-letter { border-color: var(--stamp); color: var(--stamp); border-radius: 49% 47% 51% 45%; transform: rotate(-8deg); }
+  .ledger-dot { width: 6px; height: 6px; border: 1px solid var(--ink); border-radius: 50%; }
+  .ledger-day.wet .ledger-dot { background: var(--ink); }
+  .legend { grid-column: 1 / -1; color: #21262eb0; letter-spacing: .03em; }
+
+  .scroll-cue {
+    position: absolute;
+    z-index: 8;
+    bottom: 26px;
+    left: 50%;
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font: 400 10px/1.4 var(--mono);
+    letter-spacing: .18em;
+    color: #d2b382;
+    animation: cue-in 650ms 2s both;
+  }
+  .scroll-line { position: relative; width: 1px; height: 60px; background: linear-gradient(transparent, #c8933fa6); }
+  .scroll-line::after {
+    position: absolute;
+    content: "";
+    top: 0;
+    left: -1px;
+    width: 3px;
+    height: 6px;
+    border-radius: 60% 60% 50% 50%;
+    background: var(--light);
+    box-shadow: 0 0 9px var(--amber);
+    animation: scroll-drop 3.5s 2.1s infinite;
+  }
+  .scroll-cue:hover { color: var(--light); }
+  @keyframes cue-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scroll-drop { 0% { transform: translateY(0); opacity: 0; } 16% { opacity: .8; } 75%, 100% { transform: translateY(57px); opacity: 0; } }
+
+  .finding { position: relative; background: radial-gradient(ellipse at 34% 52%, #16202980, transparent 63%), var(--night); }
+  .finding::before, .house::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(1080px, calc(100% - 96px));
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--rule) 12% 88%, transparent);
+    content: "";
+  }
+  .finding-head { margin-bottom: 39px; }
+  .finding-sub { margin-top: 13px; color: var(--mist); font: italic 300 22px/1.4 var(--body); }
+  .address { margin-top: 24px; color: #d2a661; font: 500 34px/1.1 var(--display); }
+  .directions { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: clamp(32px, 5.556vw, 80px); align-items: center; }
+  .map-sheet {
+    overflow: hidden;
+    border: 1px solid #a3987944;
+    background: #111a22;
+    box-shadow: 0 16px 32px #080b1066;
+  }
+  .map-sheet svg { display: block; width: 100%; height: auto; }
+  .map-writing { font: 400 11px var(--mono); letter-spacing: .025em; fill: #c3c6bd; }
+  .map-small { font-size: 9px; letter-spacing: .13em; }
+  .route-mask-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .map-sheet.mapped .route-mask-line { transition: stroke-dashoffset 2600ms ease-in-out; stroke-dashoffset: 0; }
+  .route-dashes { stroke-dasharray: 5 7; }
+  .mapped .route-dashes { animation: dash-drift 1500ms 2600ms linear infinite; }
+  @keyframes dash-drift { to { stroke-dashoffset: -12; } }
+  .map-point { opacity: 0; }
+  .mapped .map-point { animation: point-in 340ms var(--marker-delay) both cubic-bezier(.2,.8,.35,1.3); }
+  .pin-scale, .pin-pulse { transform-box: fill-box; transform-origin: center; }
+  @keyframes point-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+  .mapped .pin-pulse { animation: map-pulse 2.8s 1s ease-out infinite; }
+  @keyframes map-pulse { from { transform: scale(.65); opacity: .72; } to { transform: scale(2.3); opacity: 0; } }
+  .pin-scale { transition: transform 220ms; }
+  .map-extra { opacity: 0; transition: opacity 220ms; }
+  .map-sheet[data-active="1"] .landmark-1 .pin-scale,
+  .map-sheet[data-active="2"] .landmark-2 .pin-scale,
+  .map-sheet[data-active="3"] .landmark-3 .pin-scale { transform: scale(1.25); }
+  .map-sheet[data-active="1"] .landmark-1 .map-extra,
+  .map-sheet[data-active="2"] .landmark-2 .map-extra,
+  .map-sheet[data-active="3"] .landmark-3 .map-extra { opacity: 1; }
+  .steps { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .step { border-bottom: 1px solid var(--rule); }
+  .step button {
+    display: grid;
+    grid-template-columns: 33px 1fr;
+    gap: 15px;
+    width: 100%;
+    border: 0;
+    padding: 21px 0;
+    background: transparent;
+    color: #ddd7ca;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.53;
+    transition: color 220ms;
+  }
+  .step button:hover, .step button:focus-visible, .step button[aria-pressed="true"] { color: var(--light); }
+  .step-number { color: #c99c57; font: 500 44px/.9 var(--display); }
+  .finding-note { margin-top: 39px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .finding-note p:first-child { max-width: 62ch; color: #d9d2c4; }
+  .paces { margin-top: 16px; color: var(--muted); font: 400 12px/1.75 var(--mono); letter-spacing: .055em; }
+
+  .inside {
+    position: relative;
+    min-height: 760px;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    background: #101418;
+  }
+  .room {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 67% 44%, #3a2f2b, #19191a 51%, #0e141b 78%);
+  }
+  .room-stage {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(1120px, 100%);
+    height: 100%;
+    transform: translateX(-50%);
+  }
+  .room-layer { position: absolute; inset: -22px 0; width: 100%; height: calc(100% + 44px); }
+  .room-back { transform: translate(var(--room-x, 0px), var(--back-y, 0px)); }
+  .room-middle { transform: translate(var(--room-x, 0px), var(--middle-y, 0px)); max-width: 1440px; margin-inline: auto; }
+  .room-front { transform: translate(var(--front-x, 0px), var(--front-y, 0px)); }
+  .brickwork {
+    position: absolute;
+    inset: 4% 7% 24% 33%;
+    border-radius: 53% 53% 0 0 / 72% 72% 0 0;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 29px, #19171a 30px 32px, #5f463342 33px 34px),
+      repeating-linear-gradient(90deg, #302722 0 66px, #231c18 67px 69px, #3a2f2b 70px 126px, #2a211d 127px 131px);
+    opacity: .74;
+  }
+  .room-back svg, .room-front svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .shelf {
+    position: absolute;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    padding: 8px 8px 4px;
+    border: 6px solid #2c221c;
+    border-top-color: #4a3629;
+    border-bottom-width: 12px;
+    background: #171414;
+    box-shadow: inset 2px 2px 18px #080809, 5px 8px 14px #090809a8;
+  }
+  .shelf:nth-child(1) { left: 36%; top: 42%; width: 13.5%; height: 38%; filter: brightness(.6); }
+  .shelf:nth-child(2) { left: 50%; top: 35%; width: 14%; height: 44%; }
+  .shelf:nth-child(3) { left: 70.5%; top: 36%; width: 13.5%; height: 43%; }
+  .shelf:nth-child(4) { left: 84.5%; top: 44%; width: 12%; height: 37%; filter: brightness(.72); }
+  .shelf-row { display: flex; align-items: end; gap: 2px; overflow: hidden; padding-inline: 2px; border-bottom: 6px solid #493628; box-shadow: 0 2px 2px #000; }
+  .spine {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--spine-width);
+    height: var(--spine-height);
+    border-radius: 2px 2px 0 0;
+    border: 1px solid #100d0b99;
+    background: linear-gradient(90deg, #0006, transparent 24% 72%, #0008), var(--spine-color);
+    box-shadow: inset 0 3px #ffffff10;
+  }
+  .spine::after { position: absolute; content: ""; left: 50%; top: 22%; width: 1px; height: 29%; background: #efe6d570; }
+  .bulb-light { opacity: var(--glow-level, .92); transition: opacity 340ms; }
+  .spout { transform-box: fill-box; transform-origin: 60% 95%; animation: breathe 3.4s ease-in-out infinite alternate; }
+  @keyframes breathe { 0%, 8%, 100% { transform: scale(1); } 52% { transform: scale(1.025); } }
+  .window-rain { animation: window-rain 1.8s linear infinite; }
+  @keyframes window-rain { from { transform: translateY(-24px); } to { transform: translateY(58px); } }
+  .room-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #0e141b 2%, #0e141bee 19%, #0e141bbc 34%, #0e141b34 54%, transparent 70%), linear-gradient(0deg, #0e141b 0%, transparent 20% 77%, #0e141ba1 96%, #0e141b);
+  }
+  .inside-copy { position: relative; z-index: 1; padding-block: 110px; }
+  .inside-copy h2 { font-size: 48px; }
+  .inside-copy p { width: min(43ch, 43%); margin-top: 21px; color: #e0d7c6; }
+  .inside-copy .inventory {
+    width: auto;
+    margin-top: 30px;
+    color: #d9ad69;
+    font: 400 11px/1.8 var(--mono);
+    letter-spacing: .1em;
+  }
+
+  .books { background: radial-gradient(ellipse at 50% 12%, #241f1d60, transparent 68%), var(--night); }
+  .books h2 { margin-bottom: 42px; }
+  .book-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .book-card {
+    position: relative;
+    width: min(100%, 320px);
+    margin-inline: auto;
+    filter: drop-shadow(0 10px 15px #05060986);
+    transition: transform 230ms ease-out, filter 230ms ease-out;
+  }
+  .book-card:hover, .book-card:focus-visible, .book-card.is-read { transform: translateY(-8px); filter: drop-shadow(0 20px 22px #050609be); }
+  .book-paper { min-height: 420px; padding: 24px 23px; color: var(--ink); }
+  .book-cover {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    overflow: hidden;
+    width: min(100%, 178px);
+    height: 231px;
+    margin-inline: auto;
+    padding: 18px 14px 13px;
+    border-radius: 2px 4px 4px 2px;
+    border: 1px solid #221911;
+    background: linear-gradient(90deg, #0007, transparent 4%, #0004 6%, #fff1 8%, transparent 10%), var(--cloth);
+    color: #eee0bd;
+    text-align: center;
+    box-shadow: 4px 7px 11px #22191166, inset 0 -1px 3px #0007;
+  }
+  .book-cover::before { position: absolute; inset: 9px 8px 8px 11px; border: 1px solid #d5ad656b; content: ""; pointer-events: none; }
+  .book-cover::after { position: absolute; inset: 0; background: var(--grain); opacity: .23; mix-blend-mode: soft-light; content: ""; pointer-events: none; }
+  .book-cover h3 { position: relative; font: 600 27px/.95 var(--display); }
+  .cover-art { width: 108px; height: 74px; margin: auto 0 9px; color: #d9ab65; }
+  .cover-author { font: 400 11px/1.2 var(--mono); letter-spacing: .045em; }
+  .cover-map { --cloth: #3c4940; }
+  .cover-weather { --cloth: #344653; }
+  .cover-gutter { --cloth: #573c35; }
+  .slip {
+    position: absolute;
+    z-index: 1;
+    top: 228px;
+    right: 20px;
+    left: 41px;
+    padding: 8px 12px;
+    border: 1px solid #c7bca5;
+    background: #faf2e2;
+    box-shadow: 0 3px 6px #21170f33;
+    opacity: 0;
+    font: italic 300 14px/1.2 var(--body);
+    transform: translateY(0);
+    transition: transform 180ms, opacity 180ms;
+  }
+  .book-card:hover .slip, .book-card:focus-visible .slip, .book-card.is-read .slip { opacity: 1; transform: translateY(20px); }
+  .book-description { margin-top: 65px; padding-top: 11px; border-top: 1px solid #7a684855; font: 400 16px/1.43 var(--body); }
+
+  .house { position: relative; }
+  .house-inner { width: min(620px, calc(100% - 60px)); margin-inline: auto; }
+  .house h2 { margin-bottom: 21px; font-size: 34px; }
+  .house ol { padding: 0; margin: 0; list-style: none; }
+  .house li {
+    display: flex;
+    align-items: baseline;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px dotted #c8933f55;
+    color: #dcd5c6;
+    font: italic 300 19px/1.55 var(--body);
+  }
+  .house li::before {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 9px;
+    border-radius: 0 50% 50%;
+    border: 1px solid var(--brass);
+    opacity: .9;
+    transform: rotate(45deg);
+    content: "";
+  }
+  .reveal-root.waiting .rise { opacity: 0; transform: translateY(18px); }
+  .reveal-root.seen .rise { transition: opacity 600ms var(--wait, 0ms) ease-out, transform 600ms var(--wait, 0ms) ease-out; opacity: 1; transform: translateY(0); }
+  .book-grid.reveal-root.seen .rise { transition: opacity 600ms var(--wait, 0ms) ease-out, transform 350ms var(--wait, 0ms) ease-out, filter 230ms; }
+  .book-grid.reveal-root.seen .book-card:hover,
+  .book-grid.reveal-root.seen .book-card:focus-visible,
+  .book-grid.reveal-root.seen .book-card.is-read { transform: translateY(-8px); }
+
+  .footer {
+    position: relative;
+    isolation: isolate;
+    min-height: 260px;
+    padding: 67px 0 28px;
+    border-top: 1px solid var(--rule);
+    background: #0e141b;
+  }
+  .footer-gutter {
+    position: absolute;
+    z-index: -1;
+    inset: -1px auto auto 50%;
+    width: min(900px, 100%);
+    height: 48px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    opacity: .72;
+  }
+  .footer-drip {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    width: 2px;
+    height: 8px;
+    border-radius: 65%;
+    background: #b2c5d5a3;
+    box-shadow: 0 0 7px #9fbbd385;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .footer-grid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 20px; align-items: start; }
+  .footer-name { font: 500 26px/1.2 var(--display); }
+  .footer-address, .footer-hours { margin-top: 5px; color: #bdbbb2; font-size: 15px; }
+  .footer-hours { margin-top: 6px; text-align: center; }
+  .footer-controls { display: grid; justify-items: end; gap: 12px; }
+  .check-again, .rain-switch {
+    background: none;
+    color: #d6b784;
+    font: 400 10px/1.4 var(--mono);
+    letter-spacing: .13em;
+    cursor: pointer;
+  }
+  .check-again { padding: 9px 15px; border: 1px solid #c8933f67; transition: background 220ms, color 220ms; }
+  .check-again:hover { background: #c8933f17; color: var(--light); }
+  .rain-switch { border: 0; padding: 4px 0; color: #a2aab1; }
+  .rain-switch b { color: var(--light); font-weight: 400; border-bottom: 1px solid #c8933f8c; }
+  .footer-close { margin-top: 27px; text-align: center; color: #cfd8de99; font: italic 300 17px/1.4 var(--body); }
+
+  .still .cloud, .still .running, .still .scroll-line::after, .still .bucket, .still .gauge-drop,
+  .still .route-dashes, .still .pin-pulse, .still .spout, .still .window-rain { animation: none !important; }
+  .still .running { opacity: .7; }
+  .still .pin-pulse, .still .scroll-line::after { opacity: 0; }
+  .still .route-mask-line { transition: none !important; stroke-dashoffset: 0; }
+  .still .map-point { animation: none !important; opacity: 1; }
+
+  @media (max-height: 870px) and (min-width: 1001px) {
+    .shop-sign { top: 28.5%; }
+    .status { top: 51.7%; }
+  }
+  @media (max-width: 1150px) {
+    .status { width: 414px; right: 32px; }
+    .status-paper { padding-inline: 23px; }
+    .status-head { font-size: 53px; }
+    .gauge-drawing { flex-basis: 80px; width: 80px; }
+    .section { padding-block: 110px; }
+    .directions { gap: 36px; }
+    .step button { font-size: 16px; }
+    .book-grid { gap: 22px; }
+  }
+  @media (max-width: 1000px) {
+    .hero { height: auto; min-height: max(100svh, 940px); padding: 218px 24px 115px; }
+    .roof { top: 64px; }
+    .shop-sign, .status { position: relative; inset: auto; margin-inline: auto; }
+    .shop-sign { width: min(100%, 560px); transform: none; }
+    .status { margin-top: 36px; width: min(460px, 100%); }
+    .status-head { font-size: 58px; }
+    .directions { grid-template-columns: 1fr; }
+    .map-sheet { width: min(100%, 620px); }
+    .step button { font-size: 18px; }
+    .inside-copy p { width: min(43ch, 57%); }
+  }
+  @media (max-width: 690px) {
+    .wrap { width: calc(100% - 42px); }
+    .masthead { padding-inline: 16px; }
+    .wordmark { font-size: 17px; gap: 5px; letter-spacing: .035em; }
+    .wordmark svg { width: 9px; }
+    .masthead nav { gap: 11px; }
+    .masthead nav a { font-size: 8px; letter-spacing: .02em; }
+    .hero { padding: 183px 18px 113px; min-height: 0; }
+    .enamel { height: 174px; }
+    .enamel h1 { font-size: clamp(40px, 11vw, 63px); }
+    .tagline { font-size: 19px; }
+    .status { margin-top: 31px; }
+    .status-paper { padding-inline: 18px; }
+    .status-lockup { height: 77px; }
+    .status-head { font-size: clamp(39px, 10.5vw, 58px); }
+    .status:not([data-wet="true"]) .status-head { font-size: clamp(29px, 8.5vw, 44px); }
+    .gauge-drawing { flex-basis: 71px; width: 71px; height: 71px; }
+    .rain-motto { font-size: 10px; }
+    .section { padding-block: 78px; }
+    h2 { font-size: 43px; }
+    .address { font-size: 28px; }
+    .inside { min-height: 760px; align-items: end; }
+    .room-stage { left: 13%; height: 620px; bottom: 120px; }
+    .room-veil { background: linear-gradient(0deg, #0e141b 3%, #0e141bee 24%, #0e141b71 52%, transparent 74%, #0e141b); }
+    .inside-copy { padding-bottom: 60px; }
+    .inside-copy p { width: min(100%, 43ch); }
+    .book-grid { grid-template-columns: 1fr; gap: 30px; }
+    .books h2 { margin-bottom: 32px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-hours { grid-row: 2; grid-column: 1 / -1; text-align: left; }
+    .footer { padding-top: 51px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal-root.waiting .rise { opacity: 1; transform: none; }
+    .route-mask-line { stroke-dashoffset: 0; }
+    .map-point { opacity: 1; }
+    .pin-pulse, .scroll-line::after, .pointer-light { display: none; }
+    .glass > svg, .room-layer { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="#open-today">
+    <svg viewBox="0 0 14 18" fill="none" aria-hidden="true"><path d="M7 1.5c-1.9 3-5.2 6.4-5.2 9.7a5.2 5.2 0 0 0 10.4 0C12.2 7.9 8.9 4.5 7 1.5Z" stroke="currentColor"/><path d="M4 11.5c.1 1.4.7 2.3 1.8 2.7" stroke="currentColor" stroke-linecap="round"/></svg>
+    Under the Eaves
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="#open-today" data-check>Open Today</a>
+    <a href="#finding-us">Finding Us</a>
+    <a href="#inside">Inside</a>
+    <a href="#house-rules">House Rules</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="open-today" aria-labelledby="shop-name">
+    <div class="sky" aria-hidden="true"><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i></div>
+    <svg class="town" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="west-wall" x2=".77" y2=".98" gradientUnits="objectBoundingBox">
+          <stop stop-color="#14191e"/><stop offset=".53" stop-color="#293036"/><stop offset="1" stop-color="#343333"/>
+        </linearGradient>
+        <linearGradient id="east-wall" x1="1" y1="0" x2="0" y2="1">
+          <stop stop-color="#14191f"/><stop offset="1" stop-color="#313943"/>
+        </linearGradient>
+        <linearGradient id="street" x2="0" y2="1">
+          <stop stop-color="#424853"/><stop offset=".39" stop-color="#28323b"/><stop offset="1" stop-color="#1a2026"/>
+        </linearGradient>
+        <linearGradient id="passage" x2=".6" y2="1">
+          <stop stop-color="#131a20"/><stop offset=".7" stop-color="#292422"/><stop offset="1" stop-color="#694b31"/>
+        </linearGradient>
+        <radialGradient id="street-pool">
+          <stop stop-color="#f0b264" stop-opacity=".36"/><stop offset=".38" stop-color="#c08852" stop-opacity=".18"/><stop offset="1" stop-color="#d28744" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lantern-glow">
+          <stop stop-color="#ffd9a0" stop-opacity=".67"/><stop offset=".18" stop-color="#f0b264" stop-opacity=".42"/><stop offset="1" stop-color="#d88e4c" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="town-haze" x2="0" y2="1">
+          <stop stop-color="#8e9ca8" stop-opacity="0"/><stop offset=".55" stop-color="#a6b2bd" stop-opacity=".19"/><stop offset="1" stop-color="#9facbc" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="facade-brick" width="69" height="31" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)">
+          <path d="M0 1h69M0 16h69M17 1v15m34 0v15" fill="none" stroke="#0b1118" stroke-width="1.2" opacity=".65"/>
+          <path d="M0 3h69M0 18h69" stroke="#87909a" stroke-width=".7" opacity=".24"/>
+        </pattern>
+        <pattern id="right-brick" width="85" height="35" patternUnits="userSpaceOnUse" patternTransform="rotate(7)">
+          <path d="M0 1h85M0 18h85M22 1v17m41 0v17" fill="none" stroke="#101820" stroke-width="1.5" opacity=".65"/>
+          <path d="M0 3h85M0 20h85" stroke="#81909b" stroke-width=".7" opacity=".25"/>
+        </pattern>
+        <filter id="town-grain"><feTurbulence type="fractalNoise" baseFrequency=".47" numOctaves="3" seed="24" stitchTiles="stitch"/></filter>
+        <filter id="soft-light"><feGaussianBlur stdDeviation="16"/></filter>
+        <clipPath id="street-clip"><path d="M0 707 480 620 684 595 865 611 1150 638 1440 705V900H0Z"/></clipPath>
+        <clipPath id="arch-clip"><path d="M172 733V571c0-99 57-158 126-147 61 10 110 71 110 146v111Z"/></clipPath>
+      </defs>
+      <g opacity=".62">
+        <path d="M390 631V373h45v-35h19v-61h14v-19l12-28 13 29v23h15v94h37V603l23-5v-85h27v-32l33-24 32 26v23h14v83l27 1v-113h20v-15h27v-58h11v-17h16v19h11v51h40v161Z" fill="#303c49"/>
+        <path d="M459 304h29m-34 13h41m-42 45h43m108 155h47m78-43h51" stroke="#77889a" opacity=".41" fill="none"/>
+        <circle cx="474" cy="332" r="10" fill="#8996a0" opacity=".62"/>
+        <path d="M474 326v6l5 3m-30 57v31m20-32v30m19-30v30m235 73v29m17-29v27" stroke="#495463" fill="none"/>
+        <path d="M506 625v-68l40-24 40 23v51m78-16v-57l36-26 42 23v63m60 8V471l42-33 39 28v144" fill="#35414b"/>
+      </g>
+      <path d="M0 707 480 620 684 595 865 611 1150 638 1440 705V900H0Z" fill="url(#street)"/>
+      <g clip-path="url(#street-clip)">
+        <g id="cobbles"></g>
+        <ellipse cx="320" cy="738" rx="397" ry="110" fill="url(#street-pool)" transform="rotate(-10 320 738)"/>
+        <ellipse cx="322" cy="811" rx="230" ry="34" fill="#c18449" opacity=".12" filter="url(#soft-light)" transform="rotate(-9 322 811)"/>
+        <g id="puddle-marks"></g>
+      </g>
+      <path d="M0 99 232 131 337 204 460 225v410L0 746Z" fill="url(#west-wall)"/>
+      <path d="M0 99 232 131 337 204 460 225v410L0 746Z" fill="url(#facade-brick)" opacity=".69"/>
+      <path d="M0 111 241 148 332 211 476 232v13l-141-19-106-56L0 131ZM0 358l463 16v12L0 382ZM0 720l461-94v10L0 747Z" fill="#121a21" opacity=".88"/>
+      <path d="M80 138v568m149-539v252m110-205v226m96-204v394" stroke="#4e555b" stroke-width="2" opacity=".46"/>
+      <g fill="#131b22" stroke="#4d585e" stroke-width="2" opacity=".88">
+        <path d="M103 204q38-24 78 11v102l-78-8Z"/>
+        <path d="M252 229q25-15 55 9v80l-55-4Z"/>
+        <path d="M349 260q24-12 46 7v58l-46-2Z"/>
+        <path d="M24 446q36-28 69-9v135l-69 15Z"/>
+      </g>
+      <g stroke="#626a6e" stroke-width="1.3" opacity=".46">
+        <path d="M140 201v112m-35-62 74 7m100-32v89m-27-52 55 6m65-13v68m-22-37 45 5M58 432v148m-33-68 67-13"/>
+      </g>
+      <path d="M151 741V567c0-111 71-169 148-154 72 14 124 78 124 154v114Z" fill="#15191c" stroke="#4c4741" stroke-width="2"/>
+      <path d="M161 738V568c0-106 64-165 138-151 68 13 117 76 117 152v111" fill="none" stroke="#727576" stroke-width="2.5" opacity=".6"/>
+      <g clip-path="url(#arch-clip)">
+        <path d="M166 412H417V739H166Z" fill="url(#passage)"/>
+        <path d="M170 562l65-24 117 10 60 23v104l-239 58Z" fill="#262526"/>
+        <path d="m173 731 92-91 144-20v58Z" fill="#5c4736"/>
+        <path d="m184 717 217-48m-199 29 194-41m-174 23 165-36m-146 20 142-30m-126 14 116-24" stroke="#bb8d5e" stroke-width="2.1" opacity=".52"/>
+        <ellipse cx="312" cy="579" rx="119" ry="122" fill="url(#lantern-glow)"/>
+        <path d="M272 626v-87q0-15 15-18l52-5v95Z" fill="#393a37" stroke="#a28a65" stroke-width="2"/>
+        <path d="m279 546 51-6v61l-51 11Z" fill="#4b4a40" stroke="#1e2122"/>
+        <path d="m281 548 46-5m-43 13v46m9-49v47m9-49v51m10-54v49m10-51v51" stroke="#b8a483" opacity=".19"/>
+        <circle cx="321" cy="579" r="2" fill="#dab578"/>
+        <path d="M307 518q-1-17 17-17h17" fill="none" stroke="#211d1a" stroke-width="3"/>
+        <path d="m333 503 12-1-3 11-7 1Z" fill="#f6c883" stroke="#493522"/>
+      </g>
+      <path d="M129 746V571q0-125 88-169c38-18 70-13 102 0 68 27 114 87 114 163v113" fill="none" stroke="#11171d" stroke-width="4" opacity=".8"/>
+      <path d="M136 743v-13m0-13v-16m0-13v-16m0-13v-16m0-13v-15m0-14v-15m1-14 2-16m1-13 5-15m3-14 7-14m5-11 8-13m8-10 10-11m10-9 12-9m11-5 14-6m14-3 16-2m13 0 16 2m12 4 15 5m12 6 14 9m11 8 12 10m9 10 10 12m7 11 8 14m5 12 5 15m3 14 2 17" stroke="#9b9182" stroke-width="2" opacity=".35" fill="none"/>
+      <path d="M1440 120 1228 183 1157 247 1067 265v345l373 108Z" fill="url(#east-wall)"/>
+      <path d="M1440 120 1228 183 1157 247 1067 265v345l373 108Z" fill="url(#right-brick)" opacity=".7"/>
+      <path d="m1440 143-203 62-75 59-95 19v-12l90-23 73-59 210-70ZM1440 349l-373 41v11l373-35ZM1440 710l-373-106v10l373 115Z" fill="#10171f" opacity=".8"/>
+      <path d="M1242 203v459m-82-398v369m230-477v541" stroke="#65727a" stroke-width="2" opacity=".34"/>
+      <g fill="#151e27" stroke="#53616a" stroke-width="2">
+        <path d="M1277 245q30-31 57-18v100l-57 8Z"/>
+        <path d="M1181 280q19-21 38-16v80l-38 6Z"/>
+        <path d="M1357 417q29-36 56-28v176l-56-10Z"/>
+        <path d="M1091 307q14-16 29-9v62l-29 3Z"/>
+      </g>
+      <path d="M1305 227v104m-27-47 55-10m-133-11v84m-18-46 39-6m163 104v161m-26-82 52-4m-305-175v64" stroke="#77838a" stroke-width="1" opacity=".42"/>
+      <path d="m0 408 458-30m609 2 373 10M0 781q260-40 447-148m614-24q178 86 379 146" fill="none" stroke="#9ba8ab" stroke-width="1.2" opacity=".24"/>
+      <path d="M0 481Q260 417 527 453q315 38 490 26t423 22v202H0Z" fill="url(#town-haze)" opacity=".6" filter="url(#soft-light)"/>
+      <rect width="1440" height="900" filter="url(#town-grain)" opacity=".13" style="mix-blend-mode:soft-light"/>
+    </svg>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="pointer-light" aria-hidden="true"></div>
+    <svg class="roof" viewBox="0 0 900 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="roof-tin" x2="0" y2="1"><stop stop-color="#13191f"/><stop offset="1" stop-color="#0d1218"/></linearGradient>
+        <pattern id="roof-tiles" width="59" height="37" patternUnits="userSpaceOnUse">
+          <path d="M1 0v28q14 13 29 0V0m0 0v28q14 13 29 0V0" fill="none" stroke="#718191" stroke-opacity=".17" stroke-width="1.5"/>
+          <path d="M0 3h59m-57 24q14 9 26 0m4 0q14 9 25 0" stroke="#080e14" stroke-opacity=".73" fill="none"/>
+        </pattern>
+        <clipPath id="roof-edge"><path d="M0 0h900v27l-32 14-14 28-52 12L92 100 62 88 36 69 0 59Z"/></clipPath>
+      </defs>
+      <path d="M0 0h900v27l-32 14-14 28-52 12L92 100 62 88 36 69 0 59Z" fill="url(#roof-tin)"/>
+      <g clip-path="url(#roof-edge)">
+        <path d="M0-4h900v112H0Z" fill="url(#roof-tiles)" transform="rotate(-1.4 450 40)"/>
+        <path d="m9 42 879-20M27 67l848-21m-822 38 802-21" stroke="#080e15" stroke-width="4" opacity=".8"/>
+        <path d="m9 45 879-20M27 70l848-21m-822 38 802-21" stroke="#81919a" opacity=".24"/>
+      </g>
+      <path d="m66 89 26 9 710-19 51-12 13-24v13l-14 22-50 10-20 3-672 16-17-3-23-6Z" fill="#0e131a"/>
+      <path d="M91 98q11 9 23 5l18-1q10 7 20-1l21-1q10 7 21 0l21-1q10 7 21 0l21-1q10 7 21-1l20 1q11 6 22-2l19 1q12 6 22-2h19q11 6 23-1h18q12 6 24-1h18q11 6 23-1h19q11 6 22-1h19q11 6 22-1h19q11 6 22-1h20q10 6 21-1h20q11 6 22-2h20q11 5 21-1h19q11 5 23-2l18-4q13 4 26-6l21-5" fill="none" stroke="#10161d" stroke-width="5" stroke-linecap="round"/>
+      <path d="m79 94 17 5 707-19 49-13" stroke="#77838c" stroke-width="1" opacity=".5" fill="none"/>
+      <path d="M808 83c1 22 9 29 24 38l18 11q12 8 12 22v66" fill="none" stroke="#10161d" stroke-width="15"/>
+      <path d="M804 87q0 22 24 34l18 11q13 8 13 22v66" fill="none" stroke="#45515c" stroke-width="2" opacity=".52"/>
+      <path d="M852 165h19m-18 37h18" stroke="#0c1118" stroke-width="4"/>
+    </svg>
+
+    <div class="shop-sign">
+      <div class="enamel">
+        <i class="bolt" aria-hidden="true"></i><i class="bolt" aria-hidden="true"></i>
+        <svg class="crest" viewBox="0 0 80 13" fill="none" aria-hidden="true"><path d="M0 7h28m24 0h28M33 8l7-5 7 5m-7 1-1.5 2L40 13l1.5-2Z" stroke="currentColor"/></svg>
+        <h1 id="shop-name"><span>Under the</span> <span>Eaves</span></h1>
+      </div>
+      <p class="tagline">Books, and a dry place to stand.</p>
+      <p class="rain-motto">OPEN ONLY WHEN IT RAINS</p>
+    </div>
+
+    <canvas class="weather" id="rain-canvas" aria-hidden="true"></canvas>
+    <div class="glass" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <filter id="wet-displacement" x="-.2" y="-.2" width="1.4" height="1.4">
+            <feTurbulence type="fractalNoise" baseFrequency=".022 .064" numOctaves="2" seed="8" result="water"/>
+            <feDisplacementMap in="SourceGraphic" in2="water" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+            <feGaussianBlur stdDeviation=".65"/>
+          </filter>
+          <linearGradient id="running-water" x2="0" y2="1"><stop stop-color="#cfd8de" stop-opacity="0"/><stop offset=".94" stop-color="#cfd8de" stop-opacity=".21"/><stop offset="1" stop-color="#e1ecf5" stop-opacity=".43"/></linearGradient>
+        </defs>
+        <g filter="url(#wet-displacement)">
+          <g id="glass-dots"></g>
+          <g fill="none" stroke="url(#running-water)" stroke-width="2" stroke-linecap="round">
+            <path class="running" style="--run-time:12s;--run-delay:-7s" d="M177 212q3 27 1 45t5 30"/>
+            <path class="running" style="--run-time:18s;--run-delay:-9s" d="M487 292q5 24 3 38t7 25"/>
+            <path class="running" style="--run-time:15s;--run-delay:-11s" d="M918 228q-3 30 0 44t-1 38"/>
+            <path class="running" style="--run-time:14s;--run-delay:-6s" d="M1282 263q-7 39-5 48l-2 30"/>
+            <path class="running" style="--run-time:19s;--run-delay:-8s" d="M662 585q3 27 1 36l3 24"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <article class="status" id="status-card" aria-labelledby="status-head">
+      <div class="paper status-paper">
+        <p class="gauge-eyebrow">RAIN GAUGE · COPPERLANE</p>
+        <div class="status-lockup">
+          <h2 class="status-head" id="status-head" aria-live="polite"></h2>
+          <svg class="gauge-drawing" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <g stroke="#4f5350" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M20 78q27-2 57 0l-1 5H20ZM26 77l2-53m43 53-2-53M22 21q25-4 52 0l-1 5q-25-2-50 0Z"/>
+              <path d="m32 28 11 13 10-1 12-13M45 42v5m6-5v5M39 75l8-21 10 21M44 74h9"/>
+              <path d="M17 86q26-2 62-1m-44 3h30M31 34l5 1m-6 5 5 1m29-9 5-1m-5 10 5-1"/>
+              <g class="bucket">
+                <path d="m32 47 15 2 16-4-4 12-11 3-12-2Z" fill="#efe6d5"/>
+                <path d="m33 49 14 4 14-5m-14 1 1 10"/>
+                <circle cx="48" cy="51" r="2.1" fill="#8d3a2c" stroke="none"/>
+              </g>
+              <path d="M13 43h7m-3-4v8m61 15h6m-3-3v6" stroke="#8d3a2c" opacity=".6"/>
+              <path class="gauge-drop" d="M62 62q-5 6-.2 7.5 5-1 0-7.5Z" fill="#7d93a8" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <p class="status-copy" id="rain-report"></p>
+        <p class="status-copy" id="door-report"></p>
+        <div class="ledger">
+          <p class="ledger-title">THIS WEEK</p>
+          <ol class="ledger-days" id="ledger-days" aria-label="Rain on the last seven days"></ol>
+          <p class="legend">filled = it rained here</p>
+        </div>
+      </div>
+    </article>
+
+    <a class="scroll-cue" href="#finding-us">
+      <span class="scroll-line" aria-hidden="true"></span>
+      <span>SCROLL — SEVEN STEPS DOWN</span>
+    </a>
+  </section>
+
+  <section class="finding section" id="finding-us" aria-labelledby="finding-title">
+    <div class="wrap">
+      <div class="finding-head reveal-root">
+        <h2 class="rise" id="finding-title">Finding us.</h2>
+        <p class="finding-sub rise" style="--wait:90ms">There is no sign. There are three signs.</p>
+        <p class="address rise" style="--wait:180ms">No. 9 Copperlane · Courtyard side.</p>
+      </div>
+      <div class="directions">
+        <figure class="map-sheet" id="town-map">
+          <svg viewBox="0 0 620 500" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">Walking map to Under the Eaves</title>
+            <desc id="map-desc">From the watch tower, follow Copperlane to the bakery archway. Cross the courtyard to the wellhead and take the seven stairs to the grey door.</desc>
+            <defs>
+              <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="#a4a79c" stroke-opacity=".11" stroke-width=".6" fill="none"/></pattern>
+              <pattern id="map-moss" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v7" stroke="#718969" stroke-width="1.1" opacity=".56"/></pattern>
+              <pattern id="map-setts" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M1 2h3m1 3h3" stroke="#7d93a8" stroke-width=".75" opacity=".46"/></pattern>
+              <radialGradient id="map-paper"><stop stop-color="#212c32"/><stop offset="1" stop-color="#111a22"/></radialGradient>
+              <filter id="map-grain"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" seed="13" stitchTiles="stitch"/></filter>
+              <path id="route-shape" d="M89 360 C110 345 127 333 150 322 S186 292 208 273 L270 219 Q296 197 326 203 L377 215 Q411 224 428 227 L452 239 L501 261"/>
+              <mask id="route-draw" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="500">
+                <path class="route-mask-line" pathLength="1" d="M89 360 C110 345 127 333 150 322 S186 292 208 273 L270 219 Q296 197 326 203 L377 215 Q411 224 428 227 L452 239 L501 261" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>
+              </mask>
+            </defs>
+            <rect width="620" height="500" fill="url(#map-paper)"/>
+            <rect x="14" y="14" width="592" height="472" fill="url(#map-grid)" stroke="#ac9d744d"/>
+            <rect width="620" height="500" filter="url(#map-grain)" opacity=".15" style="mix-blend-mode:soft-light"/>
+            <g stroke="#c8933f8c" stroke-width="1" fill="none">
+              <path d="M14 34V14h20m552 0h20v20m0 432v20h-20m-552 0H14v-20"/>
+              <path d="M22 39V22h17m542 0h17v17m0 422v17h-17m-542 0H22v-17" opacity=".45"/>
+            </g>
+            <g fill="#1b2530" stroke="#6e808d" stroke-opacity=".58" stroke-width="1.25" stroke-linejoin="round">
+              <path d="m33 73 87-15 48 25 15 45-21 49-61 57-52-10-19-42Z"/>
+              <path d="m133 56 59-12 106 8 46 40-14 37-69 18-57 22-33-1 18-43-13-46Z"/>
+              <path d="m333 59 77 4 28 30-5 44-76 5-25-14 16-34Z"/>
+              <path d="m425 61 99-14 46 16 4 59-27 46-43-8-63-24 6-44Z"/>
+              <path d="m49 235 57 12-14 25-53 61-9-23Z"/>
+              <path d="m101 361 36-28 47-29 50 26-11 45-25 37-73 20-39-25Z"/>
+              <path d="m229 374 14-43 47-29 55 20 23 46-24 69-117-1-19-23Z"/>
+              <path d="m351 319 81-17 39 33-9 69-38 46-68-12 23-72Z"/>
+              <path d="m477 332 54-37 57 7-2 106-27 39-106 12 22-49Z"/>
+              <path d="m550 180 34-46 4 112-31-5-22-25Z"/>
+            </g>
+            <g fill="none" stroke="#82919b" stroke-opacity=".27" stroke-width=".8">
+              <path d="m49 94 58-12 32 16 10 32-20 37-49 43-20-6-12-37Z M62 116l65 40m-67 39 71-94m67-21 88-3 35 18-5 19-86 24-29 9 8-29Zm18 7 15 48m15-51 17 41m14-43 20 31m65-33 40-4 12 20-4 21-48 1-7-19Z"/>
+              <path d="m457 80 61-14 34 11-1 40-20 26-73-18 4-30Zm17 2-6 47m24-51-4 56m29-62-6 68m-383 211 58-36 30 22-10 34-22 28-51 12-21-21Zm16-2 27 51m6-65 12 61m57-50 44-25 32 14 20 34-15 41-75 3-21-13Zm38-23-3 88m59-32-94-9m113-25 57-11 23 25-9 46-25 27-40-8Zm34-11 31 65m-36-35 44 12m48-20 38-29 37 5-1 77-17 25-64 6Z"/>
+            </g>
+            <g stroke="#7d93a8" stroke-opacity=".45" stroke-width="3" fill="none">
+              <path d="M25 372c67-51 58-79 103-114 52-39 76-66 126-90 36-18 76-20 104-16l74-7c51-5 97 35 150 36"/>
+              <path d="M36 408c70-50 76-67 112-85 55-27 69-69 121-103 28-18 42-22 66-15l71 20c45 11 68 19 105 53l78 8"/>
+              <path d="M189 33q16 57 10 82t-30 72m145-155 43 69-2 52m93-109q-3 52-12 101m21 325q21-20 24-52l6-68q10-35 24-72m-273 49-47-42"/>
+            </g>
+            <path d="M25 372c67-51 58-79 103-114 52-39 76-66 126-90 36-18 76-20 104-16l74-7c51-5 97 35 150 36l7 105-78-8c-37-34-60-42-105-53l-71-20c-24-7-38-3-66 15-52 34-66 76-121 103-36 18-42 35-112 85Z" fill="url(#map-setts)" opacity=".63"/>
+            <path d="M244 253q43-44 67-43l102 26 34 10 45 28-27 41-38-25-85 18-53-16-37 15-26-19Z" fill="#293a36" stroke="#687b60" stroke-width="1.15"/>
+            <path d="M244 253q43-44 67-43l102 26 34 10 45 28-27 41-38-25-85 18-53-16-37 15-26-19Z" fill="url(#map-moss)"/>
+            <g fill="none" stroke="#a3adac" stroke-width="1.15">
+              <path d="m60 346 1 32 29 8 23-17v-29l-24-10Z" fill="#22303b"/>
+              <path d="m63 349 25 8 22-14m-22 14v27m-9-23v10m18-9v11"/>
+              <path d="m189 267 19-20 23 15-19 24Z" fill="#414343"/>
+              <path d="M200 275v-8q7-8 13-1v8"/>
+              <circle cx="377" cy="215" r="14" fill="#243537" stroke="#97a587"/>
+              <circle cx="377" cy="215" r="9" stroke="#97a587"/>
+              <path d="m429 212-8 22m13-20-8 22m13-19-8 21m13-19-8 22m13-19-8 21m13-19-8 21m13-19-8 21" stroke="#b7c1ba"/>
+              <path d="m490 247 17 6-7 19-17-7Z" fill="#68727a" stroke="#bcc6c8"/>
+            </g>
+            <g class="map-writing">
+              <text x="45" y="405" class="map-small">WATCH TOWER</text>
+              <text x="117" y="289" transform="rotate(-38 117 289)">COPPERLANE</text>
+              <path d="m208 242 18-31h126" stroke="#a0a79a" opacity=".53" fill="none"/>
+              <text x="227" y="204" class="map-small">MARLOW &amp; SONS — BAKERY</text>
+              <text x="281" y="267" fill="#c1c6a7">COURTYARD</text>
+              <path d="M376 199v-17h-14m79 29 12-22h116m-66 85 9 20h54" stroke="#a0a79a" opacity=".48" fill="none"/>
+              <text x="339" y="175" class="map-small">WELLHEAD</text>
+              <text x="453" y="181" class="map-small">STAIRS, SEVEN DOWN</text>
+              <text x="510" y="311" class="map-small">GREY DOOR</text>
+            </g>
+            <use href="#route-shape" class="route-dashes" fill="none" stroke="#e0b46d" stroke-width="2.15" stroke-linecap="round" mask="url(#route-draw)"/>
+            <g class="map-point" transform="translate(89 360)" style="--marker-delay:400ms">
+              <circle class="pin-pulse" r="10" fill="none" stroke="#ffd9a0"/>
+              <circle r="5" fill="#ffd9a0" stroke="#1b2530" stroke-width="1.5"/>
+              <path d="M4-4 15-16h63" stroke="#d6ac6d" fill="none" opacity=".72"/>
+              <text x="17" y="-19" class="map-writing map-small" fill="#ffd9a0">You are here</text>
+            </g>
+            <g class="map-point landmark-1" transform="translate(208 273)" style="--marker-delay:720ms">
+              <g class="pin-scale"><circle r="8" fill="#19232c" stroke="#f0b264" stroke-width="1.2"/><circle r="3" fill="#ffd9a0"/></g>
+              <g class="map-extra"><rect x="-61" y="11" width="73" height="21" rx="2" fill="#1b2530" stroke="#c8933f76"/><text x="-52" y="25" class="map-writing map-small">ARCHWAY</text></g>
+            </g>
+            <g class="map-point landmark-2" transform="translate(377 215)" style="--marker-delay:1040ms">
+              <g class="pin-scale"><circle r="8" fill="#19232c" stroke="#f0b264" stroke-width="1.2"/><circle r="3" fill="#ffd9a0"/></g>
+              <g class="map-extra"><rect x="-18" y="15" width="76" height="21" rx="2" fill="#1b2530" stroke="#c8933f76"/><text x="-9" y="29" class="map-writing map-small">WELLHEAD</text></g>
+            </g>
+            <g class="map-point landmark-2" transform="translate(452 239)" style="--marker-delay:1360ms">
+              <g class="pin-scale"><circle r="6" fill="#19232c" stroke="#f0b264" stroke-width="1.2"/><circle r="2.2" fill="#ffd9a0"/></g>
+            </g>
+            <g class="map-point landmark-3" transform="translate(501 261)" style="--marker-delay:1680ms">
+              <g class="pin-scale"><circle r="8" fill="#19232c" stroke="#f0b264" stroke-width="1.2"/><circle r="3" fill="#ffd9a0"/></g>
+              <g class="map-extra"><rect x="10" y="-25" width="78" height="21" rx="2" fill="#1b2530" stroke="#c8933f76"/><text x="19" y="-11" class="map-writing map-small">GREY DOOR</text></g>
+            </g>
+            <g transform="translate(61 457)" fill="none" stroke="#b6a987" stroke-width=".85">
+              <circle r="12" opacity=".65"/><path d="M0-20V17m-17-17h34M0-15l-3 12L0 0l3-3Z" fill="#c8933f" fill-opacity=".5"/>
+              <text x="-3.25" y="-24" class="map-writing map-small" stroke="none">N</text>
+            </g>
+          </svg>
+        </figure>
+
+        <ol class="steps reveal-root" aria-label="Walking directions">
+          <li class="step rise">
+            <button type="button" data-landmark="1" aria-controls="town-map" aria-pressed="false">
+              <span class="step-number" aria-hidden="true">1</span>
+              <span>Enter the archway beside Marlow &amp; Sons, the bakery that smells of cardamom. The arch is easy to miss because it looks like a doorway until you walk into it.</span>
+            </button>
+          </li>
+          <li class="step rise" style="--wait:90ms">
+            <button type="button" data-landmark="2" aria-controls="town-map" aria-pressed="false">
+              <span class="step-number" aria-hidden="true">2</span>
+              <span>Cross the courtyard to the wellhead. The stairs are behind it — seven steps down. You will feel the cold before you see them.</span>
+            </button>
+          </li>
+          <li class="step rise" style="--wait:180ms">
+            <button type="button" data-landmark="3" aria-controls="town-map" aria-pressed="false">
+              <span class="step-number" aria-hidden="true">3</span>
+              <span>Follow the lamp to a grey door. No bell; the bell broke in the flood year. Push, and go down.</span>
+            </button>
+          </li>
+        </ol>
+      </div>
+      <div class="finding-note reveal-root">
+        <p class="rise">No phone, no sign, nothing to photograph. If you are certain we are open and cannot find us, stand under the eaves at No. 9 and knock twice on the downpipe. Someone will notice.</p>
+        <p class="paces rise" style="--wait:90ms">80 paces from the clock tower. 7 steps down. Roughly 4 seconds of rain behind you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inside" id="inside" aria-labelledby="inside-title">
+    <div class="room" aria-hidden="true">
+      <div class="room-stage">
+        <div class="room-layer room-back">
+          <div class="brickwork"></div>
+          <svg viewBox="0 0 1440 760" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="vault-light"><stop stop-color="#3e3027" stop-opacity=".05"/><stop offset=".75" stop-color="#241a17" stop-opacity=".52"/><stop offset="1" stop-color="#100f12" stop-opacity=".96"/></radialGradient>
+              <linearGradient id="window-sky" x2="0" y2="1"><stop stop-color="#8394a2"/><stop offset="1" stop-color="#34444e"/></linearGradient>
+              <linearGradient id="room-floor" x2="0" y2="1"><stop stop-color="#392e29"/><stop offset="1" stop-color="#181717"/></linearGradient>
+              <clipPath id="round-glass"><circle cx="969" cy="296" r="44"/></clipPath>
+            </defs>
+            <path d="M492 610V345C489 157 664 62 969 62c249 0 443 107 443 290v258Z" fill="url(#vault-light)" stroke="#29211d" stroke-width="19"/>
+            <path d="M502 590V347C500 170 683 77 970 78c251 0 424 99 427 273v239" fill="none" stroke="#62483b" stroke-opacity=".5" stroke-width="3"/>
+            <g stroke="#110f10" stroke-width="3" opacity=".78">
+              <path d="m546 292-23-9m39-30-22-16m53-23-22-18m56-13-14-20m54-5-12-23m54 6-9-26m57 13-6-27m49 19-4-28m49 19-2-28m49 23-1-27m52 23 1-27m45 28 2-27m49 30 4-26m43 34 7-26m41 37 10-27m37 43 13-24m32 44 16-22m25 49 19-20m15 50 22-17m4 57 24-12m-9 57 26-8"/>
+            </g>
+            <path d="M470 581h970v179H450Z" fill="url(#room-floor)"/>
+            <g stroke="#786052" fill="none" opacity=".28">
+              <path d="M626 582 498 760m221-177-77 177m177-178-34 178m139-179 11 179m94-179 58 179m45-177 111 177m-15-178 161 178m-68-178 119 110m-961-88h961m-970 24h970m-979 28h979m-987 33h987m-994 39h994"/>
+            </g>
+            <ellipse cx="967" cy="310" rx="66" ry="63" fill="#1a1617" opacity=".7"/>
+            <circle cx="969" cy="296" r="53" fill="#211d20" stroke="#725749" stroke-width="7"/>
+            <circle cx="969" cy="296" r="44" fill="url(#window-sky)"/>
+            <g clip-path="url(#round-glass)">
+              <path d="M918 327q43-43 102-21v56H918Z" fill="#3a4b53" opacity=".7"/>
+              <g class="window-rain" stroke="#cfd8de" stroke-width="1.2" stroke-opacity=".66">
+                <path d="m951 252-4 20m13-37-5 23m29-6-4 22m-28 27-4 20m13-37-5 23m29-6-4 22m-28 27-4 20m13-37-5 23m29-6-4 22"/>
+              </g>
+              <path d="M921 296h96m-48-46v95" stroke="#292421" stroke-width="4"/>
+              <path d="M918 294h100m-51-45v97" stroke="#a2a6a1" stroke-width="1" opacity=".44"/>
+            </g>
+            <path d="M916 331q44 23 104-2l-3 9q-43 23-96 4Z" fill="#463a35" stroke="#2f2421"/>
+          </svg>
+        </div>
+        <div class="room-layer room-middle" id="shelves">
+          <div class="shelf"></div><div class="shelf"></div><div class="shelf"></div><div class="shelf"></div>
+        </div>
+        <div class="room-layer room-front">
+          <svg viewBox="0 0 1440 760" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="interior-glow"><stop stop-color="#ffd9a0" stop-opacity=".59"/><stop offset=".31" stop-color="#f0b264" stop-opacity=".21"/><stop offset="1" stop-color="#f0b264" stop-opacity="0"/></radialGradient>
+              <radialGradient id="floor-glow"><stop stop-color="#d3924f" stop-opacity=".38"/><stop offset="1" stop-color="#d3924f" stop-opacity="0"/></radialGradient>
+              <linearGradient id="table-oak" x2="0" y2="1"><stop stop-color="#604431"/><stop offset="1" stop-color="#2a211d"/></linearGradient>
+              <filter id="lamp-blur"><feGaussianBlur stdDeviation="60"/></filter>
+            </defs>
+            <ellipse cx="1007" cy="637" rx="326" ry="106" fill="url(#floor-glow)"/>
+            <g class="bulb-light">
+              <ellipse cx="813" cy="278" rx="205" ry="155" fill="url(#interior-glow)" filter="url(#lamp-blur)"/>
+              <ellipse cx="813" cy="277" rx="120" ry="125" fill="url(#interior-glow)"/>
+            </g>
+            <g class="bulb-light">
+              <ellipse cx="1191" cy="327" rx="246" ry="172" fill="url(#interior-glow)" filter="url(#lamp-blur)"/>
+              <ellipse cx="1191" cy="326" rx="150" ry="138" fill="url(#interior-glow)"/>
+            </g>
+            <g stroke="#161413" fill="none" stroke-width="2.5">
+              <path d="M813 108q-2 63 0 146m378-126q2 91 0 174"/>
+              <path d="M809 242h8v14h-8Zm378 47h8v16h-8Z" fill="#483727"/>
+            </g>
+            <path d="M806 256q-8 6-6 15 2 12 13 13 11-1 13-13 1-8-6-15Z" fill="#ffdea3" stroke="#ab753b"/>
+            <path d="M1184 304q-9 4-8 16 1 14 15 16 13-1 15-16 1-12-8-16Z" fill="#ffe1ac" stroke="#ab753b"/>
+            <path d="m810 270 3-7 3 7m372 52 3-10 3 10" fill="none" stroke="#fff2ce" stroke-width="2"/>
+            <ellipse cx="1021" cy="676" rx="216" ry="24" fill="#151315" opacity=".68"/>
+            <g fill="#2a211d" stroke="#181513" stroke-width="1.6">
+              <path d="m896 563 19 2-2 97-11 4Zm209 4 18-2-1 92-11 2Z"/>
+              <path d="m845 581 24 1-5 111-13 6Zm311 2 24-4-4 115-13 3Z"/>
+              <path d="M855 655l317-2v9l-317 3Z"/>
+            </g>
+            <g class="spout">
+              <ellipse cx="1011" cy="670" rx="67" ry="8" fill="#141315" opacity=".7"/>
+              <path d="M947 661c-6-7-5-14 3-18 8-4 20-4 27-8 15-18 44-23 65-16 13 4 23 11 25 23 3 17-13 25-40 27l-54-1c-12 0-21-2-26-7Z" fill="#171617" stroke="#554235" stroke-width="1.1"/>
+              <path d="m958 646-2-14 11 6 8-2 7-8 2 15c8 6 5 15-4 20-8 5-22 2-29-2-6-4-4-12 7-15Z" fill="#1c1918" stroke="#624c3c" stroke-width="1"/>
+              <path d="M1055 644c-7 21-38 25-57 20-9-2-9-8 0-9l15-1" fill="none" stroke="#654f3e" stroke-width="3" stroke-linecap="round"/>
+              <path d="m955 656 5 1m12-3 5-2" stroke="#9e816b" stroke-width=".9" stroke-linecap="round"/>
+            </g>
+            <path d="m829 553 56-29 254 1 69 29-28 22-330 1Z" fill="url(#table-oak)" stroke="#76543a" stroke-width="1.75"/>
+            <path d="M829 553v15l22 17 330-1 27-18v-12l-28 20-330 1Z" fill="#2a211d" stroke="#543e2e"/>
+            <path d="m865 554 303-1m-268-14 229-2m-260 21 287-1" fill="none" stroke="#ba8752" stroke-opacity=".38"/>
+            <g stroke="#241b17" stroke-width="1.3" stroke-linejoin="round">
+              <path d="m950 536 66-10 53 7-6 11-66 9-47-8Z" fill="#6b7557"/>
+              <path d="m953 540 44 8 67-9-2 7-65 8-44-8Z" fill="#b6a287"/>
+              <path d="m969 526 62-9 39 8-5 10-60 8-37-8Z" fill="#784f43"/>
+              <path d="m971 529 34 8 62-9-3 7-59 9-34-9Z" fill="#c0a787"/>
+              <path d="m957 516 59-8 44 9-8 9-56 8-39-9Z" fill="#505a60"/>
+              <path d="m959 520 37 8 61-9-5 7-56 9-37-10Z" fill="#bbab91"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="room-veil"></div>
+    </div>
+
+    <div class="inside-copy wrap reveal-root">
+      <h2 class="rise" id="inside-title">Down seven steps.</h2>
+      <p class="rise" style="--wait:90ms">The ceiling is brick and low enough to remind you of it. Nine hundred books, four lamps, one window the size of a dinner plate. Rain arrives here as a sound behind the wall and a drop or two past the wellhead, if the wind is from the north. Nobody hurries anybody.</p>
+      <p class="inventory rise" style="--wait:180ms">912 BOOKS · 3 ARMCHAIRS · 1 CAT (SPOUT)</p>
+    </div>
+  </section>
+
+  <section class="books section" aria-labelledby="books-title">
+    <div class="wrap">
+      <div class="reveal-root"><h2 class="rise" id="books-title">On the table by the door.</h2></div>
+      <div class="book-grid reveal-root">
+        <article class="book-card rise" tabindex="0" aria-labelledby="cartographer">
+          <div class="book-paper paper">
+            <div class="book-cover cover-map">
+              <h3 id="cartographer">The<br>Cartographer’s<br>Cough</h3>
+              <svg class="cover-art" viewBox="0 0 108 74" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M22 57c10-9 6-14 17-17 4-2 0-10 6-12 4-1 10 4 13 0 6-7-2-11 6-16 6-3 9 0 13-5m-44 56c5-8 9-8 15-11s-1-9 7-13 14 0 17-5c4-6-5-11 3-15 4-2 7 1 11-5m-41 53c4-5 6-9 15-11s1-9 10-12 13-2 16-7c3-5 0-8 7-11M16 40l6 4 5-3 5 3" stroke-width=".9"/>
+                <circle cx="25" cy="19" r="7" opacity=".75"/><path d="M25 8v22M14 19h22m-15-4 8 8m-8 0 8-8" stroke-width=".55"/>
+              </svg>
+              <p class="cover-author">Ilse Brandt</p>
+            </div>
+            <p class="slip">“He drew the harbour nine times and drowned nine times.”</p>
+            <p class="book-description">A mapmaker spends forty years correcting a coastline that keeps its own counsel.</p>
+          </div>
+        </article>
+        <article class="book-card rise" tabindex="0" aria-labelledby="small-weather" style="--wait:90ms">
+          <div class="book-paper paper">
+            <div class="book-cover cover-weather">
+              <h3 id="small-weather">Small<br>Weather</h3>
+              <svg class="cover-art" viewBox="0 0 108 74" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="m43 59 4-34h13l5 34m-22 0h24m-23-2 19-12m-17 1 15-10m-17-9h19m-17-4v-9h15v9m-17-9 10-6 9 6m-12 2v7m5-7v7M25 16h15m-24 4h23m29-4h13m-13 4h24" stroke-width=".85"/>
+                <path d="M10 60q6-3 12 0t12 0m40 2q7-4 14 0t13 0M19 67q7-3 14 0t14 0 14 0 14 0 14 0" stroke-width=".7"/>
+                <path d="m25 32-4 9m12-8-6 13m51-14-5 11m15-11-6 13m14-10-4 9" opacity=".72" stroke-width=".75"/>
+              </svg>
+              <p class="cover-author">T. Okonkwo</p>
+            </div>
+            <p class="slip">“The wind came from the south and stayed.”</p>
+            <p class="book-description">Nine hundred days of rain, kept by a lighthouse keeper who was not writing a diary.</p>
+          </div>
+        </article>
+        <article class="book-card rise" tabindex="0" aria-labelledby="gutter" style="--wait:180ms">
+          <div class="book-paper paper">
+            <div class="book-cover cover-gutter">
+              <h3 id="gutter">What the<br>Gutter<br>Keeps</h3>
+              <svg class="cover-art" viewBox="0 0 108 74" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M22 18h38q7 0 7 7v18q0 5 5 5h15v8H71q-13 0-13-12V28H22Zm3-5h32m10 19H57m10 8H57m15 7v9" stroke-width=".85"/>
+                <path d="M86 59q-6 6-3 9 3 2 5-1 1-3-2-8ZM29 35c15 0 20 7 20 14 0 7-6 13-14 13-6 0-12-4-12-10 0-4 4-8 8-8 4 0 6 3 6 6s-3 4-5 3m-12-15-6 8m30-11 4 4" stroke-width=".9"/>
+              </svg>
+              <p class="cover-author">Marguerite Vell</p>
+            </div>
+            <p class="slip">“Everything I said to you arrived somewhere else.”</p>
+            <p class="book-description">Poems found in a downpipe, returned to their owners.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="house section" id="house-rules" aria-labelledby="rules-title">
+    <div class="house-inner">
+      <h2 id="rules-title">House rules.</h2>
+      <ol class="reveal-root">
+        <li class="rise">Rain is the only reason we open.</li>
+        <li class="rise" style="--wait:90ms">Wet coats go on the hook, not the shelves.</li>
+        <li class="rise" style="--wait:180ms">Read here as long as you like; buy one or none.</li>
+        <li class="rise" style="--wait:270ms">No umbrellas indoors — the floor is already wet enough.</li>
+        <li class="rise" style="--wait:360ms">Say nothing to Spout about the cat.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <svg class="footer-gutter" viewBox="0 0 900 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 1h900v4l-38 8-44 4-718 7-37-6-37-8Z" fill="#151d25"/>
+    <path d="m26 10 37 8 37 6 718-7 44-4 38-8" fill="none" stroke="#705c3f" stroke-opacity=".66"/>
+    <path d="M67 17q22 13 46 8 21 10 42 0 22 9 43-1 21 9 43 0 21 9 42-1 21 10 43 0 21 8 42 0 21 8 42-1 20 9 42 0 20 8 42-1 20 9 42 0 20 8 42-1 20 9 43 0 20 8 42-1 20 8 42 0 20 8 42-1 20 7 43 0 20 6 42-1 21 5 43-1" fill="none" stroke="#151d25" stroke-width="3"/>
+  </svg>
+  <span class="footer-drip" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="footer-name">Under the Eaves</p>
+        <p class="footer-address">No. 9 Copperlane, Courtyard side</p>
+      </div>
+      <p class="footer-hours">Open when it rains · first rain to dusk</p>
+      <div class="footer-controls">
+        <a class="check-again" href="#open-today" data-check>CHECK TODAY AGAIN</a>
+        <button class="rain-switch" type="button" aria-label="Light rain" aria-pressed="false">RAIN: <b id="heavy-label">HEAVY</b> / <span id="light-label">LIGHT</span></button>
+      </div>
+    </div>
+    <p class="footer-close">If you can read this, you are dry.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const hero = document.querySelector('.hero');
+  const inside = document.querySelector('.inside');
+  const statusCard = document.getElementById('status-card');
+  const statusHead = document.getElementById('status-head');
+  const map = document.getElementById('town-map');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const started = performance.now();
+  const ambientEnds = started + 294000;
+  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const wetDay = day => (day * 137 % 97) / 97 > .42;
+  const ordinal = date => 1 + (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 86400000;
+  const relativeDate = (date, offset) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
+  const spellDate = date => `${dayNames[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`;
+
+  function updateGauge() {
+    const today = new Date();
+    const day = ordinal(today);
+    const wet = wetDay(day);
+    statusCard.dataset.wet = String(wet);
+    const report = document.getElementById('rain-report');
+    const door = document.getElementById('door-report');
+
+    if (wet) {
+      const totalMinutes = (5 + day % 4) * 60 + (day * 53 % 60) + 30;
+      const clock = `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
+      statusHead.textContent = 'OPEN TODAY';
+      report.textContent = `Rain recorded from ${clock}. We opened when the first drop struck the wellhead.`;
+      door.textContent = 'Doors are open now — last customer at dusk. Come in out of it; the kettle is on.';
+    } else {
+      const prefix = document.createElement('small');
+      prefix.textContent = 'RAIN-BOUND ·';
+      statusHead.replaceChildren(prefix, ' CLOSED TODAY');
+      report.textContent = 'The gauge said dry from dawn to dusk. No rain, no shop — that is the whole arrangement.';
+      let nextWet;
+      for (let offset = 1; offset <= 14; offset++) {
+        const candidate = relativeDate(today, offset);
+        if (wetDay(ordinal(candidate))) {
+          nextWet = candidate;
+          break;
+        }
+      }
+      door.textContent = nextWet
+        ? `We expect water again on ${spellDate(nextWet)}. We will be here by the first drop.`
+        : 'When will it rain again? We don’t know — watch the wellhead.';
+    }
+
+    const days = new Array(7);
+    for (let offset = -6; offset <= 0; offset++) {
+      const date = relativeDate(today, offset);
+      const weekday = date.getDay();
+      const rain = wetDay(ordinal(date));
+      const item = document.createElement('li');
+      const letter = document.createElement('span');
+      const dot = document.createElement('span');
+      const description = `${spellDate(date)} · ${rain ? 'Rain' : 'Dry'}${offset === 0 ? ' · Today' : ''}`;
+      item.className = `ledger-day${rain ? ' wet' : ''}`;
+      item.title = description;
+      item.setAttribute('aria-label', description);
+      if (offset === 0) item.setAttribute('aria-current', 'date');
+      letter.className = 'ledger-letter';
+      letter.textContent = dayNames[weekday][0];
+      letter.setAttribute('aria-hidden', 'true');
+      dot.className = 'ledger-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      item.append(letter, dot);
+      days[weekday] = item;
+    }
+    document.getElementById('ledger-days').replaceChildren(...days);
+  }
+
+  updateGauge();
+
+  let scrollFrame = 0;
+  let pendingStamp = 0;
+  function replayStamp() {
+    statusCard.classList.remove('replay');
+    void statusCard.offsetWidth;
+    statusCard.classList.add('replay');
+  }
+
+  function goTo(anchor, check) {
+    cancelAnimationFrame(scrollFrame);
+    clearTimeout(pendingStamp);
+    const target = document.getElementById(anchor.slice(1));
+    if (!target) return;
+    if (location.hash !== anchor) history.pushState(null, '', anchor);
+    if (check) updateGauge();
+    const initial = window.scrollY;
+    const top = target === hero ? 0 : target.getBoundingClientRect().top + initial - 64;
+    const final = Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+    const distance = final - initial;
+
+    if (motion.matches || Math.abs(distance) < 2) {
+      window.scrollTo(0, final);
+      if (check) {
+        const wait = motion.matches ? 0 : Math.max(0, started + 2030 - performance.now());
+        pendingStamp = setTimeout(replayStamp, wait);
+      }
+      return;
+    }
+
+    const frameStart = performance.now();
+    const advance = now => {
+      const progress = Math.min(1, (now - frameStart) / 800);
+      const eased = progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+      window.scrollTo(0, initial + distance * eased);
+      if (progress < 1) scrollFrame = requestAnimationFrame(advance);
+      else if (check) {
+        pendingStamp = setTimeout(replayStamp, Math.max(0, started + 2030 - performance.now()));
+      }
+    };
+    scrollFrame = requestAnimationFrame(advance);
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      goTo(link.getAttribute('href'), link.hasAttribute('data-check'));
+    });
+  });
+  window.addEventListener('wheel', () => cancelAnimationFrame(scrollFrame), { passive: true });
+  window.addEventListener('touchstart', () => cancelAnimationFrame(scrollFrame), { passive: true });
+  window.addEventListener('popstate', () => {
+    cancelAnimationFrame(scrollFrame);
+    clearTimeout(pendingStamp);
+  });
+
+  const revealGroups = document.querySelectorAll('.reveal-root');
+  let footerVisible = false;
+  const footer = document.querySelector('.footer');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === footer) {
+          footerVisible = entry.isIntersecting;
+          continue;
+        }
+        if (!entry.isIntersecting || entry.intersectionRatio < .15) continue;
+        if (entry.target === map) map.classList.add('mapped');
+        else {
+          entry.target.classList.remove('waiting');
+          entry.target.classList.add('seen');
+        }
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .15 });
+    revealGroups.forEach(group => {
+      group.classList.add('waiting');
+      observer.observe(group);
+    });
+    observer.observe(map);
+    observer.observe(footer);
+  } else {
+    map.classList.add('mapped');
+    footerVisible = true;
+  }
+
+  let selected = '';
+  let hovered = '';
+  let focused = '';
+  const stepButtons = Array.from(document.querySelectorAll('[data-landmark]'));
+  const paintLandmark = () => { map.dataset.active = hovered || focused || selected; };
+
+  stepButtons.forEach(button => {
+    const landmark = button.dataset.landmark;
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = landmark;
+      paintLandmark();
+    });
+    button.addEventListener('pointerleave', () => {
+      hovered = '';
+      paintLandmark();
+    });
+    button.addEventListener('focus', () => {
+      focused = button.matches(':focus-visible') ? landmark : '';
+      paintLandmark();
+    });
+    button.addEventListener('blur', () => {
+      focused = '';
+      paintLandmark();
+    });
+    button.addEventListener('click', () => {
+      selected = selected === landmark ? '' : landmark;
+      stepButtons.forEach(step => step.setAttribute('aria-pressed', String(step.dataset.landmark === selected)));
+      paintLandmark();
+    });
+  });
+
+  document.querySelectorAll('.book-card').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('is-read'));
+  });
+
+  function seededRandom(seed) {
+    return () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+  const inkRandom = seededRandom(1909);
+
+  function drawSVG(parent, name, attributes) {
+    const element = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    parent.append(element);
+  }
+
+  const cobbles = document.getElementById('cobbles');
+  let streetY = 592;
+  let row = 0;
+  while (streetY < 920) {
+    const depth = (streetY - 592) / 308;
+    const stoneWidth = 15 + depth * 79;
+    const stoneHeight = 3.8 + depth * 15;
+    let x = -45 + (row % 2) * stoneWidth * .52;
+    while (x < 1450) {
+      const width = stoneWidth * (.73 + inkRandom() * .49);
+      const y = streetY + (inkRandom() - .5) * stoneHeight * .48;
+      const right = x + width - 2;
+      const lower = y + stoneHeight - 1;
+      drawSVG(cobbles, 'path', {
+        d: `M${x + 4} ${y}L${right - 5} ${y - depth * 1.8}Q${right} ${y} ${right} ${y + stoneHeight * .48}L${right - 4} ${lower} ${x + 5} ${lower + depth}Q${x - 2} ${lower} ${x + 1} ${y + 2}Z`,
+        fill: ['#45515a', '#28313a', '#4e4b48', '#30383f'][Math.floor(inkRandom() * 4)],
+        'fill-opacity': .12 + inkRandom() * .24,
+        stroke: '#101820',
+        'stroke-opacity': .39,
+        'stroke-width': .8 + depth
+      });
+      if (inkRandom() < .38) {
+        drawSVG(cobbles, 'path', {
+          d: `M${x + 7} ${y + 1}l${width * .57} ${-depth * 1.2}`,
+          stroke: '#8d9ba2',
+          'stroke-width': .65,
+          opacity: .18 + inkRandom() * .2
+        });
+      }
+      x += width;
+    }
+    streetY += stoneHeight;
+    row++;
+  }
+
+  const puddles = document.getElementById('puddle-marks');
+  for (let index = 0; index < 77; index++) {
+    const x = 40 + inkRandom() * 1340;
+    const y = 639 + inkRandom() * 260;
+    const warm = x > 85 && x < 520 && inkRandom() > .19;
+    const width = 6 + (y - 620) / 4 * inkRandom();
+    drawSVG(puddles, 'path', {
+      d: `M${x} ${y}q${width * .6} ${-1.4 - inkRandom() * 2} ${width} ${-.2 - inkRandom() * 1.5}`,
+      stroke: warm ? '#e0a165' : '#b2c1cb',
+      opacity: .05 + inkRandom() * (warm ? .32 : .15),
+      'stroke-width': .55 + inkRandom() * 1.3,
+      fill: 'none',
+      'stroke-linecap': 'round'
+    });
+  }
+
+  const glassDots = document.getElementById('glass-dots');
+  for (let index = 0; index < 40; index++) {
+    const x = inkRandom() * 1440;
+    const y = 115 + inkRandom() * 750;
+    const radius = 1.4 + inkRandom() * 4.6;
+    drawSVG(glassDots, 'ellipse', {
+      cx: x, cy: y, rx: radius, ry: radius * (1.12 + inkRandom() * .22),
+      fill: '#cfd8de', 'fill-opacity': .05 + inkRandom() * .1,
+      stroke: '#d8e0e6', 'stroke-opacity': .13, 'stroke-width': .85
+    });
+  }
+
+  const spineColors = ['#566053', '#645047', '#6e5542', '#3f4c53', '#756753', '#514243', '#4d4c3c', '#a4774d', '#55684f', '#493937', '#60696a', '#f0b264'];
+  document.querySelectorAll('.shelf').forEach(shelf => {
+    for (let rowIndex = 0; rowIndex < 3; rowIndex++) {
+      const shelfRow = document.createElement('div');
+      shelfRow.className = 'shelf-row';
+      for (let index = 0; index < 18; index++) {
+        const book = document.createElement('i');
+        book.className = 'spine';
+        book.style.setProperty('--spine-width', `${8 + Math.round(inkRandom() * 14)}px`);
+        book.style.setProperty('--spine-height', `${53 + inkRandom() * 41}%`);
+        book.style.setProperty('--spine-color', spineColors[Math.floor(inkRandom() * spineColors.length)]);
+        shelfRow.append(book);
+      }
+      shelf.append(shelfRow);
+    }
+  });
+
+  const rainCanvas = document.getElementById('rain-canvas');
+  const rain = rainCanvas.getContext('2d');
+  const roof = hero.querySelector('.roof');
+  const rainSwitch = document.querySelector('.rain-switch');
+  const footerDrip = document.querySelector('.footer-drip');
+  const lights = [...document.querySelectorAll('.bulb-light')].map(element => ({ element, next: started + Math.random() * 700 }));
+  const randomBetween = (minimum, maximum) => minimum + Math.random() * (maximum - minimum);
+  const drops = [];
+  const splashes = [];
+  const tilt = Math.tan(12 * Math.PI / 180);
+  let heavyRain = true;
+  let rainWidth = 0;
+  let rainHeight = 0;
+  let nextRoofDrip = started + randomBetween(1600, 3400);
+  let nextFooterDrip = started + randomBetween(1600, 3400);
+  let roofDrip = null;
+  let footerAnimation = null;
+  let lastFrame = started;
+  let frame = 0;
+  let pointer = null;
+  let roomPointer = null;
+  let lampX = 0;
+  let lampY = 0;
+  let glassX = 0;
+  let glassY = 0;
+  let finished = false;
+
+  function resetDrop(drop, inFrame) {
+    drop.floor = rainHeight * randomBetween(.67, 1.05);
+    drop.y = inFrame ? randomBetween(-35, drop.floor) : randomBetween(-70, -12);
+    drop.x = randomBetween(-30, rainWidth + rainHeight * tilt);
+    drop.speed = randomBetween(700, 1100);
+    drop.length = randomBetween(8, 22);
+    drop.alpha = randomBetween(.14, .30);
+  }
+
+  function paintRain(ramp) {
+    if (!rain) return;
+    rain.clearRect(0, 0, rainWidth, rainHeight);
+    rain.lineWidth = 1;
+    for (let index = 0, count = heavyRain ? 250 : 125; index < count; index++) {
+      const drop = drops[index];
+      rain.strokeStyle = `rgba(207,216,222,${drop.alpha * ramp})`;
+      rain.beginPath();
+      rain.moveTo(drop.x, drop.y);
+      rain.lineTo(drop.x + drop.length * tilt, drop.y - drop.length);
+      rain.stroke();
+    }
+    for (const splash of splashes) {
+      const phase = splash.age / .4;
+      rain.strokeStyle = `rgba(192,206,216,${(1 - phase) * splash.alpha * ramp})`;
+      rain.beginPath();
+      const radius = 2 + phase * 11;
+      rain.ellipse(splash.x, splash.y, radius, radius * .24, 0, 0, Math.PI * 2);
+      rain.stroke();
+    }
+    if (roofDrip) {
+      const glow = rain.createLinearGradient(0, roofDrip.y - 20, 0, roofDrip.y);
+      glow.addColorStop(0, '#cfd8de00');
+      glow.addColorStop(1, '#cfd8ded1');
+      rain.strokeStyle = glow;
+      rain.lineWidth = 1.7;
+      rain.beginPath();
+      rain.moveTo(roofDrip.x + 1, roofDrip.y - 20);
+      rain.lineTo(roofDrip.x, roofDrip.y);
+      rain.stroke();
+    }
+  }
+
+  function resizeRain() {
+    if (!rain) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    rainWidth = hero.clientWidth;
+    rainHeight = hero.clientHeight;
+    rainCanvas.width = Math.round(rainWidth * ratio);
+    rainCanvas.height = Math.round(rainHeight * ratio);
+    rain.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drops.length = 0;
+    splashes.length = 0;
+    roofDrip = null;
+    for (let index = 0; index < 250; index++) {
+      const drop = {};
+      resetDrop(drop, true);
+      drops.push(drop);
+    }
+    lampX = rainWidth / 2;
+    lampY = rainHeight / 2;
+    paintRain(motion.matches || finished ? .43 : .24);
+  }
+
+  function advanceRain(now, seconds) {
+    const sinceOpen = now - started;
+    const ramp = .24 + .76 * Math.max(0, Math.min(1, (sinceOpen - 300) / 1100));
+    if (sinceOpen >= 300) {
+      for (let index = 0, count = heavyRain ? 250 : 125; index < count; index++) {
+        const drop = drops[index];
+        drop.y += seconds * drop.speed;
+        drop.x -= seconds * drop.speed * tilt;
+        if (drop.y < drop.floor) continue;
+        if (drop.x > 0 && drop.x < rainWidth && drop.y < rainHeight - 16) {
+          splashes.push({ x: drop.x, y: drop.y, age: 0, alpha: randomBetween(.075, .19) });
+        }
+        resetDrop(drop, false);
+      }
+      if (now > nextRoofDrip) {
+        const lip = roof.getBoundingClientRect();
+        const fraction = randomBetween(.12, .88);
+        roofDrip = {
+          x: lip.left + lip.width * fraction,
+          y: roof.offsetTop + (106 - fraction * 24) * lip.height / 220,
+          floor: rainHeight * randomBetween(.87, .96),
+          speed: 55
+        };
+        nextRoofDrip = now + randomBetween(1600, 3400);
+      }
+      if (roofDrip) {
+        roofDrip.speed += seconds * 1210;
+        roofDrip.y += seconds * roofDrip.speed;
+        roofDrip.x -= seconds * 13;
+        if (roofDrip.y >= roofDrip.floor) {
+          splashes.push({ x: roofDrip.x, y: roofDrip.floor, age: 0, alpha: .45 });
+          roofDrip = null;
+        }
+      }
+      for (let index = splashes.length - 1; index >= 0; index--) {
+        splashes[index].age += seconds;
+        if (splashes[index].age >= .4) splashes.splice(index, 1);
+      }
+    }
+    paintRain(ramp);
+  }
+
+  hero.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || motion.matches || finished) return;
+    const bounds = hero.getBoundingClientRect();
+    pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    hero.classList.add('has-pointer');
+  });
+  hero.addEventListener('pointerleave', () => {
+    pointer = null;
+    hero.classList.remove('has-pointer');
+  });
+  inside.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || motion.matches || finished) return;
+    const bounds = inside.getBoundingClientRect();
+    roomPointer = {
+      x: ((event.clientX - bounds.left) / bounds.width - .5) * 12,
+      y: ((event.clientY - bounds.top) / bounds.height - .5) * 12
+    };
+  });
+  inside.addEventListener('pointerleave', () => { roomPointer = null; });
+
+  rainSwitch.addEventListener('click', () => {
+    heavyRain = !heavyRain;
+    rainSwitch.setAttribute('aria-pressed', String(!heavyRain));
+    document.getElementById('heavy-label').style.cssText = heavyRain ? '' : 'color:#a2aab1;border:0';
+    document.getElementById('light-label').style.cssText = heavyRain ? '' : 'color:#ffd9a0;border-bottom:1px solid #c8933f8c';
+    if (motion.matches || finished) paintRain(.43);
+  });
+
+  function stopAmbient() {
+    cancelAnimationFrame(frame);
+    if (footerAnimation) footerAnimation.cancel();
+    document.body.classList.add('still');
+    hero.classList.remove('has-pointer');
+    pointer = null;
+    roomPointer = null;
+    glassX = 0;
+    glassY = 0;
+    hero.style.removeProperty('--glass-x');
+    hero.style.removeProperty('--glass-y');
+    for (const property of ['--room-x', '--front-x', '--back-y', '--middle-y', '--front-y']) {
+      inside.style.removeProperty(property);
+    }
+    splashes.length = 0;
+    roofDrip = null;
+    paintRain(.43);
+  }
+
+  function animate(now) {
+    if (now >= ambientEnds) {
+      finished = true;
+      stopAmbient();
+      return;
+    }
+    if (motion.matches) return;
+    const seconds = Math.min(.035, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    if (hero.getBoundingClientRect().bottom > 0 && rain) {
+      advanceRain(now, seconds);
+      const ease = 1 - Math.exp(-seconds * 1000 / 120);
+      if (pointer) {
+        lampX += (pointer.x - lampX) * ease;
+        lampY += (pointer.y - lampY) * ease;
+        hero.style.setProperty('--light-x', `${lampX}px`);
+        hero.style.setProperty('--light-y', `${lampY}px`);
+      }
+      const glassTargetX = pointer ? (1 - 2 * pointer.x / rainWidth) * 6 : 0;
+      const glassTargetY = pointer ? (1 - 2 * pointer.y / rainHeight) * 6 : 0;
+      glassX += (Math.max(-6, Math.min(6, glassTargetX)) - glassX) * ease;
+      glassY += (Math.max(-6, Math.min(6, glassTargetY)) - glassY) * ease;
+      hero.style.setProperty('--glass-x', `${glassX}px`);
+      hero.style.setProperty('--glass-y', `${glassY}px`);
+    }
+
+    const roomBounds = inside.getBoundingClientRect();
+    if (roomBounds.bottom > 0 && roomBounds.top < window.innerHeight) {
+      const progress = Math.max(-1, Math.min(1, (window.innerHeight - 2 * roomBounds.top - roomBounds.height) / (window.innerHeight + roomBounds.height)));
+      const mouseX = roomPointer?.x || 0;
+      const mouseY = roomPointer?.y || 0;
+      inside.style.setProperty('--room-x', `${mouseX * -.65}px`);
+      inside.style.setProperty('--front-x', `${mouseX}px`);
+      inside.style.setProperty('--back-y', `${progress * -13 + mouseY * -.45}px`);
+      inside.style.setProperty('--middle-y', `${progress * 14 + mouseY * .5}px`);
+      inside.style.setProperty('--front-y', `${progress * 26 + mouseY}px`);
+      for (const light of lights) {
+        if (now < light.next) continue;
+        light.element.style.setProperty('--glow-level', randomBetween(.86, 1).toFixed(3));
+        light.next = now + randomBetween(560, 840);
+      }
+    }
+
+    if (footerVisible && now > nextFooterDrip) {
+      footerDrip.style.left = `${randomBetween(23, 77)}%`;
+      footerAnimation = footerDrip.animate(
+        [
+          { transform: 'translateY(0)', opacity: 0 },
+          { transform: 'translateY(9px)', opacity: .7, offset: .16 },
+          { transform: 'translateY(195px)', opacity: .65, offset: .89 },
+          { transform: 'translateY(201px)', opacity: 0 }
+        ],
+        { duration: 890, easing: 'ease-in' }
+      );
+      nextFooterDrip = now + randomBetween(1600, 3400);
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  function applyMotionPreference() {
+    cancelAnimationFrame(frame);
+    if (motion.matches || finished) {
+      stopAmbient();
+    } else {
+      document.body.classList.remove('still');
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  resizeRain();
+  window.addEventListener('resize', resizeRain, { passive: true });
+  motion.addEventListener('change', applyMotionPreference);
+  applyMotionPreference();
+  setTimeout(() => {
+    finished = true;
+    stopAmbient();
+  }, Math.max(0, ambientEnds - performance.now()));
+})();
+</script>
+</body>
+</html>

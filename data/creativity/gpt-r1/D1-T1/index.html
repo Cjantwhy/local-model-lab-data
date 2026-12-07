@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Moonwater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color: #eef0f9;
+      background: #0b0e20;
+      font-family: "DM Sans", sans-serif;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    html, body, main { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    main { position: relative; isolation: isolate; }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active { cursor: grabbing; }
+
+    .shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(0deg, rgba(4, 6, 16, .75), transparent 18%),
+        radial-gradient(ellipse at 53% 42%, transparent 48%, rgba(4, 6, 17, .27) 100%);
+    }
+
+    .heading {
+      position: absolute;
+      top: clamp(34px, 6.5vh, 72px);
+      left: clamp(24px, 4.45vw, 80px);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 13px 3px;
+      color: #b5bdd2;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 17px;
+      height: 1px;
+      background: #8292b5;
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(58px, 6.1vw, 108px);
+      line-height: .89;
+      letter-spacing: -.025em;
+      text-shadow: 0 4px 32px rgba(3, 6, 20, .32);
+    }
+
+    .reset {
+      position: absolute;
+      top: clamp(33px, 6.5vh, 72px);
+      right: clamp(24px, 4.45vw, 80px);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border: 1px solid rgba(197, 207, 238, .22);
+      border-radius: 30px;
+      color: #d5dbea;
+      background: rgba(12, 16, 34, .48);
+      font: 500 11px/1 "DM Sans", sans-serif;
+      letter-spacing: .03em;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    .reset:hover { background: #252d48; border-color: #7f8bab; }
+    .reset:focus-visible { outline: 2px solid #d4defb; outline-offset: 4px; }
+    .reset svg { width: 14px; height: 14px; }
+
+    .controls {
+      position: absolute;
+      right: clamp(24px, 4.45vw, 80px);
+      bottom: clamp(20px, 4.1vh, 44px);
+      left: clamp(24px, 4.45vw, 80px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 17px 0 0;
+      border-top: 1px solid rgba(180, 195, 232, .22);
+      color: #c0c9dc;
+      font-size: 11px;
+      letter-spacing: .045em;
+      pointer-events: none;
+    }
+
+    .controls span { display: inline-flex; align-items: center; gap: 9px; }
+    .controls svg { width: 19px; height: 15px; color: #b0c3e6; }
+    .controls .navigation { color: #a4afc8; }
+    .navigation b { color: #8f9bbb; font-weight: 400; }
+
+    @media (max-width: 580px) {
+      .controls { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .reset { top: auto; bottom: 42px; }
+    }
+  </style>
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main id="scene" aria-label="A moonlit lake with distant hills, reeds, and drifting fireflies">
+    <div class="shade" aria-hidden="true"></div>
+    <header class="heading">
+      <p class="eyebrow">After dark</p>
+      <h1>Moonwater</h1>
+    </header>
+    <button class="reset" id="reset" type="button">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M4 9a6.2 6.2 0 1 1 1.3 5.1M4 9V4.2M4 9h4.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Reset view
+    </button>
+    <footer class="controls">
+      <span>
+        <svg viewBox="0 0 22 16" fill="none" aria-hidden="true">
+          <ellipse cx="11" cy="9.6" rx="9.1" ry="3.8" stroke="currentColor" stroke-width=".9"/>
+          <ellipse cx="11" cy="9.6" rx="4.9" ry="1.8" stroke="currentColor" stroke-width=".9"/>
+          <circle cx="11" cy="4.4" r="1.25" fill="currentColor"/>
+        </svg>
+        Click the lake to make ripples
+      </span>
+      <span class="navigation">Drag to orbit <b>·</b> Scroll to zoom</span>
+    </footer>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const mount = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+    mount.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x3d4562, 101, 425);
+
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.08, 1500);
+    camera.position.set(0, 2.63, 12);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.56, -33);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.085;
+    controls.enablePan = false;
+    controls.rotateSpeed = 0.44;
+    controls.zoomSpeed = 0.64;
+    controls.minDistance = 33;
+    controls.maxDistance = 71;
+    controls.minAzimuthAngle = -0.53;
+    controls.maxAzimuthAngle = 0.51;
+    controls.minPolarAngle = 1.31;
+    controls.maxPolarAngle = Math.PI / 2 - 0.012;
+    controls.update();
+    controls.saveState();
+    document.getElementById('reset').addEventListener('click', () => {
+      controls.enableDamping = false;
+      controls.update();
+      controls.reset();
+      controls.enableDamping = true;
+    });
+
+    let seed = 41393;
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    const time = { value: 0 };
+    const pixelRatio = { value: 1 };
+    const pointScale = { value: 1 };
+    const moonDirection = new THREE.Vector3(-0.232, 0.187, -0.955).normalize();
+    const moonRight = moonDirection.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+    const moonUp = moonRight.clone().cross(moonDirection).normalize();
+    const moon = { value: moonDirection };
+
+    const noiseGLSL = `
+      float hash21(vec2 q) {
+        q = fract(q * vec2(123.34, 456.21));
+        q += dot(q, q + 45.32);
+        return fract(q.x * q.y);
+      }
+
+      float valueNoise(vec2 q) {
+        vec2 cell = floor(q);
+        vec2 f = fract(q);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(cell), hash21(cell + vec2(1.0, 0.0)), f.x),
+          mix(hash21(cell + vec2(0.0, 1.0)), hash21(cell + 1.0), f.x),
+          f.y
+        );
+      }
+
+      float fbm(vec2 q) {
+        float total = 0.0;
+        float weight = 0.5;
+        mat2 turn = mat2(0.86, 0.51, -0.51, 0.86);
+        for (int i = 0; i < 5; i++) {
+          total += weight * valueNoise(q);
+          q = turn * q * 2.06 + vec2(8.2, 12.5);
+          weight *= 0.5;
+        }
+        return total;
+      }
+    `;
+
+    const sky = new THREE.Mesh(
+      new THREE.SphereGeometry(1050, 48, 32),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          moonDirection: moon,
+          moonRight: { value: moonRight },
+          moonUp: { value: moonUp }
+        },
+        vertexShader: `
+          varying vec3 vDirection;
+          void main() {
+            vDirection = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 moonDirection;
+          uniform vec3 moonRight;
+          uniform vec3 moonUp;
+          varying vec3 vDirection;
+          ${noiseGLSL}
+
+          float basin(vec2 p, vec2 center, vec2 size) {
+            vec2 q = (p - center) / size;
+            return exp(-dot(q, q) * 1.7);
+          }
+
+          void main() {
+            vec3 ray = normalize(vDirection);
+            float elevation = max(ray.y, 0.0);
+            float azimuth = atan(ray.x, -ray.z);
+            vec3 color = mix(vec3(.042, .046, .091), vec3(.0036, .0055, .018),
+              1.0 - exp(-elevation * 9.0));
+
+            float cloudHeight = ray.y + .018 * sin(azimuth * 4.0);
+            vec2 cloudUV = vec2(azimuth * 5.3, cloudHeight * 48.0);
+            float wisps = fbm(cloudUV + vec2(7.1, 0.6));
+            float cloudMask = smoothstep(.46, .72, wisps);
+            float lowClouds = exp(-pow((cloudHeight - .085) / .066, 2.0));
+            color += vec3(.038, .029, .055) * cloudMask * lowClouds;
+            float highClouds = fbm(vec2(azimuth * 6.0, ray.y * 27.0 + azimuth * 3.5) + 19.0);
+            color += vec3(.017, .015, .032) * smoothstep(.49, .76, highClouds)
+              * exp(-pow((ray.y - .29 + .11 * azimuth) / .105, 2.0));
+
+            float angle = length(ray - moonDirection);
+            color += vec3(.024, .033, .064) * exp(-angle * 4.2);
+            color += vec3(.099, .128, .205) * exp(-angle * 19.0);
+            color += vec3(.18, .24, .35) * exp(-angle * 39.0);
+
+            vec2 disk = vec2(dot(ray, moonRight), dot(ray, moonUp)) / .036;
+            float radius = length(disk);
+            float aa = max(fwidth(radius), .006);
+            if (radius < 1.0 + aa && dot(ray, moonDirection) > 0.0) {
+              float edge = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, radius);
+              vec3 surface = vec3(disk, sqrt(max(0.0, 1.0 - dot(disk, disk))));
+              vec2 p = surface.xy;
+              float terrain = fbm(p * 6.7 + surface.z * .83 + 10.0);
+              float grit = fbm(p * 31.0 + 3.0 * surface.z + 32.0);
+              float maria = basin(p, vec2(-.33, .29), vec2(.42, .31)) * .85
+                + basin(p, vec2(.21, .40), vec2(.36, .32)) * .76
+                + basin(p, vec2(.43, .09), vec2(.29, .38)) * .81
+                + basin(p, vec2(-.33, -.12), vec2(.25, .33)) * .56
+                + basin(p, vec2(.06, -.36), vec2(.33, .20)) * .50;
+              float dark = smoothstep(.22, .80, maria + (terrain - .49) * 1.21);
+
+              float craters = 0.0;
+              for (int i = 0; i < 24; i++) {
+                float n = float(i);
+                vec2 center = (vec2(hash21(vec2(n, 5.1)), hash21(vec2(n, 2.8))) - .5) * 1.83;
+                float size = .022 + .065 * pow(hash21(vec2(n, 2.1)), 2.0);
+                vec2 diff = (p - center) / size;
+                float dist = length(diff);
+                float rim = exp(-pow((dist - .93) * 5.0, 2.0));
+                float light = dot(normalize(diff + .0001), vec2(-.65, .76));
+                craters += rim * (.011 + light * .040) - .045 * exp(-dist * dist * 3.0);
+              }
+
+              vec2 rayOrigin = p - vec2(-.19, -.53);
+              float rayAngle = atan(rayOrigin.y, rayOrigin.x);
+              float rays = pow(.5 + .5 * sin(rayAngle * 19.0 + sin(rayAngle * 7.0)), 9.0)
+                * exp(-length(rayOrigin) * 4.8) * .11;
+              float lighting = .76 + .29 * max(0.0, dot(surface, normalize(vec3(-.17, .22, 1.0))));
+              float detail = lighting * (1.10 - .48 * dark + .34 * (terrain - .5)
+                + .22 * (grit - .5) + craters + rays);
+              vec3 lunar = vec3(1.06, 1.17, 1.40) * detail;
+              color = mix(color, lunar, edge);
+            }
+
+            gl_FragColor = vec4(color, 1.0);
+          }
+        `
+      })
+    );
+    sky.renderOrder = -20;
+    sky.frustumCulled = false;
+    scene.add(sky);
+
+    const starPositions = [];
+    const starStyles = [];
+    for (let i = 0; i < 8200; i++) {
+      const forward = i < 6100;
+      const azimuth = forward ? (random() - 0.5) * 2.10 : (random() - 0.5) * Math.PI * 2;
+      const height = forward ? 0.022 + random() * 0.625 : 0.045 + random() * 0.95;
+      const horizontal = Math.sqrt(1 - height * height);
+      starPositions.push(
+        895 * Math.sin(azimuth) * horizontal,
+        895 * height,
+        -895 * Math.cos(azimuth) * horizontal
+      );
+      const prominence = Math.pow(random(), 6);
+      starStyles.push(1.22 + prominence * 2.62, random() * Math.PI * 2,
+        0.25 + prominence * 0.72, random());
+    }
+
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('style', new THREE.Float32BufferAttribute(starStyles, 4));
+    const stars = new THREE.Points(starGeometry, new THREE.ShaderMaterial({
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      uniforms: { time, pixelRatio, moonDirection: moon },
+      vertexShader: `
+        uniform float time;
+        uniform float pixelRatio;
+        uniform vec3 moonDirection;
+        attribute vec4 style;
+        varying vec2 vStar;
+        void main() {
+          vec3 n = normalize(position);
+          float moonMask = smoothstep(.037, .071, length(n - moonDirection));
+          float horizonMask = smoothstep(.018, .15, n.y);
+          float twinkle = .84 + .12 * sin(time * (.62 + style.w * .63) + style.y)
+            + .04 * sin(time * 1.83 + style.y * 2.2);
+          vStar = vec2(style.z * twinkle * moonMask * horizonMask, style.w);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = pixelRatio * style.x;
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vStar;
+        void main() {
+          float r = length(gl_PointCoord - .5) * 2.0;
+          float light = exp(-5.0 * r * r) * (1.0 - smoothstep(.53, 1.0, r));
+          vec3 tint = mix(vec3(.48, .61, 1.0), vec3(1.0, .86, .68), vStar.y * vStar.y);
+          gl_FragColor = vec4(tint, vStar.x * light * .81);
+        }
+      `
+    }));
+    stars.frustumCulled = false;
+    stars.renderOrder = -10;
+    scene.add(stars);
+
+    const hillLayers = [
+      { depth: 353, base: .032, color: 0x212844, seed: 0.1, peaks: [
+        [-.59, .27, .066], [-.34, .20, .047], [.08, .24, .046], [.43, .20, .085], [.76, .25, .045]
+      ] },
+      { depth: 260, base: .022, color: 0x161e36, seed: 2.2, peaks: [
+        [-.69, .27, .067], [-.37, .22, .034], [.17, .23, .032], [.55, .25, .069], [.78, .17, .026]
+      ] },
+      { depth: 179, base: .010, color: 0x0b1327, seed: 6.0, peaks: [
+        [-.76, .28, .060], [-.41, .18, .021], [.18, .18, .012], [.51, .22, .040], [.90, .29, .044]
+      ] }
+    ];
+
+    function makeHills(layer, index) {
+      const vertices = [];
+      const indices = [];
+      const z = -layer.depth;
+
+      function crest(x) {
+        const u = x / layer.depth;
+        let height = layer.base;
+        for (const [center, width, elevation] of layer.peaks) {
+          const shift = (u - center) / width;
+          height += elevation * Math.exp(-shift * shift * 1.5);
+        }
+        const phase = layer.seed;
+        height += .0042 * Math.sin(u * 23 + phase) + .0021 * Math.cos(u * 41 + phase * 3)
+          + .0012 * Math.sin(u * 91 - phase) + .0006 * Math.cos(u * 181 + phase);
+        return Math.max(.008, height) * layer.depth;
+      }
+
+      const segments = 720;
+      for (let i = 0; i <= segments; i++) {
+        const x = (i / segments - 0.5) * layer.depth * 5.5;
+        vertices.push(x, -7, z, x, crest(x), z);
+        if (i < segments) {
+          const a = 2 * i;
+          indices.push(a, a + 2, a + 1, a + 2, a + 3, a + 1);
+        }
+      }
+
+      for (let i = 0; i < (index === 2 ? 440 : 280); i++) {
+        const x = (random() - 0.5) * layer.depth * 3.5;
+        const h = .46 + Math.pow(random(), 1.9) * (index === 2 ? 1.73 : 2.05);
+        const w = h * (.17 + random() * .20);
+        const y = crest(x) - .19;
+        const tip = x + (random() - .5) * w * .45;
+        for (let tier = 0; tier < 3; tier++) {
+          const a = vertices.length / 3;
+          const base = y + tier * h * .21 - .14;
+          const branch = w * (1 - tier * .24);
+          vertices.push(x - branch, base, z + .08, x + branch, base, z + .08,
+            tip, y + h * (.56 + tier * .22), z + .08);
+          indices.push(a, a + 1, a + 2);
+        }
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setIndex(indices);
+      scene.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+        color: layer.color,
+        side: THREE.DoubleSide
+      })));
+    }
+
+    hillLayers.forEach(makeHills);
+
+    const rippleCount = 8;
+    const ripples = Array.from({ length: rippleCount }, () => new THREE.Vector4(0, 0, -100, 0));
+    let nextRipple = 0;
+    const waterGeometry = new THREE.PlaneGeometry(2440, 2440);
+    waterGeometry.rotateX(-Math.PI / 2);
+
+    const water = new THREE.Mesh(waterGeometry, new THREE.ShaderMaterial({
+      uniforms: { time, moonDirection: moon, ripples: { value: ripples } },
+      vertexShader: `
+        varying vec3 vWorld;
+        void main() {
+          vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float time;
+        uniform vec3 moonDirection;
+        uniform vec4 ripples[${rippleCount}];
+        varying vec3 vWorld;
+        ${noiseGLSL}
+
+        float filteredCos(float phase) {
+          return cos(phase) * (1.0 - smoothstep(.65, 3.1, fwidth(phase)));
+        }
+
+        void main() {
+          vec2 p = vWorld.xz;
+          vec2 travel = p - cameraPosition.xz;
+          float dist = length(travel);
+          vec2 heading = travel / max(dist, .002);
+          vec2 across = normalize(vec2(-moonDirection.z, moonDirection.x));
+          float lateral = dot(heading, across);
+          vec3 viewDir = normalize(cameraPosition - vWorld);
+
+          float a = dot(p, vec2(.65, 2.75)) + time * 1.09;
+          float b = dot(p, vec2(-1.56, 4.63)) - time * 1.53;
+          float c = dot(p, vec2(2.48, 7.89)) + time * 1.66;
+          float d = dot(p, vec2(-3.12, 11.07)) - time * 2.14;
+          float roughness = .64 + .64 * valueNoise(p * vec2(.15, .48) + time * .043);
+          vec2 slope = roughness * (
+            vec2(.019, .043) * filteredCos(a)
+            + vec2(-.026, .054) * filteredCos(b)
+            + vec2(.021, .047) * filteredCos(c)
+            + vec2(-.018, .039) * filteredCos(d)
+          );
+
+          float ringLight = 0.0;
+          for (int i = 0; i < ${rippleCount}; i++) {
+            float age = time - ripples[i].z;
+            vec2 offset = p - ripples[i].xy;
+            float radius = length(offset);
+            float front = radius - age * 3.25;
+            float width = .42 + age * .13;
+            float envelope = exp(-pow((front + .25 + .16 * age) / max(width, .01), 2.0));
+            float strength = ripples[i].w * smoothstep(0.0, .17, age)
+              * (1.0 - smoothstep(2.2, 5.1, age)) * envelope;
+            float phase = front * (10.9 - clamp(age, 0.0, 5.2) * .8);
+            float rippleWave = filteredCos(phase);
+            slope += offset / max(radius, .2) * (strength * rippleWave * .14);
+            ringLight += strength * pow(max(0.0, rippleWave), 3.0);
+          }
+
+          vec3 normal = normalize(vec3(-slope.x, 1.0, -slope.y));
+          vec3 reflected = reflect(-viewDir, normal);
+          float shifted = dot(reflected.xz, across);
+          float fresnel = pow(1.0 - max(0.0, dot(normal, viewDir)), 3.5);
+          float horizon = smoothstep(25.0, 380.0, dist);
+          float broadWave = .5 + .5 * filteredCos(a * .66 + sin(b * .47) * .57);
+          float smallWave = .5 + .5 * filteredCos(c + sin(a) * .73);
+
+          vec3 deep = vec3(.0043, .0087, .024);
+          vec3 reflectedSky = vec3(.017, .026, .058);
+          vec3 color = mix(deep, reflectedSky, fresnel * .87);
+          color *= .71 + .28 * broadWave + .19 * smallWave;
+          float fine = .5 + .5 * filteredCos(d + 1.07 * sin(b * .46));
+          color += vec3(.015, .023, .050) * (pow(fine, 4.0) * .56 + pow(broadWave, 5.0) * .44)
+            * (.37 + .63 * fresnel) * (1.0 - horizon * .7);
+
+          float breeze = .019 * sin(p.y * .69 + time * .55 + sin(p.y * .31))
+            + .011 * sin(p.y * 1.67 - time * .53);
+          float diffusePath = exp(-pow((lateral + breeze * .3) / .105, 2.0));
+          float narrowPath = exp(-pow((lateral + breeze) / .044, 2.0));
+          float silverPath = exp(-pow((shifted + breeze * .64) / .052, 2.0));
+          float reflectedHeight = abs(reflected.y - moonDirection.y);
+          float lightHeight = .34 + .66 * exp(-reflectedHeight * 4.0);
+          float crestPhase = dot(p, vec2(.29, 11.6)) + sin(a * .69) * 1.7
+            + sin(p.x * 1.7 + p.y * .43) * .79 + time * 1.53;
+          float finePhase = dot(p, vec2(-.84, 20.3)) + sin(b * .32) * 1.13 - time * 2.02;
+          float streak = pow(.5 + .5 * filteredCos(crestPhase), 7.0);
+          float spark = pow(.5 + .5 * filteredCos(finePhase), 9.0);
+          float breakup = smoothstep(.29, .74, valueNoise(p * vec2(5.3, 2.65) + time * .075));
+          float flashes = (streak * (.13 + .87 * breakup) + spark * breakup * .61);
+          float glint = mix(narrowPath, silverPath, .64) * flashes * lightHeight;
+          float distantSilver = narrowPath * horizon * (.034 + .029 * broadWave);
+          color += vec3(.072, .112, .219) * diffusePath * (.31 + broadWave * .25);
+          color += vec3(.27, .40, .67) * (narrowPath * (.08 + pow(broadWave, 6.0) * .25) + distantSilver)
+            * lightHeight;
+          color += vec3(.79, 1.02, 1.41) * glint * (1.0 - horizon * .9);
+          color += vec3(.20, .30, .49) * ringLight * (.38 + diffusePath * .66);
+          color = mix(color, vec3(.029, .036, .066), horizon * .47);
+
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `
+    }));
+    scene.add(water);
+
+    const shoreline = [
+      [-64, 59.8], [-41, 42.5], [-23, 25.2], [-13, 16.0], [-6, 10.05],
+      [0, 6.15], [4, 3.55], [8, 2.46], [12, 2.10], [20, 2.11], [32, 2.6]
+    ];
+
+    function bankEdge(z, side) {
+      for (let i = 1; i < shoreline.length; i++) {
+        const [z1, x1] = shoreline[i];
+        if (z > z1) continue;
+        const [z0, x0] = shoreline[i - 1];
+        const amount = THREE.MathUtils.clamp((z - z0) / (z1 - z0), 0, 1);
+        const shape = side === 1 ? 1.0 : .89;
+        const unevenness = .18 * Math.sin(z * .87 + side * 2)
+          + .12 * Math.cos(z * 1.76 - side) + .07 * Math.sin(z * 4.9);
+        return THREE.MathUtils.lerp(x0, x1, amount) * shape + unevenness;
+      }
+      return shoreline[shoreline.length - 1][1];
+    }
+
+    const earthMaterial = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      vertexShader: `
+        varying vec3 vWorld;
+        void main() {
+          vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vWorld;
+        ${noiseGLSL}
+        void main() {
+          float grain = valueNoise(vWorld.xz * 8.9) * .55 + valueNoise(vWorld.xz * 27.1) * .45;
+          float wet = 1.0 - smoothstep(.008, .13, vWorld.y);
+          vec3 color = vec3(.0034, .0061, .012) * (.48 + grain * .97);
+          color += vec3(.014, .022, .033) * wet * (.25 + grain * .53);
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `
+    });
+
+    for (const side of [-1, 1]) {
+      const vertices = [];
+      const indices = [];
+      const columns = 5;
+      const rows = 256;
+      for (let i = 0; i <= rows; i++) {
+        const z = -64 + 96 * i / rows;
+        const edge = bankEdge(z, side);
+        for (let j = 0; j < columns; j++) {
+          const offset = j === columns - 1 ? 31 : j * .6;
+          const y = j === 0 ? .013 : .045 + .09 * j + random() * .09;
+          vertices.push(side * (edge + offset), y, z);
+          if (i < rows && j < columns - 1) {
+            const a = i * columns + j;
+            indices.push(a, a + columns, a + 1, a + 1, a + columns, a + columns + 1);
+          }
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setIndex(indices);
+      scene.add(new THREE.Mesh(geometry, earthMaterial));
+    }
+
+    scene.add(new THREE.HemisphereLight(0x9bb7f4, 0x141524, 1.5));
+    const moonLight = new THREE.DirectionalLight(0xb0c7ff, 1.75);
+    moonLight.position.copy(moonDirection).multiplyScalar(50);
+    scene.add(moonLight);
+
+    const placement = new THREE.Object3D();
+    const rocks = new THREE.InstancedMesh(
+      new THREE.IcosahedronGeometry(1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, flatShading: true }),
+      108
+    );
+    const stone = new THREE.Color();
+    for (let i = 0; i < rocks.count; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const z = 9.2 - Math.pow(random(), 1.42) * 31;
+      const x = side * (bankEdge(z, side) - .27 + random() * 1.53);
+      const width = .075 + Math.pow(random(), 2.4) * .43;
+      placement.position.set(x, .012 + random() * .13, z);
+      placement.rotation.set(random() * .63, random() * 6.28, random() * .42);
+      placement.scale.set(width * (1.05 + random() * .49), width * .43, width * .85);
+      placement.updateMatrix();
+      rocks.setMatrixAt(i, placement.matrix);
+      stone.setHSL(.62 + random() * .06, .25 + random() * .14, .075 + random() * .058);
+      rocks.setColorAt(i, stone);
+    }
+    scene.add(rocks);
+
+    const reedMaterial = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: { time },
+      vertexShader: `
+        uniform float time;
+        attribute vec3 tint;
+        varying vec3 vTint;
+        varying vec3 vWorld;
+        void main() {
+          vec3 root = instanceMatrix[3].xyz;
+          vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+          float bend = position.y * position.y;
+          float gust = sin(time * 1.23 + root.x * .31 + root.z * .71)
+            + .33 * sin(time * 2.83 + root.z * 1.25);
+          world.x += (.034 + .057 * gust) * bend;
+          world.z += .027 * bend * sin(time * 1.58 + root.x * .81 - root.z * .43);
+          float variation = fract(sin(dot(root.xz, vec2(7.129, 8.937))) * 15137.41);
+          vTint = tint * (.70 + variation * .50);
+          vWorld = world.xyz;
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vTint;
+        varying vec3 vWorld;
+        void main() {
+          float nearTip = smoothstep(.05, 1.80, vWorld.y);
+          float moisture = smoothstep(3.0, 25.0, length(vWorld - cameraPosition));
+          vec3 color = vTint * (.49 + .56 * nearTip) + vec3(.005, .010, .017) * moisture * nearTip;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `
+    });
+
+    function makeReed(variant) {
+      const positions = [];
+      const tints = [];
+      const indices = [];
+      const tall = variant !== 2;
+      const stemHeight = tall ? 1.68 : 1.04;
+
+      function vertex(x, y, z, tint, light) {
+        positions.push(x, y, z);
+        tints.push(tint[0] * light, tint[1] * light, tint[2] * light);
+      }
+
+      function tube(steps, sides, point, width, tint) {
+        const offset = positions.length / 3;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const [x, y, z] = point(t);
+          const thickness = width(t);
+          for (let j = 0; j < sides; j++) {
+            const angle = j * 2 * Math.PI / sides;
+            vertex(x + thickness * Math.cos(angle), y, z + thickness * Math.sin(angle),
+              tint, .47 + .53 * (.5 + .5 * Math.cos(angle + 2.1)));
+            if (i === steps) continue;
+            const a = offset + i * sides + j;
+            const b = offset + i * sides + (j + 1) % sides;
+            indices.push(a, b, a + sides, b, b + sides, a + sides);
+          }
+        }
+      }
+
+      function stem(t) {
+        return [(-.17 + variant * .065) * t * t, stemHeight * t, .11 * t * t];
+      }
+
+      tube(11, 5, stem, t => .012 * (1 - .72 * t), [.021, .033, .050]);
+
+      if (tall) {
+        const [x, y, z] = stem(.96);
+        const headLength = variant === 0 ? .21 : .15;
+        tube(10, 7, t => [x - .035 * t, y + headLength * t, z + .025 * t],
+          t => .004 + (variant === 0 ? .029 : .021) * Math.pow(Math.sin(Math.PI * t), .61),
+          variant === 0 ? [.079, .058, .037] : [.053, .052, .037]);
+        tube(3, 4, t => [x - .033 - .026 * t, y + headLength + .092 * t, z + .025 + .019 * t],
+          t => .0038 * (1 - .92 * t), [.038, .037, .028]);
+      }
+
+      const leafCount = tall ? 4 : 6;
+      for (let leaf = 0; leaf < leafCount; leaf++) {
+        const anchor = tall ? .16 + leaf * .13 : .11 + leaf * .084;
+        const [x, y, z] = stem(anchor);
+        const direction = leaf * 2.39 + variant * .59;
+        const dx = Math.cos(direction);
+        const dz = Math.sin(direction);
+        const reach = .31 + random() * .45;
+        const rise = .37 + random() * .53;
+        const thickness = .020 + random() * .024;
+        const offset = positions.length / 3;
+        for (let i = 0; i <= 10; i++) {
+          const t = i / 10;
+          const spread = reach * (.21 * t + .79 * t * t);
+          const lift = rise * (1.54 * t - .78 * t * t);
+          const width = thickness * (.11 + .89 * Math.sin(Math.PI * Math.pow(t, .61))) * (1 - .99 * t);
+          for (let j = -1; j <= 1; j++) {
+            vertex(x + dx * spread - dz * width * j, y + lift - .012 * Math.abs(j) * Math.sin(t * Math.PI),
+              z + dz * spread + dx * width * j, [.018, .038, .052], j === 0 ? 1.0 : j === 1 ? .74 : .47);
+          }
+          if (i === 10) continue;
+          const a = offset + i * 3;
+          indices.push(a, a + 1, a + 3, a + 1, a + 4, a + 3,
+            a + 1, a + 2, a + 4, a + 2, a + 5, a + 4);
+        }
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('tint', new THREE.Float32BufferAttribute(tints, 3));
+      geometry.setIndex(indices);
+      return geometry;
+    }
+
+    const patchCenters = [-28, -22, -15, -10, -6, -2, 1.0, 3.8, 5.9, 8.3, 9.5];
+    for (let variant = 0; variant < 3; variant++) {
+      const count = [232, 197, 318][variant];
+      const reeds = new THREE.InstancedMesh(makeReed(variant), reedMaterial, count);
+      for (let i = 0; i < count; i++) {
+        const side = random() < .57 ? 1 : -1;
+        const patch = patchCenters[Math.floor(random() * patchCenters.length)];
+        const z = patch + (random() - .5) * (2.0 + random() * 3.4);
+        const shore = bankEdge(z, side);
+        const x = side * (shore - .20 + Math.pow(random(), 2.1) * 2.3);
+        const size = (.54 + Math.pow(random(), .87) * .97) * (side === 1 ? 1.08 : .87);
+        placement.position.set(x, .017 + random() * .12, z);
+        placement.rotation.set((random() - .5) * .27, random() * Math.PI * 2, (random() - .5) * .33);
+        placement.scale.set(.77 + random() * .49, size, .78 + random() * .49);
+        placement.updateMatrix();
+        reeds.setMatrixAt(i, placement.matrix);
+      }
+      reeds.frustumCulled = false;
+      scene.add(reeds);
+    }
+
+    const flyPositions = [];
+    const flyStyles = [];
+    for (let i = 0; i < 114; i++) {
+      const side = i % 5 < 3 ? 1 : -1;
+      const z = 7.2 - Math.pow(random(), 1.30) * 24.0;
+      const x = side * (bankEdge(z, side) - 1.19 + (random() - .5) * 3.8);
+      const y = .36 + Math.pow(random(), 1.36) * 2.56;
+      flyPositions.push(x, y, z);
+      flyStyles.push(random() * Math.PI * 2, .056 + Math.pow(random(), 2.2) * .128, random(), random());
+    }
+
+    const flyGeometry = new THREE.BufferGeometry();
+    flyGeometry.setAttribute('position', new THREE.Float32BufferAttribute(flyPositions, 3));
+    flyGeometry.setAttribute('style', new THREE.Float32BufferAttribute(flyStyles, 4));
+    const fireflies = new THREE.Points(flyGeometry, new THREE.ShaderMaterial({
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      uniforms: { time, pointScale, pixelRatio },
+      vertexShader: `
+        uniform float time;
+        uniform float pointScale;
+        uniform float pixelRatio;
+        attribute vec4 style;
+        varying vec2 vLamp;
+        void main() {
+          float p = style.x;
+          vec3 drift = vec3(
+            sin(time * (.40 + .15 * style.z) + p) * (.24 + .33 * style.w)
+              + cos(time * .21 + p * 2.0) * .22,
+            sin(time * .57 + p * 2.5) * .23 + cos(time * .29 - p) * .14,
+            cos(time * .36 + p) * .66
+          );
+          vec4 mv = modelViewMatrix * vec4(position + drift, 1.0);
+          float pulse = pow(.5 + .5 * sin(time * (.73 + style.w * 1.04) + p * 4.2), 2.4);
+          vLamp = vec2((.31 + .69 * pulse) * (1.0 - smoothstep(17.0, 46.0, -mv.z) * .75), style.z);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(style.y * pointScale / max(-mv.z, .1), 4.0 * pixelRatio, 24.0 * pixelRatio);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vLamp;
+        void main() {
+          float r = length(gl_PointCoord - .5) * 2.0;
+          float core = exp(-24.0 * r * r);
+          float halo = exp(-5.2 * r * r) * (1.0 - smoothstep(.65, 1.0, r));
+          vec3 warm = mix(vec3(1.0, .74, .19), vec3(.67, 1.0, .21), vLamp.y * .88);
+          vec3 color = mix(warm, vec3(1.0, 1.0, .67), core * .68);
+          gl_FragColor = vec4(color * (2.55 * core + .47 * halo), vLamp.x);
+        }
+      `
+    }));
+    fireflies.frustumCulled = false;
+    fireflies.renderOrder = 4;
+    scene.add(fireflies);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .71, .54, .83);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+
+    function resize() {
+      const width = mount.clientWidth;
+      const height = mount.clientHeight;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.65);
+      pixelRatio.value = ratio;
+      pointScale.value = ratio * height * .5 / Math.tan(THREE.MathUtils.degToRad(camera.fov * .5));
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+      composer.setPixelRatio(ratio);
+      composer.setSize(width, height);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    const clickRay = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const surface = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    let press = null;
+
+    renderer.domElement.addEventListener('pointerdown', event => {
+      if (event.isPrimary && event.button === 0) press = { x: event.clientX, y: event.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointercancel', () => { press = null; });
+    renderer.domElement.addEventListener('pointerup', event => {
+      if (!event.isPrimary || !press) return;
+      const distance = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+      press = null;
+      if (distance > 5) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(2 * (event.clientX - rect.left) / rect.width - 1,
+        1 - 2 * (event.clientY - rect.top) / rect.height);
+      clickRay.setFromCamera(pointer, camera);
+      if (clickRay.ray.direction.y >= 0 || !clickRay.ray.intersectPlane(surface, hit)) return;
+      if (hit.z < -164 || Math.abs(hit.x) > 170) return;
+      if (hit.z >= -64 && hit.z <= 32 && Math.abs(hit.x) > bankEdge(hit.z, Math.sign(hit.x))) return;
+
+      ripples[nextRipple].set(hit.x, hit.z, time.value, 1);
+      nextRipple = (nextRipple + 1) % rippleCount;
+    });
+
+    const start = performance.now();
+    renderer.setAnimationLoop(now => {
+      time.value = Math.max(0, (now - start) * .001);
+      controls.update();
+      sky.position.copy(camera.position);
+      stars.position.copy(camera.position);
+      composer.render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This Page Will Die of Old Age.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat&family=Fraunces:ital,opsz,wght@0,144,700;0,144,900;1,144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f3e8;
+    --ink: #141210;
+    --secondary: #5a5348;
+    --red: #b23a22;
+    --rule: #2d2720;
+    --hairline: #b4aa97;
+    --wall: #201d19;
+    --lamp: #fff3d6;
+    --display: "Fraunces", Georgia, serif;
+    --reading: "Newsreader", Georgia, serif;
+    --mono: "Space Mono", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body { background: var(--paper); }
+  ::selection { color: #b23a22; background: #fff3d6; }
+
+  button {
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:focus-visible, [role="slider"]:focus-visible {
+    outline: 1px solid var(--red);
+    outline-offset: 4px;
+  }
+
+  #stage {
+    --scale: 1;
+    --mx: -400px;
+    --my: -400px;
+    --shake: 0px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1440px;
+    height: 900px;
+    transform: translate(-50%, -50%) scale(var(--scale));
+    background: var(--wall);
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--ink);
+  }
+
+  #sheet {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 48% 39%, #fff3d629, transparent 69%),
+      radial-gradient(ellipse at 52% 46%, transparent 53%, #7a5a3410 100%),
+      var(--paper);
+    clip-path: url(#paper-edge);
+    transform: translateX(var(--shake));
+    isolation: isolate;
+  }
+
+  .grain, .blotches, .haze, .sun, .lamp-glow, .lamp-reveal,
+  .physical, #dust, #fresh-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .grain {
+    background-image: var(--grain);
+    mix-blend-mode: multiply;
+    opacity: .68;
+  }
+
+  .blotches {
+    background-image: var(--blotches);
+    mix-blend-mode: multiply;
+    opacity: var(--blotch, 0);
+  }
+
+  .haze {
+    background: radial-gradient(ellipse at 66% 48%, #fff3d64d, transparent 74%);
+    mix-blend-mode: screen;
+    opacity: var(--haze, 0);
+  }
+
+  .printing {
+    position: absolute;
+    opacity: var(--print, 0);
+  }
+
+  .ink { text-shadow: 0 0 var(--bleed, 0px) var(--bleed-color, transparent); }
+
+  .mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .14em;
+  }
+
+  .masthead {
+    left: 64px;
+    top: 83px;
+    width: 1312px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .heavy-rule {
+    height: 3px;
+    background: var(--rule);
+    mask-image: var(--rule-mask, linear-gradient(#f7f3e8, #f7f3e8));
+  }
+
+  .masthead .heavy-rule { margin-top: 13px; }
+
+  .folio {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 7px;
+    color: var(--secondary);
+  }
+
+  h1 {
+    top: 178px;
+    left: 64px;
+    margin: 0;
+    font: 900 92px/.95 var(--display);
+    font-optical-sizing: none;
+    letter-spacing: -.02em;
+  }
+
+  h1 .line { display: block; white-space: nowrap; }
+  .glyph { display: inline-block; }
+
+  .standfirst {
+    top: 186px;
+    left: 974px;
+    width: 402px;
+    min-height: 186px;
+    padding: 7px 2px 0 27px;
+    border-left: 1px solid var(--hairline);
+  }
+
+  .standfirst p {
+    margin: 0;
+    font: italic 300 28px/1.085 var(--reading);
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 34;
+    letter-spacing: -.012em;
+  }
+
+  .records {
+    top: 418px;
+    left: 64px;
+    width: 366px;
+    color: var(--secondary);
+  }
+
+  .records h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  th, td {
+    height: 26px;
+    padding: 0 0 1px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  th { text-align: left; font-weight: 400; }
+  td { text-align: right; color: var(--ink); }
+  #ph.acid { color: var(--red); }
+
+  .stages {
+    list-style: none;
+    margin: 15px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+    font-size: 9.5px;
+  }
+
+  .stages button {
+    width: 100%;
+    height: 23px;
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    align-items: center;
+    letter-spacing: inherit;
+    text-align: left;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .stages button:hover .stage-name {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 3px;
+  }
+
+  .stages button[aria-current="step"] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .stage-mark {
+    width: 6px;
+    height: 6px;
+    border: 1px solid currentColor;
+  }
+
+  [aria-current="step"] .stage-mark {
+    color: var(--red);
+    background: currentColor;
+  }
+
+  .body-copy {
+    left: 486px;
+    top: 420px;
+    width: 460px;
+    font: 400 17.5px/19.1px var(--reading);
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 17;
+    mask: url(#eaten-ink);
+  }
+
+  .body-copy p { margin: 0; }
+  .body-copy p + p { margin-top: 8px; }
+
+  .body-copy .pull {
+    margin: 7px 0 5px;
+    color: var(--red);
+    font: italic 700 26px/29px var(--display);
+    font-optical-sizing: none;
+    letter-spacing: -.025em;
+  }
+
+  .wheel {
+    left: 1002px;
+    top: 423px;
+    width: 374px;
+    margin: 0;
+    text-align: center;
+  }
+
+  .wheel svg {
+    display: block;
+    width: 286px;
+    height: 286px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .wheel .ring { fill: none; stroke: var(--hairline); stroke-width: .9; }
+  .wheel .index { stroke: var(--hairline); stroke-width: 1.05; }
+  .wheel .ticks { fill: none; stroke: var(--rule); }
+  .wheel .ticks .current { stroke: var(--red); }
+  .wheel .wheel-year {
+    fill: var(--ink);
+    font: 700 50px var(--display);
+    font-optical-sizing: none;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -.055em;
+  }
+
+  .wheel .pin { fill: var(--red); }
+
+  figcaption {
+    margin-top: -3px;
+    font-size: 11px;
+    line-height: 12px;
+    color: var(--secondary);
+  }
+
+  figcaption span { display: block; }
+
+  .footer {
+    inset: 730px 64px 0;
+    color: var(--secondary);
+    font-size: 10px;
+    line-height: 17px;
+  }
+
+  .utility {
+    position: absolute;
+    left: 0;
+    top: 55px;
+    display: flex;
+    align-items: center;
+    gap: 23px;
+  }
+
+  .utility button {
+    height: 30px;
+    letter-spacing: inherit;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .utility button:hover { color: var(--red); }
+  .utility button[aria-pressed="true"] { color: var(--red); }
+
+  #play {
+    position: absolute;
+    top: 55px;
+    left: 422px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  #play:hover { color: var(--red); border-color: currentColor; }
+  #play svg { width: 12px; height: 12px; fill: currentColor; }
+  #play .pause-icon, #play.is-playing .play-icon { display: none; }
+  #play.is-playing .pause-icon { display: block; }
+
+  #play-label {
+    position: absolute;
+    top: 31px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    letter-spacing: .12em;
+    line-height: 12px;
+  }
+
+  #age {
+    position: absolute;
+    top: 26px;
+    right: 0;
+    color: var(--ink);
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -.055em;
+    white-space: nowrap;
+  }
+
+  #hint {
+    position: absolute;
+    left: 476px;
+    top: 36px;
+    color: var(--red);
+    font-size: 9px;
+    opacity: 1;
+    transition: opacity 350ms linear;
+  }
+
+  #hint.dismissed { opacity: 0; }
+
+  #scrubber {
+    --progress: 0%;
+    position: absolute;
+    left: 476px;
+    right: 0;
+    top: 55px;
+    height: 43px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  #scrubber.dragging { cursor: grabbing; }
+
+  .track {
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 100%;
+    height: 16px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .track path {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 2;
+  }
+
+  .track.filled {
+    clip-path: inset(0 calc(100% - var(--progress)) 0 0);
+  }
+
+  .track.filled path { stroke: var(--red); }
+
+  .scrub-mark {
+    position: absolute;
+    top: 10px;
+    width: 1px;
+    height: 10px;
+    background: var(--rule);
+  }
+
+  .scrub-name {
+    position: absolute;
+    top: 23px;
+    left: 0;
+    transform: translateX(-50%);
+    color: var(--secondary);
+    font-size: 9.5px;
+    line-height: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .scrub-mark:first-child .scrub-name { transform: none; }
+
+  #thumb {
+    position: absolute;
+    top: 15px;
+    left: var(--progress);
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--red);
+    background: var(--paper);
+    transform: translate(-50%, -50%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .footer-notes {
+    position: absolute;
+    top: 101px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    letter-spacing: .04em;
+  }
+
+  .footer-notes span:last-child { letter-spacing: .14em; }
+
+  #stamp {
+    position: absolute;
+    left: 1090px;
+    top: 635px;
+    width: 300px;
+    height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 5px double currentColor;
+    color: #a1452e;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    transform: rotate(-7deg) scale(var(--stamp-scale, 1));
+    opacity: calc(var(--print, 0) * var(--stamped, 0) * .83);
+    pointer-events: none;
+  }
+
+  #stamp strong { font-size: 20px; letter-spacing: .08em; }
+
+  .sun {
+    background: linear-gradient(144deg, #fff3d600 13%, #fff3d6a6 47%, #b6753424 71%, transparent 97%);
+    mix-blend-mode: screen;
+    opacity: var(--sun, 0);
+  }
+
+  .lamp-glow, .lamp-reveal { opacity: 0; transition: opacity 260ms ease-out; }
+  .lit .lamp-glow, .lit .lamp-reveal { opacity: 1; transition-duration: 100ms; }
+
+  .lamp-glow {
+    background: radial-gradient(circle 160px at var(--mx) var(--my), var(--lamp), transparent 100%);
+    mix-blend-mode: soft-light;
+  }
+
+  .lamp-reveal {
+    mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #fff3d6 22%, transparent 100%);
+  }
+
+  .pencil {
+    position: absolute;
+    margin: 0;
+    color: rgba(70, 60, 80, .5);
+    font: 400 20px/1 "Caveat", cursive;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .pencil.window { top: 41px; right: 37px; transform: rotate(4deg); }
+  .pencil.fold { top: 343px; left: 19px; transform: rotate(-83deg); transform-origin: left top; }
+  .pencil.read { bottom: 22px; left: 38px; transform: rotate(-5deg); }
+
+  #fresh-cover {
+    background: var(--grain), #f7f3e8;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hint, .lamp-glow, .lamp-reveal { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="paper-edge" clipPathUnits="userSpaceOnUse">
+        <path id="paper-cut" d="M0 0H1440V900H0Z"/>
+      </clipPath>
+      <mask id="eaten-ink" x="0" y="0" width="460" height="312" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" style="mask-type:luminance">
+        <rect width="460" height="312" fill="#f7f3e8"/>
+        <g id="holes" fill="#201d19"></g>
+      </mask>
+      <radialGradient id="foxing-ink">
+        <stop stop-color="#8a6a3e" stop-opacity=".83"/>
+        <stop offset=".43" stop-color="#8a6a3e" stop-opacity=".59"/>
+        <stop offset=".81" stop-color="#8a6a3e" stop-opacity=".26"/>
+        <stop offset="1" stop-color="#8a6a3e" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="thumb-ink">
+        <stop stop-color="#977745" stop-opacity=".47"/>
+        <stop offset=".61" stop-color="#a47d48" stop-opacity=".19"/>
+        <stop offset="1" stop-color="#a47d48" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="crease-ink">
+        <stop stop-color="#7a5a34" stop-opacity="0"/>
+        <stop offset=".43" stop-color="#7a5a34" stop-opacity=".27"/>
+        <stop offset=".50" stop-color="#7a5a34" stop-opacity=".46"/>
+        <stop offset=".54" stop-color="#fff3d6" stop-opacity=".72"/>
+        <stop offset="1" stop-color="#fff3d6" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="curl-ink" x1="0" x2=".8" y1="1" y2="0">
+        <stop stop-color="#a88d65"/>
+        <stop offset=".44" stop-color="#eee0bf"/>
+        <stop offset=".77" stop-color="#fff3d6"/>
+        <stop offset="1" stop-color="#c3a778"/>
+      </linearGradient>
+      <linearGradient id="tape-ink" x1="0" x2=".17" y1="0" y2="1">
+        <stop stop-color="#b89247" stop-opacity=".68"/>
+        <stop offset=".14" stop-color="#dbb76b" stop-opacity=".51"/>
+        <stop offset=".8" stop-color="#bb9446" stop-opacity=".43"/>
+        <stop offset="1" stop-color="#9a7239" stop-opacity=".66"/>
+      </linearGradient>
+      <filter id="curl-shadow" x="-100%" y="-100%" width="300%" height="300%">
+        <feDropShadow dx="-5" dy="6" stdDeviation="5" flood-color="#3a2d20" flood-opacity=".57"/>
+      </filter>
+      <g id="tea-art" fill="none">
+        <path d="M64-4C65 13 52 37 37 48C22 59-2 65-21 57C-47 49-58 29-59 11C-62-11-50-37-32-47C-16-57 8-59 32-46C49-36 60-25 64-4Z" stroke="#7a5a34" stroke-width="2.1" stroke-opacity=".73"/>
+        <path d="M60-5C61 17 49 34 34 46C18 59-7 60-25 52C-45 43-55 26-56 9C-57-14-47-33-29-45C-14-54 9-55 30-43C43-36 57-25 60-5Z" stroke="#8a6a3e" stroke-width="4.2" stroke-opacity=".29" stroke-dasharray="52 7 121 13 43 6"/>
+        <path d="M7 60C-13 65-39 54-49 38M50-35Q57-29 63-15M-59 12Q-58 3-55-5M-67 22L-65 24" stroke="#8a6a3e" stroke-width="1.4" stroke-opacity=".49"/>
+      </g>
+      <g id="stain-marks">
+        <g id="foxing"></g>
+        <ellipse cx="109" cy="746" rx="79" ry="40" transform="rotate(-26 109 746)" fill="url(#thumb-ink)" style="opacity:var(--thumb-wear,0)"/>
+        <use href="#tea-art" transform="translate(422 620) rotate(-19) scale(1.13 .94)" style="opacity:var(--tea,0)"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div id="sheet">
+    <div class="grain"></div>
+    <div class="blotches"></div>
+    <svg class="physical" viewBox="0 0 1440 900" aria-hidden="true">
+      <use href="#stain-marks"/>
+      <g id="creases" fill="url(#crease-ink)" opacity="0">
+        <path d="M544 0H576Q572 233 576 453T575 900H543Q550 694 545 480T544 0Z"/>
+        <path d="M885 0H916Q912 218 916 454T916 900H884Q888 684 885 448T885 0Z"/>
+      </g>
+      <g id="tape" opacity="0" transform="translate(31 35) rotate(-13 52 13)">
+        <path d="M0 1L105 0l-2 4 3 4-2 5 2 7-3 4L0 26l2-4-2-6 2-4-2-4 2-4Z" fill="url(#tape-ink)" stroke="#8a6a3e" stroke-opacity=".28"/>
+        <path d="M8 5l87-1M16 22l82-1M5 11l13-1" fill="none" stroke="#fff3d6" stroke-opacity=".24"/>
+      </g>
+    </svg>
+
+    <header class="masthead printing ink mono" data-print="0">
+      <p class="eyebrow">CONSERVATION SHEET · ONE OF ONE</p>
+      <div class="heavy-rule" aria-hidden="true"></div>
+      <div class="folio">
+        <span>ACCESSION No. 2025–1147</span>
+        <span>MEDIUM: INK ON PAPER · PROVENANCE: THIS BROWSER</span>
+      </div>
+    </header>
+
+    <h1 class="printing ink" data-print="45" aria-label="This Page Will Die of Old Age.">
+      <span class="line" aria-hidden="true">This Page Will</span>
+      <span class="line" aria-hidden="true">Die of Old Age.</span>
+    </h1>
+
+    <aside class="standfirst printing ink" data-print="345" aria-label="Standfirst">
+      <p>You are reading a document that is old right now. It will keep getting older while you look at it, and there is no way to stop that except by closing the tab — which we do not recommend.</p>
+    </aside>
+
+    <section class="records printing ink mono" data-print="130" aria-labelledby="conditions">
+      <h2 id="conditions">CONDITIONS</h2>
+      <table aria-labelledby="conditions">
+        <tbody>
+          <tr><th scope="row">LIGHT EXPOSURE</th><td id="exposure">0 LUX-HOURS</td></tr>
+          <tr><th scope="row">HUMIDITY</th><td id="humidity">45% RH</td></tr>
+          <tr><th scope="row">HANDLING EVENTS</th><td id="handling">0</td></tr>
+          <tr><th scope="row">PAPER pH</th><td id="ph">8.40</td></tr>
+        </tbody>
+      </table>
+      <ol class="stages" aria-label="Aging stages">
+        <li><button type="button" data-start="0" aria-current="step"><span class="stage-mark" aria-hidden="true"></span><span class="stage-name">FRESH</span><span>2025</span></button></li>
+        <li><button type="button" data-start=".02"><span class="stage-mark" aria-hidden="true"></span><span class="stage-name">TONING</span><span>2041</span></button></li>
+        <li><button type="button" data-start=".18"><span class="stage-mark" aria-hidden="true"></span><span class="stage-name">HANDLING</span><span>2061</span></button></li>
+        <li><button type="button" data-start=".38"><span class="stage-mark" aria-hidden="true"></span><span class="stage-name">LIGHT-STRUCK</span><span>2077</span></button></li>
+        <li><button type="button" data-start=".58"><span class="stage-mark" aria-hidden="true"></span><span class="stage-name">BRITTLE</span><span>2090</span></button></li>
+        <li><button type="button" data-start=".80"><span class="stage-mark" aria-hidden="true"></span><span class="stage-name">GHOST</span><span>2101</span></button></li>
+      </ol>
+    </section>
+
+    <article class="body-copy printing ink" data-print="245" aria-label="About this sheet">
+      <p>Every page is already old the moment it dries. The fibres are cut, so they can no longer bend back into place, and the ink sits on top of the sheet instead of inside it. What follows is not a metaphor for anything. It is simply a schedule, printed in advance.</p>
+      <p class="pull">The red goes first.</p>
+      <p>Daylight does most of the killing. A sheet hung in a bright room spends about a hundred and forty years of its life for every year it spends there, but it pays quickly at first: the colour leaves, then the black turns to grey-brown, and only last does the paper forget how to hold itself together.</p>
+      <p>Drag the rule at the foot of this sheet and you will move a lifetime sideways. Drag it back and the stains will politely retreat — which is the one mercy this document has been promised.</p>
+    </article>
+
+    <figure class="wheel printing" data-print="385">
+      <svg viewBox="-174 -174 348 348" aria-hidden="true">
+        <circle class="ring" id="dial-rim" r="143.5"/>
+        <circle class="ring" r="104" opacity=".66"/>
+        <path class="index" d="M0-104v13M104 0H91M0 104V91M-104 0h13"/>
+        <g class="ticks" id="wheel-ticks"></g>
+        <text class="wheel-year" id="wheel-year" x="-1" y="13" text-anchor="middle">2025</text>
+        <path class="index" d="M-24 31h48"/>
+        <circle class="pin" cx="0" cy="31" r="2.15"/>
+      </svg>
+      <figcaption class="mono">
+        <span>Fig. 1 — Ninety ticks, one per year.</span>
+        <span>A tick goes missing when its year does.</span>
+      </figcaption>
+    </figure>
+
+    <footer class="footer printing ink mono" data-print="450">
+      <div class="heavy-rule" aria-hidden="true"></div>
+      <div class="utility">
+        <button type="button" id="reset">FRESH SHEET</button>
+        <button type="button" id="sound" aria-pressed="false">SOUND OFF</button>
+      </div>
+
+      <button type="button" id="play" aria-label="Pause">
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path class="play-icon" d="M3 1L11 6 3 11Z"/>
+          <path class="pause-icon" d="M2 1H4.5V11H2ZM7.5 1H10V11H7.5Z"/>
+        </svg>
+        <span id="play-label" aria-hidden="true">PAUSE</span>
+      </button>
+
+      <span id="hint">DRAG TO AGE THE SHEET</span>
+      <div id="age">AGE 0 YEARS · YEAR 2025</div>
+
+      <div id="scrubber" tabindex="0" role="slider" aria-label="Age of the sheet"
+           aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" aria-valuetext="Age 0 years, year 2025">
+        <svg class="track" viewBox="0 0 836 16" preserveAspectRatio="none" aria-hidden="true">
+          <path id="track-line" d="M0 8H836"/>
+        </svg>
+        <svg class="track filled" viewBox="0 0 836 16" preserveAspectRatio="none" aria-hidden="true">
+          <use href="#track-line"/>
+        </svg>
+        <div id="scrub-marks" aria-hidden="true">
+          <span class="scrub-mark" style="left:0%"><span class="scrub-name">FRESH</span></span>
+          <span class="scrub-mark" style="left:10%"><span class="scrub-name">TONING</span></span>
+          <span class="scrub-mark" style="left:28%"><span class="scrub-name">HANDLING</span></span>
+          <span class="scrub-mark" style="left:48%"><span class="scrub-name">LIGHT-STRUCK</span></span>
+          <span class="scrub-mark" style="left:69%"><span class="scrub-name">BRITTLE</span></span>
+          <span class="scrub-mark" style="left:90%"><span class="scrub-name">GHOST</span></span>
+        </div>
+        <span id="thumb" aria-hidden="true"></span>
+      </div>
+
+      <div class="footer-notes">
+        <span>Set in Fraunces and Newsreader. Drawn with SVG and Canvas. Nothing here is sent anywhere.</span>
+        <span>ACCESSION 2025–1147 · SHEET ONE OF ONE</span>
+      </div>
+    </footer>
+
+    <svg class="physical" viewBox="0 0 1440 900" aria-hidden="true">
+      <g id="hole-edges" transform="translate(486 420)" fill="#8a6a3e" stroke="#7a5a34" stroke-width="1.1"></g>
+      <g id="tears" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path id="tear-a-light" d="M561-3l-1 28 3 16-4 30 2 26-3 19 5 23-2 27 3 31-4 25 1 28-2 12 3 17-2 22 5 22-3 29 3 24-2 23 3 14-4 31 2 27-3 15 4 34-1 24" pathLength="1" stroke="#fff3d6" stroke-width="2.9" opacity=".56" transform="translate(1.3 0)"/>
+        <path id="tear-a" d="M561-3l-1 28 3 16-4 30 2 26-3 19 5 23-2 27 3 31-4 25 1 28-2 12 3 17-2 22 5 22-3 29 3 24-2 23 3 14-4 31 2 27-3 15 4 34-1 24" pathLength="1" stroke="#51402c" stroke-width="1.05"/>
+        <path id="tear-b-light" d="M901 903l2-25-4-23 3-27-2-14 3-18-4-29 3-26-2-32 3-19-4-25 2-24-2-26 4-26-3-20 2-23-4-11 3-27-2-21 3-25-1-32 2-16-4-20 3-21" pathLength="1" stroke="#fff3d6" stroke-width="2.6" opacity=".62" transform="translate(1.5 0)"/>
+        <path id="tear-b" d="M901 903l2-25-4-23 3-27-2-14 3-18-4-29 3-26-2-32 3-19-4-25 2-24-2-26 4-26-3-20 2-23-4-11 3-27-2-21 3-25-1-32 2-16-4-20 3-21" pathLength="1" stroke="#51402c" stroke-width="1.05"/>
+      </g>
+      <path id="curl" fill="url(#curl-ink)" filter="url(#curl-shadow)" opacity="0"/>
+      <path id="torn-edge" fill="none" stroke="#fff3d6" stroke-width="1.25" opacity="0"/>
+      <use href="#tea-art" transform="translate(422 620) rotate(-19) scale(1.13 .94)" style="opacity:var(--tea-flourish,0)"/>
+    </svg>
+
+    <div class="haze"></div>
+    <div class="sun"></div>
+    <div class="lamp-glow"></div>
+    <div class="lamp-reveal" aria-hidden="true">
+      <svg class="physical" viewBox="0 0 1440 900"><use href="#stain-marks" opacity=".95"/></svg>
+      <p class="pencil window">keep away from the window</p>
+      <p class="pencil fold">do not fold —</p>
+      <p class="pencil read">— R. read it twice</p>
+    </div>
+
+    <div id="stamp" class="mono" aria-hidden="true">
+      <strong>END OF LIFE · 2115</strong>
+      <span>THIS SHEET IS NOW UNSALVAGEABLE</span>
+    </div>
+  </div>
+  <canvas id="dust" width="1440" height="900" aria-hidden="true"></canvas>
+  <div id="fresh-cover"></div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const el = (id) => document.getElementById(id);
+  const svg = (name, attributes = {}) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  };
+
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+  const mix = (a, b, amount) => a + (b - a) * amount;
+  const ramp = (value, start, end) => clamp((value - start) / (end - start));
+  const smooth = (value) => value * value * (3 - 2 * value);
+  const ease = (value) => value < .5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2;
+  const duration = 205000;
+  const storageKey = "conservation-sheet.age.v1";
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const stage = el("stage");
+  const sheet = el("sheet");
+  const scrubber = el("scrubber");
+  const play = el("play");
+  const canvas = el("dust");
+  const context = canvas.getContext("2d");
+  const root = document.documentElement;
+  const printGroups = [...document.querySelectorAll("[data-print]")];
+  const stageButtons = [...document.querySelectorAll("[data-start]")];
+  const thresholds = stageButtons.map((button) => Number(button.dataset.start));
+
+  const nodes = {};
+  for (const id of [
+    "age", "exposure", "humidity", "handling", "ph", "hint", "wheel-year",
+    "paper-cut", "torn-edge", "curl", "creases", "tape", "dial-rim", "track-line",
+    "stamp", "fresh-cover", "play-label", "sound"
+  ]) nodes[id] = el(id);
+
+  function mulberry32(seed) {
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let value = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      value = value + Math.imul(value ^ value >>> 7, 61 | value) ^ value;
+      return ((value ^ value >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeTextures() {
+    const random = mulberry32(4862025);
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 288;
+    const ctx = tile.getContext("2d");
+    const pixels = ctx.createImageData(tile.width, tile.height);
+
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const light = random() < .34;
+      pixels.data[i] = light ? 255 : 104;
+      pixels.data[i + 1] = light ? 243 : 81;
+      pixels.data[i + 2] = light ? 214 : 53;
+      pixels.data[i + 3] = Math.floor(random() ** 2 * (light ? 42 : 40));
+    }
+    ctx.putImageData(pixels, 0, 0);
+
+    for (let i = 0; i < 430; i++) {
+      const x = random() * tile.width;
+      const y = random() * tile.height;
+      ctx.strokeStyle = i % 3 ? "#71583c" : "#fff3d6";
+      ctx.globalAlpha = .018 + random() * .10;
+      ctx.lineWidth = .3 + random() * .4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + random() * 3 - 1.5, y + 1 + random() * 8);
+      ctx.stroke();
+    }
+    stage.style.setProperty("--grain", `url(${tile.toDataURL()})`);
+
+    tile.width = 619;
+    tile.height = 547;
+    for (let i = 0; i < 70; i++) {
+      const x = random() * tile.width;
+      const y = random() * tile.height;
+      const radius = 9 + random() ** 1.8 * 79;
+      for (let j = -1; j <= 1; j++) {
+        for (let k = -1; k <= 1; k++) {
+          const cx = x + j * tile.width;
+          const cy = y + k * tile.height;
+          const blush = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          blush.addColorStop(0, "rgba(138,106,62,.12)");
+          blush.addColorStop(.46, "rgba(138,106,62,.047)");
+          blush.addColorStop(1, "rgba(138,106,62,0)");
+          ctx.fillStyle = blush;
+          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        }
+      }
+    }
+    stage.style.setProperty("--blotches", `url(${tile.toDataURL()})`);
+  }
+
+  function makeFoxing() {
+    const random = mulberry32(39144);
+    const clusters = [
+      [87, 81, 190, 93, 25], [1314, 92, 157, 103, 28], [29, 441, 77, 259, 29],
+      [1363, 524, 139, 238, 26], [185, 796, 228, 106, 32], [1197, 849, 240, 67, 34],
+      [790, 514, 409, 345, 19]
+    ];
+    const foxing = el("foxing");
+
+    for (const [cx, cy, width, height, count] of clusters) {
+      for (let i = 0; i < count; i++) {
+        const x = cx + (random() + random() - 1) * width;
+        const y = cy + (random() + random() - 1) * height;
+        const size = .7 + random() ** 3 * 8.6;
+        const tilt = random() * 180;
+        const speck = svg("path", {
+          d: "M-.96-.02Q-.88-.65-.32-.8Q.18-1 .61-.63Q1.02-.43 .93.02Q1.03.55 .48.73Q.13 1-.24.83Q-.87.79-.96-.02Z",
+          transform: `translate(${x} ${y}) rotate(${tilt}) scale(${size * (1 + random() * .48)} ${size})`,
+          fill: "url(#foxing-ink)",
+          opacity: .33 + random() * .66
+        });
+        foxing.append(speck);
+      }
+    }
+  }
+
+  function makeWheel() {
+    const group = el("wheel-ticks");
+    return Array.from({ length: 90 }, (_, index) => {
+      const angle = (index * 4 - 90) * Math.PI / 180;
+      const x = Math.cos(angle);
+      const y = Math.sin(angle);
+      const tick = svg("path", {
+        d: `M${x * 150} ${y * 150}L${x * 170} ${y * 170}`,
+        pathLength: 20,
+        "stroke-width": index % 15 === 0 ? 2.1 : index % 5 === 0 ? 1.55 : .96
+      });
+      group.append(tick);
+      return tick;
+    });
+  }
+
+  function makeGlyphs(selector, start, spread, seed) {
+    const random = mulberry32(seed);
+    return [...document.querySelectorAll(selector)].flatMap((line, lineIndex) => {
+      const text = line.textContent;
+      const fragment = document.createDocumentFragment();
+      const glyphs = [];
+
+      Array.from(text).forEach((character, index) => {
+        if (character === " ") {
+          fragment.append(document.createTextNode(" "));
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "glyph";
+        span.textContent = character;
+        fragment.append(span);
+        const wave = (1 + Math.sin(index * .61 + lineIndex * 1.2)) * .5;
+        glyphs.push({
+          span,
+          start: start + (wave * .55 + random() * .45) * spread,
+          duration: .022 + random() * .023,
+          ghost: .09 + random() * .17,
+          blur: 1.2 + random() * 1.7
+        });
+      });
+
+      line.replaceChildren(fragment);
+      return glyphs;
+    });
+  }
+
+  const eatenShapes = [
+    [148, 33, .594, "M-17-4Q-10-12-4-9Q4-15 11-6Q22-2 16 5L8 10Q3 7-4 11Q-10 9-13 4Z"],
+    [369, 78, .637, "M-22-3L-18-8Q-14-6-6-12Q3-10 8-6Q20-8 22 0Q17 4 15 9Q4 12-6 7Q-14 9-15 4Z"],
+    [90, 149, .684, "M-14-7Q-7-13 2-10L6-4Q19-4 16 4L13 11Q3 11-3 14Q-11 9-10 4Q-17 1-14-7Z"],
+    [292, 188, .709, "M-24-2Q-22-10-11-8L-3-12Q5-10 10-4Q20-9 23-1Q20 9 9 8Q5 12-3 9L-10 6Q-17 8-24-2Z"],
+    [202, 261, .747, "M-14-6Q-8-10-3-9L4-12Q16-9 15-2Q21 3 15 8Q5 14-3 9Q-15 11-15 2Z"]
+  ].map(([x, y, start, path]) => {
+    const mask = svg("path", { d: path });
+    const rim = svg("path", { d: path });
+    el("holes").append(mask);
+    el("hole-edges").append(rim);
+    return { x, y, start, mask, rim };
+  });
+
+  makeTextures();
+  makeFoxing();
+  const wheelTicks = makeWheel();
+  const titleGlyphs = makeGlyphs("h1 .line", .80, .147, 2841);
+  const controlGlyphs = makeGlyphs(".scrub-name", .67, .265, 7103);
+  const trackRandom = mulberry32(1376800);
+  const trackCracks = Array.from({ length: 27 }, (_, index) => ({
+    x: 13 + index * 30.7 + trackRandom() * 15,
+    start: .58 + trackRandom() * .35,
+    width: 1 + trackRandom() * 4,
+    shift: (trackRandom() - .5) * 3.6
+  }));
+
+  const dustRandom = mulberry32(519);
+  const motes = Array.from({ length: 90 }, () => ({
+    x: dustRandom() * 1460,
+    y: dustRandom() * 920,
+    speed: 4 + dustRandom() * 8,
+    slope: .39 + dustRandom() * .5,
+    size: .35 + dustRandom() ** 2 * 1.6,
+    alpha: .48 + dustRandom() * .52,
+    phase: dustRandom() * Math.PI * 2
+  }));
+
+  const paperStops = [
+    [0, [247, 243, 232]], [.2, [239, 231, 210]], [.5, [228, 215, 184]],
+    [.8, [215, 198, 160]], [1, [203, 184, 145]]
+  ];
+
+  const blend = (a, b, amount) => a.map((channel, index) => Math.round(mix(channel, b[index], amount)));
+  const rgb = (channels) => `rgb(${channels.join(",")})`;
+  const rgba = (channels, alpha) => `rgba(${channels.join(",")},${alpha})`;
+
+  function paperAt(value) {
+    const index = paperStops.findIndex(([stop]) => stop >= value);
+    if (index <= 0) return paperStops[0][1];
+    const [start, a] = paperStops[index - 1];
+    const [end, b] = paperStops[index];
+    return blend(a, b, ramp(value, start, end));
+  }
+
+  let t = 0;
+  try {
+    const saved = Number(localStorage.getItem(storageKey));
+    if (Number.isFinite(saved)) t = clamp(saved);
+  } catch {}
+
+  let playing = !motion.matches && t < 1;
+  let introStart = motion.matches ? null : performance.now();
+  let resetStart = null;
+  let tween = null;
+  let dragPointer = null;
+  let lampTimer;
+  let frameRequest = null;
+  let previousFrame = performance.now();
+  let dustTime = 0;
+  let lastAgeRendered = -1;
+  let renderedStage = -1;
+  let scale = 1;
+  let hintDismissed = t > .15;
+  let audio = null;
+  let soundEnabled = false;
+  let stampAt = null;
+  const flourishes = { tea: null, sun: null, chips: null, ghost: null };
+  const tearA = [el("tear-a"), el("tear-a-light")];
+  const tearB = [el("tear-b"), el("tear-b-light")];
+
+  function setText(node, value) {
+    if (node.textContent !== value) node.textContent = value;
+  }
+
+  function syncPlay() {
+    const label = playing ? "PAUSE" : "PLAY";
+    play.classList.toggle("is-playing", playing);
+    play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    setText(nodes["play-label"], label);
+  }
+
+  function setPrint(elapsed) {
+    for (const group of printGroups) {
+      const offset = Number(group.dataset.print);
+      const opacity = smooth(clamp((elapsed - 700 - offset) / 450));
+      group.style.setProperty("--print", opacity.toFixed(3));
+    }
+    nodes.stamp.style.setProperty("--print", smooth(ramp(elapsed, 1085, 1535)).toFixed(3));
+  }
+
+  function setGlyphAge(glyphs, value) {
+    for (const glyph of glyphs) {
+      const loss = smooth(ramp(value, glyph.start, glyph.start + glyph.duration));
+      glyph.span.style.opacity = mix(1, glyph.ghost, loss).toFixed(3);
+      glyph.span.style.filter = loss > 0 ? `blur(${(loss * glyph.blur).toFixed(2)}px)` : "";
+    }
+  }
+
+  function drawPaperEdge(value) {
+    const curlAmount = smooth(ramp(value, .18, .43));
+    const brittle = smooth(ramp(value, .58, .86));
+    const missing = smooth(ramp(value, .78, 1));
+    const tl = brittle * 32;
+    const tr = curlAmount * 68;
+    const br = missing * 135;
+    const side = br * .83;
+    const leftEdge = `L${tl * .29} ${tl * .75}l${tl * -.08} ${tl * -.16}L0 ${tl * 1.08}`;
+    const rightEdge = [
+      `L${1440 - br * .17} ${900 - side * .82}`,
+      `l${br * .045} ${side * .085}`,
+      `l${br * -.21} ${side * .19}`,
+      `l${br * -.18} ${side * .11}`,
+      `l${br * -.06} ${side * .20}`,
+      `l${br * -.13} ${side * -.015}`,
+      `L${1440 - br} 900`
+    ].join(" ");
+
+    nodes["paper-cut"].setAttribute("d",
+      `M${tl} 0H${1440 - tr}L1440 ${tr * .83}V${900 - side} ${rightEdge}H0V${tl * 1.08} ` +
+      `L${tl * .21} ${tl * .59}L${tl * .29} ${tl * .75}L${tl * .51} ${tl * .49}L${tl * .67} ${tl * .45}Z`
+    );
+
+    nodes.curl.setAttribute("d",
+      `M${1440 - tr} 0L1440 ${tr * .83}Q${1440 - tr * .38} ${tr * .43} ` +
+      `${1440 - tr * .86} ${tr * .67}Q${1440 - tr * .57} ${tr * .24} ${1440 - tr} 0Z`
+    );
+    nodes.curl.setAttribute("opacity", curlAmount.toFixed(3));
+    nodes["torn-edge"].setAttribute("d",
+      `M1440 ${900 - side} ${rightEdge} M${tl} 0L${tl * .67} ${tl * .45}L${tl * .51} ${tl * .49} ${leftEdge}`
+    );
+    nodes["torn-edge"].setAttribute("opacity", (.55 * Math.max(brittle, missing)).toFixed(3));
+  }
+
+  function drawTrack(value) {
+    let path = "";
+    let from = 0;
+    let y = 8;
+    const mask = [];
+    let stop = 0;
+
+    for (const crack of trackCracks) {
+      const opening = smooth(ramp(value, crack.start, crack.start + .09));
+      if (opening === 0) continue;
+      const gap = crack.width * opening;
+      path += `M${from} ${y}H${crack.x - gap / 2}`;
+      from = crack.x + gap / 2;
+      y = 8 + opening * crack.shift;
+
+      const fraction = crack.x / 836 * 100;
+      const width = gap * .18;
+      mask.push(`#f7f3e8 ${stop}% ${fraction - width / 2}%`, `transparent ${fraction - width / 2}% ${fraction + width / 2}%`);
+      stop = fraction + width / 2;
+    }
+
+    nodes["track-line"].setAttribute("d", `${path}M${from} ${y}H836`);
+    sheet.style.setProperty("--rule-mask", mask.length
+      ? `linear-gradient(90deg,${mask.join(",")},#f7f3e8 ${stop}% 100%)`
+      : "linear-gradient(#f7f3e8,#f7f3e8)");
+  }
+
+  function renderAge(value) {
+    if (value === lastAgeRendered) return;
+    lastAgeRendered = value;
+
+    const paper = paperAt(value);
+    const light = smooth(ramp(value, .33, 1));
+    const vermilion = 1 - (1 - light) ** 1.6;
+    const ink = blend([20, 18, 16], [123, 112, 96], light);
+    const secondary = blend([90, 83, 72], [156, 145, 127], light);
+    const red = blend([178, 58, 34], [203, 178, 166], vermilion);
+    const year = 2025 + Math.round(value * 90);
+    const months = Math.floor(value * 1080 + .00001);
+    const ageYears = Math.floor(months / 12);
+    const ageMonths = months % 12;
+    const ageString = `AGE ${ageYears} ${ageYears === 1 ? "YEAR" : "YEARS"}` +
+      `${ageMonths ? ` · ${ageMonths} MO` : ""} · YEAR ${year}`;
+
+    root.style.setProperty("--paper", rgb(paper));
+    sheet.style.setProperty("--ink", rgb(ink));
+    sheet.style.setProperty("--secondary", rgb(secondary));
+    sheet.style.setProperty("--red", rgb(red));
+    sheet.style.setProperty("--rule", rgb(blend(ink, paper, .10 + light * .30)));
+    sheet.style.setProperty("--hairline", rgb(blend(ink, paper, .70 + light * .06)));
+    sheet.style.setProperty("--bleed", value >= .38 ? `${mix(.2, 1.1, ramp(value, .38, .83))}px` : "0px");
+    sheet.style.setProperty("--bleed-color", rgba(ink, .46 * light));
+    sheet.style.setProperty("--blotch", smooth(ramp(value, .18, .92)).toFixed(3));
+    sheet.style.setProperty("--haze", (.66 * smooth(ramp(value, .8, 1))).toFixed(3));
+    sheet.style.setProperty("--thumb-wear", (.64 * smooth(ramp(value, .18, .58))).toFixed(3));
+    sheet.style.setProperty("--tea", (smooth(ramp(value, .28, .28 + 6000 / duration)) * mix(.48, .29, light)).toFixed(3));
+    sheet.style.setProperty("--stamped", value >= .96 ? 1 : 0);
+    el("foxing").setAttribute("opacity", (.35 * smooth(ramp(value, .02, .18)) + .22 * smooth(ramp(value, .18, 1))).toFixed(3));
+
+    setText(nodes.age, ageString);
+    setText(nodes.exposure, `${Math.round(value * 9400)} LUX-HOURS`);
+    setText(nodes.humidity, `${Math.round(mix(45, 68, value))}% RH`);
+    setText(nodes.handling, `${Math.round(value ** 2 * 312)}`);
+    const ph = mix(8.40, 4.80, value);
+    setText(nodes.ph, ph.toFixed(2));
+    nodes.ph.classList.toggle("acid", ph < 5);
+    setText(nodes["wheel-year"], String(year));
+    scrubber.style.setProperty("--progress", `${value * 100}%`);
+    scrubber.setAttribute("aria-valuenow", (value * 90).toFixed(2));
+    scrubber.setAttribute("aria-valuetext", ageString.replace(" · ", ", ").toLowerCase());
+
+    if (value > .15) hintDismissed = true;
+    nodes.hint.classList.toggle("dismissed", hintDismissed);
+    const activeStage = thresholds.findLastIndex((threshold) => value >= threshold);
+    if (activeStage !== renderedStage) {
+      stageButtons.forEach((button, index) => {
+        if (index === activeStage) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+      renderedStage = activeStage;
+    }
+
+    const gone = Math.floor(value * 90);
+    const split = ramp(value, .38, .88);
+    wheelTicks.forEach((tick, index) => {
+      tick.style.display = index < gone ? "none" : "";
+      tick.classList.toggle("current", index === gone);
+      const gap = split * (2.1 + index % 7 * .58);
+      tick.setAttribute("stroke-dasharray", split ? `${8 + index % 4} ${gap} ${12 - index % 4}` : "none");
+    });
+    nodes["dial-rim"].setAttribute("stroke-dasharray", value > .58 ? `37 ${(split * 4).toFixed(2)} 16 ${(split * 2).toFixed(2)}` : "none");
+
+    setGlyphAge(titleGlyphs, value);
+    setGlyphAge(controlGlyphs, value);
+    drawTrack(value);
+    drawPaperEdge(value);
+    nodes.creases.setAttribute("opacity", (.57 * smooth(ramp(value, .18, .40))).toFixed(3));
+    nodes.tape.setAttribute("opacity", (.84 * smooth(ramp(value, .57, .91))).toFixed(3));
+
+    const firstTear = smooth(ramp(value, .58, .96));
+    const secondTear = smooth(ramp(value, .615, 1));
+    for (const path of tearA) {
+      path.style.display = firstTear ? "" : "none";
+      path.setAttribute("stroke-dasharray", "1 1");
+      path.setAttribute("stroke-dashoffset", 1 - firstTear);
+    }
+    for (const path of tearB) {
+      path.style.display = secondTear ? "" : "none";
+      path.setAttribute("stroke-dasharray", "1 1");
+      path.setAttribute("stroke-dashoffset", 1 - secondTear);
+    }
+    for (const hole of eatenShapes) {
+      const opening = smooth(ramp(value, hole.start, hole.start + .115));
+      const transform = `translate(${hole.x} ${hole.y}) scale(${opening})`;
+      hole.mask.setAttribute("transform", transform);
+      hole.rim.setAttribute("transform", transform);
+      hole.rim.setAttribute("opacity", .11 * opening);
+    }
+  }
+
+  function soundCrackle() {
+    if (!soundEnabled || !audio || audio.state !== "running") return;
+    const length = Math.ceil(audio.sampleRate * .22);
+    const buffer = audio.createBuffer(1, length, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      const grit = Math.random() * 2 - 1;
+      data[i] = grit * (Math.random() > .97 ? 1 : .39);
+    }
+    const source = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    const start = audio.currentTime;
+
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.frequency.value = 1800;
+    filter.Q.value = .83;
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(.14, start + .007);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + .20);
+    source.connect(filter).connect(gain).connect(audio.destination);
+    source.start(start);
+    source.stop(start + .22);
+  }
+
+  function setAge(value, now) {
+    const previous = t;
+    t = clamp(value);
+    if (t < previous) {
+      for (const name of Object.keys(flourishes)) flourishes[name] = null;
+      stampAt = null;
+    }
+    if (!motion.matches && t > previous) {
+      let crossed = false;
+      for (const [name, threshold] of [["tea", .28], ["sun", .38], ["chips", .58], ["ghost", .8]]) {
+        if (previous < threshold && t >= threshold) {
+          flourishes[name] = now;
+          crossed = true;
+        }
+      }
+      if (previous < .96 && t >= .96) stampAt = now;
+      if (crossed) soundCrackle();
+    }
+    if (t === 1 && playing) {
+      playing = false;
+      syncPlay();
+    }
+    renderAge(t);
+  }
+
+  function pulse(name, now, length) {
+    if (flourishes[name] === null) return null;
+    const progress = (now - flourishes[name]) / length;
+    if (progress >= 1) {
+      flourishes[name] = null;
+      return null;
+    }
+    return clamp(progress);
+  }
+
+  function drawShard(x, y, progress, direction) {
+    const fall = progress ** 2;
+    context.save();
+    context.translate(x + direction * (6 + 34 * progress), y + 143 * fall);
+    context.rotate(direction * (.3 + 2.4 * progress));
+    context.globalAlpha = .78 * (1 - progress ** 4);
+    context.fillStyle = root.style.getPropertyValue("--paper") || "#d7c6a0";
+    context.strokeStyle = "#8a6a3e";
+    context.lineWidth = .55;
+    context.beginPath();
+    context.moveTo(-5, 0);
+    context.lineTo(5, -4);
+    context.lineTo(3, 3);
+    context.lineTo(-2, 7);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.restore();
+  }
+
+  function drawFlourishes(now, elapsed, advancing) {
+    const tea = pulse("tea", now, 1430);
+    const sun = pulse("sun", now, 1480);
+    const chips = pulse("chips", now, 900);
+    const ghost = pulse("ghost", now, 1570);
+
+    sheet.style.setProperty("--tea-flourish", tea === null ? 0 : Math.sin(Math.PI * tea) * .13);
+    sheet.style.setProperty("--sun", sun === null ? 0 : Math.sin(Math.PI * sun) ** 2 * .45);
+    sheet.style.setProperty("--shake", chips === null ? "0px" : `${.5 * Math.sin(chips * 38) * (1 - chips) ** 3}px`);
+
+    if (stampAt !== null) {
+      const progress = ramp(now, stampAt, stampAt + 500);
+      nodes.stamp.style.setProperty("--stamp-scale", 1 + .06 * (1 - progress) ** 3);
+      if (progress === 1) stampAt = null;
+    } else {
+      nodes.stamp.style.setProperty("--stamp-scale", 1);
+    }
+
+    context.clearRect(0, 0, 1440, 900);
+    if (motion.matches) return;
+    if (advancing) dustTime += Math.min(elapsed, 80) / 1000;
+    if (ghost !== null && !advancing) dustTime += Math.min(elapsed, 80) / 1500;
+
+    const strength = ramp(t, .02, 1);
+    const count = Math.floor(strength ** .75 * 90);
+    for (let i = 0; i < count; i++) {
+      const mote = motes[i];
+      const x = (mote.x + dustTime * mote.speed * mote.slope) % 1460 - 10;
+      const y = (mote.y + dustTime * mote.speed) % 920 - 10;
+      const shimmer = advancing || ghost !== null ? .83 + .17 * Math.sin(dustTime * .65 + mote.phase) : .83;
+      const settling = mix(.40 + .6 * (Math.abs(x - 720) / 720) ** 2, 1, strength);
+      context.globalAlpha = mote.alpha * strength * shimmer * settling * (i % 4 === 0 ? .46 : .26);
+      context.fillStyle = i % 4 === 0 ? "#fff3d6" : "#8a6a3e";
+      context.beginPath();
+      context.ellipse(x, y, mote.size, mote.size * .69, .61, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+
+    if (chips !== null) {
+      drawShard(24, 19, chips, 1);
+      const following = ramp(chips, .12, 1);
+      if (following > 0) drawShard(1420, 42, following, -1);
+    }
+  }
+
+  function requestFrame() {
+    if (frameRequest === null) frameRequest = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    frameRequest = null;
+    const elapsed = Math.max(0, now - previousFrame);
+    const last = previousFrame;
+    previousFrame = now;
+    let ageElapsed = elapsed;
+
+    if (resetStart !== null) {
+      const progress = ramp(now, resetStart, resetStart + 900);
+      nodes["fresh-cover"].style.opacity = smooth(progress);
+      if (progress === 1) {
+        t = 0;
+        hintDismissed = false;
+        dustTime = 0;
+        lastAgeRendered = -1;
+        renderAge(0);
+        resetStart = null;
+        introStart = motion.matches ? null : now;
+        setPrint(motion.matches ? 1600 : 0);
+        nodes["fresh-cover"].style.opacity = 0;
+        playing = !motion.matches;
+        syncPlay();
+        ageElapsed = 0;
+      }
+    }
+
+    if (introStart !== null) {
+      const introElapsed = now - introStart;
+      if (introElapsed < 1600) {
+        setPrint(introElapsed);
+        ageElapsed = 0;
+      } else {
+        ageElapsed = Math.max(0, now - Math.max(last, introStart + 1600));
+        introStart = null;
+        setPrint(1600);
+      }
+    }
+
+    const advancing = playing && resetStart === null && ageElapsed > 0;
+    if (tween !== null) {
+      const progress = ramp(now, tween.start, tween.start + 1200);
+      setAge(mix(tween.from, tween.to, ease(progress)), now);
+      if (progress === 1) tween = null;
+    } else if (advancing) {
+      setAge(t + ageElapsed / duration, now);
+    }
+
+    drawFlourishes(now, elapsed, advancing);
+    if (playing || introStart !== null || resetStart !== null || tween !== null ||
+        stampAt !== null || Object.values(flourishes).some((start) => start !== null)) {
+      requestFrame();
+    }
+  }
+
+  function pause() {
+    playing = false;
+    tween = null;
+    syncPlay();
+  }
+
+  function togglePlay() {
+    if (resetStart !== null || dragPointer !== null) return;
+    if (playing) {
+      pause();
+      return;
+    }
+    if (t === 1 || motion.matches) return;
+    tween = null;
+    playing = true;
+    previousFrame = performance.now();
+    syncPlay();
+    requestFrame();
+  }
+
+  function resize() {
+    scale = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+    stage.style.setProperty("--scale", scale);
+  }
+
+  function scrub(event) {
+    const bounds = scrubber.getBoundingClientRect();
+    setAge((event.clientX - bounds.left) / bounds.width, performance.now());
+    requestFrame();
+  }
+
+  function releaseScrubber(event) {
+    if (event.pointerId !== dragPointer) return;
+    dragPointer = null;
+    scrubber.classList.remove("dragging");
+  }
+
+  scrubber.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || dragPointer !== null || resetStart !== null) return;
+    event.preventDefault();
+    scrubber.focus({ preventScroll: true });
+    pause();
+    hintDismissed = true;
+    nodes.hint.classList.add("dismissed");
+    dragPointer = event.pointerId;
+    scrubber.setPointerCapture(dragPointer);
+    scrubber.classList.add("dragging");
+    scrub(event);
+  });
+
+  scrubber.addEventListener("pointermove", (event) => {
+    if (event.pointerId === dragPointer) scrub(event);
+  });
+  scrubber.addEventListener("pointerup", (event) => {
+    if (event.pointerId === dragPointer) scrub(event);
+    releaseScrubber(event);
+  });
+  scrubber.addEventListener("pointercancel", releaseScrubber);
+  scrubber.addEventListener("lostpointercapture", releaseScrubber);
+
+  play.addEventListener("click", togglePlay);
+
+  for (const button of stageButtons) {
+    button.addEventListener("click", () => {
+      if (resetStart !== null || dragPointer !== null) return;
+      pause();
+      const now = performance.now();
+      const target = Number(button.dataset.start);
+      if (motion.matches) setAge(target, now);
+      else tween = { from: t, to: target, start: now };
+      requestFrame();
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (resetStart !== null || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.code === "Space" && !(event.target instanceof HTMLButtonElement)) {
+      event.preventDefault();
+      if (!event.repeat) togglePlay();
+      return;
+    }
+    let target;
+    if (event.key === "Home" && event.target === scrubber) target = 0;
+    if (event.key === "End" && event.target === scrubber) target = 1;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+      const direction = event.key === "ArrowLeft" || event.key === "ArrowDown" ? -1 : 1;
+      target = t + direction * (event.shiftKey ? .05 : .01);
+    }
+    if (target === undefined) return;
+    event.preventDefault();
+    pause();
+    setAge(target, performance.now());
+    requestFrame();
+  });
+
+  function dimLamp() {
+    clearTimeout(lampTimer);
+    sheet.classList.remove("lit");
+  }
+
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || resetStart !== null) return;
+    const bounds = stage.getBoundingClientRect();
+    stage.style.setProperty("--mx", `${(event.clientX - bounds.left) / scale}px`);
+    stage.style.setProperty("--my", `${(event.clientY - bounds.top) / scale}px`);
+    sheet.classList.add("lit");
+    clearTimeout(lampTimer);
+    lampTimer = setTimeout(dimLamp, 400);
+  });
+
+  stage.addEventListener("pointerleave", dimLamp);
+
+  el("reset").addEventListener("click", () => {
+    if (resetStart !== null) return;
+    pause();
+    introStart = null;
+    stampAt = null;
+    dimLamp();
+    for (const name of Object.keys(flourishes)) flourishes[name] = null;
+    try { localStorage.removeItem(storageKey); } catch {}
+    resetStart = performance.now() - (motion.matches ? 900 : 0);
+    requestFrame();
+  });
+
+  nodes.sound.addEventListener("click", () => {
+    if (soundEnabled) {
+      soundEnabled = false;
+    } else {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      try {
+        audio ||= new Audio();
+        soundEnabled = true;
+        if (audio.state === "suspended") audio.resume().catch(() => {});
+      } catch {
+        soundEnabled = false;
+      }
+    }
+    nodes.sound.setAttribute("aria-pressed", String(soundEnabled));
+    setText(nodes.sound, soundEnabled ? "SOUND ON" : "SOUND OFF");
+  });
+
+  motion.addEventListener("change", () => {
+    if (motion.matches) {
+      pause();
+      introStart = null;
+      setPrint(1600);
+      stampAt = null;
+      for (const name of Object.keys(flourishes)) flourishes[name] = null;
+    }
+    requestFrame();
+  });
+
+  let lastSaved = null;
+  function saveAge() {
+    if (resetStart !== null || t === lastSaved) return;
+    try {
+      localStorage.setItem(storageKey, String(t));
+      lastSaved = t;
+    } catch {}
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("pagehide", saveAge);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveAge();
+  });
+  setInterval(saveAge, 1000);
+
+  resize();
+  syncPlay();
+  renderAge(t);
+  setPrint(motion.matches ? 1600 : 0);
+  requestFrame();
+})();
+</script>
+</body>
+</html>

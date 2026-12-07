@@ -1,0 +1,7 @@
+[
+  {"do":"scroll","y":0},{"do":"wait","ms":500},
+  {"do":"down","x":600,"y":500},{"do":"wait","ms":2500},{"do":"shot","name":"holding"},{"do":"wait","ms":2500},{"do":"up"},
+  {"do":"wait","ms":1500},{"do":"shot","name":"open"},
+  {"do":"scroll","y":1700},{"do":"wait","ms":1000},{"do":"hover","x":240,"y":280},{"do":"wait","ms":900},{"do":"shot","name":"book-hover"},
+  {"do":"scroll","y":2640},{"do":"wait","ms":1000},{"do":"click","x":1000,"y":500},{"do":"wait","ms":2000},{"do":"shot","name":"door-open"}
+]

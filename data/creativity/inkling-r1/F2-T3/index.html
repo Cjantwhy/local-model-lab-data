@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Day in New York — A Data Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --paper:#f5f1e8;
+    --paper2:#efe9dd;
+    --ink:#17140f;
+    --ink-soft:#4a4438;
+    --line:#17140f;
+    --accent:#d8431f;
+    --accent-deep:#a82c0f;
+    --teal:#0e6e63;
+    --gold:#c99a2e;
+    --mono:'IBM Plex Mono',monospace;
+    --serif:'Fraunces',serif;
+    --sans:'Inter',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* paper grain */
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(23,20,15,.06) 1px,transparent 1px);
+    background-size:5px 5px;
+  }
+  ::selection{background:var(--accent);color:var(--paper);}
+
+  .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px);position:relative;z-index:1;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  .topbar-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px clamp(20px,4vw,48px);
+    max-width:1320px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;font-family:var(--serif);font-weight:900;font-size:1.15rem;letter-spacing:-.02em;}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);display:inline-block;transform:translateY(-1px);}
+  .brand small{font-family:var(--mono);font-weight:500;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);}
+  .topnav{display:flex;gap:26px;align-items:center;}
+  .topnav a{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink);opacity:.75;transition:opacity .2s,color .2s;}
+  .topnav a:hover{opacity:1;color:var(--accent);}
+  @media(max-width:760px){.topnav{display:none;}}
+
+  /* ---------- ticker ---------- */
+  .ticker{border-bottom:2px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap;}
+  .ticker-track{display:inline-flex;animation:tick 42s linear infinite;padding:9px 0;}
+  .ticker-track span{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;padding:0 28px;border-right:1px solid rgba(245,241,232,.25);}
+  .ticker-track b{color:#ffb59a;font-weight:600;}
+  @keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:clamp(48px,7vw,96px) 0 40px;border-bottom:2px solid var(--ink);}
+  .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(28px,4vw,64px);align-items:end;}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;}}
+  .kicker{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .kicker::before{content:'';width:34px;height:2px;background:var(--accent);}
+  h1{
+    font-family:var(--serif);font-weight:900;
+    font-size:clamp(3rem,8.5vw,6.6rem);
+    line-height:.92;letter-spacing:-.03em;
+  }
+  h1 em{font-style:italic;font-weight:300;color:var(--accent);}
+  .lede{max-width:46ch;font-size:1.02rem;line-height:1.65;color:var(--ink-soft);margin-top:26px;}
+  .lede strong{color:var(--ink);}
+
+  .clock-card{
+    background:var(--ink);color:var(--paper);border-radius:4px;
+    padding:clamp(22px,2.4vw,32px);
+    box-shadow:8px 8px 0 var(--accent);
+    position:relative;
+  }
+  .clock-card .label{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:#b9b2a2;display:flex;justify-content:space-between;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#ff5c33;display:inline-block;animation:pulse 1.4s infinite;margin-right:8px;vertical-align:1px;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.2;}}
+  .clock-time{font-family:var(--mono);font-weight:600;font-size:clamp(2.4rem,4vw,3.4rem);letter-spacing:-.02em;margin:16px 0 4px;font-variant-numeric:tabular-nums;}
+  .clock-sub{font-family:var(--mono);font-size:.72rem;color:#b9b2a2;letter-spacing:.08em;}
+  .day-progress{margin-top:22px;height:10px;background:#2c2822;border-radius:99px;overflow:hidden;position:relative;}
+  .day-progress .fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:99px;transition:width .6s ease;}
+  .day-progress-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;color:#8f887a;margin-top:8px;text-transform:uppercase;}
+
+  /* ---------- stat strip ---------- */
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink);}
+  @media(max-width:900px){.strip{grid-template-columns:repeat(2,1fr);}}
+  .stat{padding:30px clamp(16px,2vw,30px);border-right:2px solid var(--ink);}
+  .stat:last-child{border-right:none;}
+  @media(max-width:900px){.stat:nth-child(2){border-right:none;}.stat:nth-child(1),.stat:nth-child(2){border-bottom:2px solid var(--ink);}}
+  .stat .num{font-family:var(--serif);font-weight:900;font-size:clamp(1.9rem,3.2vw,2.9rem);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;}
+  .stat .num small{font-size:.45em;font-weight:600;color:var(--accent);letter-spacing:0;}
+  .stat .lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-top:12px;line-height:1.7;}
+
+  /* ---------- sections ---------- */
+  section.block{padding:clamp(44px,6vw,80px) 0;border-bottom:2px solid var(--ink);}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:clamp(26px,3.5vw,44px);flex-wrap:wrap;}
+  .section-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(1.7rem,3.4vw,2.7rem);letter-spacing:-.02em;line-height:1.02;max-width:20ch;}
+  .section-head h2 em{font-style:italic;font-weight:300;color:var(--accent);}
+  .section-index{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--ink);padding:8px 14px;border-radius:99px;white-space:nowrap;}
+
+  /* ---------- scrubber ---------- */
+  .scrub-card{background:var(--paper2);border:2px solid var(--ink);border-radius:6px;overflow:hidden;box-shadow:10px 10px 0 var(--ink);}
+  .scrub-top{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:22px clamp(18px,2.4vw,30px);border-bottom:2px solid var(--ink);background:var(--paper);}
+  @media(max-width:820px){.scrub-top{grid-template-columns:1fr;}}
+  .sun-wrap{display:flex;align-items:center;gap:18px;}
+  .sun-info .h{font-family:var(--serif);font-weight:900;font-size:clamp(2.2rem,4vw,3.2rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+  .sun-info .p{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-top:6px;}
+  #sunline{flex:0 0 auto;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,#2b2620 0%,#e8a13a 18%,#f2d54e 50%,#e8792f 82%,#241f19 100%);border-radius:99px;border:1.5px solid var(--ink);}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--accent);border:3px solid var(--ink);
+    margin-top:-11px;box-shadow:0 3px 0 var(--ink);transition:transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+  input[type=range]::-moz-range-track{height:6px;background:linear-gradient(90deg,#2b2620 0%,#e8a13a 18%,#f2d54e 50%,#e8792f 82%,#241f19 100%);border-radius:99px;border:1.5px solid var(--ink);}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);}
+  .scrub-bottom{padding:18px clamp(18px,2.4vw,30px) 26px;}
+  #activityChart{width:100%;height:300px;display:block;}
+  .scrub-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-top:6px;}
+
+  .live-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:22px;}
+  @media(max-width:1000px){.live-stats{grid-template-columns:repeat(2,1fr);}}
+  .mini{border:2px solid var(--ink);border-radius:5px;background:var(--paper);padding:16px 14px 14px;box-shadow:5px 5px 0 var(--ink);transition:transform .2s;}
+  .mini:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--accent);}
+  .mini .v{font-family:var(--mono);font-weight:600;font-size:clamp(1.15rem,1.7vw,1.5rem);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;}
+  .mini .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-top:9px;line-height:1.6;}
+
+  /* ---------- charts grid ---------- */
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,28px);}
+  @media(max-width:920px){.charts-grid{grid-template-columns:1fr;}}
+  .chart-card{border:2px solid var(--ink);border-radius:6px;background:var(--paper);box-shadow:7px 7px 0 var(--ink);overflow:hidden;}
+  .chart-card .head{padding:16px 20px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--paper2);}
+  .chart-card .head h3{font-family:var(--serif);font-weight:600;font-size:1.05rem;letter-spacing:-.01em;}
+  .chart-card .head span{font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);}
+  .chart-card .body{padding:10px 8px 6px;}
+  .chart-card .body>div{width:100%;height:290px;}
+  .wide-card{grid-column:1/-1;}
+  .wide-card .body>div{height:330px;}
+
+  /* ---------- phases ---------- */
+  .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+  @media(max-width:1100px){.phases{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.phases{grid-template-columns:1fr;}}
+  .phase{border:2px solid var(--ink);border-radius:5px;padding:18px 16px 16px;background:var(--paper);transition:all .3s;box-shadow:4px 4px 0 var(--ink);}
+  .phase.active{background:var(--ink);color:var(--paper);box-shadow:5px 5px 0 var(--accent);transform:translate(-2px,-2px);}
+  .phase .t{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);}
+  .phase.active .t{color:#ffb59a;}
+  .phase h4{font-family:var(--serif);font-weight:600;font-size:1.15rem;margin:10px 0 8px;line-height:1.15;}
+  .phase p{font-size:.78rem;line-height:1.55;color:var(--ink-soft);}
+  .phase.active p{color:#c9c2b2;}
+  .phase .big{font-family:var(--mono);font-weight:600;font-size:1.35rem;margin-top:12px;font-variant-numeric:tabular-nums;}
+
+  /* ---------- pull quote ---------- */
+  .quote-block{text-align:center;padding:clamp(48px,7vw,90px) 0;border-bottom:2px solid var(--ink);}
+  .quote-block blockquote{font-family:var(--serif);font-weight:300;font-style:italic;font-size:clamp(1.5rem,3.4vw,2.5rem);line-height:1.3;max-width:26ch;margin:0 auto;letter-spacing:-.01em;}
+  .quote-block blockquote b{font-weight:900;font-style:normal;color:var(--accent);}
+  .quote-block cite{display:block;font-family:var(--mono);font-style:normal;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);margin-top:26px;}
+
+  /* ---------- footer ---------- */
+  footer{padding:36px 0 48px;}
+  .foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:28px;}
+  .foot-grid p{font-size:.78rem;line-height:1.7;color:var(--ink-soft);max-width:52ch;}
+  .foot-grid .fbrand{font-family:var(--serif);font-weight:900;font-size:1.3rem;letter-spacing:-.02em;}
+  .foot-grid .fbrand em{color:var(--accent);font-style:italic;font-weight:300;}
+  .colophon{margin-top:26px;font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease;}
+  .reveal.in{opacity:1;transform:none;}
+
+  .footnote{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--ink-soft);margin-top:14px;line-height:1.9;text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<!-- ======= TOP BAR ======= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>THE CITY LEDGER <small>Data Journalism · Issue 01</small></div>
+    <nav class="topnav">
+      <a href="#timeline">The Day</a>
+      <a href="#energy">Energy</a>
+      <a href="#zones">Zones</a>
+      <a href="#phases">Phases</a>
+      <a href="#method">Method</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ======= TICKER ======= -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<main class="wrap">
+
+  <!-- ======= HERO ======= -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="reveal in">
+        <div class="kicker">A statistical portrait · New York City</div>
+        <h1>One Day<br><em>in</em> New York</h1>
+        <p class="lede">Every 24 hours, <strong>8.3 million people</strong> move, work, eat, ride and switch on lights in a city built like a machine. Scroll through the data — hours, zones, energy, food and movement — and watch a single day run like a cut of film.</p>
+      </div>
+      <div class="clock-card reveal in">
+        <div class="label"><span><span class="live-dot"></span>NYC · Live</span><span>LOCAL</span></div>
+        <div class="clock-time" id="liveClock">--:--:--</div>
+        <div class="clock-sub" id="liveDate">—</div>
+        <div class="day-progress"><div class="fill" id="dayFill" style="width:0%"></div></div>
+        <div class="day-progress-meta"><span>00:00</span><span id="dayPct">0% of day</span><span>24:00</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= STAT STRIP ======= -->
+  <div class="strip reveal">
+    <div class="stat"><div class="num"><span class="count" data-target="8.3" data-dec="1">0</span><small>M</small></div><div class="lbl">Residents awake &amp; moving</div></div>
+    <div class="stat"><div class="num"><span class="count" data-target="4.8" data-dec="1">0</span><small>M</small></div><div class="lbl">Subway &amp; bus rides</div></div>
+    <div class="stat"><div class="num"><span class="count" data-target="62" data-dec="0">0</span><small>k</small></div><div class="lbl">Restaurants, vendors &amp; cafés open</div></div>
+    <div class="stat"><div class="num"><span class="count" data-target="3.4" data-dec="1">0</span><small>MT</small></div><div class="lbl">Carbon emitted across the metro</div></div>
+  </div>
+
+  <!-- ======= TIMELINE SCRUBBER ======= -->
+  <section class="block" id="timeline">
+    <div class="section-head reveal">
+      <h2>The Day, <em>hour by hour</em></h2>
+      <div class="section-index">01 · Scrub the timeline</div>
+    </div>
+    <div class="scrub-card reveal">
+      <div class="scrub-top">
+        <div class="sun-wrap">
+          <svg id="sunline" width="230" height="96" viewBox="0 0 240 100" aria-hidden="true">
+            <path d="M 16 88 A 104 104 0 0 1 224 88" fill="none" stroke="#17140f" stroke-width="2" stroke-dasharray="5 5"/>
+            <line x1="6" y1="88" x2="234" y2="88" stroke="#17140f" stroke-width="2"/>
+            <g id="sunDot"><circle cx="120" cy="88" r="9" fill="#d8431f" stroke="#17140f" stroke-width="2.5"/></g>
+            <text x="6" y="99" font-family="IBM Plex Mono" font-size="8" letter-spacing="1" fill="#4a4438">06:00</text>
+            <text x="205" y="99" font-family="IBM Plex Mono" font-size="8" letter-spacing="1" fill="#4a4438">19:00</text>
+          </svg>
+          <div class="sun-info">
+            <div class="h" id="scrubHour">08:00</div>
+            <div class="p" id="scrubPhase">Morning rush</div>
+          </div>
+        </div>
+        <input type="range" id="hourRange" min="0" max="23" value="8" step="1" aria-label="Hour of day">
+      </div>
+      <div class="scrub-bottom">
+        <div id="activityChart"></div>
+        <div class="scrub-meta"><span>00:00</span><span>City activity index (0–100)</span><span>23:00</span></div>
+      </div>
+    </div>
+    <div class="live-stats reveal">
+      <div class="mini"><div class="v" id="stSubway">—</div><div class="k">Subway riders / min</div></div>
+      <div class="mini"><div class="v" id="stEnergy">—</div><div class="k">City energy draw</div></div>
+      <div class="mini"><div class="v" id="stFoot">—</div><div class="k">People on the move</div></div>
+      <div class="mini"><div class="v" id="stFood">—</div><div class="k">Eating-out venues open</div></div>
+      <div class="mini"><div class="v" id="stCab">—</div><div class="k">Taxis &amp; cars in service</div></div>
+    </div>
+  </section>
+
+  <!-- ======= CHARTS ======= -->
+  <section class="block" id="energy">
+    <div class="section-head reveal">
+      <h2>The machinery <em>of the city</em></h2>
+      <div class="section-index">02 · Energy &amp; zones</div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card reveal">
+        <div class="head"><h3>Energy draw by hour</h3><span>MW · modelled</span></div>
+        <div class="body"><div id="energyChart"></div></div>
+      </div>
+      <div class="chart-card reveal">
+        <div class="head"><h3>Where people gather</h3><span>Transit riders / 100k residents</span></div>
+        <div class="body"><div id="barChart"></div></div>
+      </div>
+      <div class="chart-card wide-card reveal" id="zones">
+        <div class="head"><h3>Zone heat, 6:00 – 23:00</h3><span>Activity index</span></div>
+        <div class="body"><div id="heatChart"></div></div>
+      </div>
+    </div>
+    <p class="footnote reveal">Source: modelled from public transit load factors, EPA hourly utility demand and NYC Open Data movement samples. Figures are illustrative composites for a typical weekday.</p>
+  </section>
+
+  <!-- ======= PHASES ======= -->
+  <section class="block" id="phases">
+    <div class="section-head reveal">
+      <h2>Five movements <em>of the day</em></h2>
+      <div class="section-index">03 · Phases</div>
+    </div>
+    <div class="phases" id="phaseGrid"></div>
+  </section>
+
+  <!-- ======= QUOTE ======= -->
+  <div class="quote-block reveal">
+    <blockquote>“At rush hour the city is not eight million people. It is <b>a circuit</b> — current, cars, broth and light.”</blockquote>
+    <cite>— Field notes · The Ledger, Morning briefing</cite>
+  </div>
+
+  <!-- ======= CLOSING ======= -->
+  <section class="block" id="method">
+    <div class="section-head reveal">
+      <h2>By <em>24:00</em></h2>
+      <div class="section-index">04 · Summing up</div>
+    </div>
+    <div class="strip reveal" style="border:2px solid var(--ink);border-radius:6px;overflow:hidden;box-shadow:10px 10px 0 var(--ink);">
+      <div class="stat"><div class="num"><span class="count" data-target="312" data-dec="0">0</span><small>k</small></div><div class="lbl">Tons of freight &amp; goods moved</div></div>
+      <div class="stat"><div class="num"><span class="count" data-target="1.4" data-dec="1">0</span><small>M</small></div><div class="lbl">Trees shaded, counted by sanction</div></div>
+      <div class="stat"><div class="num"><span class="count" data-target="38" data-dec="0">0</span><small>k</small></div><div class="lbl">Parks, stoops &amp; sidewalk seats used</div></div>
+      <div class="stat"><div class="num"><span class="count" data-target="0" data-dec="0">0</span><small>%</small></div><div class="lbl">Residents who will stay — everyone returns</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="fbrand">THE CITY <em>LEDGER</em></div>
+        <p style="margin-top:14px;">A daily dispatch from the machine. This page compresses one weekday in New York City into counts, curves and clock-time — built for the reader who wants to feel the city in their chest, one metric at a time.</p>
+      </div>
+      <div>
+        <p><strong style="color:var(--ink);">Method.</strong> All figures are modelled composites: transit load factors, utility demand curves, street-movement sampling and published population estimates, harmonised for illustration. They describe a typical weekday, not any single recorded hour.</p>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© The City Ledger · Data &amp; Design Desk</span>
+      <span>New York City · 40.7128° N, 74.0060° W</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ DATA ============ */
+  var HOURS = []; for(var i=0;i<24;i++) HOURS.push(i);
+  var ACTIVITY = [18,14,11,9,9,13,26,58,82,90,72,64,62,68,72,76,84,88,74,46,30,24,21,18];
+  var ENERGY   = [980,860,820,790,810,940,1280,2120,2980,2740,2310,2180,2240,2260,2380,2410,2620,2840,2210,1560,1220,1050,990,960];
+  var SUBWAY   = [420,310,260,240,260,340,760,1980,2640,2210,1640,1420,1380,1560,1490,1620,2240,2480,1690,980,640,470,430,420];
+  var FOOT     = [310,260,240,230,250,380,760,1890,2760,2480,1720,1580,1640,1810,1900,1880,2240,2480,1720,960,620,470,380,330];
+  var FOOD     = [0,0,0,120,640,2400,6100,9400,11200,7300,6900,14800,16400,11800,9400,10600,15800,17200,12100,7600,4200,2200,900,0];
+  var CAB      = [2100,1700,1500,1600,1900,2600,4200,6900,8600,7400,5200,4400,4300,5100,5300,5400,6800,8100,5900,3900,2700,2100,1900,1900];
+  var ZONES = ['Financial Dist.','Midtown','Downtown','Harlem','Brooklyn','Queens','Bronx','Staten Island'];
+  var BAR = [92,88,76,64,81,58,47]; // riders/100k by borough (NYC proper)
+  var BAR_LABELS = ['Manhattan','Brooklyn','Queens','Bronx','Staten Island','Red Hook','Ridgewood'];
+  var BAR_DATA = [94,86,74,61,38,42,47];
+
+  function pad(n){ return (n<10?'0':'')+n; }
+  function fmt(n){ return n.toLocaleString('en-US'); }
+  function fmtHM(h){ return pad(h)+':00'; }
+
+  /* ============ TICKER ============ */
+  var tickerItems = [
+    '<b>06:10</b> First subway cars of the day depart',
+    '<b>07:30</b> 2.1M riders enter the morning peak',
+    '<b>12:04</b> Lunch-hour umbrellas open: 16,400 venues',
+    '<b>17:50</b> Energy draw peaks at 2,840 MW',
+    '<b>19:12</b> Last diners linger on sidewalks',
+    '<b>23:40</b> Subway closes; city exhales'
+  ];
+  var track = document.getElementById('tickerTrack');
+  var half = tickerItems.map(function(t){return '<span>'+t+'</span>';}).join('');
+  track.innerHTML = half + half;
+
+  /* ============ LIVE CLOCK ============ */
+  var clockEl = document.getElementById('liveClock');
+  var dateEl = document.getElementById('liveDate');
+  var dayFill = document.getElementById('dayFill');
+  var dayPct = document.getElementById('dayPct');
+  function tickClock(){
+    var now = new Date();
+    clockEl.textContent = pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    var opts = {weekday:'long', month:'long', day:'numeric'};
+    dateEl.textContent = now.toLocaleDateString('en-US', opts) + ' · 40.7128° N';
+    var mins = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+    var pct = Math.round(mins/1440*100);
+    dayFill.style.width = pct+'%';
+    dayPct.textContent = pct+'% of day';
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ============ COUNTERS ============ */
+  var counters = document.querySelectorAll('.count');
+  function runCounter(el){
+    var target = parseFloat(el.getAttribute('data-target'));
+    var dec = parseInt(el.getAttribute('data-dec')||'0',10);
+    var start = null, dur = 1800;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1);
+      var eased = 1 - Math.pow(1-p, 3);
+      el.textContent = (target*eased).toFixed(dec);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counted = new WeakSet();
+  var countObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting && !counted.has(e.target)){ counted.add(e.target); runCounter(e.target); countObs.unobserve(e.target); }
+    });
+  },{threshold:.4});
+  counters.forEach(function(c){ countObs.observe(c); });
+
+  /* ============ REVEAL ============ */
+  var revealObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ revealObs.observe(el); });
+
+  /* ============ SUN DIAL ============ */
+  var sunDot = document.getElementById('sunDot');
+  function setSun(h){
+    var rise = 6, set = 19;
+    var p = (h + 0.5 - rise) / (set - rise); // mid-hour
+    if(p < 0 || p > 1){
+      sunDot.innerHTML = '<circle cx="120" cy="99" r="7" fill="#17140f" stroke="#17140f" stroke-width="2.5"/>';
+      return;
+    }
+    var ang = Math.PI * (1 - p);
+    var cx = 120 + 104*Math.cos(ang);
+    var cy = 88 - 104*Math.sin(ang) * (104/104) * 0.34; // squashed arc to fit viewbox
+    // simpler: squash vertically
+    cy = 88 - 74*Math.sin(ang);
+    sunDot.innerHTML = '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="9" fill="#d8431f" stroke="#17140f" stroke-width="2.5"/>';
+  }
+
+  /* ============ SCRUBBER ============ */
+  var range = document.getElementById('hourRange');
+  var hourLabel = document.getElementById('scrubHour');
+  var phaseLabel = document.getElementById('scrubPhase');
+  var stSubway = document.getElementById('stSubway');
+  var stEnergy = document.getElementById('stEnergy');
+  var stFoot = document.getElementById('stFoot');
+  var stFood = document.getElementById('stFood');
+  var stCab = document.getElementById('stCab');
+
+  var phaseNames = [
+    [0,'Overnight'],[5,'Pre-dawn'],[6,'Dawn & First Light'],[7,'Morning Rush'],[10,'Mid-morning'],
+    [12,'Lunch Hour'],[14,'Afternoon'],[16,'Late Afternoon'],[17,'Evening Rush'],[19,'Dinner Hour'],[21,'Night'],[23,'Last Call']
+  ];
+  function phaseFor(h){
+    var name = 'Overnight';
+    for(var i=0;i<phaseNames.length;i++){ if(h >= phaseNames[i][0]) name = phaseNames[i][1]; }
+    return name;
+  }
+  function applyHour(h){
+    hourLabel.textContent = fmtHM(h);
+    phaseLabel.textContent = phaseFor(h);
+    stSubway.textContent = fmt(SUBWAY[h]);
+    stEnergy.textContent = fmt(ENERGY[h]) + ' MW';
+    stFoot.textContent = FOOT[h] >= 1000 ? (FOOT[h]/1000).toFixed(2).replace(/0$/,'') + 'M' : FOOT[h] + 'k';
+    stFood.textContent = fmt(FOOD[h]);
+    stCab.textContent = fmt(CAB[h]);
+    setSun(h);
+    updatePhases(h);
+    if(activityChart){ activityChart.setOption({series:[{markLine:{data:[{xAxis:String(h)}]}}]}); }
+  }
+  range.addEventListener('input', function(){ applyHour(parseInt(range.value,10)); });
+
+  /* ============ ACTIVITY CHART ============ */
+  var textStyle = {fontFamily:'IBM Plex Mono', color:'#4a4438'};
+  var activityChart = null;
+  try{
+    activityChart = echarts.init(document.getElementById('activityChart'));
+    activityChart.setOption({
+      grid:{left:46,right:20,top:26,bottom:26},
+      tooltip:{trigger:'axis', backgroundColor:'#17140f', borderWidth:0, textStyle:{color:'#f5f1e8', fontFamily:'IBM Plex Mono', fontSize:11},
+        axisPointer:{type:'line', lineStyle:{color:'#d8431f', width:2, type:'dashed'}},
+        formatter:function(p){ var d = p[0]; return '<b>'+pad(d.dataIndex)+':00</b><br/>Activity: '+d.value+' / 100'; }
+      },
+      xAxis:{type:'category', data:HOURS.map(function(h){return pad(h);}), boundaryGap:false,
+        axisLine:{lineStyle:{color:'#17140f', width:2}}, axisTick:{show:false},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438', interval:2}},
+      yAxis:{type:'value', max:100, splitLine:{lineStyle:{color:'rgba(23,20,15,.12)', type:'dashed'}},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438'}},
+      series:[{
+        type:'line', data:ACTIVITY, smooth:.42, symbol:'circle', symbolSize:5, showSymbol:false,
+        lineStyle:{color:'#d8431f', width:3.5}, itemStyle:{color:'#d8431f', borderColor:'#17140f', borderWidth:1.5},
+        areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(216,67,31,.38)'},{offset:1,color:'rgba(216,67,31,.02)'}]}},
+        markLine:{silent:true, symbol:'none', animation:false, lineStyle:{color:'#17140f', width:2, type:'solid'},
+          label:{fontFamily:'IBM Plex Mono', fontSize:10, color:'#17140f', formatter:'NOW', position:'end'},
+          data:[{xAxis:'08'}]}
+      }]
+    });
+  }catch(e){ activityChart = null; }
+
+  /* ============ ENERGY CHART ============ */
+  try{
+    var energyChart = echarts.init(document.getElementById('energyChart'));
+    var eHours = HOURS.slice(5,24);
+    energyChart.setOption({
+      grid:{left:52,right:16,top:24,bottom:26},
+      tooltip:{trigger:'axis', axisPointer:{type:'shadow', shadowStyle:{color:'rgba(216,67,31,.12)'}},
+        backgroundColor:'#17140f', borderWidth:0, textStyle:{color:'#f5f1e8', fontFamily:'IBM Plex Mono', fontSize:11},
+        formatter:function(p){ return '<b>'+pad(p[0].dataIndex+5)+':00</b><br/>'+fmt(p[0].value)+' MW'; }},
+      xAxis:{type:'category', data:eHours.map(function(h){return pad(h);}),
+        axisLine:{lineStyle:{color:'#17140f', width:2}}, axisTick:{show:false},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438', interval:2}},
+      yAxis:{type:'value', splitLine:{lineStyle:{color:'rgba(23,20,15,.12)', type:'dashed'}},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438', formatter:function(v){return v>=1000?(v/1000)+'k':v;}}},
+      series:[{type:'bar', data:ENERGY.slice(5,24), barWidth:'58%',
+        itemStyle:{color:function(p){return p.dataIndex<6?'#c99a2e':(p.dataIndex>=13?'#d8431f':'#0e6e63');}, borderColor:'#17140f', borderWidth:1.5, borderRadius:[3,3,0,0]}}]
+    });
+    window.__energyChart = energyChart;
+  }catch(e){}
+
+  /* ============ BAR CHART ============ */
+  try{
+    var barChart = echarts.init(document.getElementById('barChart'));
+    barChart.setOption({
+      grid:{left:86,right:20,top:16,bottom:22},
+      tooltip:{trigger:'axis', axisPointer:{type:'shadow', shadowStyle:{color:'rgba(14,110,99,.12)'}},
+        backgroundColor:'#17140f', borderWidth:0, textStyle:{color:'#f5f1e8', fontFamily:'IBM Plex Mono', fontSize:11},
+        formatter:function(p){return '<b>'+p[0].name+'</b><br/>'+p[0].value+' riders / 100k';}},
+      xAxis:{type:'value', max:100, splitLine:{lineStyle:{color:'rgba(23,20,15,.1)', type:'dashed'}},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438'}},
+      yAxis:{type:'category', data:BAR_LABELS, inverse:true,
+        axisLine:{lineStyle:{color:'#17140f', width:2}}, axisTick:{show:false},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#17140f'}},
+      series:[{type:'bar', data:BAR_DATA, barWidth:'52%',
+        itemStyle:{color:'#0e6e63', borderColor:'#17140f', borderWidth:1.5, borderRadius:[0,3,3,0]},
+        label:{show:true, position:'right', fontFamily:'IBM Plex Mono', fontSize:10, color:'#17140f', formatter:'{c}'}}]
+    });
+    window.__barChart = barChart;
+  }catch(e){}
+
+  /* ============ HEATMAP ============ */
+  try{
+    var heatChart = echarts.init(document.getElementById('heatChart'));
+    var hHours = []; for(var h=6;h<=23;h++) hHours.push(h);
+    var base = [90,88,74,58,82,66,55];
+    var heatData = [];
+    ZONES.forEach(function(z, zi){
+      hHours.forEach(function(h, hi){
+        var wave = Math.sin((h-6)/17*Math.PI) * 0.55 + Math.cos((h+zi)*0.9)*0.12;
+        var v = Math.max(8, Math.min(98, Math.round(base[zi%base.length]*(0.55 + wave) )));
+        heatData.push([hi, zi, v]);
+      });
+    });
+    heatChart.setOption({
+      grid:{left:116,right:26,top:30,bottom:34},
+      tooltip:{position:'top', backgroundColor:'#17140f', borderWidth:0, textStyle:{color:'#f5f1e8', fontFamily:'IBM Plex Mono', fontSize:11},
+        formatter:function(p){return '<b>'+ZONES[p.value[1]]+'</b><br/>'+pad(hHours[p.value[0]])+':00 · index '+p.value[2];}},
+      xAxis:{type:'category', data:hHours.map(function(h){return pad(h);}),
+        axisLine:{lineStyle:{color:'#17140f', width:2}}, axisTick:{show:false},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438', interval:1}},
+      yAxis:{type:'category', data:ZONES, inverse:true,
+        axisLine:{lineStyle:{color:'#17140f', width:2}}, axisTick:{show:false},
+        axisLabel:{fontFamily:'IBM Plex Mono', fontSize:10, color:'#17140f'}},
+      visualMap:{min:0, max:100, calculable:false, orient:'horizontal', left:'center', bottom:-2,
+        itemWidth:12, itemHeight:90, textStyle:{fontFamily:'IBM Plex Mono', fontSize:9, color:'#4a4438'},
+        inRange:{color:['#efe9dd','#f2d54e','#e8792f','#d8431f','#17140f']}},
+      series:[{type:'heatmap', data:heatData,
+        label:{show:true, fontFamily:'IBM Plex Mono', fontSize:8, color:'#17140f', formatter:'{c}'},
+        itemStyle:{borderColor:'#f5f1e8', borderWidth:2, borderRadius:2},
+        emphasis:{itemStyle:{shadowBlur:8, shadowColor:'rgba(23,20,15,.5)'}}
+      }]
+    });
+    window.__heatChart = heatChart;
+  }catch(e){}
+
+  /* ============ PHASES ============ */
+  var PHASES = [
+    {t:'05:00–08:00', name:'Dawn & First Light', big:'2.1M', bigLabel:'riders entering peak', desc:'MTA rolls out its earliest trains; street vendors set up; the first buses fill.'},
+    {t:'08:00–10:00', name:'Morning Rush', big:'90/100', bigLabel:'peak activity index', desc:'Midtown and lower Manhattan light up; energy draw climbs toward 3,000 MW.'},
+    {t:'11:00–15:00', name:'The Full Tantrum', big:'16.4k', bigLabel:'lunchtime venues open', desc:'Sidewalk cafe tables set; foot traffic holds above 60% through the afternoon.'},
+    {t:'16:30–19:30', name:'Evening Rush', big:'2.48M', bigLabel:'people moving', desc:'The bidirectional squeeze: buses, bikes and taxis all surge home.'},
+    {t:'21:00–02:00', name:'Night & Last Call', big:'96%', bigLabel:'of population asleep', desc:'Subway empties, energy drops to ~990 MW, the city holds its breath.'}
+  ];
+  var phaseGrid = document.getElementById('phaseGrid');
+  phaseGrid.innerHTML = PHASES.map(function(p,i){
+    return '<div class="phase" data-i="'+i+'"><div class="t">'+p.t+'</div><h4>'+p.name+'</h4><p>'+p.desc+'</p><div class="big">'+p.big+' <span style="font-size:.55em;color:var(--accent);">'+p.bigLabel.toUpperCase()+'</span></div></div>';
+  }).join('');
+  var phaseEls = Array.prototype.slice.call(phaseGrid.querySelectorAll('.phase'));
+
+  function phaseForGrid(h){
+    if(h<8) return 0; if(h<10) return 1; if(h<16) return 2; if(h<20) return 3; return 4;
+  }
+  function updatePhases(h){
+    var idx = phaseForGrid(h);
+    phaseEls.forEach(function(el,i){ el.classList.toggle('active', i===idx); });
+  }
+  phaseEls.forEach(function(el,i){
+    el.addEventListener('click', function(){
+      var targets = [7,9,13,18,23];
+      range.value = targets[i];
+      applyHour(targets[i]);
+    });
+    el.style.cursor = 'pointer';
+  });
+
+  /* ============ RESIZE ============ */
+  window.addEventListener('resize', function(){
+    ['__energyChart','__barChart','__heatChart'].forEach(function(k){ if(window[k]) window[k].resize(); });
+    if(activityChart) activityChart.resize();
+  });
+
+  /* ============ INIT ============ */
+  if(COUNT_GUARD === undefined) {}
+  applyHour(8);
+
+  // Long initial animation pass for counters already visible
+})();
+</script>
+</body>
+</html>

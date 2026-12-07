@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121e">
+  <title>Stillwater — Night Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "DM Sans", sans-serif;
+      color: #f0f3ee;
+      background: #07121e;
+      --edge: clamp(25px, 4.15vw, 72px);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; }
+    button { font: inherit; }
+
+    .experience, #landscape, .shade { position: fixed; inset: 0; }
+    .experience { isolation: isolate; }
+    #landscape {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      background: radial-gradient(ellipse at 63% 27%, #263e55, #08131f 65%);
+    }
+
+    #landscape.dragging { cursor: grabbing; }
+    #landscape:focus { outline: none; }
+    #landscape:focus-visible { outline: 1px solid #a3c7d1; outline-offset: -5px; }
+
+    .shade {
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(3, 10, 18, .48), rgba(3, 10, 18, .18) 32%, transparent 61%),
+        linear-gradient(180deg, rgba(3, 10, 18, .45), transparent 18%, transparent 76%, rgba(3, 10, 18, .62)),
+        radial-gradient(ellipse at 56% 45%, transparent 45%, rgba(3, 9, 16, .32) 100%);
+    }
+
+    .top, .bottom {
+      position: absolute;
+      z-index: 2;
+      left: var(--edge);
+      right: var(--edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .top {
+      top: 0;
+      height: 88px;
+      border-bottom: 1px solid rgba(210, 231, 239, .17);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    .brand svg { width: 32px; height: 32px; color: #b8d5df; }
+
+    .intro {
+      position: absolute;
+      z-index: 2;
+      top: 34%;
+      left: calc(var(--edge) + clamp(0px, 2.8vw, 46px));
+      pointer-events: none;
+    }
+
+    .intro h1 {
+      margin: 0 0 17px -4px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(79px, 10vw, 156px);
+      line-height: .83;
+      letter-spacing: -.045em;
+      text-shadow: 0 5px 36px rgba(3, 10, 18, .27);
+    }
+
+    .intro p {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0;
+      color: #cfdee4;
+      font-size: 14px;
+      letter-spacing: .045em;
+      line-height: 1.6;
+    }
+
+    .intro p::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      flex: none;
+      background: #8db0bd;
+    }
+
+    .bottom {
+      bottom: 0;
+      min-height: 85px;
+      gap: 20px;
+      border-top: 1px solid rgba(210, 231, 239, .17);
+      color: #bfd1da;
+    }
+
+    .hint, .controls { display: flex; align-items: center; gap: 12px; }
+    .hint { font-size: 12px; letter-spacing: .04em; }
+    .hint svg { width: 21px; height: 21px; }
+    .controls { justify-content: flex-end; }
+
+    .control {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: transparent;
+      color: #e2edf1;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background .2s, border-color .2s;
+    }
+
+    .control svg { width: 16px; height: 16px; flex: none; }
+    .control:hover { background: rgba(155, 199, 218, .14); }
+    .control:focus-visible { outline: 1px solid #c3e1ea; outline-offset: 4px; }
+
+    #motion {
+      padding-inline: 14px;
+      border-color: rgba(210, 231, 239, .24);
+      background: rgba(6, 18, 29, .56);
+    }
+
+    #motion:hover { background: rgba(44, 73, 88, .64); }
+    [hidden] { display: none !important; }
+
+    .fallback {
+      position: absolute;
+      z-index: 3;
+      bottom: 105px;
+      left: var(--edge);
+      margin: 0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 620px) {
+      .top { height: 69px; }
+      .bottom { min-height: 70px; gap: 9px; }
+      .brand { gap: 7px; }
+      .intro { top: 36%; left: var(--edge); }
+      .intro h1 { font-size: clamp(65px, 16vw, 104px); }
+      .intro p { font-size: 12px; gap: 9px; }
+      .intro p::before { width: 15px; }
+      .hint { font-size: 11px; gap: 6px; }
+      .controls { gap: 2px; }
+      .control { padding-inline: 8px; }
+      #reset span, #fullscreen span { display: none; }
+    }
+  </style>
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main class="experience" aria-labelledby="title">
+    <canvas id="landscape" tabindex="0" aria-label="Moonlit alpine lake. Use the arrow keys to look around and Home to reset the view."></canvas>
+    <div class="shade" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-opacity=".56"/>
+          <path d="M21.7 8.4a7 7 0 1 0 4.1 10 8 8 0 0 1-4.1-10Z" fill="currentColor"/>
+          <path d="M8.5 23.5c3-1.3 4.1 1.3 7.2 0s4.2 1.3 7.3 0 4.1.6 4.7.5M11.8 27.5c2.4-.8 3.8.9 6.2 0s3.9.7 6.2-.1" stroke="currentColor" stroke-linecap="round"/>
+        </svg>
+        <span>Night Atlas</span>
+      </div>
+      <button class="control" id="fullscreen" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path id="fullscreen-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+        </svg>
+        <span id="fullscreen-label">Fullscreen</span>
+      </button>
+    </header>
+
+    <section class="intro">
+      <h1 id="title">Stillwater</h1>
+      <p>An alpine lake by moonlight.</p>
+    </section>
+
+    <footer class="bottom">
+      <div class="hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 12h8m-6-2-2 2 2 2m4-4 2 2-2 2"/>
+          <rect x="2.5" y="5.5" width="19" height="13" rx="6.5"/>
+        </svg>
+        <span>Drag to look around</span>
+      </div>
+      <div class="controls">
+        <button class="control" id="reset" type="button" aria-label="Reset view" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/>
+          </svg>
+          <span>Reset view</span>
+        </button>
+        <button class="control" id="motion" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path id="motion-icon" d="M9 5v14m6-14v14"/>
+          </svg>
+          <span id="motion-label">Pause motion</span>
+        </button>
+      </div>
+    </footer>
+    <p class="fallback" id="fallback" hidden>This scene requires a browser with WebGL 2.</p>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    const canvas = document.getElementById("landscape");
+    const fullscreenButton = document.getElementById("fullscreen");
+    const motionButton = document.getElementById("motion");
+    const resetButton = document.getElementById("reset");
+    const context = canvas.getContext("webgl2", { alpha: false, antialias: true });
+
+    if (context) {
+      openLake(context);
+    } else {
+      document.getElementById("fallback").hidden = false;
+      document.querySelector(".hint").hidden = true;
+      motionButton.hidden = true;
+      fullscreenButton.hidden = true;
+    }
+
+    function openLake(context) {
+      const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true });
+      renderer.autoClear = false;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0x07121e);
+
+      const scene = new THREE.Scene();
+      const skyScene = new THREE.Scene();
+      const screenCamera = new THREE.Camera();
+      const camera = new THREE.PerspectiveCamera(42, 1, .075, 510);
+      const mirror = new THREE.PerspectiveCamera(42, 1, .075, 510);
+      const reflection = new THREE.WebGLRenderTarget(1, 1, {
+        depthBuffer: true,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        generateMipmaps: false
+      });
+      const waterHeight = 0;
+      const eye = new THREE.Vector3(0, 2.65, 14);
+      const moonDirection = new THREE.Vector3(.158, .291, -1).normalize();
+      const lampPosition = new THREE.Vector3();
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let seed = 42317;
+      function random() {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      function range(min, max) {
+        return min + (max - min) * random();
+      }
+      function mix(a, b, t) {
+        return a + (b - a) * t;
+      }
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+      function profile(knots, x) {
+        for (let i = 1; i < knots.length; i++) {
+          if (x > knots[i][0]) continue;
+          const [x0, y0] = knots[i - 1];
+          const [x1, y1] = knots[i];
+          return mix(y0, y1, clamp((x - x0) / (x1 - x0), 0, 1));
+        }
+        return knots[knots.length - 1][1];
+      }
+
+      const noiseGLSL = `
+        float hash(vec2 p) {
+          vec3 q = fract(vec3(p.xyx) * .1031);
+          q += dot(q, q.yzx + 33.33);
+          return fract((q.x + q.y) * q.z);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x),
+                     mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
+        }
+
+        float fbm(vec2 p) {
+          mat2 turn = mat2(.80, .60, -.60, .80);
+          float n = .55 * noise(p);
+          p = turn * p * 2.04 + 13.4;
+          n += .27 * noise(p);
+          p = turn * p * 2.07 + 7.1;
+          n += .12 * noise(p);
+          return n + .06 * noise(turn * p * 2.08);
+        }
+      `;
+
+      const sky = new THREE.ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          uRight: { value: new THREE.Vector3() },
+          uUp: { value: new THREE.Vector3() },
+          uForward: { value: new THREE.Vector3() },
+          uMoon: { value: moonDirection },
+          uSpread: { value: new THREE.Vector2() }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = vec4(position.xy, 0., 1.);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform vec3 uRight, uUp, uForward, uMoon;
+          uniform vec2 uSpread;
+          ${noiseGLSL}
+
+          float stars(vec2 p, float density, float strength) {
+            vec2 cell = floor(p);
+            float n = hash(cell + 78.9);
+            vec2 center = .17 + .66 * vec2(hash(cell + 4.1), hash(cell + 25.8));
+            vec2 delta = fract(p) - center;
+            float d = length(delta);
+            float radius = mix(.025, .097, pow(hash(cell - 7.9), 3.));
+            float pixel = min(.12, .52 * max(length(dFdx(p)), length(dFdy(p))));
+            float core = 1. - smoothstep(radius * .22, radius + pixel, d);
+            float flare = exp(-d * 15.) * .23;
+            return step(1. - density, n) * (core + flare) * strength *
+                   mix(.28, 1., hash(cell + 11.6));
+          }
+
+          float mare(vec2 p, vec2 center, vec2 radii) {
+            float form = length((p - center) / radii);
+            return 1. - smoothstep(.58, 1.15, form + (fbm(p * 13.) - .48) * .75);
+          }
+
+          void main() {
+            vec2 q = (vUv * 2. - 1.) * uSpread;
+            vec3 ray = normalize(uForward + uRight * q.x + uUp * q.y);
+            float elevation = ray.y;
+            vec2 s = vec2(atan(ray.x, -ray.z), elevation);
+            float moonAngle = length(ray - uMoon);
+            float horizon = exp(-max(0., elevation + .032) * 7.5);
+            vec3 color = mix(vec3(.025, .046, .091), vec3(.111, .186, .264), horizon);
+            color *= 1. - .37 * smoothstep(.16, .58, elevation);
+
+            float skyVeil = fbm(s * vec2(5., 10.) + 48.);
+            float starBelt = exp(-abs(s.y - .42 + s.x * .48 + (skyVeil - .5) * .16) * 13.);
+            float dust = fbm(s * vec2(15., 22.) + 92.) * starBelt;
+            color += vec3(.036, .058, .087) * dust * smoothstep(.015, .25, elevation);
+
+            float glow = exp(-moonAngle * 10.5);
+            color += vec3(.077, .122, .169) * glow;
+            color += vec3(.193, .265, .303) * exp(-moonAngle * 39.);
+            color += vec3(.081, .115, .131) * exp(-moonAngle * 15.) * skyVeil;
+
+            float points = stars(s * 185., .18, .44);
+            points += stars(s * 83. - 11.5, .075, .78);
+            points += stars(s * 300. + 16., .15 + .20 * starBelt, .24);
+            float obscured = smoothstep(.008, .142, elevation) * (1. - .69 * glow);
+            color += vec3(.72, .84, 1.) * points * obscured;
+
+            float vapour = fbm(vec2(s.x * 5.6 + s.y * 4.1, s.y * 89.) + 21.);
+            float cloudStrip = exp(-abs(s.y - .115 - .023 * sin(s.x * 5.)) * 27.);
+            float vaporLight = smoothstep(.44, .73, vapour) * cloudStrip;
+            color = mix(color, vec3(.153, .223, .292), vaporLight * .43);
+
+            vec3 moonSide = normalize(cross(uMoon, vec3(0., 1., 0.)));
+            vec3 moonUp = normalize(cross(moonSide, uMoon));
+            const float radius = .038;
+            if (moonAngle < radius * 1.13) {
+              vec2 m = vec2(dot(ray, moonSide), dot(ray, moonUp)) / radius;
+              float r = length(m);
+              float limbWidth = max(length(dFdx(m)), length(dFdy(m)));
+              float limb = 1. - smoothstep(1. - limbWidth * .55, 1. + limbWidth * .55, r);
+              vec3 sphere = vec3(m, sqrt(max(0., 1. - dot(m, m))));
+              float albedo = .87 + (fbm(m * 7. + 60.) - .5) * .30;
+              albedo += (fbm(m * 50.) - .5) * .16;
+              albedo -= .29 * mare(m, vec2(-.30, .39), vec2(.60, .25));
+              albedo -= .23 * mare(m, vec2(-.50, .03), vec2(.32, .42));
+              albedo -= .26 * mare(m, vec2(.13, .22), vec2(.22, .29));
+              albedo -= .24 * mare(m, vec2(.31, -.05), vec2(.31, .19));
+              albedo -= .17 * mare(m, vec2(.61, .29), vec2(.16, .19));
+
+              for (int i = 0; i < 16; i++) {
+                float fi = float(i);
+                vec2 center = 1.66 * vec2(hash(vec2(fi, 9.)), hash(vec2(fi, 11.))) - .83;
+                float size = mix(.025, .17, pow(hash(vec2(fi, 28.)), 1.8));
+                vec2 crater = (m - center) / size;
+                float edge = length(crater);
+                albedo -= .105 * (1. - smoothstep(.35, .92, edge));
+                albedo += .09 * exp(-pow((edge - .91) * 6., 2.)) * (.7 - .2 * clamp(crater.y, -1., 1.));
+              }
+
+              vec2 tycho = m - vec2(.10, -.55);
+              float tychoDistance = length(tycho);
+              float spokeAngle = atan(tycho.y, tycho.x);
+              float spokes = pow(.5 + .5 * sin(spokeAngle * 19. + 2. * sin(spokeAngle * 5.)), 8.);
+              albedo += .17 * exp(-tychoDistance * 24.);
+              albedo += .075 * spokes * exp(-tychoDistance * 3.1) * smoothstep(.02, .13, tychoDistance);
+              float light = .64 + .40 * clamp(dot(sphere, normalize(vec3(-.33, .22, .93))), 0., 1.);
+              vec3 moonColor = vec3(1.02, 1.025, .981) * (albedo * light + .12);
+              color = mix(color, moonColor, limb);
+            }
+
+            gl_FragColor = vec4(color, 1.);
+          }
+        `
+      });
+
+      const skyQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sky);
+      skyQuad.frustumCulled = false;
+      skyScene.add(skyQuad);
+
+      const landscapeVertex = `
+        varying vec3 vWorld, vNormal;
+        void main() {
+          vWorld = (modelMatrix * vec4(position, 1.)).xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+        }
+      `;
+
+      function terrainMaterial(base, snow, snowline, coast) {
+        return new THREE.ShaderMaterial({
+          uniforms: {
+            uBase: { value: new THREE.Vector3(...base) },
+            uSnow: { value: new THREE.Vector3(...snow) },
+            uSnowline: { value: snowline },
+            uCoast: { value: coast },
+            uMoon: { value: moonDirection },
+            uLamp: { value: lampPosition }
+          },
+          vertexShader: landscapeVertex,
+          fragmentShader: `
+            varying vec3 vWorld, vNormal;
+            uniform vec3 uBase, uSnow, uMoon, uLamp;
+            uniform float uSnowline, uCoast;
+            ${noiseGLSL}
+            void main() {
+              vec3 normal = normalize(vNormal);
+              float distanceToEye = length(vWorld - cameraPosition);
+              vec2 grain = vec2(vWorld.x + vWorld.y * .54, vWorld.z - vWorld.y * .63);
+              float geology = fbm(grain * .57);
+              float fine = fbm(grain * 2.9);
+              float seams = fbm(vec2(grain.x * 1.08, grain.y * .24));
+              float light = clamp(dot(normal, normalize(uMoon + vec3(.11, .58, .54))), -.68, 1.);
+              vec3 rock = uBase * (.77 + .33 * geology + .25 * fine + light * .37);
+              rock += vec3(.039, .059, .078) * max(0., light) * (.27 + .73 * seams);
+              vec3 snow = uSnow * (.55 + .39 * geology + .37 * max(0., light));
+              float snowLine = vWorld.y - uSnowline + (geology - .48) * 8.8 + (seams - .51) * 5.8;
+              float snowCover = smoothstep(-1.5, 2.6, snowLine);
+              snowCover *= smoothstep(.24, .89, normal.y + (fine - .52) * .74);
+              vec3 color = mix(rock, snow, snowCover);
+              if (uCoast > .5) {
+                float wet = 1. - smoothstep(.035, .29, vWorld.y);
+                color *= 1. - wet * .32;
+                float grass = smoothstep(.46, .68, geology) * smoothstep(.4, .91, normal.y);
+                color = mix(color, vec3(.035, .069, .064) * (.68 + .50 * fine), grass * .73);
+                float lantern = exp(-length(vWorld - uLamp) * 1.8);
+                color += vec3(.43, .21, .07) * lantern;
+              }
+              vec3 haze = vec3(.106, .174, .244);
+              float aerial = 1. - exp(-distanceToEye * .0040);
+              float lowMist = exp(-max(vWorld.y, 0.) * .22) * smoothstep(24., 91., distanceToEye);
+              lowMist *= .51 + .49 * fbm(vec2(vWorld.x * .13, vWorld.z * .1));
+              color = mix(color, haze, min(.78, aerial * .81 + lowMist * .21));
+              gl_FragColor = vec4(color, 1.);
+            }
+          `
+        });
+      }
+
+      function gridGeometry(columns, rows, point) {
+        const vertices = [];
+        const indices = [];
+        for (let row = 0; row <= rows; row++) {
+          for (let col = 0; col <= columns; col++) {
+            vertices.push(...point(col / columns, row / rows));
+            if (col === columns || row === rows) continue;
+            const a = row * (columns + 1) + col;
+            const b = a + columns + 1;
+            indices.push(a, b, a + 1, a + 1, b, b + 1);
+          }
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      function ridge(knots, centerZ, depth, material, roughness) {
+        const xMin = knots[0][0];
+        const xMax = knots[knots.length - 1][0];
+        function sample(x, t) {
+          const crest = Math.max(.33, profile(knots, x) + roughness * (
+            .46 * Math.sin(x * 2.31) + .53 * Math.sin(x * 1.17 + .91) +
+            .54 * Math.sin(x * .49 - 1.6)
+          ));
+          const slope = t < .23
+            ? Math.pow(t / .23, .78)
+            : Math.pow(1 - (t - .23) / .77, 1.23 + .22 * Math.sin(x * .27));
+          const gully = .56 * Math.sin(x * .69 + t * 5.6) + .31 * Math.sin(x * 1.53 - t * 8.2);
+          const relief = gully * roughness * Math.sin(t * Math.PI) * Math.min(1.5, crest / 12);
+          const z = centerZ + (t - .23) * depth + Math.sin(x * .18) * .83 + Math.sin(x * .058) * 2.9;
+          return [x + Math.sin(t * 4.1 + x * .15) * roughness * .56, -.75 + crest * slope + relief, z];
+        }
+        const geometry = gridGeometry(Math.ceil((xMax - xMin) * 2.35), 39, (u, t) => sample(mix(xMin, xMax, u), t));
+        scene.add(new THREE.Mesh(geometry, material));
+        return { sample, xMin, xMax };
+      }
+
+      const distant = terrainMaterial([.104, .159, .229], [.37, .46, .58], 20.5, 0);
+      const granite = terrainMaterial([.050, .089, .135], [.29, .38, .49], 14.8, 0);
+      const eastGranite = terrainMaterial([.042, .076, .114], [.22, .31, .39], 20.5, 0);
+      const coastMaterial = terrainMaterial([.048, .073, .091], [.2, .3, .4], 100, 1);
+
+      ridge([
+        [-137, 12], [-113, 26], [-99, 23], [-89, 37], [-82, 35], [-75, 30],
+        [-64, 44], [-57, 32], [-46, 39], [-39, 36], [-27, 25], [-18, 30],
+        [-8, 22], [3, 17], [11, 18], [19, 11], [27, 13], [39, 20], [46, 24],
+        [53, 30], [60, 26], [66, 37], [72, 34], [79, 46], [83, 44],
+        [94, 29], [103, 38], [112, 37], [129, 22]
+      ], -145, 58, distant, 1.3);
+
+      const west = ridge([
+        [-80, 13], [-62, 18], [-54, 16], [-48, 23], [-43, 21],
+        [-37, 27], [-34.5, 25], [-31, 25.6], [-27, 21], [-24, 20],
+        [-20, 16.5], [-17, 17], [-13, 12], [-9, 10], [-6, 7],
+        [-2, 5.2], [3, 2], [9, .7]
+      ], -79, 37, granite, 1.04);
+
+      const east = ridge([
+        [8, .6], [15, 2.8], [21, 4.1], [27, 6.8], [31, 8.1],
+        [35, 12.5], [39, 12.1], [44, 19], [49, 17], [53, 21],
+        [59, 18], [64, 24.5], [69, 23], [75, 18], [83, 25], [99, 23]
+      ], -72, 29, eastGranite, .91);
+
+      const shoreRight = [
+        [-39, 27], [-28, 21], [-20, 14.3], [-13, 11.7], [-8, 9.1],
+        [-4, 7.75], [0, 6.2], [3.5, 5.1], [7.4, 3.7], [10.6, 3.05], [22, 2.7]
+      ];
+      const shoreLeft = [
+        [-42, 28], [-26, 21.7], [-17, 16.7], [-9, 12.4], [-3, 10.3],
+        [2, 8.2], [5.6, 6.35], [9.2, 3.95], [22, 3.1]
+      ];
+
+      function shoreline(z, side) {
+        return profile(side > 0 ? shoreRight : shoreLeft, z)
+          + .26 * Math.sin(z * .91) + .16 * Math.sin(z * 2.14 + side);
+      }
+
+      function bankHeight(x, z, side) {
+        const depth = Math.abs(x) - shoreline(z, side);
+        const land = Math.max(0, depth);
+        return -.15 + Math.min(2.8, land * .27) +
+          Math.min(1, land * .48) * (.16 * Math.sin(x * 2.2 + z * .46) + .12 * Math.sin(z * 1.77 - x));
+      }
+
+      for (const side of [-1, 1]) {
+        const bank = gridGeometry(87, 163, (u, t) => {
+          const z = mix(-42, 22, t);
+          const distance = side > 0 ? u : 1 - u;
+          const x = side * (shoreline(z, side) - .7 + distance * distance * 25);
+          return [x, bankHeight(x, z, side), z];
+        });
+        scene.add(new THREE.Mesh(bank, coastMaterial));
+      }
+
+      const treePositions = [];
+      const treeColors = [];
+
+      function triangle(a, b, c, colorA, colorB = colorA, colorC = colorA) {
+        treePositions.push(...a, ...b, ...c);
+        treeColors.push(...colorA, ...colorB, ...colorC);
+      }
+
+      function pine(x, y, z, height, detail = false) {
+        const layers = detail ? 12 : 7;
+        const segments = detail ? 13 : 7;
+        const fullness = range(.82, 1.22);
+        const bend = range(-.08, .08) * height;
+        const phase = range(0, Math.PI * 2);
+        const tint = range(.76, 1.24);
+        const bark = [.075 * tint, .066 * tint, .056 * tint];
+        const trunkWidth = height * .021;
+
+        for (let i = 0; i < 5; i++) {
+          const a = 2 * Math.PI * i / 5;
+          const b = 2 * Math.PI * (i + 1) / 5;
+          const rootA = [x + Math.cos(a) * trunkWidth, y - .15, z + Math.sin(a) * trunkWidth];
+          const rootB = [x + Math.cos(b) * trunkWidth, y - .15, z + Math.sin(b) * trunkWidth];
+          const topA = [x + bend * .6 + Math.cos(a) * trunkWidth * .33, y + height * .75, z + Math.sin(a) * trunkWidth * .33];
+          const topB = [x + bend * .6 + Math.cos(b) * trunkWidth * .33, y + height * .75, z + Math.sin(b) * trunkWidth * .33];
+          triangle(rootA, rootB, topA, bark);
+          triangle(topA, rootB, topB, bark);
+        }
+
+        for (let j = 0; j < layers; j++) {
+          const f = .14 + .75 * j / layers + range(-.024, .024);
+          const radius = height * .208 * fullness * Math.pow(1 - f, 1.22) * range(.86, 1.15);
+          const crownX = x + bend * f;
+          const start = phase + j * 1.81;
+          const tip = [x + bend * Math.min(1, f + .2), y + height * Math.min(1, f + .22), z];
+          const ring = [];
+          for (let i = 0; i < segments; i++) {
+            const theta = start + 2 * Math.PI * i / segments + range(-.13, .13);
+            const droop = range(-.040, .031) * height * (1 - f);
+            const width = radius * range(.62, 1.30) * (i % 2 ? .86 : 1.11);
+            ring.push({
+              theta, width,
+              outer: [crownX + Math.cos(theta) * width, y + height * f + droop, z + Math.sin(theta) * width],
+              inner: [crownX + Math.cos(theta) * width * .42, y + height * (f - .024), z + Math.sin(theta) * width * .42]
+            });
+          }
+
+          for (let i = 0; i < segments; i++) {
+            const a = ring[i];
+            const b = ring[(i + 1) % segments];
+            const angle = a.theta + Math.PI / segments;
+            const lit = .58 + .42 * Math.max(0, Math.cos(angle + .92));
+            const color = [.029 * lit * tint, .066 * lit * tint, .069 * lit * tint];
+            const dark = color.map(value => value * .55);
+            const shoulder = [
+              crownX + (a.outer[0] + b.outer[0] - 2 * crownX) * .37,
+              y + height * (f + .064),
+              z + (a.outer[2] + b.outer[2] - 2 * z) * .37
+            ];
+            triangle(tip, a.outer, shoulder, color);
+            triangle(shoulder, a.outer, b.outer, color, dark, color);
+            triangle(tip, shoulder, b.outer, color);
+            triangle(a.outer, a.inner, b.outer, dark);
+            triangle(a.inner, b.inner, b.outer, dark);
+
+            if (detail && j < layers - 2) {
+              const branch = [
+                crownX + Math.cos(a.theta + .11) * a.width * range(1.14, 1.42),
+                a.outer[1] - height * range(.006, .024),
+                z + Math.sin(a.theta + .11) * a.width * range(1.15, 1.36)
+              ];
+              triangle(a.inner, a.outer, branch, dark, color, color);
+              triangle(shoulder, branch, a.outer, color, dark, color);
+            }
+          }
+        }
+
+        const top = [x + bend, y + height, z];
+        for (let i = 0; i < 6; i++) {
+          const a = phase + i * Math.PI / 3;
+          const b = a + Math.PI / 3;
+          const base = height * .037;
+          triangle(top,
+            [x + bend * .82 + Math.cos(a) * base, y + height * .82, z + Math.sin(a) * base],
+            [x + bend * .82 + Math.cos(b) * base, y + height * .82, z + Math.sin(b) * base],
+            [.029 * tint, .065 * tint, .067 * tint]);
+        }
+      }
+
+      for (const slope of [west, east]) {
+        for (let i = 0; i < 530; i++) {
+          const x = range(slope.xMin, slope.xMax);
+          const t = range(.59, .998);
+          const [px, py, pz] = slope.sample(x, t);
+          if (py < -.15 || py > 10.7) continue;
+          const grove = .79 + .23 * Math.sin(x * .55 + t * 14.);
+          pine(px, py - .11, pz, range(.62, 2.62) * grove);
+        }
+      }
+
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 105; i++) {
+          const z = range(-39, 9);
+          const x = side * (shoreline(z, side) + range(.5, z < -10 ? 9.5 : 6.5));
+          const y = bankHeight(x, z, side);
+          const height = z > -11 ? range(1.35, 4.15) : range(1.1, 4.6);
+          pine(x, y - .06, z, height, z > -11);
+        }
+      }
+
+      for (const [side, z, offset, height] of [
+        [1, 2.15, .82, 5.9], [1, -.3, 1.45, 7.2], [1, -3.85, .82, 4.4],
+        [1, -7.8, 1.00, 5.25], [1, 5.9, 1.28, 5.25], [1, -1.6, 2.30, 5.7],
+        [-1, 2.6, .45, 6.8], [-1, -2.1, .73, 4.45], [-1, -8.2, .92, 4.6]
+      ]) {
+        const x = side * (shoreline(z, side) + offset);
+        pine(x, bankHeight(x, z, side) - .04, z, height, true);
+      }
+
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 175; i++) {
+          const z = range(-15, 13.5);
+          const x = side * (shoreline(z, side) + range(.28, 2.7));
+          const y = bankHeight(x, z, side);
+          if (y < .01) continue;
+          const tuft = range(.12, .42);
+          for (let j = 0; j < 6; j++) {
+            const angle = range(0, Math.PI * 2);
+            const reach = tuft * range(.14, .69);
+            const w = range(.012, .032);
+            const c = range(.58, 1.21);
+            triangle(
+              [x - Math.sin(angle) * w, y - .025, z + Math.cos(angle) * w],
+              [x + Math.sin(angle) * w, y - .025, z - Math.cos(angle) * w],
+              [x + Math.cos(angle) * reach, y + tuft * range(.58, 1.38), z + Math.sin(angle) * reach],
+              [.021, .042, .041], [.021, .042, .041], [.056 * c, .087 * c, .074 * c]
+            );
+          }
+        }
+      }
+
+      const plants = new THREE.BufferGeometry();
+      plants.setAttribute("position", new THREE.Float32BufferAttribute(treePositions, 3));
+      plants.setAttribute("color", new THREE.Float32BufferAttribute(treeColors, 3));
+      const foliage = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexColors: true,
+        vertexShader: `
+          varying vec3 vWorld, vTint;
+          void main() {
+            vTint = color;
+            vWorld = (modelMatrix * vec4(position, 1.)).xyz;
+            gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vWorld, vTint;
+          void main() {
+            float distanceToEye = length(vWorld - cameraPosition);
+            float haze = 1. - exp(-distanceToEye * .0052);
+            float mist = exp(-max(0., vWorld.y) * .23) * smoothstep(25., 80., distanceToEye);
+            vec3 color = mix(vTint, vec3(.100, .165, .227), haze * .84 + mist * .14);
+            gl_FragColor = vec4(color, 1.);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(plants, foliage));
+
+      const stoneMaterial = terrainMaterial([.068, .091, .113], [.2, .3, .4], 100, 1);
+      const rockForms = [];
+      for (let i = 0; i < 7; i++) {
+        const geometry = new THREE.IcosahedronGeometry(1, i % 3 === 0 ? 0 : 1);
+        const position = geometry.attributes.position;
+        for (let j = 0; j < position.count; j++) {
+          const x = position.getX(j), y = position.getY(j), z = position.getZ(j);
+          const n = 1 + .15 * Math.sin(14 * x + i) * Math.cos(7 * z + 4 * y)
+                      + .08 * Math.cos(z * 17 - y * 9 + i);
+          position.setXYZ(j, x * n, y * n, z * n);
+        }
+        geometry.computeVertexNormals();
+        rockForms.push(geometry);
+      }
+
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 84; i++) {
+          const z = range(-26, 13);
+          const inset = range(-.38, 2.30);
+          const x = side * (shoreline(z, side) + inset);
+          const size = range(.14, .87) * (z > -9 ? 1 : .82);
+          const rock = new THREE.Mesh(rockForms[i % rockForms.length], stoneMaterial);
+          rock.position.set(x, bankHeight(x, z, side) + size * .18, z);
+          rock.scale.set(size * range(.79, 1.63), size * range(.33, .74), size * range(.75, 1.38));
+          rock.rotation.set(range(-.35, .35), range(0, 6.28), range(-.25, .25));
+          scene.add(rock);
+        }
+      }
+
+      const dockStart = new THREE.Vector3(4.04, .20, 8.03);
+      const dockEnd = new THREE.Vector3(1.93, .20, -2.76);
+      const dockVector = dockEnd.clone().sub(dockStart);
+      const dockLength = dockVector.length();
+      const dockForward = dockVector.normalize();
+      const dockRight = new THREE.Vector3(dockForward.z, 0, -dockForward.x);
+      const dockAngle = Math.atan2(dockForward.x, dockForward.z);
+      const wood = new THREE.ShaderMaterial({
+        uniforms: {
+          uLamp: { value: lampPosition },
+          uMoon: { value: moonDirection }
+        },
+        vertexShader: `
+          varying vec3 vWorld, vNormal, vLocal;
+          void main() {
+            vLocal = position;
+            vWorld = (modelMatrix * vec4(position, 1.)).xyz;
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uLamp, uMoon;
+          varying vec3 vWorld, vNormal, vLocal;
+          ${noiseGLSL}
+          void main() {
+            vec2 g = vec2(vLocal.x * 4. + vLocal.y * 19., vLocal.z * 53.);
+            float grain = fbm(g + vWorld.z * .37);
+            float knots = noise(g * .42 + floor(vWorld.z * 4.));
+            float light = .43 + .57 * max(0., dot(normalize(vNormal), normalize(uMoon + vec3(0., .59, .13))));
+            vec3 timber = mix(vec3(.064, .056, .056), vec3(.177, .157, .140), grain * .82 + knots * .18);
+            float distanceToLamp = length(uLamp - vWorld);
+            vec3 toLamp = normalize(uLamp - vWorld);
+            float warmth = exp(-distanceToLamp * 1.84) * (.22 + .78 * max(0., dot(normalize(vNormal), toLamp)));
+            vec3 color = timber * light * vec3(.77, .94, 1.15) + warmth * vec3(.54, .265, .097);
+            gl_FragColor = vec4(color, 1.);
+          }
+        `
+      });
+
+      function dockPoint(distance, offset = 0) {
+        return dockStart.clone().addScaledVector(dockForward, distance).addScaledVector(dockRight, offset);
+      }
+
+      function timber(size, point, rotation = dockAngle) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), wood);
+        mesh.position.copy(point);
+        mesh.rotation.y = rotation;
+        scene.add(mesh);
+        return mesh;
+      }
+
+      for (let d = .06; d <= dockLength; d += .264) {
+        const point = dockPoint(d, range(-.022, .022));
+        point.y += range(-.009, .009);
+        timber([range(1.08, 1.17), .072, range(.236, .25)], point, dockAngle + range(-.027, .027));
+      }
+
+      for (const offset of [-.36, .36]) {
+        const point = dockPoint(dockLength * .5, offset);
+        point.y = .111;
+        timber([.106, .117, dockLength + .19], point);
+      }
+
+      for (const d of [.22, 2.22, 4.52, 6.8, 8.88, dockLength - .21]) {
+        for (const offset of [-.51, .51]) {
+          const point = dockPoint(d, offset);
+          const isLampPost = d === dockLength - .21 && offset === -.51;
+          point.y = isLampPost ? .12 : -.015;
+          timber([.133, isLampPost ? .97 : .73, .143], point, dockAngle + range(-.06, .06));
+        }
+      }
+
+      const lampBase = dockPoint(dockLength - .21, -.51);
+      lampBase.y = .604;
+      lampPosition.copy(lampBase).add(new THREE.Vector3(0, .202, 0));
+      const metal = new THREE.MeshBasicMaterial({ color: 0x28272a });
+      const flame = new THREE.MeshBasicMaterial({ color: 0xffcd80 });
+      const lampCore = new THREE.MeshBasicMaterial({ color: 0xffedc0 });
+
+      function lampPart(geometry, material, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.copy(lampBase).add(new THREE.Vector3(x, y, z));
+        scene.add(mesh);
+        return mesh;
+      }
+
+      lampPart(new THREE.BoxGeometry(.216, .041, .216), metal, 0, .025, 0);
+      lampPart(new THREE.BoxGeometry(.177, .036, .177), metal, 0, .301, 0);
+      lampPart(new THREE.ConeGeometry(.157, .096, 4), metal, 0, .365, 0).rotation.y = Math.PI / 4;
+      lampPart(new THREE.TorusGeometry(.036, .009, 8, 21), metal, 0, .424, 0);
+      lampPart(new THREE.CylinderGeometry(.048, .057, .207, 8), flame, 0, .165, 0);
+      lampPart(new THREE.SphereGeometry(.048, 12, 8), lampCore, 0, .198, 0);
+      for (const x of [-.080, .080]) {
+        for (const z of [-.080, .080]) {
+          lampPart(new THREE.BoxGeometry(.017, .271, .017), metal, x, .158, z);
+        }
+      }
+
+      const glow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.45, 2.45),
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: { uTime: { value: 0 } },
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * (modelViewMatrix * vec4(0., 0., 0., 1.) + vec4(position.xy, 0., 0.));
+            }
+          `,
+          fragmentShader: `
+            varying vec2 vUv;
+            uniform float uTime;
+            void main() {
+              vec2 d = (vUv - .5) * 2.;
+              float r = length(d);
+              float edge = 1. - smoothstep(.46, 1., r);
+              float bloom = .46 * exp(-r * 14.) + .20 * exp(-r * 5.8);
+              float flicker = .95 + .035 * sin(uTime * 3.1) + .015 * sin(uTime * 7.7);
+              gl_FragColor = vec4(1., .54, .21, bloom * edge * flicker);
+            }
+          `
+        })
+      );
+      glow.position.copy(lampPosition);
+      glow.frustumCulled = false;
+      scene.add(glow);
+
+      const water = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uMirror: { value: reflection.texture },
+          uMoon: { value: moonDirection },
+          uLamp: { value: lampPosition }
+        },
+        vertexShader: `
+          varying vec3 vWorld;
+          varying vec4 vClip;
+          void main() {
+            vWorld = (modelMatrix * vec4(position, 1.)).xyz;
+            vClip = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+            gl_Position = vClip;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform sampler2D uMirror;
+          uniform vec3 uMoon, uLamp;
+          varying vec3 vWorld;
+          varying vec4 vClip;
+          ${noiseGLSL}
+
+          void main() {
+            vec2 p = vWorld.xz;
+            vec3 view = normalize(cameraPosition - vWorld);
+            float distanceToEye = length(vWorld - cameraPosition);
+            float swell = sin(p.y * 2.91 + p.x * .81 + uTime * .99);
+            float crossing = sin(p.y * 4.77 - p.x * 1.37 - uTime * 1.21);
+            float ripple = sin(p.y * 8.21 + p.x * 2.15 + uTime * 1.61 + .52 * swell);
+            float grain = noise(vec2(p.x * 1.23, p.y * 10.9) + vec2(.14, -.55) * uTime);
+            float wind = noise(vec2(p.x * .69, p.y * 4.4) + vec2(-.11, .33) * uTime);
+            float nearRipples = 1. - smoothstep(25., 100., distanceToEye);
+
+            vec2 mirrorUv = vClip.xy / vClip.w * vec2(.5, -.5) + .5;
+            vec2 distortion;
+            distortion.x = (.0030 * swell + .0038 * crossing + .0030 * (wind - .5)) * (.35 + .65 * nearRipples);
+            distortion.y = (.0020 * swell + .0023 * ripple + .0060 * (grain - .5)) * (.13 + .87 * nearRipples);
+            vec3 reflected = texture2D(uMirror, clamp(mirrorUv + distortion, .002, .998)).rgb;
+            reflected += texture2D(uMirror, clamp(mirrorUv + distortion * .75 + vec2(.0015, 0.), .002, .998)).rgb;
+            reflected *= .5;
+            reflected = max(reflected - vec3(.010, .013, .017), 0.);
+            float fresnel = pow(1. - clamp(view.y, 0., 1.), 3.);
+            vec3 color = mix(vec3(.020, .045, .070), reflected * vec3(.70, .84, .96), .57 + .37 * fresnel);
+            color += vec3(.015, .036, .054) * (wind * .65 + .35) * (.28 + .72 * fresnel);
+
+            vec2 waterDirection = normalize(p - cameraPosition.xz);
+            vec2 moonSide = normalize(vec2(-uMoon.z, uMoon.x));
+            float azimuth = dot(waterDirection, moonSide);
+            float disturbed = azimuth + (.010 * crossing + .015 * swell + .012 * (grain - .5)) * nearRipples;
+            float moonRoad = exp(-pow(disturbed / (.073 + .031 * view.y), 2.));
+            float innerRoad = exp(-pow(disturbed / .037, 2.));
+            float glitterCells = mix(.51, grain, nearRipples) * .55 + wind * .28 + (.5 + .5 * crossing) * .17;
+            float lightBars = pow(max(0., .52 + .48 * sin(p.y * 13.1 + p.x * 1.7 + uTime * 1.65 + wind * 3.)), 7.);
+            lightBars = mix(.35, lightBars, nearRipples);
+            float glitter = smoothstep(.49, .87, glitterCells) * (.21 + .79 * lightBars);
+            float moonFalloff = exp(-distanceToEye * .019) * smoothstep(.013, .14, view.y);
+            color += vec3(.115, .190, .245) * moonRoad * moonFalloff * (.13 + glitter * 1.1);
+            color += vec3(.46, .61, .67) * innerRoad * moonFalloff * pow(glitter * 1.28, 2.);
+            color += vec3(.052, .088, .128) * (swell * .5 + .5) * wind * nearRipples * (.19 + .26 * fresnel);
+
+            vec2 lampDirection = normalize(uLamp.xz - cameraPosition.xz);
+            vec2 lampSide = vec2(-lampDirection.y, lampDirection.x);
+            float lampAzimuth = dot(waterDirection, lampSide);
+            float lampStreak = exp(-pow((lampAzimuth + crossing * .006) / .014, 2.));
+            float lampReach = clamp(length(uLamp.xz - cameraPosition.xz) - distanceToEye, -9., 19.);
+            float lampFalloff = exp(-abs(lampReach - .4) * .40);
+            float amber = lampStreak * lampFalloff * (.11 + .89 * pow(wind, 2.2)) * (.19 + lightBars * .81);
+            color += vec3(.68, .30, .073) * amber;
+
+            float haze = smoothstep(24., 139., distanceToEye);
+            float mistThreads = fbm(vec2(p.x * .078, p.y * .235) + vec2(uTime * .012, 50.));
+            color = mix(color, vec3(.128, .199, .267), haze * (.13 + .27 * mistThreads));
+            gl_FragColor = vec4(color, 1.);
+          }
+        `
+      });
+
+      const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(710, 710), water);
+      waterPlane.rotation.x = -Math.PI / 2;
+      waterPlane.position.set(0, waterHeight, -65);
+      scene.add(waterPlane);
+
+      const mist = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vWorld;
+          void main() {
+            vUv = uv;
+            vWorld = (modelMatrix * vec4(position, 1.)).xyz;
+            gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          varying vec3 vWorld;
+          uniform float uTime;
+          ${noiseGLSL}
+          void main() {
+            float flow = fbm(vec2(vWorld.x * .23 + uTime * .018, vUv.y * 4.8 + vWorld.z * .23));
+            float wisp = fbm(vec2(vWorld.x * .08 - uTime * .011, vUv.y * 2.1));
+            float center = .345 + .16 * (wisp - .5);
+            float body = exp(-pow((vUv.y - center) * 4.5, 2.));
+            float edge = smoothstep(0., .22, vUv.y) * (1. - smoothstep(.62, 1., vUv.y));
+            float sides = smoothstep(0., .18, vUv.x) * (1. - smoothstep(.82, 1., vUv.x));
+            float opacity = body * edge * sides * smoothstep(.20, .79, flow) * .23;
+            gl_FragColor = vec4(.255, .368, .464, opacity);
+          }
+        `
+      });
+
+      for (const [x, z, width, height] of [[-14, -68, 104, 4.5], [12, -52, 87, 3.2], [4, -33, 74, 2.35]]) {
+        const veil = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mist);
+        veil.position.set(x, height * .5 + .04, z);
+        scene.add(veil);
+      }
+
+      const fovSpread = Math.tan(THREE.MathUtils.degToRad(camera.fov * .5));
+      const reflectionPlane = new THREE.Plane();
+      const clip = new THREE.Vector4();
+      const corner = new THREE.Vector4();
+      const forward = new THREE.Vector3();
+      const target = new THREE.Vector3();
+      let pointer = null;
+      let yaw = 0, pitch = 0;
+      let goalYaw = 0, goalPitch = 0;
+      let cameraDirty = true;
+      let canvasDirty = true;
+      let frameRequest = 0;
+      let lastFrame = performance.now();
+      const duration = 120;
+      let elapsed = reduceMotion ? duration : 0;
+      let playing = !reduceMotion;
+
+      function drawSky(viewCamera) {
+        const m = viewCamera.matrixWorld;
+        sky.uniforms.uRight.value.setFromMatrixColumn(m, 0);
+        sky.uniforms.uUp.value.setFromMatrixColumn(m, 1);
+        sky.uniforms.uForward.value.setFromMatrixColumn(m, 2).negate();
+        sky.uniforms.uSpread.value.set(fovSpread * viewCamera.aspect, fovSpread);
+        renderer.render(skyScene, screenCamera);
+      }
+
+      function reflectCamera() {
+        mirror.position.set(eye.x, 2 * waterHeight - eye.y, eye.z);
+        mirror.lookAt(target.x, 2 * waterHeight - target.y, target.z);
+        mirror.updateMatrixWorld(true);
+        mirror.projectionMatrix.copy(camera.projectionMatrix);
+        reflectionPlane.setComponents(0, 1, 0, -waterHeight - .008);
+        reflectionPlane.applyMatrix4(mirror.matrixWorldInverse);
+        clip.set(reflectionPlane.normal.x, reflectionPlane.normal.y, reflectionPlane.normal.z, reflectionPlane.constant);
+        const projection = mirror.projectionMatrix.elements;
+        corner.set(
+          (Math.sign(clip.x) + projection[8]) / projection[0],
+          (Math.sign(clip.y) + projection[9]) / projection[5],
+          -1,
+          (1 + projection[10]) / projection[14]
+        );
+        clip.multiplyScalar(2 / clip.dot(corner));
+        projection[2] = clip.x;
+        projection[6] = clip.y;
+        projection[10] = clip.z + 1. - .001;
+        projection[14] = clip.w;
+        mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
+      }
+
+      function drawReflection() {
+        reflectCamera();
+        waterPlane.visible = false;
+        renderer.setRenderTarget(reflection);
+        renderer.clear();
+        drawSky(mirror);
+        renderer.render(scene, mirror);
+        renderer.setRenderTarget(null);
+        waterPlane.visible = true;
+      }
+
+      function updateCamera() {
+        const vertical = .078 + pitch;
+        forward.set(Math.sin(yaw) * Math.cos(vertical), Math.sin(vertical), -Math.cos(yaw) * Math.cos(vertical));
+        target.copy(eye).add(forward);
+        camera.position.copy(eye);
+        camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+      }
+
+      function requestFrame() {
+        if (!frameRequest) frameRequest = requestAnimationFrame(frame);
+      }
+
+      function frame(now) {
+        frameRequest = 0;
+        const step = Math.max(0, (now - lastFrame) * .001);
+        lastFrame = now;
+        const movingView = Math.abs(goalYaw - yaw) + Math.abs(goalPitch - pitch) > .0001;
+        if (movingView) {
+          const easing = reduceMotion ? 1 : 1 - Math.exp(-11 * Math.max(.008, Math.min(.1, step)));
+          yaw = mix(yaw, goalYaw, easing);
+          pitch = mix(pitch, goalPitch, easing);
+          cameraDirty = true;
+        }
+        if (playing) {
+          elapsed = Math.min(duration, elapsed + step);
+          if (elapsed === duration) {
+            playing = false;
+            updateMotionButton();
+          }
+        }
+
+        const tail = Math.max(0, elapsed - 104);
+        const time = elapsed - tail * tail / 32;
+        water.uniforms.uTime.value = time;
+        mist.uniforms.uTime.value = time;
+        glow.material.uniforms.uTime.value = time;
+
+        if (cameraDirty) {
+          updateCamera();
+          drawReflection();
+          cameraDirty = false;
+        }
+
+        if (elapsed < duration || canvasDirty || movingView || time === 112) {
+          renderer.clear();
+          drawSky(camera);
+          renderer.render(scene, camera);
+          canvasDirty = false;
+        }
+        if (playing || movingView) requestFrame();
+      }
+
+      function resize() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        camera.aspect = mirror.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+        const scale = Math.min(.66, 1080 / width);
+        reflection.setSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+        cameraDirty = true;
+        canvasDirty = true;
+        requestFrame();
+      }
+
+      function aim(newYaw, newPitch) {
+        goalYaw = clamp(newYaw, -.24, .24);
+        goalPitch = clamp(newPitch, -.135, .125);
+        resetButton.hidden = Math.abs(goalYaw) + Math.abs(goalPitch) < .002;
+        requestFrame();
+      }
+
+      function stopDrag(event) {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        pointer = null;
+        canvas.classList.remove("dragging");
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+        canvas.classList.add("dragging");
+      });
+
+      canvas.addEventListener("pointermove", event => {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        aim(goalYaw - (event.clientX - pointer.x) * .00175, goalPitch + (event.clientY - pointer.y) * .00155);
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+      });
+
+      canvas.addEventListener("pointerup", stopDrag);
+      canvas.addEventListener("pointercancel", stopDrag);
+      canvas.addEventListener("lostpointercapture", stopDrag);
+      canvas.addEventListener("keydown", event => {
+        const turns = {
+          ArrowLeft: [-.035, 0],
+          ArrowRight: [.035, 0],
+          ArrowUp: [0, .025],
+          ArrowDown: [0, -.025]
+        };
+        const turn = turns[event.key];
+        if (turn) {
+          event.preventDefault();
+          aim(goalYaw + turn[0], goalPitch + turn[1]);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          aim(0, 0);
+        }
+      });
+
+      resetButton.addEventListener("click", () => {
+        aim(0, 0);
+        canvas.focus({ preventScroll: true });
+      });
+
+      function updateMotionButton() {
+        const label = playing ? "Pause motion" : elapsed >= duration ? "Replay motion" : "Play motion";
+        document.getElementById("motion-label").textContent = label;
+        document.getElementById("motion-icon").setAttribute("d", playing ? "M9 5v14m6-14v14" : "m9 5 10 7-10 7Z");
+      }
+
+      motionButton.addEventListener("click", () => {
+        if (playing) {
+          playing = false;
+        } else {
+          if (elapsed >= duration) elapsed = 0;
+          lastFrame = performance.now();
+          playing = true;
+          canvasDirty = true;
+        }
+        updateMotionButton();
+        requestFrame();
+      });
+
+      fullscreenButton.hidden = !document.fullscreenEnabled;
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch {
+          fullscreenButton.hidden = true;
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        const active = Boolean(document.fullscreenElement);
+        fullscreenButton.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+        document.getElementById("fullscreen-label").textContent = active ? "Exit fullscreen" : "Fullscreen";
+        document.getElementById("fullscreen-icon").setAttribute("d", active
+          ? "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"
+          : "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5");
+        resize();
+      });
+
+      window.addEventListener("resize", resize);
+      updateMotionButton();
+      resize();
+    }
+  </script>
+</body>
+</html>

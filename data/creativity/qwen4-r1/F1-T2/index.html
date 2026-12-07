@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Under the Eaves — a bookshop that opens only in the rain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Karla:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0b0f14;
+    --stone:#121821;
+    --stone-2:#171e29;
+    --line:#26303c;
+    --amber:#e8b96a;
+    --amber-soft:#f5d79a;
+    --paper:#ded1b4;
+    --ink-muted:#9aa4ad;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--night);
+    color:var(--paper);
+    font-family:'Karla',sans-serif;
+    font-weight:300;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  ::selection{background:#e8b96a44;}
+
+  /* ---------- rain canvas & vignette ---------- */
+  #rain{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+  .vignette{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 38%, transparent 40%, rgba(4,6,9,.72) 100%);
+  }
+
+  main{position:relative;z-index:3;}
+
+  /* ---------- hero ---------- */
+  header.hero{
+    position:relative;
+    min-height:560px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:120px 24px 90px;
+    overflow:hidden;
+    background:linear-gradient(180deg,#070a0e 0%, #0c1219 55%, #0b0f14 100%);
+  }
+  .eaves{position:absolute;top:-2px;left:0;width:100%;z-index:5;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));}
+
+  /* drips under the eaves */
+  .drip{
+    position:absolute;top:34px;width:2px;height:9px;border-radius:2px;
+    background:linear-gradient(180deg,rgba(173,196,214,.0),rgba(173,196,214,.55));
+    z-index:4;opacity:0;
+    animation:dripfall linear infinite;
+  }
+  @keyframes dripfall{
+    0%{transform:translateY(0);opacity:0;}
+    8%{opacity:.9;}
+    70%{opacity:.55;}
+    100%{transform:translateY(46vh);opacity:0;}
+  }
+
+  .lamp-glow{
+    position:absolute;left:50%;top:34%;width:820px;height:820px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(232,178,96,.20) 0%, rgba(232,178,96,.09) 32%, transparent 65%);
+    z-index:1;pointer-events:none;
+    animation:flicker 7s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{opacity:.85;}
+    24%{opacity:1;}
+    31%{opacity:.9;}
+    46%{opacity:.98;}
+    58%{opacity:.88;}
+    73%{opacity:1;}
+    84%{opacity:.92;}
+  }
+
+  .hero-inner{position:relative;z-index:3;max-width:760px;}
+  .shop-kicker{
+    letter-spacing:.42em;text-transform:uppercase;font-size:.72rem;color:var(--ink-muted);
+    margin-bottom:22px;
+  }
+  h1.shop-name{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:clamp(3.2rem,7vw,5.4rem);
+    line-height:1.05;
+    color:#f1e6cd;
+    text-shadow:0 0 34px rgba(232,185,106,.28), 0 2px 4px rgba(0,0,0,.7);
+  }
+  h1.shop-name em{font-style:italic;color:var(--amber-soft);}
+  .shop-sub{
+    margin-top:20px;font-size:1.05rem;color:#b9c0c6;max-width:540px;margin-left:auto;margin-right:auto;
+  }
+
+  /* status pill */
+  .status-pill{
+    display:inline-flex;align-items:center;gap:12px;
+    margin-top:38px;padding:13px 26px;border-radius:999px;
+    border:1px solid rgba(232,185,106,.35);
+    background:rgba(20,17,10,.55);
+    backdrop-filter:blur(4px);
+    font-size:.95rem;letter-spacing:.02em;color:#f0e2c2;
+    box-shadow:0 0 30px rgba(232,185,106,.12), inset 0 0 18px rgba(232,185,106,.05);
+  }
+  .status-dot{width:9px;height:9px;border-radius:50%;background:#ffd47e;position:relative;}
+  .status-dot::after{
+    content:"";position:absolute;inset:-5px;border-radius:50%;
+    border:1px solid rgba(255,212,126,.6);
+    animation:pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{transform:scale(.5);opacity:.9;}
+    100%{transform:scale(1.7);opacity:0;}
+  }
+  .status-pill.closed{border-color:rgba(140,155,168,.35);color:#aeb8c1;box-shadow:none;}
+  .status-pill.closed .status-dot{background:#7d8b98;}
+
+  .hero-meta{margin-top:26px;font-size:.82rem;color:var(--ink-muted);}
+  .hero-meta a{color:#cfc3a5;text-decoration:none;border-bottom:1px dotted rgba(207,195,165,.5);padding-bottom:1px;}
+  .hero-meta a:hover{color:var(--amber-soft);border-color:var(--amber-soft);}
+
+  .scroll-hint{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+    z-index:4;color:#6f7a85;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;
+    animation:hint 3s ease-in-out infinite;
+  }
+  @keyframes hint{0%,100%{opacity:.35;}50%{opacity:.9;transform:translate(-50%,4px);}}
+
+  /* ---------- sections ---------- */
+  section{max-width:1080px;margin:0 auto;padding:96px 24px 20px;}
+  .section-label{
+    font-size:.7rem;letter-spacing:.38em;text-transform:uppercase;color:#8a94a0;margin-bottom:14px;
+    display:flex;align-items:center;gap:16px;
+  }
+  .section-label::after{content:"";height:1px;flex:0 0 64px;background:linear-gradient(90deg,#3a4552,transparent);}
+  h2{
+    font-family:'Cormorant Garamond',serif;font-weight:500;
+    font-size:clamp(2rem,3.6vw,2.8rem);color:#efe4c9;margin-bottom:18px;line-height:1.15;
+  }
+  .lede{color:#aab2ba;max-width:620px;font-size:1.02rem;}
+
+  /* ---------- hours / forecast ---------- */
+  .hours-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;margin-top:44px;align-items:start;}
+  @media (max-width:860px){.hours-grid{grid-template-columns:1fr;}}
+
+  .forecast-card{
+    border:1px solid var(--line);border-radius:10px;background:rgba(15,20,27,.72);
+    padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .forecast-card h3{
+    font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.3rem;color:#e7dcc2;margin-bottom:6px;
+  }
+  .forecast-card p.note{font-size:.85rem;color:var(--ink-muted);margin-bottom:22px;}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+  .day{
+    text-align:center;padding:14px 4px 12px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .3s, background .3s;
+  }
+  .day.rainy.today{border-color:rgba(232,185,106,.45);background:rgba(232,185,106,.07);}
+  .day .dname{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#7f8a95;margin-bottom:8px;}
+  .day.rainy.today .dname{color:var(--amber-soft);}
+  .day svg{display:block;margin:0 auto 8px;}
+  .day .state{font-size:.62rem;letter-spacing:.06em;color:#5f6a75;text-transform:uppercase;}
+  .day.rainy .state{color:#9fb4c4;}
+
+  .hours-facts{list-style:none;margin-top:30px;display:grid;gap:18px;}
+  .hours-facts li{display:flex;gap:16px;font-size:.95rem;color:#b7bec5;}
+  .fact-mark{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    border:1px solid rgba(232,185,106,.3);color:var(--amber);
+    display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1rem;
+  }
+  .hours-facts b{color:#e7dcc2;font-weight:500;}
+
+  /* ---------- finding us ---------- */
+  .find-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;margin-top:44px;align-items:start;}
+  @media (max-width:960px){.find-grid{grid-template-columns:1fr;}}
+
+  .map-frame{
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;
+    background:#0e131a;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;
+  }
+  .map-frame svg{display:block;width:100%;height:auto;}
+  .route-line{stroke-dasharray:7 8;animation:routemove 3.2s linear infinite;}
+  @keyframes routemove{to{stroke-dashoffset:-60;}}
+  .map-caption{
+    position:absolute;left:0;right:0;bottom:0;padding:10px 16px;font-size:.7rem;color:#7f8a95;
+    background:linear-gradient(180deg,transparent,rgba(8,11,15,.9));letter-spacing:.06em;
+  }
+
+  .steps{list-style:none;margin-top:26px;}
+  .steps li{
+    position:relative;padding:0 0 30px 44px;font-size:.94rem;color:#b0b8bf;
+  }
+  .steps li::before{
+    content:attr(data-n);
+    position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;
+    border:1px solid rgba(232,185,106,.4);color:var(--amber-soft);
+    font-family:'Cormorant Garamond',serif;font-size:.9rem;
+    display:flex;align-items:center;justify-content:center;background:rgba(20,17,10,.5);
+  }
+  .steps li:not(:last-child)::after{
+    content:"";position:absolute;left:13px;top:32px;bottom:6px;width:1px;
+    background:linear-gradient(180deg,rgba(232,185,106,.35),rgba(232,185,106,.06));
+  }
+  .steps b{color:#e7dcc2;font-weight:500;}
+
+  /* ---------- inside note ---------- */
+  .shelf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px;}
+  @media (max-width:860px){.shelf-row{grid-template-columns:1fr;}}
+  .shelf{
+    border:1px solid var(--line);border-radius:10px;padding:30px 26px;
+    background:linear-gradient(180deg,rgba(18,24,33,.75),rgba(13,17,23,.75));
+    transition:border-color .4s, transform .4s;
+  }
+  .shelf:hover{border-color:rgba(232,185,106,.3);transform:translateY(-3px);}
+  .shelf h3{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.25rem;color:#e7dcc2;margin-bottom:10px;}
+  .shelf p{font-size:.9rem;color:#a6adb4;}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:110px;padding:60px 24px 48px;border-top:1px solid var(--line);
+    text-align:center;position:relative;z-index:3;background:rgba(7,9,13,.7);
+  }
+  footer .foot-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#d8ccb0;}
+  footer p{font-size:.78rem;color:#6c7681;margin-top:8px;letter-spacing:.05em;}
+
+  /* sound toggle */
+  .sound-btn{
+    position:fixed;top:22px;right:24px;z-index:10;
+    background:rgba(13,17,23,.7);border:1px solid var(--line);color:#aeb6bd;
+    font-family:'Karla',sans-serif;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:10px 18px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);
+    transition:border-color .3s,color .3s;
+  }
+  .sound-btn:hover{border-color:rgba(232,185,106,.45);color:#e7dcc2;}
+  .sound-btn.on{border-color:rgba(232,185,106,.55);color:var(--amber-soft);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+<div class="vignette"></div>
+<button class="sound-btn" id="soundBtn" aria-pressed="false">Rain sound · off</button>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <!-- stone eaves along the top -->
+  <svg class="eaves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="tiles" width="30" height="24" patternUnits="userSpaceOnUse">
+        <path d="M0 0 H30 V8 Q22.5 22 15 22 Q7.5 22 0 8 Z" fill="#04060a"/>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="1440" height="10" fill="#04060a"/>
+    <rect x="0" y="8" width="1440" height="20" fill="url(#tiles)"/>
+  </svg>
+
+  <!-- drips falling from the eaves -->
+  <span class="drip" style="left:7%;animation-duration:2.6s;animation-delay:.3s;"></span>
+  <span class="drip" style="left:19%;animation-duration:3.4s;animation-delay:1.5s;"></span>
+  <span class="drip" style="left:38%;animation-duration:2.9s;animation-delay:.9s;"></span>
+  <span class="drip" style="left:56%;animation-duration:3.8s;animation-delay:2.1s;"></span>
+  <span class="drip" style="left:72%;animation-duration:2.4s;animation-delay:.6s;"></span>
+  <span class="drip" style="left:88%;animation-duration:3.1s;animation-delay:1.8s;"></span>
+
+  <div class="lamp-glow"></div>
+
+  <div class="hero-inner">
+    <p class="shop-kicker">Old Town · Under the stone eave of No. 14</p>
+    <h1 class="shop-name">Under <em>the Eaves</em></h1>
+    <p class="shop-sub">A bookshop three floors below street level, in a basement that keeps its own weather. We open when it rains — the damp is good for the paper.</p>
+
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot"></span>
+      <span id="statusText">Checking the sky…</span>
+    </div>
+
+    <p class="hero-meta">Find us: <a href="#find-us">Cobbler's Row, thirteen steps down</a> &nbsp;·&nbsp; Look for the copper door with no handle.</p>
+  </div>
+
+  <div class="scroll-hint">Step inside</div>
+</header>
+
+<!-- ================= TODAY / HOURS ================= -->
+<section id="today">
+  <p class="section-label">Today's Weather decides Everything</p>
+  <h2>We are open only when it rains.</h2>
+  <p class="lede">The shopkeeper reads the forecast each morning and unlatches the copper door if — and only if — rain is due. Dry spells send us back into storage. Here is the week ahead, as best as the sky has decided so far.</p>
+
+  <div class="hours-grid">
+    <ul class="hours-facts">
+      <li><span class="fact-mark">☂</span><span id="todayFact"><b>Rain expected today.</b></span></li>
+      <li><span class="fact-mark">◷</span><span>We open at <b>ten in the morning</b> and close again when the rain does — usually somewhere between <b>dusk and midnight</b>. If it clears mid-afternoon, we simply stop selling.</span></li>
+      <li><span class="fact-mark">✎</span><span id="nextFact"></span></li>
+      <li><span class="fact-mark">☕</span><span>The stove is lit from open until close. Tea is included; conversation, if you want it, costs nothing.</span></li>
+    </ul>
+
+    <div class="forecast-card">
+      <h3>The coming week</h3>
+      <p class="note">Forecast posted on the door each morning · Old Town station</p>
+      <div class="days" id="daysRow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINDING US ================= -->
+<section id="find-us">
+  <p class="section-label">Even locals miss it</p>
+  <h2>How to find us</h2>
+  <p class="lede">There is no sign — a rule since 1931. There is only the eave, the door, and your willingness to get slightly wet.</p>
+
+  <div class="find-grid">
+    <div class="map-frame">
+      <svg viewBox="0 0 640 420" role="img" aria-label="Hand-drawn style map of the old town showing the route from the clock tower to the shop entrance on Cobbler's Row">
+        <!-- parchment-dark base -->
+        <rect width="640" height="420" fill="#10151c"/>
+        <!-- building blocks -->
+        <g fill="#171e28" stroke="#232c38" stroke-width="1">
+          <rect x="30" y="40" width="130" height="90" rx="3"/>
+          <rect x="200" y="30" width="150" height="70" rx="3"/>
+          <rect x="420" y="50" width="180" height="100" rx="3"/>
+          <rect x="40" y="200" width="110" height="130" rx="3"/>
+          <rect x="220" y="170" width="120" height="90" rx="3"/>
+          <rect x="430" y="220" width="150" height="80" rx="3"/>
+          <rect x="60" y="360" width="220" height="40" rx="3"/>
+          <rect x="360" y="350" width="200" height="50" rx="3"/>
+        </g>
+        <!-- lanes -->
+        <g stroke="#1d2530" stroke-width="22" fill="none" stroke-linecap="round">
+          <path d="M0 165 H640"/>
+          <path d="M180 0 V420"/>
+          <path d="M390 0 L370 165 L360 420"/>
+        </g>
+        <g stroke="#2a3441" stroke-width="1.2" fill="none" stroke-dasharray="1 7">
+          <path d="M0 165 H640"/>
+          <path d="M180 0 V420"/>
+          <path d="M390 0 L370 165 L360 420"/>
+        </g>
+
+        <!-- clock tower -->
+        <g transform="translate(255,42)">
+          <rect x="-16" y="-26" width="32" height="52" fill="#1f2835" stroke="#38434f"/>
+          <path d="M-20 -26 L0 -46 L20 -26 Z" fill="#1a222d" stroke="#38434f"/>
+          <circle cx="0" cy="-6" r="9" fill="none" stroke="#c9b585" stroke-width="1.5"/>
+          <line x1="0" y1="-6" x2="0" y2="-11" stroke="#c9b585"/>
+          <line x1="0" y1="-6" x2="4" y2="-4" stroke="#c9b585"/>
+        </g>
+        <text x="300" y="24" fill="#8a94a0" font-size="12" font-family="Karla,sans-serif" letter-spacing="1">Clock Tower</text>
+
+        <!-- church -->
+        <g transform="translate(490,375)">
+          <rect x="-18" y="-18" width="36" height="30" fill="#1f2835" stroke="#38434f"/>
+          <path d="M-22 -18 L0 -36 L22 -18 Z" fill="#1a222d" stroke="#38434f"/>
+          <line x1="0" y1="-36" x2="0" y2="-44" stroke="#38434f"/>
+          <line x1="-4" y1="-40" x2="4" y2="-40" stroke="#38434f"/>
+        </g>
+        <text x="520" y="368" fill="#8a94a0" font-size="12" font-family="Karla,sans-serif" letter-spacing="1">St. Anwen's</text>
+
+        <!-- street names -->
+        <text x="70" y="158" fill="#5f6b78" font-size="11" font-family="Karla,sans-serif" letter-spacing="2" font-style="italic">Marshgate Lane</text>
+        <text x="192" y="330" fill="#5f6b78" font-size="11" font-family="Karla,sans-serif" letter-spacing="2" font-style="italic" transform="rotate(-90 192 330)">Old Key Street</text>
+        <text x="405" y="290" fill="#c9a86d" font-size="12" font-family="Karla,sans-serif" letter-spacing="2" font-style="italic">Cobbler's Row</text>
+
+        <!-- route -->
+        <path class="route-line" d="M275 70 C 340 90, 360 120, 368 165 S 372 240, 380 262"
+              fill="none" stroke="#e8b96a" stroke-width="2.5" opacity=".9"/>
+
+        <!-- entrance marker: little eave over copper door -->
+        <g transform="translate(381,272)">
+          <path d="M-24 -14 L0 -30 L24 -14 Z" fill="#e8b96a" opacity=".9"/>
+          <rect x="-9" y="-12" width="18" height="26" rx="8" fill="#241d10" stroke="#e8b96a" stroke-width="1.5"/>
+          <circle cx="4" cy="2" r="1.6" fill="#e8b96a"/>
+          <circle cx="0" cy="16" r="14" fill="none" stroke="#e8b96a" opacity=".5">
+            <animate attributeName="r" values="14;26" dur="2.6s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".5;0" dur="2.6s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+        <text x="418" y="278" fill="#f0dfae" font-size="12" font-family="Karla,sans-serif">No. 14 — the copper door</text>
+        <text x="356" y="308" fill="#9aa4ad" font-size="11" font-family="Karla,sans-serif" font-style="italic">thirteen steps down ↓</text>
+
+        <!-- compass -->
+        <g transform="translate(600,32)" stroke="#5a6572" fill="none">
+          <circle r="14"/>
+          <path d="M0 -9 L3 4 L0 1 L-3 4 Z" fill="#c9b585" stroke="none"/>
+        </g>
+      </svg>
+      <div class="map-caption">Schematic, not to scale. The old town changes its mind about alleys; this map does not.</div>
+    </div>
+
+    <ol class="steps">
+      <li data-n="1">Come down <b>Marshgate Lane</b> from the Clock Tower — about four minutes on foot, faster if it's raining and you hurry.</li>
+      <li data-n="2">Turn onto <b>Cobbler's Row</b>, the narrow lane leaning slightly to the left. Number fourteen is the house whose gutter never quite stops singing.</li>
+      <li data-n="3">Under the stone eave you will find a <b>copper door with no handle</b>. Knock twice, at the middle. The latch is on our side and keeps irregular hours.</li>
+      <li data-n="4">Descend the <b>thirteen steps</b> following the smell of old paper and warm stove smoke. Mind the fourth — it dreams of being newer than it is.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= INSIDE ================= -->
+<section id="inside">
+  <p class="section-label">What waits downstairs</p>
+  <h2>The basement keeps three shelves of weather.</h2>
+
+  <div class="shelf-row">
+    <div class="shelf">
+      <h3>Damp Folklore</h3>
+      <p>Salt-water legends, drowned libraries, and the long argument between rivers and the maps that claim to hold them. Slightly foxed. Deliberately so.</p>
+    </div>
+    <div class="shelf">
+      <h3>Books for Slow Rain</h3>
+      <p>Long novels chosen for afternoons with nowhere to go. We wrap them in brown paper and write the weather on the spine each day they're sold.</p>
+    </div>
+    <div class="shelf">
+      <h3>The Returns Bin</h3>
+      <p>One book you did not come for, chosen by us, free with any purchase. Roughly one in five is right. That has always seemed enough.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-name">Under the Eaves</div>
+  <p>No. 14 Cobbler's Row, Old Town · open when it rains · closed to the dry and the loud</p>
+</footer>
+
+</main>
+
+<script type="module">
+/* =========================================================
+   RAIN CANVAS — three parallax layers of drops + faint mist
+========================================================= */
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+let W, H, drops = [];
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const LAYERS = [
+  {count: 70, speed:[9,13],  len:[8,14],  alpha:.16, wind:.5},
+  {count: 90, speed:[13,18], len:[12,20], alpha:.24, wind:.7},
+  {count: 60, speed:[18,25], len:[18,28], alpha:.34, wind:.9}
+];
+
+function makeDrop(layer){
+  return {
+    x: Math.random() * (W + 200) - 100,
+    y: Math.random() * H,
+    s: layer.speed[0] + Math.random() * (layer.speed[1]-layer.speed[0]),
+    l: layer.len[0] + Math.random() * (layer.len[1]-layer.len[0]),
+  };
+}
+LAYERS.forEach(layer => {
+  const arr = [];
+  for(let i=0;i<layer.count;i++) arr.push(makeDrop(layer));
+  drops.push({layer, arr});
+});
+
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  for(const {layer, arr} of drops){
+    ctx.strokeStyle = `rgba(168,192,214,${layer.alpha})`;
+    ctx.lineWidth = layer === LAYERS[2] ? 1.2 : .8;
+    ctx.beginPath();
+    for(const d of arr){
+      const wx = layer.wind * (d.s * .35);
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - wx*0.6, d.y - d.l);
+      d.y += d.s;
+      d.x -= wx;
+      if(d.y > H + 20 || d.x < -120){
+        d.y = -20 - Math.random()*40;
+        d.x = Math.random() * (W + 240) - 60;
+      }
+    }
+    ctx.stroke();
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+/* =========================================================
+   OPEN / CLOSED LOGIC — rainy-day shop, fictional forecast.
+   Forecast pattern starts TODAY at index 0 (rainy), so the
+   status is always consistent with the page's story.
+========================================================= */
+const PATTERN = [
+  {type:'rain', label:'Rain'},
+  {type:'cloud',label:'Cloud'},
+  {type:'rain', label:'Showers'},
+  {type:'sun',  label:'Clear'},
+  {type:'rain', label:'Rain'},
+  {type:'cloud',label:'Cloud'},
+  {type:'rain', label:'Drizzle'}
+];
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const now = new Date();
+
+function icons(type){
+  if(type==='rain') return `<svg width="18" height="20" viewBox="0 0 18 20" fill="none">
+    <path d="M4 9a4.5 4.5 0 1 1 .6-8.96A5.5 5.5 0 0 1 15 3.6 3.7 3.7 0 0 1 14.2 11H4.8A2 2 0 0 1 4 9Z" fill="#3a4b5c" transform="translate(0 -1)"/>
+    <path d="M5 14 l-1.4 4 M9.5 14 l-1.4 4 M14 14 l-1.4 4" stroke="#7fb2d8" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  if(type==='cloud') return `<svg width="18" height="16" viewBox="0 0 18 16" fill="none">
+    <path d="M4 12a4.5 4.5 0 1 1 .6-8.96A5.5 5.5 0 0 1 15 6.1 3.7 3.7 0 0 1 14.2 13H4.8A2 2 0 0 1 4 12Z" fill="#333f4c"/></svg>`;
+  return `<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+    <circle cx="9" cy="9" r="4.4" fill="#8a7452"/>
+    <g stroke="#8a7452" stroke-width="1.3" stroke-linecap="round">
+      <path d="M9 0v2.4 M9 15.6V18 M0 9h2.4 M15.6 9H18 M2.6 2.6l1.7 1.7 M13.7 13.7l1.7 1.7 M15.4 2.6l-1.7 1.7 M4.3 13.7l-1.7 1.7"/></g></svg>`;
+}
+
+/* forecast strip */
+const row = document.getElementById('daysRow');
+let nextRainDayText = '';
+PATTERN.forEach((f,i)=>{
+  const d = new Date(now.getTime() + i*86400000);
+  const rainy = f.type === 'rain';
+  const div = document.createElement('div');
+  div.className = 'day' + (rainy ? ' rainy':'') + (i===0 ? ' today':'');
+  div.innerHTML = `
+    <div class="dname">${i===0 ? 'Today' : DAY_NAMES[d.getDay()]}</div>
+    ${icons(f.type)}
+    <div class="state">${rainy ? 'Open' : (f.type==='cloud' ? '?' : 'Shut')}</div>`;
+  row.appendChild(div);
+  if(i>0 && rainy && !nextRainDayText){
+    nextRainDayText = `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${d.toLocaleString('en',{month:'long'})}`;
+  }
+});
+
+/* status pill — open on rainy days, within opening hours of the day */
+const hour = now.getHours();
+const todayRainy = PATTERN[0].type === 'rain';
+const insideHours = hour >= 10 && hour < 21;
+const pill = document.getElementById('statusPill');
+const statusText = document.getElementById('statusText');
+
+if(todayRainy){
+  if(insideHours){
+    statusText.textContent = 'Open now — rain is falling, the door is unlatched until dusk.';
+  } else if(hour < 10){
+    statusText.textContent = `It's raining — we open at ten this morning.`;
+  } else {
+    statusText.textContent = `Rain overnight — back tomorrow, weather permitting. It will permit.`;
+  }
+} else {
+  pill.classList.add('closed');
+  statusText.textContent = 'Dry day today — the shop is shut and resting in storage.';
+}
+
+document.getElementById('todayFact').innerHTML =
+  `<b>Rain expected today.</b> The forecast says ${PATTERN[0].label.toLowerCase()} until evening, which we consider an invitation.`;
+document.getElementById('nextFact').innerHTML =
+  nextRainDayText
+    ? `Our next predicted opening day is <b>${nextRainDayText}</b>. Mark your umbrella accordingly.`
+    : `We hope to see you when the clouds remember us.`;
+
+/* =========================================================
+   RAIN SOUND — generated with WebAudio (no external files)
+========================================================= */
+const btn = document.getElementById('soundBtn');
+let audioCtx = null, rainGain = null, soundOn = false;
+
+function buildRain(){
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const bufferSize = audioCtx.sampleRate * 4;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for(let i=0;i<bufferSize;i++){
+    // brown-ish noise: soft, wet hiss rather than harsh static
+    const white = Math.random()*2-1;
+    last = (last + 0.03*white) / 1.03;
+    data[i] = last * 3.2;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer; src.loop = true;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = 900; filter.Q.value = .4;
+
+  // slow gusting
+  const lfo = audioCtx.createOscillator();
+  lfo.frequency.value = 0.07;
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.value = 350;
+  lfo.connect(lfoGain).connect(filter.frequency);
+
+  rainGain = audioCtx.createGain();
+  rainGain.gain.value = 0;
+
+  src.connect(filter).connect(rainGain).connect(audioCtx.destination);
+  src.start(); lfo.start();
+}
+
+btn.addEventListener('click', () => {
+  if(!audioCtx) buildRain();
+  soundOn = !soundOn;
+  audioCtx.resume();
+  const t = audioCtx.currentTime;
+  rainGain.gain.cancelScheduledValues(t);
+  rainGain.gain.setTargetAtTime(soundOn ? .16 : 0, t, .8);
+  btn.classList.toggle('on', soundOn);
+  btn.setAttribute('aria-pressed', String(soundOn));
+  btn.textContent = soundOn ? 'Rain sound · on' : 'Rain sound · off';
+});
+</script>
+</body>
+</html>

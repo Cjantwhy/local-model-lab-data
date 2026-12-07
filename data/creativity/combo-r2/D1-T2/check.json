@@ -1,0 +1,32 @@
+{
+  "ok": false,
+  "errors": [
+    "- inline <script type=\"module\"> #2, page line 1353:\n      function frame(ms){\n      ^\n    SyntaxError: Identifier 'frame' has already been declared"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rc": 0,
+      "extract_status": "ok",
+      "seconds": 415.7,
+      "output_tokens": 20349,
+      "tool_calls": 0,
+      "errors_after": [
+        "- inline <script type=\"module\"> #2, page line 483:\n        color 0x8a6b4a, fog: false, transparent: true, opacity: 0, depthWrite: false\n              ^^^^^^^^\n    SyntaxError: Unexpected number"
+      ],
+      "changed_lines": 4
+    },
+    {
+      "round": 2,
+      "rc": 0,
+      "extract_status": "ok",
+      "seconds": 408.4,
+      "output_tokens": 20034,
+      "tool_calls": 0,
+      "errors_after": [],
+      "changed_lines": 2
+    }
+  ],
+  "fixed": true,
+  "errors_left": []
+}

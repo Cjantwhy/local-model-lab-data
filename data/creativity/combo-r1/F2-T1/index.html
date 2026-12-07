@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>24 Hours in a City — The Lanmere Observer</title>
+  <meta name="description" content="One day in Lanmere, measured three times over: who moves, what burns, and how loud it gets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <style>
+    @property --sky {
+      syntax: "<color>";
+      inherits: false;
+      initial-value: #0B0F1A;
+    }
+
+    @property --glow {
+      syntax: "<color>";
+      inherits: false;
+      initial-value: #141C2C;
+    }
+
+    :root {
+      --ink: #EDE7DC;
+      --muted: #8B93A1;
+      --rule: rgba(237, 231, 220, .10);
+      --amber: #F5A524;
+      --teal: #35C4B5;
+      --rose: #EF5D8F;
+      --anomaly: #FF5E3A;
+      --display: "Instrument Serif", Georgia, serif;
+      --body: "Newsreader", Georgia, serif;
+      --mono: "IBM Plex Mono", monospace;
+      --gutter: clamp(32px, 6.111vw, 88px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: #0B0F1A;
+      scrollbar-color: #4a505d #0B0F1A;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--body);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button { font: inherit; }
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .ambient, .grain {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .ambient {
+      background:
+        radial-gradient(ellipse at 75% 87%, var(--glow) 0%, transparent 70%),
+        linear-gradient(155deg, var(--sky) 24%, var(--glow) 155%);
+      transition: --sky 900ms, --glow 900ms;
+    }
+
+    .grain {
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      opacity: .13;
+      mix-blend-mode: soft-light;
+    }
+
+    .reading-progress {
+      position: fixed;
+      z-index: 10;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), var(--teal));
+      transform: scaleX(0);
+      transform-origin: left;
+      pointer-events: none;
+    }
+
+    .frame {
+      width: calc(100% - 2 * var(--gutter));
+      max-width: 1264px;
+      margin-inline: auto;
+    }
+
+    .mono, .figure-number {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .figure-number {
+      font-size: .79em;
+      white-space: nowrap;
+    }
+
+    .eyebrow, .chapter-kicker, .panel-kicker, .margin-tag {
+      font: 500 11px/1.3 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 470px) minmax(0, 640px);
+      justify-content: space-between;
+      align-items: center;
+      gap: clamp(32px, 6vw, 100px);
+      min-height: max(780px, 100svh);
+      padding-block: 44px;
+    }
+
+    .hero-copy { padding-bottom: 12px; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 0 0 26px;
+      color: #a9b0bd;
+    }
+
+    .eyebrow::before {
+      width: 26px;
+      height: 1px;
+      background: var(--amber);
+      content: "";
+    }
+
+    h1, h2, p, figure, blockquote { margin: 0; }
+
+    h1 {
+      font: 400 clamp(69px, 6.667vw, 96px)/1 var(--display);
+      letter-spacing: -.035em;
+      margin: 0 0 26px -3px;
+    }
+
+    .headline-clip {
+      display: block;
+      overflow: hidden;
+      padding: 0 8px .07em 3px;
+      margin-bottom: -.10em;
+    }
+
+    .headline-line {
+      display: block;
+      animation: headline-rise 720ms cubic-bezier(.2,.72,.27,1) both;
+    }
+
+    .headline-clip + .headline-clip .headline-line { animation-delay: 180ms; }
+    @keyframes headline-rise {
+      from { transform: translateY(112%); }
+      to { transform: translateY(0); }
+    }
+
+    .deck {
+      max-width: 420px;
+      font-size: 25px;
+      line-height: 1.28;
+      animation: hero-rise 1000ms 600ms both;
+    }
+
+    .standfirst {
+      margin-top: 19px;
+      max-width: 390px;
+      color: #aab0bb;
+      font-size: 17px;
+      line-height: 1.52;
+      animation: hero-rise 920ms 680ms both;
+    }
+
+    .byline {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 29px;
+      color: #b6bac2;
+      font: 400 11px/1.5 var(--mono);
+      animation: hero-rise 680ms 850ms both;
+    }
+
+    .byline::before {
+      width: 15px;
+      height: 1px;
+      background: var(--rule);
+      content: "";
+    }
+
+    @keyframes hero-rise {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 39px;
+      left: 0;
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      color: var(--muted);
+      font: 400 11px/1 var(--mono);
+      transition: opacity 280ms;
+      pointer-events: none;
+    }
+
+    .scroll-cue.dismissed { opacity: 0; }
+
+    .cue-rule {
+      position: relative;
+      width: 1px;
+      height: 35px;
+      background: rgba(237, 231, 220, .22);
+    }
+
+    .cue-rule::after {
+      position: absolute;
+      top: 0;
+      left: -1px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--ink);
+      animation: cue-travel 1.65s 1s 5 both;
+      content: "";
+    }
+
+    .dismissed .cue-rule::after { animation: none; }
+    @keyframes cue-travel {
+      0% { transform: translateY(0); opacity: 0; }
+      18%, 62% { opacity: 1; }
+      100% { transform: translateY(32px); opacity: 0; }
+    }
+
+    .clock-figure { position: relative; width: 100%; }
+
+    .clock {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: visible;
+    }
+
+    .clock-base {
+      fill: none;
+      stroke: rgba(237, 231, 220, .17);
+      stroke-width: 1;
+      stroke-dasharray: 1;
+      transform: rotate(-90deg);
+      transform-origin: 320px 320px;
+    }
+
+    .clock-prelude .clock-base {
+      animation: clock-grid 900ms 900ms ease-out backwards;
+    }
+
+    .clock-prelude .clock-marks {
+      animation: appear 900ms 950ms backwards;
+    }
+
+    @keyframes clock-grid { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+    .clock-tick { stroke: #646c7a; }
+    .clock-tick.major { stroke: #a0a6b1; }
+
+    .clock-label {
+      fill: #aab0bd;
+      font: 400 11px var(--mono);
+      letter-spacing: .08em;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .clock-ring { transition: opacity 200ms; }
+    .clock-ring.dim { opacity: .15; }
+
+    .clock-sector, .clock-guide, .clock-hand {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    .clock-sector.visible { opacity: 1; }
+    .clock-guide.visible { opacity: .65; }
+    .clock-hand.visible { opacity: .55; }
+    .clock.inspecting .clock-hand { opacity: .12; }
+
+    .clock-well {
+      fill: #111724;
+      stroke: rgba(237, 231, 220, .17);
+      pointer-events: none;
+    }
+
+    .clock-normal, .clock-values {
+      transition: opacity 150ms;
+      pointer-events: none;
+    }
+
+    .clock-values, .clock.inspecting .clock-normal { opacity: 0; }
+    .clock.inspecting .clock-values { opacity: 1; }
+
+    .well-title {
+      fill: var(--ink);
+      text-anchor: middle;
+      font: 400 31px var(--display);
+      letter-spacing: -.02em;
+    }
+
+    .well-city {
+      fill: #aab0bd;
+      text-anchor: middle;
+      font: 500 10px var(--mono);
+      letter-spacing: .24em;
+    }
+
+    .well-hour {
+      fill: var(--ink);
+      text-anchor: middle;
+      font: 400 28px var(--mono);
+      letter-spacing: -.05em;
+    }
+
+    .well-value { font: 500 8.5px var(--mono); letter-spacing: .015em; }
+    .clock-hit { fill: transparent; pointer-events: all; cursor: crosshair; }
+
+    .clock-legend {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      width: 286px;
+      transform: translateX(-50%);
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 27px;
+      padding: 4px 6px;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      background: transparent;
+      color: #c9cbd0;
+      text-align: left;
+      font: 400 10px/1.3 var(--mono);
+      cursor: pointer;
+      transition: color 200ms, background 200ms;
+    }
+
+    .legend-row:first-child { border-top: 1px solid var(--rule); }
+    .legend-row:hover, .legend-row[aria-pressed="true"] {
+      background: rgba(237, 231, 220, .06);
+      color: var(--ink);
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--metric-color);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--metric-color) 42%, transparent);
+    }
+
+    .legend-peak { color: #aab0bd; }
+    .legend-row[aria-pressed="true"] .legend-peak { color: var(--metric-color); }
+
+    .story {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 470px) minmax(0, 690px);
+      justify-content: space-between;
+      align-items: start;
+      gap: clamp(36px, 6vw, 104px);
+      border-top: 1px solid var(--rule);
+    }
+
+    .margin-rail {
+      position: absolute;
+      inset: 0 auto 0 -37px;
+      width: 1px;
+      pointer-events: none;
+    }
+
+    .margin-tag {
+      position: sticky;
+      top: 134px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .margin-tag::before {
+      order: 2;
+      width: 1px;
+      height: 25px;
+      background: currentColor;
+      opacity: .46;
+      content: "";
+    }
+
+    .chapters { min-width: 0; }
+
+    .chapter {
+      position: relative;
+      min-height: 780px;
+      padding: 240px 0 105px;
+      scroll-margin-top: 35px;
+    }
+
+    .chapter::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 1px;
+      background: var(--rule);
+      content: "";
+    }
+
+    .ghost {
+      position: absolute;
+      top: 118px;
+      left: -6px;
+      z-index: -1;
+      color: transparent;
+      opacity: 0;
+      font: 400 clamp(135px, 15.28vw, 220px)/.92 var(--display);
+      letter-spacing: -.065em;
+      white-space: nowrap;
+      -webkit-text-stroke: 1px var(--ink);
+      transition: opacity 500ms;
+      pointer-events: none;
+    }
+
+    .chapter.is-current .ghost { opacity: .11; }
+
+    .chapter-card { position: relative; isolation: isolate; }
+    .chapter-kicker { margin-bottom: 13px; color: var(--accent, var(--muted)); }
+
+    .chapter h2 {
+      max-width: 440px;
+      margin: 0 0 21px -1px;
+      font: 400 clamp(46px, 4.03vw, 58px)/.98 var(--display);
+      letter-spacing: -.025em;
+    }
+
+    .chapter p, .chapter blockquote {
+      max-width: 441px;
+      font-size: 22px;
+      line-height: 1.37;
+    }
+
+    .chapter p + p { margin-top: 14px; }
+
+    .chapter.is-current .entry {
+      animation: chapter-entry 320ms calc(60ms * var(--order, 0)) cubic-bezier(.19,.65,.27,1) backwards;
+    }
+
+    @keyframes chapter-entry {
+      from { transform: translateY(8px); opacity: .62; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .chapter .callout {
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      padding: 9px 11px 9px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      color: #e3bbc9;
+      font: 400 11px/1.45 var(--mono);
+    }
+
+    .callout::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--rose);
+      content: "";
+    }
+
+    .chapter.exhibit { padding-top: 184px; }
+
+    .exhibit .chapter-card {
+      padding: 27px 29px 31px;
+      background: #101820;
+      border: 1px solid rgba(53, 196, 181, .16);
+      border-left: 3px solid var(--teal);
+    }
+
+    .exhibit .ghost {
+      top: -73px;
+      left: 14px;
+      font-size: clamp(100px, 11.1vw, 160px);
+    }
+
+    .exhibit h2 { font-size: clamp(42px, 3.61vw, 52px); }
+    .exhibit p, .exhibit blockquote { font-size: 19px; line-height: 1.4; }
+
+    .chapter blockquote {
+      position: relative;
+      padding-left: 15px;
+      margin-top: 18px;
+      color: #d3d6d5;
+      font-style: italic;
+    }
+
+    .chapter blockquote::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--accent, var(--ink));
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 400ms 180ms;
+      content: "";
+    }
+
+    .chapter.is-current blockquote::before { transform: scaleY(1); }
+
+    .instrument {
+      position: sticky;
+      top: 130px;
+      margin-top: 130px;
+      min-width: 0;
+      padding: 0 23px 0;
+      border: 1px solid rgba(237, 231, 220, .14);
+      border-radius: 4px;
+      background: rgba(10, 14, 21, .72);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, .19);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-head {
+      min-height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 9px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .panel-kicker {
+      color: #adb4c1;
+      margin-bottom: 3px;
+    }
+
+    .hour-stamp {
+      position: relative;
+      display: block;
+      width: 5ch;
+      height: 45px;
+      overflow: hidden;
+      color: var(--ink);
+      font: 400 44px/45px var(--mono);
+      letter-spacing: -.02em;
+    }
+
+    .hour-stamp > span { position: absolute; inset: 0; }
+
+    .panel-caption {
+      margin-bottom: 6px;
+      color: #b0b6c1;
+      font: 400 11px/1.4 var(--mono);
+      text-align: right;
+    }
+
+    .plot-wrap { position: relative; }
+    .plot { display: block; width: 100%; height: auto; overflow: visible; }
+    .plot-axis { fill: #a1a9b7; font: 400 11px var(--mono); }
+    .plot-legend { fill: #c4c8d0; font: 400 10px var(--mono); }
+    .plot-rule { stroke: rgba(237, 231, 220, .11); stroke-width: 1; }
+    .plot-hit { fill: transparent; cursor: crosshair; }
+    .plot-focus { pointer-events: none; }
+
+    .plot-note {
+      fill: #b4bec8;
+      font: 400 10px var(--mono);
+      paint-order: stroke;
+      stroke: #0c151c;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .plot-note.anomaly-note { fill: var(--anomaly); }
+
+    .anomaly-pulse { animation: anomaly-pulse 1.6s ease-in-out 12; }
+    @keyframes anomaly-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+
+    .panel-bottom {
+      min-height: 99px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .metric-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 31px;
+      padding: 6px 10px;
+      border: 1px solid rgba(237, 231, 220, .15);
+      border-radius: 3px;
+      background: rgba(237, 231, 220, .025);
+      color: #b4bac5;
+      font: 400 11px/1.2 var(--mono);
+      cursor: pointer;
+      transition: background 180ms, border-color 180ms, color 180ms;
+    }
+
+    .metric-chip::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--metric-color);
+      opacity: .6;
+      content: "";
+    }
+
+    .metric-chip:hover, .metric-chip[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--metric-color) 44%, transparent);
+      background: color-mix(in srgb, var(--metric-color) 10%, transparent);
+      color: var(--ink);
+    }
+
+    .metric-chip[aria-pressed="true"]::before { opacity: 1; }
+
+    .mini-clock { display: block; width: 84px; height: 84px; flex: 0 0 84px; }
+
+    .mini-hand {
+      transform-origin: 320px 320px;
+      transition: transform 600ms cubic-bezier(.65,0,.35,1);
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 4;
+      max-width: calc(100% - 16px);
+      padding: 8px 10px;
+      border-radius: 3px;
+      background: var(--ink);
+      box-shadow: 0 6px 20px #0005;
+      color: #12161D;
+      font: 500 11px/1.4 var(--mono);
+      white-space: nowrap;
+      opacity: 0;
+      translate: 0 4px;
+      transition: opacity 160ms, translate 160ms;
+      pointer-events: none;
+    }
+
+    .chart-tooltip.is-shown { opacity: 1; translate: 0 0; }
+
+    .method {
+      min-height: 760px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 161px;
+    }
+
+    .method-inner { width: min(100%, 900px); margin-inline: auto; }
+    .method h2 {
+      margin: 0 0 24px;
+      font: 400 clamp(55px, 5vw, 72px)/.98 var(--display);
+      letter-spacing: -.035em;
+    }
+
+    .method p {
+      max-width: 750px;
+      margin-top: 17px;
+      color: #c3c6cb;
+      font-size: 22px;
+      line-height: 1.43;
+    }
+
+    .method em { color: var(--ink); }
+    .method .fiction { color: var(--ink); }
+
+    .footer {
+      margin-top: 70px;
+      padding: 27px 0 37px;
+      border-top: 1px solid var(--rule);
+      color: var(--muted);
+      font: 400 11px/1.5 var(--mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (min-width: 901px) and (max-height: 760px) {
+      .instrument { top: 70px; }
+      .margin-tag { top: 74px; }
+    }
+
+    @media (max-width: 1100px) {
+      .margin-rail { left: -24px; }
+      .hero { grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); }
+      .story { grid-template-columns: minmax(0, .78fr) minmax(0, 1fr); }
+      .panel-caption { font-size: 10px; }
+      .instrument { padding-inline: 14px; }
+    }
+
+    @media (max-width: 900px) {
+      .hero { min-height: 720px; gap: 25px; }
+      h1 { font-size: clamp(54px, 8vw, 75px); }
+      .deck { font-size: 22px; }
+      .chapter { padding-top: 190px; }
+      .chapter.exhibit { padding-top: 135px; }
+      .chapter h2 { font-size: 44px; }
+      .chapter p, .chapter blockquote { font-size: 19px; }
+      .ghost { top: 97px; }
+      .story { gap: 26px; }
+      .instrument { top: 70px; margin-top: 70px; }
+      .hour-stamp { font-size: 35px; }
+      .metric-chip { padding-inline: 6px; font-size: 10px; }
+      .mini-clock { width: 62px; height: 62px; flex-basis: 62px; }
+      .panel-bottom { min-height: 73px; }
+    }
+
+    @media (max-width: 700px) {
+      :root { --gutter: 24px; }
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 33px;
+        padding: 69px 0 112px;
+      }
+      .hero-copy { padding: 0; }
+      .eyebrow { margin-bottom: 19px; }
+      h1 { font-size: clamp(64px, 13vw, 85px); }
+      .clock-figure { max-width: 490px; margin-inline: auto; }
+      .clock-legend { width: min(100%, 286px); }
+      .scroll-cue, .margin-rail { display: none; }
+      .story { display: flex; flex-direction: column; gap: 0; }
+      .instrument {
+        order: -1;
+        top: 10px;
+        width: 100%;
+        margin-top: 15px;
+        z-index: 2;
+        background: rgba(10, 14, 21, .94);
+      }
+      .panel-head { min-height: 64px; padding-top: 7px; }
+      .hour-stamp { height: 36px; line-height: 36px; }
+      .panel-bottom { min-height: 60px; }
+      .mini-clock { width: 53px; height: 53px; flex-basis: 53px; }
+      .chapters { width: 100%; }
+      .chapter { min-height: 760px; padding: 165px 0 115px; }
+      .chapter.exhibit { padding-top: 145px; }
+      .exhibit .chapter-card { padding: 22px 19px 24px; }
+      .ghost { top: 77px; }
+      .method { min-height: 640px; padding-top: 100px; }
+      .method p { font-size: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 120ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 120ms !important;
+        transition-delay: 0ms !important;
+      }
+
+      .headline-line, .deck, .standfirst, .byline,
+      .chapter.is-current .entry, .clock-prelude .clock-base { animation-name: appear; }
+      .cue-rule::after, .anomaly-pulse { animation: none; }
+      .mini-hand, .chapter blockquote::before { transition-property: opacity; }
+      .chart-tooltip { translate: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ambient" class="ambient" aria-hidden="true"></div>
+  <svg class="grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" seed="18" stitchTiles="stitch"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paper-grain)"/>
+  </svg>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <main>
+    <header class="hero frame" id="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">The Lanmere Observer · Data Desk</p>
+        <h1 aria-label="24 Hours in a City">
+          <span class="headline-clip" aria-hidden="true"><span class="headline-line">24 Hours</span></span>
+          <span class="headline-clip" aria-hidden="true"><span class="headline-line">in a City</span></span>
+        </h1>
+        <p class="deck">One day in Lanmere, measured three times over: who moves, what burns, and how loud it gets.</p>
+        <p class="standfirst">We tracked an ordinary Tuesday — no holiday, no strike, no rain — across the city's three living systems. What follows is that day, hour by hour, with one hour that does not behave.</p>
+        <p class="byline">By the Data Desk — 14 March</p>
+      </div>
+      <figure class="clock-figure" aria-label="A 24-hour clock of subway entries, electricity load and ambient noise">
+        <svg id="clock" class="clock" viewBox="0 0 640 640" role="img" tabindex="0" aria-labelledby="clock-title clock-description"></svg>
+        <figcaption class="clock-legend" id="clock-legend" aria-label="Clock legend and daily peaks"></figcaption>
+      </figure>
+      <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+        <span class="cue-rule"></span>
+        <span>Scroll to begin</span>
+      </div>
+    </header>
+
+    <div class="story frame" id="story">
+      <div class="margin-rail" aria-hidden="true"><span class="margin-tag" id="margin-tag">I · 00:00</span></div>
+      <div class="chapters">
+        <section class="chapter" id="midnight" data-scene="0" aria-labelledby="midnight-title" style="--accent:var(--rose)">
+          <span class="ghost" aria-hidden="true">00:00</span>
+          <div class="chapter-card">
+            <div class="chapter-kicker entry">I · 00:00</div>
+            <h2 class="entry" id="midnight-title" style="--order:1">The city dims to a hum.</h2>
+            <p class="entry" style="--order:2">At midnight Lanmere's noise floor sits at <span class="figure-number">48.6 dB</span> — roughly a quiet library with one page turning. By three in the morning it has fallen further, to <span class="figure-number">40.7 dB</span>, lower than anything in the city's ninety-year sensor archive.</p>
+            <p class="entry" style="--order:3">The night crew measured from station <span class="figure-number">LM-07</span> on Farrow Street, between the tram depot and the river. 'You can hear infrastructure at this hour,' says Nour Achebe-Hall of Lanmere Metro Control. 'Transformers. The last tram. Somebody's freezer.'</p>
+            <p class="callout entry" style="--order:4">40.7 dB — the quietest hour of the day</p>
+          </div>
+        </section>
+
+        <section class="chapter exhibit" id="exhibit" data-scene="1" aria-labelledby="exhibit-title" style="--accent:var(--teal)">
+          <div class="chapter-card">
+            <span class="ghost" aria-hidden="true">03:00</span>
+            <div class="chapter-kicker entry">Exhibit · 03:00</div>
+            <h2 class="entry" id="exhibit-title" style="--order:1">The hour that refuses to go quiet.</h2>
+            <p class="entry" style="--order:2">Follow the overnight electricity line and something interrupts it. At <span class="figure-number">03:00</span> citywide load rises from the roughly <span class="figure-number">648</span> megawatts its neighbours imply to <span class="figure-number">848 MW</span>, at the one hour when Lanmere should be drawing as little power as physically possible.</p>
+            <p class="entry" style="--order:3">The cause is not old industry. It is Kestrel Point, the former telephone exchange at Harrow Quay that became a data hall in November. Between <span class="figure-number">02:45</span> and <span class="figure-number">03:35</span> every night it runs the transit authority's fare reconciliation and overnight video-analytics jobs on a fixed schedule, pulling about <span class="figure-number">165</span> megawatts with it. The Bramwharf Cold Store across the water adds another <span class="figure-number">35</span> for its nightly pull-down cycle.</p>
+            <blockquote class="entry" style="--order:4">'It is the most predictable thing on the grid,' says Dr. Petros Lindqvist of the Lanmere Power Authority. 'We plan around it like a train timetable. Almost nobody notices, because it happens while everyone is asleep.'</blockquote>
+          </div>
+        </section>
+
+        <section class="chapter" id="first-trains" data-scene="2" aria-labelledby="first-trains-title" style="--accent:var(--amber)">
+          <span class="ghost" aria-hidden="true">05:00</span>
+          <div class="chapter-card">
+            <div class="chapter-kicker entry">II · 05:00</div>
+            <h2 class="entry" id="first-trains-title" style="--order:1">First trains, first bread.</h2>
+            <p class="entry" style="--order:2">The first northbound train leaves Harrowgate at <span class="figure-number">05:04</span>. By five o'clock the subway is carrying <span class="figure-number">11,860</span> riders, up from a nightly trough of <span class="figure-number">2,460</span> at <span class="figure-number">03:00</span>.</p>
+            <p class="entry" style="--order:3">It is not commuters yet; it is bakers, nurses and the two night ferry crews. 'The five o'clock crowd doesn't commute,' says Achebe-Hall. 'They arrive.'</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="morning" data-scene="3" aria-labelledby="morning-title" style="--accent:var(--teal)">
+          <span class="ghost" aria-hidden="true">08:00</span>
+          <div class="chapter-card">
+            <div class="chapter-kicker entry">III · 08:00</div>
+            <h2 class="entry" id="morning-title" style="--order:1">The kettle effect.</h2>
+            <p class="entry" style="--order:2">Grid load crosses one gigawatt at <span class="figure-number">07:00</span>, having added <span class="figure-number">341</span> megawatts since five. By eight it reaches <span class="figure-number">1,196 MW</span>.</p>
+            <p class="entry" style="--order:3">Lanmere's morning peak is not industry. It is kettles, showers and forty thousand induction hobs coming on at once, stacked directly behind the transit rush. Dr. Lindqvist calls it 'the flattest ramp we still have to buy power for.'</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="midday" data-scene="4" aria-labelledby="midday-title" style="--accent:var(--amber)">
+          <span class="ghost" aria-hidden="true">12:00</span>
+          <div class="chapter-card">
+            <div class="chapter-kicker entry">IV · 12:00</div>
+            <h2 class="entry" id="midday-title" style="--order:1">The midday bump.</h2>
+            <p class="entry" style="--order:2">There is no lunch-hour collapse. Subway entries rise again at noon to <span class="figure-number">55,620</span> riders, a second and smaller wave that holds from eleven until two.</p>
+            <p class="entry" style="--order:3">It belongs to deliveries and errands: couriers on foot and by bike, market runners, students trading out of the university district. Planners once called it 'the shape of a city that works from home half the week.'</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="evening" data-scene="5" aria-labelledby="evening-title" style="--accent:var(--rose)">
+          <span class="ghost" aria-hidden="true">18:00</span>
+          <div class="chapter-card">
+            <div class="chapter-kicker entry">V · 18:00</div>
+            <h2 class="entry" id="evening-title" style="--order:1">Loudest hour.</h2>
+            <p class="entry" style="--order:2">Ambient noise peaks at <span class="figure-number">73.6 dB</span> at <span class="figure-number">18:00</span>, within two decibels of a vacuum cleaner at one metre.</p>
+            <p class="entry" style="--order:3">'At six the city stops averaging,' says acoustician Ruth Vail. 'Everything becomes discrete again — brakes, shutters, four hundred conversations.'</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="late-night" data-scene="6" aria-labelledby="late-night-title" style="--accent:var(--muted)">
+          <span class="ghost" aria-hidden="true">22:00</span>
+          <div class="chapter-card">
+            <div class="chapter-kicker entry">VI · 22:00</div>
+            <h2 class="entry" id="late-night-title" style="--order:1">Three rhythms, one axis.</h2>
+            <p class="entry" style="--order:2">Put all three lines on one chart and Lanmere looks like a single animal breathing: riders, then megawatts, then decibels, each lagging the last by about forty minutes.</p>
+            <p class="entry" style="--order:3">By <span class="figure-number">22:00</span> entries have fallen to <span class="figure-number">33,600</span> riders, load to <span class="figure-number">1,024 MW</span> and noise to <span class="figure-number">56.7 dB</span>. The city has not gone quiet so much as changed key — and at <span class="figure-number">03:00</span> it will do so once more.</p>
+          </div>
+        </section>
+      </div>
+
+      <figure class="instrument" id="instrument" aria-label="Hourly readings from Lanmere">
+        <figcaption class="panel-head">
+          <div>
+            <div class="panel-kicker" id="panel-kicker">I</div>
+            <div class="hour-stamp" id="hour-stamp"><span>00:00</span></div>
+          </div>
+          <div class="panel-caption" id="panel-caption">Average ambient noise · dB(A)</div>
+        </figcaption>
+        <div class="plot-wrap" id="plot-wrap" tabindex="0" role="group" aria-label="Hourly data chart" aria-describedby="plot-help">
+          <span id="plot-help" class="sr-only">Use the left and right arrow keys to explore hourly readings.</span>
+          <svg id="plot" class="plot" viewBox="0 0 640 420" aria-hidden="true">
+            <defs id="plot-defs">
+              <clipPath id="plot-window"><rect x="56" y="26" width="568" height="360"/></clipPath>
+            </defs>
+            <g id="plot-axes"></g>
+            <g id="plot-series" clip-path="url(#plot-window)"></g>
+            <g id="plot-notes" pointer-events="none"></g>
+            <g id="plot-focus" class="plot-focus"></g>
+            <g id="plot-hit"></g>
+          </svg>
+        </div>
+        <div class="panel-bottom">
+          <div class="metric-chips" id="metric-chips" role="group" aria-label="Chart metric"></div>
+          <svg id="mini-clock" class="mini-clock" viewBox="0 0 640 640" aria-hidden="true"></svg>
+        </div>
+        <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true"></div>
+        <span id="chart-announcement" class="sr-only" aria-live="polite"></span>
+      </figure>
+    </div>
+
+    <section class="method frame" id="methodology" aria-labelledby="method-title">
+      <div class="method-inner">
+        <h2 id="method-title">Methodology</h2>
+        <p><span class="fiction">All data in this feature is fictional.</span> Lanmere, Lanmere Metro, the Lanmere Power Authority, Kestrel Point and every sensor named here are invented; no real operator contributed these numbers.</p>
+        <p>Three metrics are measured hourly across one day. <em>Subway entries</em> — the count of fare-card taps at station gates per hour, summed across all <span class="figure-number">214</span> stations. <em>Citywide electricity load</em> — average demand in megawatts, taken as one-hour means from transmission-meter data. <em>Ambient noise</em> — A-weighted equivalent continuous sound level in decibels, averaged across <span class="figure-number">38</span> street-level sensors including station <span class="figure-number">LM-07</span> on Farrow Street.</p>
+        <p>On the opening clock face each ring is scaled to its own maximum so all three rhythms are visible at once; hovering any point reveals the true value.</p>
+      </div>
+      <footer class="footer">The Data Desk · Lanmere Observer · All figures fictional</footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const subway = [9420, 5310, 3180, 2460, 4150, 11860, 34700, 78240, 112450, 84300, 52900, 46150, 55620, 53480, 47300, 55900, 72600, 96500, 110200, 82400, 61300, 45900, 33600, 21750];
+      const electricity = [702, 668, 651, 848, 645, 674, 792, 1015, 1196, 1163, 1141, 1196, 1258, 1236, 1204, 1247, 1238, 1312, 1394, 1481, 1436, 1268, 1024, 838];
+      const noise = [48.6, 44.1, 41.9, 40.7, 41.5, 45.8, 55.2, 64.9, 71.4, 68.2, 65.5, 66.8, 69.3, 68.7, 66.4, 67.6, 69.8, 71.2, 73.6, 72.1, 67.9, 62.4, 56.7, 52.9];
+
+      const metrics = {
+        subway: { values: subway, label: 'Subway entries', short: 'Subway', caption: 'Subway entries · riders per hour', unit: 'riders', color: '#F5A524', base: 84, outer: 146, ticks: [0, 40000, 80000, 120000] },
+        electricity: { values: electricity, label: 'Electricity load', short: 'Electricity', caption: 'Citywide electricity load · MW', unit: 'MW', color: '#35C4B5', base: 158, outer: 220, ticks: [0, 500, 1000, 1500] },
+        noise: { values: noise, label: 'Ambient noise', short: 'Noise', caption: 'Average ambient noise · dB(A)', unit: 'dB', color: '#EF5D8F', base: 232, outer: 296, ticks: [35, 50, 65, 80] }
+      };
+
+      const keys = Object.keys(metrics);
+      for (const metric of Object.values(metrics)) metric.peak = Math.max(...metric.values);
+
+      const scenes = [
+        { tag: 'I', hour: 0, metric: 'noise', sky: '#0B0F1A', glow: '#141C2C' },
+        { tag: 'Exhibit', hour: 3, metric: 'electricity', sky: '#08131A', glow: '#0E2C33' },
+        { tag: 'II', hour: 5, metric: 'subway', sky: '#171426', glow: '#3A2440' },
+        { tag: 'III', hour: 8, metric: 'electricity', sky: '#1E1508', glow: '#4A2F0B' },
+        { tag: 'IV', hour: 12, metric: 'subway', sky: '#121A1C', glow: '#1D2A2E' },
+        { tag: 'V', hour: 18, metric: 'noise', sky: '#1D0F16', glow: '#3C1220' },
+        { tag: 'VI', hour: 22, metric: 'all', sky: '#0B0F1A', glow: '#241A12' }
+      ];
+
+      const hours = Array.from({ length: 24 }, (_, hour) => hour);
+      const overnight = [22, 23, 0, 1, 2, 3, 4, 5, 6];
+      const storyHours = scenes.map(scene => scene.hour);
+      const wholeNumber = new Intl.NumberFormat('en-US');
+      const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+      const $ = id => document.getElementById(id);
+      const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
+      const mix = (from, to, amount) => from + (to - from) * amount;
+      const outCubic = amount => 1 - (1 - amount) ** 3;
+      const inOutCubic = amount => amount < .5 ? 4 * amount ** 3 : 1 - (-2 * amount + 2) ** 3 / 2;
+      const pad = hour => String(hour).padStart(2, '0');
+      const time = hour => `${pad(hour)}:00`;
+
+      function metricNumber(key, value) {
+        return key === 'noise' ? value.toFixed(1) : wholeNumber.format(value);
+      }
+
+      function valueLabel(key, value) {
+        return `${metricNumber(key, value)} ${metrics[key].unit}`;
+      }
+
+      function atRadius(angle, radius) {
+        const radians = angle * Math.PI / 180;
+        return [320 + Math.sin(radians) * radius, 320 - Math.cos(radians) * radius];
+      }
+
+      function coordinate(point) {
+        return point.map(number => number.toFixed(2)).join(' ');
+      }
+
+      function smoothPath(points, closed = false) {
+        const last = points.length - 1;
+        const point = index => closed
+          ? points[(index + points.length) % points.length]
+          : points[clamp(index, 0, last)];
+        let path = `M${coordinate(points[0])}`;
+        const segments = closed ? points.length : last;
+
+        for (let index = 0; index < segments; index++) {
+          const p0 = point(index - 1);
+          const p1 = point(index);
+          const p2 = point(index + 1);
+          const p3 = point(index + 2);
+          const control1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+          const control2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          path += `C${coordinate(control1)} ${coordinate(control2)} ${coordinate(p2)}`;
+        }
+
+        return closed ? path + 'Z' : path;
+      }
+
+      function radialSector(start, sweep, radius) {
+        if (sweep <= 0) return 'M320 320Z';
+        const first = atRadius(start, radius);
+        const middle = atRadius(start + sweep / 2, radius);
+        const last = atRadius(start + sweep, radius);
+        return `M320 320L${coordinate(first)}A${radius} ${radius} 0 0 1 ${coordinate(middle)}A${radius} ${radius} 0 0 1 ${coordinate(last)}Z`;
+      }
+
+      function radialLine(angle, near, far, attributes = '') {
+        const [x1, y1] = atRadius(angle, near);
+        const [x2, y2] = atRadius(angle, far);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${attributes}/>`;
+      }
+
+      const rings = Object.fromEntries(keys.map(key => {
+        const metric = metrics[key];
+        const points = metric.values.map((value, hour) =>
+          atRadius(hour * 15 + 7.5, metric.base + value / metric.peak * (metric.outer - metric.base))
+        );
+        const line = smoothPath(points, true);
+        const baseCircle = `M320 ${320 - metric.base}a${metric.base} ${metric.base} 0 1 0 0 ${metric.base * 2}a${metric.base} ${metric.base} 0 1 0 0 ${-metric.base * 2}Z`;
+        return [key, { line, area: line + baseCircle }];
+      }));
+
+      const clock = $('clock');
+      const heroLegend = $('clock-legend');
+      let legendHover = null;
+      let isolatedRing = null;
+      let dialHour = null;
+
+      function updateLegend() {
+        const active = isolatedRing ?? legendHover;
+        for (const key of keys) {
+          $(`ring-${key}`).classList.toggle('dim', active !== null && key !== active);
+          $(`legend-${key}`).setAttribute('aria-pressed', String(isolatedRing === key));
+        }
+      }
+
+      function inspectDial(hour, announce = false) {
+        dialHour = hour;
+        const inspecting = hour !== null;
+        clock.classList.toggle('inspecting', inspecting);
+        $('clock-sector').classList.toggle('visible', inspecting);
+        $('clock-guide').classList.toggle('visible', inspecting);
+        if (!inspecting) return;
+
+        $('clock-sector').setAttribute('d', radialSector(hour * 15, 15, 298));
+        $('clock-guide').setAttribute('transform', `rotate(${hour * 15 + 7.5} 320 320)`);
+        $('well-hour').textContent = time(hour);
+        for (const key of keys) {
+          const value = metrics[key].values[hour];
+          $(`well-${key}`).textContent = key === 'subway' ? metricNumber(key, value) : valueLabel(key, value);
+        }
+
+        if (announce) {
+          $('chart-announcement').textContent = `${time(hour)}. ${keys.map(key => `${metrics[key].label} ${valueLabel(key, metrics[key].values[hour])}`).join('. ')}.`;
+        }
+      }
+
+      function drawClock() {
+        if (!motionPreference.matches) clock.classList.add('clock-prelude');
+        clock.innerHTML = `
+          <title id="clock-title">Twenty-four hours in Lanmere</title>
+          <desc id="clock-description">Midnight is at the top. The inner ring shows subway entries, the middle ring electricity, and the outer ring noise, each scaled to its own daily peak. Use the arrow keys to read an hour.</desc>
+          <defs>
+            ${keys.map(key => {
+              const { base, outer, color } = metrics[key];
+              return `<radialGradient id="ring-fill-${key}" gradientUnits="userSpaceOnUse" cx="320" cy="320" r="${outer}">
+                <stop offset="${base / outer}" stop-color="${color}" stop-opacity=".095"/>
+                <stop offset="1" stop-color="${color}" stop-opacity=".42"/>
+              </radialGradient><clipPath id="ring-clip-${key}"><path id="ring-mask-${key}" d="${radialSector(0, motionPreference.matches ? 360 : 0, 303)}"/></clipPath>`;
+            }).join('')}
+          </defs>
+          ${keys.map(key => `<circle class="clock-base" cx="320" cy="320" r="${metrics[key].base}" pathLength="1"/>`).join('')}
+          <g class="clock-marks">
+            ${hours.map(hour => radialLine(hour * 15, hour % 3 === 0 ? 299 : 302, hour % 3 === 0 ? 309 : 306,
+              `class="clock-tick${hour % 3 === 0 ? ' major' : ''}"`)).join('')}
+            ${hours.filter(hour => hour % 3 === 0).map(hour => {
+              const [x, y] = atRadius(hour * 15, 318);
+              return `<text class="clock-label" x="${x}" y="${y}">${pad(hour)}</text>`;
+            }).join('')}
+          </g>
+          ${keys.map(key => `<g id="ring-${key}" class="clock-ring" clip-path="url(#ring-clip-${key})">
+            <path id="ring-area-${key}" d="${rings[key].area}" fill="url(#ring-fill-${key})" fill-rule="evenodd"/>
+            <path d="${rings[key].line}" fill="none" stroke="${metrics[key].color}" stroke-width="1.65"/>
+          </g>`).join('')}
+          <path id="clock-sector" class="clock-sector" fill="#EDE7DC" fill-opacity=".095"/>
+          <g id="clock-hand" class="clock-hand">${radialLine(0, 0, 303, 'stroke="#EDE7DC" stroke-width="1"')}
+            <circle cx="320" cy="17" r="2" fill="#EDE7DC"/>
+          </g>
+          <g id="clock-guide" class="clock-guide">${radialLine(0, 0, 300, 'stroke="#EDE7DC" stroke-width="1"')}</g>
+          <circle class="clock-well" cx="320" cy="320" r="75"/>
+          <g class="clock-normal">
+            <text class="well-title" x="320" y="315">24 HOURS</text>
+            <path d="M306 326h28" stroke="#EDE7DC" stroke-opacity=".23"/>
+            <text class="well-city" x="321" y="347">LANMERE</text>
+          </g>
+          <g class="clock-values">
+            <text id="well-hour" class="well-hour" x="320" y="306">00:00</text>
+            ${keys.map((key, index) => {
+              const y = 325 + index * 13;
+              const name = { subway: 'SUBWAY', electricity: 'LOAD', noise: 'NOISE' }[key];
+              return `<text class="well-value" x="269" y="${y}" fill="${metrics[key].color}">${name}</text>
+                <text class="well-value" id="well-${key}" x="371" y="${y}" text-anchor="end" fill="#EDE7DC"></text>`;
+            }).join('')}
+          </g>
+          <g id="clock-hits">${hours.map(hour => `<path class="clock-hit" data-hour="${hour}" d="${radialSector(hour * 15, 15, 300)}"/>`).join('')}</g>`;
+
+        heroLegend.innerHTML = keys.map(key => {
+          const metric = metrics[key];
+          return `<button type="button" id="legend-${key}" class="legend-row" aria-pressed="false" style="--metric-color:${metric.color}">
+            <span class="legend-swatch" aria-hidden="true"></span>
+            <span>${metric.label}</span>
+            <span class="legend-peak">${valueLabel(key, metric.peak)}</span>
+          </button>`;
+        }).join('');
+
+        for (const key of keys) {
+          const row = $(`legend-${key}`);
+          const setHover = value => {
+            legendHover = value;
+            updateLegend();
+          };
+          row.addEventListener('pointerenter', () => setHover(key));
+          row.addEventListener('pointerleave', () => setHover(null));
+          row.addEventListener('focus', () => setHover(key));
+          row.addEventListener('blur', () => setHover(null));
+          row.addEventListener('click', () => {
+            isolatedRing = isolatedRing === key ? null : key;
+            updateLegend();
+          });
+        }
+
+        const hits = $('clock-hits');
+        hits.addEventListener('pointermove', event => {
+          const hour = event.target.getAttribute('data-hour');
+          if (hour !== null && Number(hour) !== dialHour) inspectDial(Number(hour));
+        });
+        hits.addEventListener('pointerdown', event => {
+          const hour = event.target.getAttribute('data-hour');
+          if (hour !== null) inspectDial(Number(hour));
+        });
+        hits.addEventListener('pointerleave', () => inspectDial(null));
+        clock.addEventListener('blur', () => inspectDial(null));
+        clock.addEventListener('keydown', event => {
+          if (event.key === 'Escape') inspectDial(null);
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const step = event.key === 'ArrowRight' ? 1 : -1;
+          inspectDial((24 + (dialHour ?? 0) + step) % 24, true);
+        });
+
+        const hand = $('clock-hand');
+        const beginning = performance.now();
+
+        function animateClock(now) {
+          const elapsed = now - beginning;
+          const reduced = motionPreference.matches;
+
+          for (const [index, key] of keys.entries()) {
+            const reveal = reduced ? 1 : clamp((elapsed - 1200 - index * 450) / 1100, 0, 1);
+            $(`ring-mask-${key}`).setAttribute('d', radialSector(0, 360 * outCubic(reveal), 303));
+            $(`ring-area-${key}`).style.opacity = String(Math.min(1, reveal * 2));
+          }
+
+          if (reduced || elapsed >= 3200) {
+            const turn = reduced ? 0 : 360 * clamp((elapsed - 3200) / 8000, 0, 1);
+            hand.classList.add('visible');
+            hand.setAttribute('transform', `rotate(${turn} 320 320)`);
+          }
+
+          if (!reduced && elapsed < 11200) requestAnimationFrame(animateClock);
+        }
+
+        if (motionPreference.matches) animateClock(beginning);
+        else requestAnimationFrame(animateClock);
+      }
+
+      function drawMiniClock() {
+        $('mini-clock').innerHTML = `
+          <circle cx="320" cy="320" r="309" fill="none" stroke="#EDE7DC" stroke-opacity=".18" stroke-width="7"/>
+          ${keys.map(key => `<circle cx="320" cy="320" r="${metrics[key].base}" fill="none" stroke="#EDE7DC" stroke-opacity=".16" stroke-width="6"/>
+            <path d="${rings[key].area}" fill="${metrics[key].color}" fill-opacity=".18" fill-rule="evenodd"/>
+            <path d="${rings[key].line}" fill="none" stroke="${metrics[key].color}" stroke-width="7"/>`).join('')}
+          <g class="mini-hand" id="mini-hand">${radialLine(0, 0, 304, 'stroke="#EDE7DC" stroke-width="8"')}
+            <circle cx="320" cy="16" r="12" fill="#EDE7DC"/>
+          </g>
+          <circle cx="320" cy="320" r="15" fill="#EDE7DC"/>`;
+      }
+
+      let handAngle = 7.5;
+
+      function moveMiniClock(hour) {
+        const target = hour * 15 + 7.5;
+        const difference = ((target - handAngle) % 360 + 540) % 360 - 180;
+        handAngle += difference;
+        $('mini-hand').style.transform = `rotate(${handAngle}deg)`;
+      }
+
+      const left = 56;
+      const right = 624;
+      const top = 28;
+      const baseline = 384;
+      const plotWidth = right - left;
+      const plotHeight = baseline - top;
+      const anomalyColor = '#FF5E3A';
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const panel = $('instrument');
+      const plot = $('plot');
+      const plotWrap = $('plot-wrap');
+      const axesLayer = $('plot-axes');
+      const seriesLayer = $('plot-series');
+      const notesLayer = $('plot-notes');
+      const focusLayer = $('plot-focus');
+      const hitLayer = $('plot-hit');
+      const tooltip = $('chart-tooltip');
+      const chapterElements = [...document.querySelectorAll('.chapter')];
+      let currentScene = -1;
+      let chart = null;
+      let focusFrame = 0;
+      let plotHour = null;
+      let pointerHour = null;
+      let keyboardHour = null;
+
+      function xPosition(hour, zoom, carryMidnight = false) {
+        const wraps = zoom || carryMidnight;
+        const unwrapped = wraps && hour >= 22 ? hour - 24 : hour;
+        const slot = zoom ? unwrapped + 2 : unwrapped;
+        return left + (slot + .5) * plotWidth / (zoom ? overnight.length : hours.length);
+      }
+
+      function yPosition(value, state) {
+        const minimum = state.ticks[0];
+        const maximum = state.ticks[state.ticks.length - 1];
+        return baseline - (value - minimum) / (maximum - minimum) * plotHeight;
+      }
+
+      function plottedValue(key, hour, state) {
+        const value = metrics[key].values[hour];
+        return state.metric === 'all' ? value / metrics[key].peak : value;
+      }
+
+      function chartState(metric, hour, exhibit) {
+        const zoom = exhibit && metric === 'electricity';
+        const ticks = zoom ? [400, 600, 800, 1000] : metric === 'all' ? [0, 1 / 3, 2 / 3, 1] : metrics[metric].ticks;
+        return {
+          metric, hour, zoom, ticks,
+          series: metric === 'all' ? keys : [metric],
+          hours: zoom ? overnight : hours
+        };
+      }
+
+      function axisText(value, state) {
+        if (state.metric === 'all') return `${Math.round(value * 100)}%`;
+        if (state.metric === 'subway' && value > 0) return `${value / 1000}k`;
+        return wholeNumber.format(value);
+      }
+
+      function triangle(x) {
+        return `M${x - 3.5} 396L${x} 389L${x + 3.5} 396Z`;
+      }
+
+      function axisMarkup(state) {
+        const xLabels = state.zoom ? overnight : hours.filter(hour => hour % 3 === 0);
+        return `
+          ${state.ticks.map(value => {
+            const y = yPosition(value, state);
+            return `<line class="plot-rule" x1="${left}" y1="${y}" x2="${right}" y2="${y}"/>
+              <text class="plot-axis" x="${left - 10}" y="${y + 4}" text-anchor="end">${axisText(value, state)}</text>`;
+          }).join('')}
+          ${xLabels.map(hour => `<text class="plot-axis" x="${xPosition(hour, state.zoom)}" y="413" text-anchor="middle">${pad(hour)}</text>`).join('')}
+          ${storyHours.filter(hour => state.hours.includes(hour)).map(hour => `<path d="${triangle(xPosition(hour, state.zoom))}" fill="none" stroke="#858D9C" stroke-width=".8"/>`).join('')}
+          ${state.metric === 'all' ? keys.map((key, index) => {
+            const x = 59 + index * 108;
+            const metric = metrics[key];
+            return `<path d="M${x} 13h13" stroke="${metric.color}" stroke-width="2"/>
+              <text class="plot-legend" x="${x + 19}" y="16">${metric.short}</text>`;
+          }).join('') : ''}`;
+      }
+
+      function drawAxes(state, animate) {
+        const outgoing = axesLayer.lastElementChild;
+        if (outgoing && !animate) outgoing.remove();
+        else if (outgoing) {
+          const fade = outgoing.animate({ opacity: [1, 0] }, { duration: 120, fill: 'forwards' });
+          fade.onfinish = () => outgoing.remove();
+        }
+
+        const next = document.createElementNS(svgNamespace, 'g');
+        next.innerHTML = axisMarkup(state);
+        axesLayer.append(next);
+        if (animate) next.animate({ opacity: [0, 1] }, { duration: 160, delay: 70, fill: 'both' });
+      }
+
+      function drawHitZones(state) {
+        const width = plotWidth / state.hours.length;
+        hitLayer.innerHTML = state.hours.map((hour, index) =>
+          `<rect class="plot-hit" data-hour="${hour}" x="${left + index * width}" y="${top}" width="${width}" height="${plotHeight}"/>`
+        ).join('');
+      }
+
+      function movingX(hour, state, previous, progress) {
+        const end = xPosition(hour, state.zoom);
+        if (!previous || previous.zoom === state.zoom || progress >= 1) return end;
+        let start = xPosition(hour, previous.zoom, state.zoom);
+        if (previous.zoom && hour >= 22) {
+          start = left + (hour + 2.5) * plotWidth / overnight.length;
+        }
+        return mix(start, end, progress);
+      }
+
+      function updateSeriesGeometry(series, state, previous, progress) {
+        const points = state.hours.map(hour => [
+          movingX(hour, state, previous, progress),
+          yPosition(plottedValue(series.key, hour, state), state)
+        ]);
+        const line = smoothPath(points);
+        const firstX = points[0][0];
+        const lastX = points[points.length - 1][0];
+        series.line.setAttribute('d', line);
+        series.area.setAttribute('d', `${line}L${lastX} ${baseline}H${firstX}Z`);
+
+        for (const [index, dot] of series.dots.entries()) {
+          dot.setAttribute('cx', points[index][0]);
+          dot.setAttribute('cy', points[index][1]);
+        }
+      }
+
+      function retireSeries(previous) {
+        if (!previous?.layer) return;
+        const layer = previous.layer;
+        layer.dataset.retiring = 'true';
+
+        for (const series of previous.graphics) {
+          const length = series.line.getTotalLength();
+          series.line.animate(
+            { strokeDasharray: [`${length} ${length}`, `${length} ${length}`], strokeDashoffset: [0, -length] },
+            { duration: 180, easing: 'ease-in', fill: 'forwards' }
+          );
+        }
+
+        const reduced = motionPreference.matches;
+        const keyframes = reduced ? [{ opacity: 1 }, { opacity: 0 }] : [
+          { opacity: 1, transform: 'scaleY(1)' },
+          { opacity: 0, transform: 'scaleY(.03)' }
+        ];
+        layer.style.transformOrigin = `0px ${baseline}px`;
+        const exit = layer.animate(keyframes, { duration: reduced ? 120 : 180, easing: 'ease-in', fill: 'forwards' });
+        exit.onfinish = () => layer.remove();
+      }
+
+      let seriesId = 0;
+
+      function drawSeries(state, previous, animate) {
+        const reduced = motionPreference.matches;
+        const layer = document.createElementNS(svgNamespace, 'g');
+        seriesLayer.append(layer);
+        state.layer = layer;
+
+        state.graphics = state.series.map((key, index) => {
+          const metric = metrics[key];
+          const id = ++seriesId;
+          const group = document.createElementNS(svgNamespace, 'g');
+          const hasSweep = animate && !reduced;
+          group.innerHTML = `
+            <defs>
+              <linearGradient id="plot-fill-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${top}" y2="${baseline}">
+                <stop offset="0" stop-color="${metric.color}" stop-opacity="${state.metric === 'all' ? '.10' : '.30'}"/>
+                <stop offset="1" stop-color="${metric.color}" stop-opacity="0"/>
+              </linearGradient>
+              ${hasSweep ? `<clipPath id="plot-reveal-${id}"><rect x="${left - 1}" y="${top - 4}" width="0" height="${plotHeight + 8}"/></clipPath>` : ''}
+            </defs>
+            <g ${hasSweep ? `clip-path="url(#plot-reveal-${id})"` : ''}>
+              <path class="series-area" fill="url(#plot-fill-${id})"/>
+              <path class="series-line" fill="none" stroke="${metric.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              ${state.hours.map(hour => `<circle r="3.2" fill="${metric.color}" opacity="${state.zoom && hour === 3 ? 0 : '.5'}"/>`).join('')}
+            </g>`;
+          layer.append(group);
+
+          const graphic = {
+            key,
+            line: group.querySelector('.series-line'),
+            area: group.querySelector('.series-area'),
+            dots: group.querySelectorAll('circle'),
+            reveal: group.querySelector('clipPath rect')
+          };
+
+          const shifting = animate && !reduced && previous && previous.zoom !== state.zoom;
+          updateSeriesGeometry(graphic, state, previous, shifting ? 0 : 1);
+          if (!animate) return graphic;
+
+          if (reduced) {
+            group.animate({ opacity: [0, 1] }, { duration: 120, fill: 'both' });
+            return graphic;
+          }
+
+          const delay = (previous ? 180 : 0) + 150 * index;
+          const starts = performance.now() + delay;
+          graphic.area.animate({ opacity: [0, 1] }, { duration: 700, delay, easing: 'ease-out', fill: 'both' });
+
+          function revealFrame(now) {
+            if (!layer.isConnected || layer.dataset.retiring) return;
+            const progress = clamp((now - starts) / 700, 0, 1);
+            const eased = outCubic(progress);
+            if (shifting) updateSeriesGeometry(graphic, state, previous, eased);
+            graphic.reveal.setAttribute('width', String(eased * (plotWidth + 2)));
+            if (progress < 1) requestAnimationFrame(revealFrame);
+          }
+
+          requestAnimationFrame(revealFrame);
+          return graphic;
+        });
+      }
+
+      function drawNotes(state, animate) {
+        notesLayer.replaceChildren();
+        if (!state.zoom) return;
+
+        const expected = [[0, 702], [1, 668], [2, 651], [3, 648], [4, 645], [5, 674]];
+        const june = [[22, 627], [23, 619], [0, 616], [1, 612], [2, 610], [3, 613], [4, 610], [5, 617], [6, 636]];
+        const comparison = values => values.map(([hour, value]) => `${xPosition(hour, true)},${yPosition(value, state)}`).join(' ');
+        const x = xPosition(3, true);
+        const actualY = yPosition(electricity[3], state);
+        const trendY = yPosition(648, state);
+
+        notesLayer.innerHTML = `
+          <polyline points="${comparison(expected)}" fill="none" stroke="#B8C5CC" stroke-opacity=".72" stroke-dasharray="4 5"/>
+          <polyline points="${comparison(june)}" fill="none" stroke="#B8C5CC" stroke-opacity=".37" stroke-dasharray="3 5"/>
+          <path d="M${x} ${actualY}V${trendY}" stroke="${anomalyColor}" stroke-opacity=".75" stroke-dasharray="3 4"/>
+          <circle cx="${x}" cy="${trendY}" r="3.5" fill="#101820" stroke="${anomalyColor}"/>
+          <circle class="anomaly-pulse" cx="${x}" cy="${actualY}" r="9" fill="${anomalyColor}" stroke="#EDE7DC" stroke-width="1.2"/>
+          <text class="plot-note" x="190" y="${yPosition(651, state) - 14}">expected overnight load</text>
+          <text class="plot-note" x="74" y="${yPosition(613, state) + 25}">same hour in June, before Kestrel Point II</text>
+          <path d="M${x} ${actualY + 54}h12" stroke="${anomalyColor}" stroke-opacity=".75"/>
+          <text class="plot-note anomaly-note" x="${x + 17}" y="${actualY + 57}">+200 MW above trend</text>`;
+
+        if (animate && !motionPreference.matches) {
+          notesLayer.animate({ opacity: [0, 1] }, { duration: 220, delay: 530, fill: 'both' });
+        }
+      }
+
+      function focusedValue(key, hour, state) {
+        const earlier = Math.floor(hour);
+        const later = Math.ceil(hour);
+        return mix(plottedValue(key, earlier, state), plottedValue(key, later, state), hour - earlier);
+      }
+
+      function readout(state, hour) {
+        if (state.metric === 'all') {
+          return `${time(hour)} — ${keys.map(key => valueLabel(key, metrics[key].values[hour])).join(' · ')}`;
+        }
+        return `${time(hour)} — ${valueLabel(state.metric, metrics[state.metric].values[hour])}`;
+      }
+
+      function paintFocus(hour, exactHour) {
+        if (!chart) return;
+        const state = chart;
+        const x = xPosition(hour, state.zoom);
+        const ys = state.series.map(key => yPosition(focusedValue(key, hour, state), state));
+        const inspecting = pointerHour !== null || keyboardHour !== null;
+        const peakY = Math.min(...ys);
+        const primary = state.zoom && exactHour === 3 ? anomalyColor :
+          state.metric === 'all' ? '#EDE7DC' : metrics[state.metric].color;
+        const flagText = state.metric === 'all'
+          ? keys.map(key => valueLabel(key, metrics[key].values[exactHour])).join(' · ')
+          : valueLabel(state.metric, metrics[state.metric].values[exactHour]);
+        const flagWidth = flagText.length * 6.65 + 20;
+        const flagLeft = clamp(x - flagWidth / 2, left - 3, right - flagWidth + 3);
+        const flagTop = Math.max(4, peakY - 40);
+        const markerX = !inspecting && storyHours.includes(exactHour) ? x : xPosition(state.hour, state.zoom);
+        const markerColor = state.zoom && state.hour === 3 ? anomalyColor :
+          state.metric === 'all' ? '#EDE7DC' : metrics[state.metric].color;
+
+        focusLayer.innerHTML = `
+          <path d="M${x} ${top}V${baseline}" stroke="${primary}" stroke-opacity=".55" stroke-width="1"/>
+          <path d="${triangle(markerX)}" fill="${markerColor}"/>
+          ${state.series.map((key, index) => {
+            if (state.zoom && hour === 3) return '';
+            return `<circle cx="${x}" cy="${ys[index]}" r="${state.metric === 'all' ? 5.3 : 7}" fill="${metrics[key].color}" stroke="#EDE7DC" stroke-width="1.45"/>`;
+          }).join('')}
+          ${inspecting ? '' : `
+            <path d="M${x} ${flagTop + 23}V${peakY - 8}" stroke="#EDE7DC" stroke-opacity=".5"/>
+            <rect x="${flagLeft}" y="${flagTop}" width="${flagWidth}" height="23" rx="3" fill="#EDE7DC"/>
+            <text x="${flagLeft + flagWidth / 2}" y="${flagTop + 15.2}" fill="#12161D" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500">${flagText}</text>`}`;
+      }
+
+      function moveFocus(hour, glide = false) {
+        cancelAnimationFrame(focusFrame);
+        moveMiniClock(hour);
+        const from = plotHour;
+
+        if (!glide || motionPreference.matches || from === null || from === hour) {
+          plotHour = hour;
+          paintFocus(hour, hour);
+          return;
+        }
+
+        const start = performance.now();
+        function frame(now) {
+          const progress = clamp((now - start) / 600, 0, 1);
+          plotHour = mix(from, hour, inOutCubic(progress));
+          paintFocus(plotHour, hour);
+          if (progress < 1) focusFrame = requestAnimationFrame(frame);
+          else plotHour = hour;
+        }
+        focusFrame = requestAnimationFrame(frame);
+      }
+
+      function rollHour(label, animate) {
+        const stamp = $('hour-stamp');
+        const outgoing = stamp.lastElementChild;
+        if (outgoing?.textContent === label) return;
+        const next = document.createElement('span');
+        next.textContent = label;
+        stamp.append(next);
+
+        for (const child of [...stamp.children]) {
+          if (child !== outgoing && child !== next) child.remove();
+        }
+
+        if (!animate || !outgoing) {
+          outgoing?.remove();
+          return;
+        }
+
+        const reduced = motionPreference.matches;
+        const duration = reduced ? 120 : 280;
+        const framesOut = reduced ? { opacity: [1, 0] } : { transform: ['translateY(0)', 'translateY(-100%)'], opacity: [1, 0] };
+        const framesIn = reduced ? { opacity: [0, 1] } : { transform: ['translateY(100%)', 'translateY(0)'], opacity: [0, 1] };
+        outgoing.getAnimations().forEach(animation => animation.cancel());
+        const exit = outgoing.animate(framesOut, { duration, easing: 'ease-in-out', fill: 'forwards' });
+        exit.onfinish = () => outgoing.remove();
+        next.animate(framesIn, { duration, easing: 'ease-out', fill: 'both' });
+      }
+
+      function updateChart(metric, scene, animate = true) {
+        const previous = chart;
+        const next = chartState(metric, scene.hour, scene.hour === 3);
+        const sameSeries = previous && previous.metric === next.metric && previous.zoom === next.zoom;
+
+        pointerHour = null;
+        keyboardHour = null;
+        tooltip.classList.remove('is-shown');
+        $('panel-caption').textContent = metric === 'all' ? 'All three, indexed' : metrics[metric].caption;
+
+        for (const key of keys) {
+          $(`chip-${key}`).setAttribute('aria-pressed', String(metric === key));
+        }
+
+        if (sameSeries) {
+          previous.hour = next.hour;
+          moveFocus(next.hour, animate);
+          return;
+        }
+
+        chart = next;
+        if (animate) retireSeries(previous);
+        else previous?.layer?.remove();
+
+        notesLayer.getAnimations().forEach(animation => animation.cancel());
+        drawAxes(chart, animate);
+        drawSeries(chart, previous, animate);
+        drawNotes(chart, animate);
+        drawHitZones(chart);
+        moveFocus(chart.hour);
+
+        if (animate) {
+          focusLayer.getAnimations().forEach(animation => animation.cancel());
+          const reduced = motionPreference.matches;
+          focusLayer.animate({ opacity: [0, 1] }, {
+            duration: reduced ? 120 : 240, delay: reduced ? 0 : 480, fill: 'both'
+          });
+        }
+      }
+
+      function positionTooltip(hour, pointer) {
+        tooltip.textContent = readout(chart, hour);
+        const bounds = panel.getBoundingClientRect();
+        let x;
+        let y;
+
+        if (pointer) {
+          x = pointer.clientX - bounds.left + 13;
+          y = pointer.clientY - bounds.top - 35;
+        } else {
+          const plotBounds = plot.getBoundingClientRect();
+          const scale = plotBounds.width / 640;
+          const highest = Math.min(...chart.series.map(key => yPosition(plottedValue(key, hour, chart), chart)));
+          x = plotBounds.left - bounds.left + xPosition(hour, chart.zoom) * scale + 13;
+          y = plotBounds.top - bounds.top + highest * scale - 35;
+        }
+
+        tooltip.style.left = `${clamp(x, 8, Math.max(8, panel.clientWidth - tooltip.offsetWidth - 8))}px`;
+        tooltip.style.top = `${clamp(y, 8, panel.clientHeight - tooltip.offsetHeight - 8)}px`;
+        tooltip.classList.add('is-shown');
+      }
+
+      function examinePlot(event) {
+        const hour = event.target.getAttribute('data-hour');
+        if (hour === null || !chart) return;
+        const selected = Number(hour);
+
+        if (pointerHour !== selected) {
+          pointerHour = selected;
+          focusLayer.getAnimations().forEach(animation => animation.cancel());
+          moveFocus(selected);
+        }
+
+        positionTooltip(selected, event);
+      }
+
+      function resetPointer() {
+        if (pointerHour === null || !chart) return;
+        pointerHour = null;
+        moveFocus(keyboardHour ?? chart.hour);
+        if (keyboardHour === null) tooltip.classList.remove('is-shown');
+        else positionTooltip(keyboardHour);
+      }
+
+      hitLayer.addEventListener('pointermove', examinePlot);
+      hitLayer.addEventListener('pointerdown', examinePlot);
+      hitLayer.addEventListener('pointerleave', resetPointer);
+      plotWrap.addEventListener('keydown', event => {
+        if (!chart) return;
+        if (event.key === 'Escape') {
+          pointerHour = null;
+          keyboardHour = null;
+          tooltip.classList.remove('is-shown');
+          moveFocus(chart.hour);
+          return;
+        }
+
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const start = chart.hours.indexOf(keyboardHour ?? pointerHour ?? chart.hour);
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        keyboardHour = chart.hours[clamp(start + step, 0, chart.hours.length - 1)];
+        pointerHour = null;
+        focusLayer.getAnimations().forEach(animation => animation.cancel());
+        moveFocus(keyboardHour);
+        positionTooltip(keyboardHour);
+        $('chart-announcement').textContent = readout(chart, keyboardHour);
+      });
+
+      plotWrap.addEventListener('blur', () => {
+        if (keyboardHour === null || !chart) return;
+        keyboardHour = null;
+        if (pointerHour !== null) return;
+        tooltip.classList.remove('is-shown');
+        moveFocus(chart.hour);
+      });
+
+      function setScene(index) {
+        if (index === currentScene) return;
+        const animate = currentScene !== -1;
+        if (animate) chapterElements[currentScene].classList.remove('is-current');
+        currentScene = index;
+
+        const scene = scenes[index];
+        chapterElements[index].classList.add('is-current');
+        $('margin-tag').textContent = `${scene.tag} · ${time(scene.hour)}`;
+        $('panel-kicker').textContent = scene.tag;
+        rollHour(time(scene.hour), animate);
+        updateChart(scene.metric, scene, animate);
+      }
+
+      const ambient = $('ambient');
+      const progress = $('reading-progress');
+      const hero = $('hero');
+      const cue = $('scroll-cue');
+      let requestedFrame = false;
+      let currentPalette = null;
+
+      function updateScroll() {
+        requestedFrame = false;
+        const y = window.scrollY;
+        const scrollLength = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progress.style.transform = `scaleX(${clamp(y / scrollLength, 0, 1)})`;
+        if (y > 2) cue.classList.add('dismissed');
+
+        const middle = window.innerHeight / 2;
+        const inHero = hero.getBoundingClientRect().bottom > middle;
+        let index = 0;
+
+        if (!inHero) {
+          for (const [chapterIndex, chapter] of chapterElements.entries()) {
+            if (chapter.getBoundingClientRect().top <= middle) index = chapterIndex;
+            else break;
+          }
+        }
+
+        setScene(index);
+        const palette = scenes[index];
+        if (palette !== currentPalette) {
+          currentPalette = palette;
+          ambient.style.setProperty('--sky', palette.sky);
+          ambient.style.setProperty('--glow', palette.glow);
+        }
+      }
+
+      function scheduleScroll() {
+        if (!requestedFrame) {
+          requestedFrame = true;
+          requestAnimationFrame(updateScroll);
+        }
+      }
+
+      $('metric-chips').innerHTML = keys.map(key =>
+        `<button id="chip-${key}" class="metric-chip" type="button" aria-pressed="false" style="--metric-color:${metrics[key].color}">${metrics[key].short}</button>`
+      ).join('');
+
+      for (const key of keys) {
+        $(`chip-${key}`).addEventListener('click', () => updateChart(key, scenes[currentScene]));
+      }
+
+      drawClock();
+      drawMiniClock();
+      updateScroll();
+
+      const observer = new IntersectionObserver(scheduleScroll, { rootMargin: '-45% 0px -45% 0px' });
+      chapterElements.forEach(chapter => observer.observe(chapter));
+      observer.observe(hero);
+      addEventListener('scroll', scheduleScroll, { passive: true });
+      addEventListener('resize', scheduleScroll, { passive: true });
+      addEventListener('wheel', () => cue.classList.add('dismissed'), { passive: true, once: true });
+      addEventListener('touchmove', () => cue.classList.add('dismissed'), { passive: true, once: true });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+ {
+  "do": "clickText",
+  "text": "About this study"
+ },
+ {
+  "do": "wait",
+  "ms": 1000
+ },
+ {
+  "do": "shot",
+  "name": "about"
+ }
+]

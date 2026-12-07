@@ -1,0 +1,47 @@
+{
+  "id": "F2-T3",
+  "pageErrors": [],
+  "consoleErrors": [],
+  "notes": [],
+  "rafTo2s": 0,
+  "rafEarly": 0,
+  "shot3": {
+    "region": "viewport",
+    "flat": 0.765,
+    "topShare": 0.691,
+    "lumStd": 77.2,
+    "lumMean": 199.5,
+    "topColor": "rgb(240,240,232)",
+    "blank": false
+  },
+  "rafLate": 0,
+  "shot8": {
+    "region": "viewport",
+    "flat": 0.765,
+    "topShare": 0.691,
+    "lumStd": 77.2,
+    "lumMean": 199.5,
+    "topColor": "rgb(240,240,232)",
+    "blank": false
+  },
+  "nanLoad": [],
+  "probe": {
+    "ranges": 1,
+    "ariaSliders": 0
+  },
+  "rafAfterProbe": 0,
+  "nanProbe": [],
+  "shotProbe": {
+    "region": "viewport",
+    "flat": 0.765,
+    "topShare": 0.691,
+    "lumStd": 77.2,
+    "lumMean": 199.5,
+    "topColor": "rgb(240,240,232)",
+    "blank": false
+  },
+  "seconds": 15,
+  "tries": 1,
+  "flags": [],
+  "ok": true
+}

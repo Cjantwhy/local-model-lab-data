@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24 Hours in a City — Lanmere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf7f1;
+    --paper-2:#f3eee5;
+    --ink:#191612;
+    --ink-soft:#4c463e;
+    --ink-faint:#8a8175;
+    --rule:#ddd5c7;
+    --teal:#0d6b5c;
+    --orange:#c2581a;
+    --brick:#a83c2a;
+    --card:#fffdf9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:#0d6b5c;color:#fff}
+  .serif{font-family:'Newsreader',serif}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  /* ---------- top progress ---------- */
+  #progressbar{position:fixed;top:0;left:0;height:3px;width:0%;background:var(--ink);z-index:100}
+
+  /* ---------- masthead ---------- */
+  header.mast{
+    border-bottom:1px solid var(--rule);
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px clamp(20px,4vw,56px);
+    background:var(--paper);
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(4px);
+  }
+  .mast .brand{font-family:'Newsreader',serif;font-weight:700;font-size:1.25rem;letter-spacing:-0.01em}
+  .mast .brand em{color:var(--orange);font-style:normal}
+  .mast .tag{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:92vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(28px,5vw,72px) clamp(20px,6vw,84px);
+    position:relative;
+    border-bottom:1px solid var(--rule);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(var(--rule) 1px, transparent 1px) 0 100%/100% 25%,
+      radial-gradient(1200px 500px at 85% -10%, rgba(194,88,26,.08), transparent 60%);
+  }
+  .kicker{display:flex;align-items:center;gap:14px;font-size:.68rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--orange)}
+  .kicker::before{content:"";width:42px;height:1px;background:var(--orange)}
+  h1.title{
+    font-family:'Newsreader',serif;font-weight:500;
+    font-size:clamp(3.2rem,9.5vw,7.4rem);
+    line-height:.98;letter-spacing:-0.03em;
+    margin:26px 0 22px;
+  }
+  h1.title .thin{font-weight:300;font-style:italic;color:var(--ink-soft)}
+  .deck{
+    max-width:640px;font-family:'Newsreader',serif;font-size:clamp(1.15rem,1.8vw,1.45rem);
+    line-height:1.45;color:var(--ink-soft);font-weight:400;
+  }
+  .dateline{
+    display:flex;gap:26px;flex-wrap:wrap;margin-top:38px;
+    font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;
+  }
+  .dateline span{display:flex;align-items:center;gap:8px}
+  .dateline i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .scrollhint{position:absolute;bottom:26px;left:clamp(20px,6vw,84px);display:flex;align-items:center;gap:12px;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint)}
+  .scrollhint .line{width:1px;height:52px;background:var(--ink-faint);position:relative;overflow:hidden}
+  .scrollhint .line::after{content:"";position:absolute;top:-40%;left:0;width:100%;height:40%;background:var(--orange);animation:drop 1.6s ease-in-out infinite}
+  @keyframes drop{0%{top:-40%}100%{top:110%}}
+
+  /* ---------- scrolly layout ---------- */
+  .scrolly{position:relative}
+  .scrolly-grid{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  }
+  .sticky-panel{
+    position:sticky;top:56px;height:calc(100vh - 56px);
+    border-right:1px solid var(--rule);
+    background:var(--paper-2);
+    display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(22px,2.6vw,44px);
+  }
+  .clock-row{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:18px}
+  .clock{font-family:'Newsreader',serif;font-weight:300;font-size:clamp(3.4rem,5.6vw,5rem);line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+  .clock .colon{animation:blink 1s steps(1) infinite;color:var(--orange)}
+  @keyframes blink{50%{opacity:.25}}
+  .daypart{font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--ink-faint);text-align:right;min-width:110px}
+
+  .metric{padding:12px 0;border-bottom:1px solid var(--rule)}
+  .metric:last-of-type{border-bottom:none}
+  .metric-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .metric-name{font-size:.66rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+  .metric-name i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .metric-val{font-family:'IBM Plex Mono',monospace;font-size:1rem;font-weight:500;font-variant-numeric:tabular-nums}
+  .metric-val small{font-size:.62rem;color:var(--ink-faint);font-family:'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-left:4px}
+
+  .chapters{display:flex;flex-direction:column}
+  .chapter{
+    min-height:92vh;display:flex;flex-direction:column;justify-content:center;
+    padding:5vh clamp(24px,3.4vw,56px);
+    opacity:.32;transform:translateY(24px);
+    transition:opacity .55s ease, transform .55s ease;
+  }
+  .chapter.active{opacity:1;transform:translateY(0)}
+  .chapter .ch-num{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.2em;color:var(--orange);font-weight:500;margin-bottom:14px}
+  .chapter h2{font-family:'Newsreader',serif;font-weight:600;font-size:clamp(1.7rem,2.6vw,2.4rem);line-height:1.12;letter-spacing:-0.015em;margin-bottom:18px}
+  .chapter p{font-family:'Newsreader',serif;font-size:1.12rem;line-height:1.62;color:var(--ink-soft);max-width:46ch;font-weight:400}
+  .chapter p + p{margin-top:14px}
+  .chapter .stat-line{display:flex;gap:22px;margin-top:20px;flex-wrap:wrap}
+  .chapter .stat-line b{display:block;font-family:'IBM Plex Mono',monospace;font-size:1.35rem;font-weight:500;letter-spacing:-0.02em}
+  .chapter .stat-line span{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+  .dropcap::first-letter{font-family:'Newsreader',serif;float:left;font-size:3.6em;line-height:.82;padding:6px 10px 0 0;font-weight:600;color:var(--ink)}
+
+  /* ---------- full-day section ---------- */
+  .full-day{border-top:2px solid var(--ink);background:var(--card);padding:clamp(48px,6vw,90px) clamp(20px,5vw,72px);position:relative}
+  .section-kicker{font-size:.66rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--orange);display:flex;align-items:center;gap:14px}
+  .section-kicker::before{content:"";width:42px;height:1px;background:var(--orange)}
+  .full-day h2{font-family:'Newsreader',serif;font-weight:600;font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-0.02em;line-height:1.05;margin:20px 0 12px;max-width:22ch}
+  .full-day .lede{font-family:'Newsreader',serif;font-size:1.2rem;line-height:1.5;color:var(--ink-soft);max-width:64ch;margin-bottom:34px}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .legend i{width:22px;height:3px;display:inline-block;border-radius:2px}
+  #fullchart{width:100%;height:auto;display:block;overflow:visible}
+
+  /* ---------- stats grid ---------- */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:14px 0 0}
+  .stat-cell{padding:26px 22px;border-right:1px solid var(--rule)}
+  .stat-cell:last-child{border-right:none}
+  .stat-cell .big{font-family:'Newsreader',serif;font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:600;letter-spacing:-0.02em;line-height:1}
+  .stat-cell .unit{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin:8px 0 10px}
+  .stat-cell .cap{font-size:.78rem;line-height:1.45;color:var(--ink-soft)}
+  .stat-cell .accent{color:var(--orange)}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- surprise callout ---------- */
+  .surprise{
+    background:var(--ink);color:var(--paper);
+    margin:clamp(48px,6vw,80px) auto;
+    padding:clamp(36px,4.5vw,64px);
+    max-width:1100px;
+    display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(28px,4vw,60px);align-items:center;
+  }
+  .surprise .big{font-family:'Newsreader',serif;font-size:clamp(3.4rem,6vw,5.4rem);line-height:.95;font-weight:500;letter-spacing:-0.02em}
+  .surprise .big em{font-style:italic;color:#e8a56f}
+  .surprise p{font-family:'Newsreader',serif;font-size:1.18rem;line-height:1.6;color:#d9d2c6}
+  .surprise .tag2{font-size:.64rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#e8a56f;margin-bottom:16px}
+
+  /* ---------- methodology ---------- */
+  footer.methodology{border-top:1px solid var(--rule);padding:clamp(34px,5vw,60px) clamp(20px,5vw,72px) 70px;background:var(--paper)}
+  footer.methodology h3{font-family:'Newsreader',serif;font-size:1.4rem;font-weight:600;margin-bottom:14px}
+  footer.methodology p{font-size:.82rem;line-height:1.65;color:var(--ink-soft);max-width:78ch;margin-bottom:10px}
+  footer.methodology .colophon{margin-top:26px;padding-top:18px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+
+  @media (max-width:960px){
+    .scrolly-grid{grid-template-columns:1fr}
+    .sticky-panel{position:sticky;top:52px;height:auto;z-index:20;border-right:none;border-bottom:1px solid var(--rule);padding:14px 20px}
+    .clock{font-size:2.6rem}
+    .metric{padding:8px 0}
+    .chapter{min-height:auto;padding:11vh 22px}
+    .stats-grid{grid-template-columns:1fr 1fr}
+    .stat-cell:nth-child(2n){border-right:none}
+    .surprise{grid-template-columns:1fr}
+    header.mast{position:static}
+  }
+</style>
+</head>
+<body>
+
+<div id="progressbar"></div>
+
+<header class="mast">
+  <div class="brand">the <em>Lanmere</em> Gazette</div>
+  <div class="tag">Data Journalism · Simulated</div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="kicker">A simulated chronicle · One city, one day</div>
+  <h1 class="title">24 Hours<br>in a <span class="thin">City</span></h1>
+  <p class="deck">From the hush of the small hours to the last lights-out of the evening, this is a day in Lanmere — as measured by its foot traffic, its electricity demand, and its noise. Every figure is fictional, but the rhythms are honest.</p>
+  <div class="dateline">
+    <span><i style="background:var(--teal)"></i>Foot traffic</span>
+    <span><i style="background:var(--orange)"></i>Electricity</span>
+    <span><i style="background:var(--brick)"></i>Noise</span>
+    <span>·</span>
+    <span>Hours 00:00 — 23:00</span>
+  </div>
+  <div class="scrollhint"><span class="line"></span>Scroll to begin the day</div>
+</section>
+
+<!-- ============ SCROLLY SECTION ============ -->
+<div class="scrolly" id="scrolly">
+  <div class="scrolly-grid">
+
+    <!-- Sticky panel -->
+    <div class="sticky-panel">
+      <div class="clock-row">
+        <div class="clock"><span id="clockH">00</span><span class="colon">:</span><span id="clockM">00</span></div>
+        <div class="daypart" id="daypart">Dead of night</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head">
+          <div class="metric-name"><i style="background:var(--teal)"></i>Foot traffic</div>
+          <div class="metric-val" id="valTraffic">1.2k<small>people / hr</small></div>
+        </div>
+        <svg id="chartTraffic" viewBox="0 0 320 92" style="width:100%;height:82px;display:block"></svg>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head">
+          <div class="metric-name"><i style="background:var(--orange)"></i>Electricity</div>
+          <div class="metric-val" id="valElec">850<small>MW</small></div>
+        </div>
+        <svg id="chartElec" viewBox="0 0 320 92" style="width:100%;height:82px;display:block"></svg>
+      </div>
+
+      <div class="metric">
+        <div class="metric-head">
+          <div class="metric-name"><i style="background:var(--brick)"></i>Noise</div>
+          <div class="metric-val" id="valNoise">42<small>dB</small></div>
+        </div>
+        <svg id="chartNoise" viewBox="0 0 320 92" style="width:100%;height:82px;display:block"></svg>
+      </div>
+    </div>
+
+    <!-- Chapters -->
+    <div class="chapters">
+      <div class="chapter" data-start="0">
+        <div class="ch-num">CHAPTER I · 00:00</div>
+        <h2>The city exhales</h2>
+        <p class="dropcap">By midnight, Lanmere shrinks to its essentials. A night tram crosses the old bridge, the last taxi coughs awake, and roughly one person in every hundred is still out. Electricity demand sits low — a city of cooling fridges and glowing signage, nearly idle.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--teal)">1.2k</b><span>people / hr</span></div>
+          <div><b style="color:var(--orange)">850 MW</b><span>power draw</span></div>
+          <div><b style="color:var(--brick)">42 dB</b><span>ambient noise</span></div>
+        </div>
+      </div>
+
+      <div class="chapter" data-start="4.5">
+        <div class="ch-num">CHAPTER II · 04:30</div>
+        <h2>The quietest hour of the day</h2>
+        <p>Between four and five in the morning, Lanmere reaches its true low point — its most restful, almost breathable state. The city approaches its floor: the fewest people out, the least electricity drawn, the softest ambient hum.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--teal)">0.7k</b><span>people / hr</span></div>
+          <div><b style="color:var(--orange)">760 MW</b><span>power draw</span></div>
+          <div><b style="color:var(--brick)">35 dB</b><span>ambient noise</span></div>
+        </div>
+      </div>
+
+      <div class="chapter" data-start="7">
+        <div class="ch-num">CHAPTER III · 08:15</div>
+        <h2>The morning current</h2>
+        <p>By the quarter-hour after eight, the city is standing at attention. Commuters pour through the metro mouths; footfall climbs nine-fold in three hours. Demand rises sharply too — shops, offices, and the morning wave of cooling all arrive together.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--teal)">9.6k</b><span>people / hr</span></div>
+          <div><b style="color:var(--orange)">1,280 MW</b><span>power draw</span></div>
+          <div><b style="color:var(--brick)">63 dB</b><span>ambient noise</span></div>
+        </div>
+      </div>
+
+      <div class="chapter" data-start="11">
+        <div class="ch-num">CHAPTER IV · 13:00</div>
+        <h2>Noon — hot, quiet-ish, electrical</h2>
+        <p>Interestingly, the peak of electricity does not follow the peak of people. At midday the crowds thin slightly as lunch breaks ripple through the streets — but cooling towers and windows go to work. The city’s electrical heart beats fastest in the heat, not in the rush.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--orange)">1,430 MW</b><span>power draw</span></div>
+          <div><b style="color:var(--teal)">6.1k</b><span>people / hr</span></div>
+          <div><b style="color:var(--brick)">61 dB</b><span>ambient noise</span></div>
+        </div>
+      </div>
+
+      <div class="chapter" data-start="16">
+        <div class="ch-num">CHAPTER V · 17:30</div>
+        <h2>The evening return</h2>
+        <p>The swing is symmetric, but heavier. Homeward traffic rebuilds to eight-and-a-half thousand people an hour, and the full return of offices and shops pushes demand to its daily maximum before dinner.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--teal)">8.9k</b><span>people / hr</span></div>
+          <div><b style="color:var(--orange)">1,920 MW</b><span>power draw</span></div>
+          <div><b style="color:var(--brick)">66 dB</b><span>ambient noise</span></div>
+        </div>
+      </div>
+
+      <div class="chapter" data-start="20">
+        <div class="ch-num">CHAPTER VI · 21:30</div>
+        <h2>The surprise</h2>
+        <p>Here is what the charts insist on: Lanmere gets <em>louder</em> as it empties out. At half past nine, foot traffic has already fallen to a quarter of its morning peak, yet the noise floor climbs to its daily maximum — driven by the late-night tram loop, the ride halls and the stadium crowd-walk. The city is quietest when most full, noisiest when nearly empty.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--brick)">74 dB</b><span>ambient noise</span></div>
+          <div><b style="color:var(--teal)">2.9k</b><span>people / hr</span></div>
+          <div><b style="color:var(--orange)">1,210 MW</b><span>power draw</span></div>
+        </div>
+      </div>
+
+      <div class="chapter" data-start="22.6">
+        <div class="ch-num">CHAPTER VII · 23:00</div>
+        <h2>Lights out, but not silence</h2>
+        <p>The last hour settles the story like a page turning down. Traffic fades toward one person in a hundred. Power returns toward its floor. Noise softens, but the night tram and the ride halls leave a faint, residual rumble — the sound of a city that has not quite agreed to sleep.</p>
+        <div class="stat-line">
+          <div><b style="color:var(--teal)">1.6k</b><span>people / hr</span></div>
+          <div><b style="color:var(--orange)">940 MW</b><span>power draw</span></div>
+          <div><b style="color:var(--brick)">46 dB</b><span>ambient noise</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ FULL-DAY CHART ============ -->
+<section class="full-day" id="fullday">
+  <div class="reveal">
+    <div class="section-kicker">The whole day at a glance</div>
+    <h2>One street, three humming voices</h2>
+    <p class="lede">All three metrics on a single axis, drawn from the same simulated hourly survey. Each line is normalized to its own daily maximum, so their shapes — not their heights — are comparable. The pattern is unmistakable: foot traffic and power rise and fall together, while noise breaks formation in the evening.</p>
+    <div class="legend">
+      <span><i style="background:var(--teal)"></i>Foot traffic</span>
+      <span><i style="background:var(--orange)"></i>Electricity</span>
+      <span><i style="background:var(--brick)"></i>Noise</span>
+    </div>
+  </div>
+  <div class="reveal">
+    <svg id="fullchart" viewBox="0 0 940 380" role="img" aria-label="Line chart of foot traffic, electricity and noise across 24 hours"></svg>
+  </div>
+  <div class="stats-grid reveal">
+    <div class="stat-cell"><div class="big" style="color:var(--teal)">9.6k</div><div class="unit">people / hr · 08:30</div><div class="cap">Morning rush — the busiest hour of the day.</div></div>
+    <div class="stat-cell"><div class="big" style="color:var(--orange)">1,920</div><div class="unit">MW · 17:30</div><div class="cap">Evening peak — the everyday demand ceiling.</div></div>
+    <div class="stat-cell"><div class="big" style="color:var(--brick)">74 dB</div><div class="unit">· 21:30</div><div class="cap accent">Night-time loud peak — when crowds are thin.</div></div>
+    <div class="stat-cell"><div class="big" style="color:var(--teal)">35 dB</div><div class="unit">· 04:30</div><div class="cap">The quietest hour, barely louder than a whisper in a library.</div></div>
+  </div>
+</section>
+
+<!-- ============ SURPRISE ============ -->
+<div class="reveal">
+  <div class="surprise">
+    <div>
+      <div class="tag2">The finding that surprises</div>
+      <div class="big">The city gets louder when it gets <em>quieter</em>.</div>
+    </div>
+    <div>
+      <p>Most features on a city day end with the rush-hour crest. Lanmere does not join that chorus. Its noise floor climbs from 42 dB at midnight to <strong style="color:#e8a56f">74 dB at 21:30</strong> — after foot traffic has collapsed to nearly one third of its morning maximum. The culprit is structural, not volumetric: the late-night tram loop, the arena crowd-walk and the ride halls concentrate sound in a small set of lit, loud districts even as the rest of the city goes to bed.</p>
+      <p style="margin-top:14px;font-size:1rem;color:#b8b0a2">For anyone living near those streets, the last hour of the day is not quiet. The “quiet period” begins only around 23:30.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ METHODOLOGY ============ -->
+<footer class="methodology">
+  <h3 class="serif">About this data</h3>
+  <p>Lanmere is a fictional city. Every figure in this piece — foot traffic, electricity demand and ambient noise — is simulated, generated from a hand-tuned hourly profile shaped to resemble a plausible mid-sized European city on a weekday: a deep night trough, a morning commuter spike, a heat-driven midday electrical peak, a heavy evening return, and an unexpected late-evening noise crest.</p>
+  <p>Values are interpolated linearly between hourly samples for the scrolling view. Nothing here represents a real place; it is an illustration of how a day can be told with data. The method, the questions and the surprises are all part of the fiction — as is the city.</p>
+  <div class="colophon">
+    <span>© The Lanmere Gazette · Simulated feature</span>
+    <span>Type: Newsreader / Inter / IBM Plex Mono</span>
+  </div>
+</footer>
+
+<script>
+/* ================================================================
+   DATA — simulated hourly profiles for Lanmere (hours 0–23)
+   ================================================================ */
+const DATA = {
+  traffic:  [1.2, 1.0, 0.8, 0.7, 0.7, 0.9, 1.7, 4.6, 9.6, 8.1, 6.8, 6.3, 6.1, 6.0, 6.4, 7.2, 8.1, 8.9, 8.3, 6.4, 4.6, 3.1, 2.1, 1.6],
+  electricity:[850, 810, 790, 775, 760, 780, 880, 1040, 1280, 1310, 1330, 1360, 1430, 1420, 1380, 1450, 1620, 1780, 1920, 1750, 1520, 1320, 1080, 940],
+  noise:     [42, 40, 38, 36, 35, 36, 41, 51, 63, 64, 62, 60, 61, 60, 58, 60, 63, 66, 68, 70, 72, 74, 64, 46]
+};
+const META = {
+  traffic: {unit:'people / hr', fmt:v=>v.toFixed(1)+'k', color:'#0d6b5c', label:'Foot traffic'},
+  electricity: {unit:'MW', fmt:v=>Math.round(v).toLocaleString(), color:'#c2581a', label:'Electricity'},
+  noise: {unit:'dB', fmt:v=>Math.round(v), color:'#a83c2a', label:'Noise'}
+};
+const DAYPARTS = [
+  [5,'Dead of night'],[7,'First light'],[9.5,'Morning rush'],[12,'Midday heat'],[15,'Afternoon'],[18.5,'Evening peak'],[21.5,'Nightlife'],[24,'Late night']
+];
+
+/* ================================================================
+   helpers
+   ================================================================ */
+function sample(arr, t){
+  t = Math.max(0, Math.min(23, t));
+  const h = Math.floor(t), f = t - h;
+  const n = Math.min(h + 1, 23);
+  return arr[h] * (1 - f) + arr[n] * f;
+}
+function fmtTime(t){
+  t = Math.max(0, Math.min(23.999, t));
+  let h = Math.floor(t), m = Math.round((t - h) * 60);
+  if (m === 60){ h = (h + 1) % 24; m = 0; }
+  return [String(h).padStart(2,'0'), String(m).padStart(2,'0')];
+}
+function daypart(t){
+  for (const [limit, name] of DAYPARTS) if (t < limit) return name;
+  return 'Late night';
+}
+function smoothPath(pts){
+  if (pts.length < 2) return '';
+  let d = `M ${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++){
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${c1x},${c1y} ${c2x},${c2y} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+
+/* ================================================================
+   Mini charts (sticky panel)
+   ================================================================ */
+class MiniChart{
+  constructor(svgId, key, pad = 6){
+    this.key = key;
+    this.svg = document.getElementById(svgId);
+    this.W = 320; this.H = 92;
+    this.padL = 6; this.padR = 6; this.padT = 8; this.padB = 10;
+    this.color = META[key].color;
+    const data = DATA[key];
+    const max = Math.max(...data), min = Math.min(...data);
+    const range = (max - min) || 1;
+    this.points = data.map((v, i) => {
+      const x = this.padL + (i / 23) * (this.W - this.padL - this.padR);
+      const y = this.padT + (1 - (v - min) / range) * (this.H - this.padT - this.padB);
+      return [x, y];
+    });
+    const line = smoothPath(this.points);
+    const area = line + ` L ${this.points[this.points.length-1][0]},${this.H - this.padB + 4} L ${this.points[0][0]},${this.H - this.padB + 4} Z`;
+    const ticks = DATA[key].map((v,i)=>`<circle cx="${this.points[i][0]}" cy="${this.points[i][1]}" r="1.6" fill="${this.color}" opacity="0.35"/>`).join('');
+    this.svg.innerHTML = `
+      <defs>
+        <clipPath id="${svgId}-clip"><rect id="${svgId}-clipRect" x="0" y="0" width="0" height="${this.H}"></rect></clipPath>
+      </defs>
+      <line x1="${this.padL}" y1="${this.H - this.padB}" x2="${this.W - this.padR}" y2="${this.H - this.padB}" stroke="#ddd5c7" stroke-width="1"/>
+      ${ticks}
+      <g clip-path="url(#${svgId}-clip)">
+        <path d="${area}" fill="${this.color}" opacity="0.13"></path>
+        <path d="${line}" fill="none" stroke="${this.color}" stroke-width="2.2" stroke-linecap="round"></path>
+      </g>`;
+    this.clipRect = document.getElementById(svgId + '-clipRect');
+  }
+  update(t){
+    const f = Math.max(0, Math.min(1, t / 23));
+    this.clipRect.setAttribute('width', this.padL + f * (this.W - this.padL - this.padR));
+  }
+}
+
+const charts = {
+  traffic: new MiniChart('chartTraffic', 'traffic'),
+  electricity: new MiniChart('chartElec', 'electricity'),
+  noise: new MiniChart('chartNoise', 'noise')
+};
+
+/* ================================================================
+   Scrolly engine
+   ================================================================ */
+const scrolly = document.getElementById('scrolly');
+const daypartEl = document.getElementById('daypart');
+const clockH = document.getElementById('clockH');
+const clockM = document.getElementById('clockM');
+const valTraffic = document.getElementById('valTraffic');
+const valElec = document.getElementById('valElec');
+const valNoise = document.getElementById('valNoise');
+const chapters = Array.from(document.querySelectorAll('.chapter'));
+const progressbar = document.getElementById('progressbar');
+
+function currentTime(){
+  const rect = scrolly.getBoundingClientRect();
+  const total = rect.height - window.innerHeight;
+  const passed = Math.max(0, Math.min(total, -rect.top));
+  const p = total > 0 ? passed / total : 0;
+  return p * 23;
+}
+
+function render(){
+  const t = currentTime();
+  const [hh, mm] = fmtTime(t);
+  clockH.textContent = hh;
+  clockM.textContent = mm;
+  daypartEl.textContent = daypart(t);
+
+  charts.traffic.update(t); charts.electricity.update(t); charts.noise.update(t);
+
+  const tv = sample(DATA.traffic, t), ev = sample(DATA.electricity, t), nv = sample(DATA.noise, t);
+  valTraffic.innerHTML = META.traffic.fmt(tv) + '<small>' + META.traffic.unit + '</small>';
+  valElec.innerHTML = META.electricity.fmt(ev) + '<small>' + META.electricity.unit + '</small>';
+  valNoise.innerHTML = META.noise.fmt(nv) + '<small>' + META.noise.unit + '</small>';
+
+  chapters.forEach(ch => {
+    const start = parseFloat(ch.dataset.start);
+    ch.classList.toggle('active', t >= start && t < (parseFloat(ch.dataset.next || '24')));
+  });
+  // chapter active logic: last chapter wins
+  chapters.forEach((ch, i) => {
+    const starts = chapters.map(c => parseFloat(c.dataset.start));
+    const start = starts[i];
+    const next = i === chapters.length - 1 ? 24 : starts[i + 1];
+    ch.classList.toggle('active', t >= start && t < next);
+  });
+
+  const doc = document.documentElement;
+  const page = doc.scrollHeight - window.innerHeight;
+  progressbar.style.width = (window.scrollY / page * 100) + '%';
+}
+
+let ticking = false;
+function onScroll(){
+  if (!ticking){
+    requestAnimationFrame(() => { render(); ticking = false; });
+    ticking = true;
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+
+/* ================================================================
+   Full-day chart
+   ================================================================ */
+function buildFullChart(){
+  const svg = document.getElementById('fullchart');
+  const W = 940, H = 380;
+  const padL = 46, padR = 24, padT = 30, padB = 46;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const hours = [...Array(24).keys()];
+  const keys = ['traffic','electricity','noise'];
+  const colors = { traffic:'#0d6b5c', electricity:'#c2581a', noise:'#a83c2a' };
+  const maxes = {}; keys.forEach(k => { maxes[k] = Math.max(...DATA[k]); });
+
+  let lines = '';
+  keys.forEach(k => {
+    const pts = DATA[k].map((v, i) => [
+      padL + (i / 23) * iw,
+      padT + (1 - v / (maxes[k] * 1.12)) * ih
+    ]);
+    lines += `<path class="full-line" d="${smoothPath(pts)}" fill="none" stroke="${colors[k]}" stroke-width="2.6" stroke-linecap="round"/>`;
+    const last = pts[23];
+    lines += `<circle cx="${last[0]}" cy="${last[1]}" r="4.5" fill="${colors[k]}" stroke="#fffdf9" stroke-width="2"/>`;
+  });
+
+  // gridlines + axis
+  let grid = '';
+  for (let i = 0; i <= 23; i += 3){
+    const x = padL + (i / 23) * iw;
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ih}" stroke="#e7dfd2" stroke-width="1"/>`;
+    grid += `<text x="${x}" y="${padT + ih + 24}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#8a8175">${String(i).padStart(2,'0')}:00</text>`;
+  }
+  // peak annotations
+  const peakNoise = 21.5; // approx 21:30
+  const px = padL + (peakNoise / 23) * iw;
+  const py = padT + (1 - 74 / (Math.max(...DATA.noise) * 1.12)) * ih;
+  const annot = `
+    <circle cx="${px}" cy="${py}" r="5" fill="${colors.noise}" stroke="#fffdf9" stroke-width="2"></circle>
+    <text x="${px - 6}" y="${py - 18}" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="${colors.noise}">NOISE PEAK · 74 dB</text>
+    <text x="${px - 6}" y="${py - 4}" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#8a8175">crowds already at 1/3 of morning</text>`;
+
+  svg.innerHTML = `
+    ${grid}
+    <line x1="${padL}" y1="${padT + ih}" x2="${padL + iw}" y2="${padT + ih}" stroke="#191612" stroke-width="1.4"/>
+    ${lines}
+    ${annot}
+    <text x="${padL}" y="${padT - 12}" font-family="Inter, sans-serif" font-size="10.5" fill="#8a8175" letter-spacing="2">NORMALIZED TO DAILY MAX · NOT COMPARABLE IN HEIGHT</text>`;
+
+  // reveal animation
+  const totalLen = svg.querySelector('.full-line').getTotalLength();
+  svg.querySelectorAll('.full-line').forEach(p => {
+    const len = p.getTotalLength() || totalLen;
+    p.style.strokeDasharray = len;
+    p.style.strokeDashoffset = len;
+    p.style.transition = 'stroke-dashoffset 2.4s cubic-bezier(.4,0,.2,1)';
+  });
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting){ svg.querySelectorAll('.full-line').forEach(p => p.style.strokeDashoffset = '0'); io.disconnect(); } });
+  }, { threshold: 0.35 });
+  io.observe(svg);
+}
+
+/* ================================================================
+   Reveal-on-scroll
+   ================================================================ */
+const revealIO = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); } });
+}, { threshold: 0.18 });
+document.querySelectorAll('.reveal').forEach(el => revealIO.observe(el));
+
+/* ================================================================
+   init
+   ================================================================ */
+buildFullChart();
+render();
+</script>
+</body>
+</html>

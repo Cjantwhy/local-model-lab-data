@@ -1,0 +1,6 @@
+[
+  {"do":"wheel","x":720,"y":450,"dy":500},{"do":"wait","ms":1000},
+  {"do":"click","x":1240,"y":850},{"do":"wait","ms":900},{"do":"shot","name":"press-mid"},
+  {"do":"wait","ms":3500},{"do":"shot","name":"press-after"},
+  {"do":"click","x":1350,"y":850},{"do":"wait","ms":2500},{"do":"shot","name":"lamp"}
+]

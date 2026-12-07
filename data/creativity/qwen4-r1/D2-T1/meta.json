@@ -1,0 +1,27 @@
+{
+  "extract_status": "ok",
+  "finish_reason": "stop",
+  "finished_at": "2026-12-05 07:55:05",
+  "html_bytes": 26691,
+  "id": "D2-T1",
+  "max_tokens": 32768,
+  "model": "qwen4-35b-a3b",
+  "reasoning_chars": 55441,
+  "reasoning_effort": "high",
+  "sampling": {
+    "min_p": 0,
+    "presence_penalty": 0,
+    "temperature": 1.0,
+    "top_k": 20,
+    "top_p": 0.95
+  },
+  "seconds_thinking": 186.0,
+  "seconds_to_first_token": 0.3,
+  "seconds_total": 280.7,
+  "tokens_per_second": 94.6,
+  "usage": {
+    "completion_tokens": 26513,
+    "prompt_tokens": 523,
+    "reasoning_tokens": 16014
+  }
+}

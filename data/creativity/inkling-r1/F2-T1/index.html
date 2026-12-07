@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24 Hours in a City — Lanmere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5efe3;
+    --paper-2:#ece3d0;
+    --ink:#1c2430;
+    --ink-2:#3a4350;
+    --muted:#7c7260;
+    --line:rgba(28,36,48,.14);
+
+    --teal:#0e8a76;   --teal-l:#45c8b4;
+    --amber:#dd7d1c;  --amber-l:#f4a83f;
+    --crimson:#cf4757;--crimson-l:#f16d88;
+
+    --dark:#1d232e;
+    --dark-2:#262e3c;
+    --cream:#f2ecdf;
+    --cream-dim:#b3ac9a;
+    --dark-line:rgba(242,236,223,.13);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--amber);color:var(--ink)}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:60;height:54px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 28px;
+    background:rgba(245,239,227,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600}
+  .brand em{font-style:normal;color:var(--muted);font-weight:400}
+  .topbar .right-note{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .progress{position:absolute;bottom:-1px;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--teal),var(--amber),var(--crimson));transition:width .15s linear}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100svh;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+    align-items:center;gap:3rem;
+    padding:96px 5vw 48px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(1100px 600px at 78% 40%, rgba(221,125,28,.10), transparent 60%),
+      radial-gradient(900px 700px at 8% 90%, rgba(14,138,118,.10), transparent 60%),
+      var(--paper);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-2);display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  }
+  .eyebrow::before{content:"";width:38px;height:1px;background:var(--ink)}
+  h1{
+    font-family:'Fraunces',serif;font-weight:900;
+    font-size:clamp(52px,6.2vw,92px);
+    line-height:.94;letter-spacing:-.02em;color:var(--ink);
+  }
+  h1 .ital{font-style:italic;font-weight:600;color:var(--amber)}
+  .subtitle{
+    margin-top:22px;
+    font-family:'Fraunces',serif;font-style:italic;font-weight:400;
+    font-size:clamp(19px,1.8vw,24px);line-height:1.35;color:var(--ink-2);max-width:30ch;
+  }
+  .standfirst{
+    margin-top:18px;font-size:15.5px;line-height:1.65;color:var(--muted);max-width:46ch;
+  }
+  .standfirst strong{color:var(--ink-2);font-weight:600}
+  .hero-meta{
+    margin-top:30px;display:flex;gap:22px;flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  }
+  .hero-meta span{display:flex;align-items:center;gap:8px}
+  .hero-meta i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .scroll-hint{margin-top:36px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center;gap:10px}
+  .scroll-hint .arrow{display:inline-block;animation:bob 1.8s ease-in-out infinite;color:var(--amber)}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+  .radial-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .radial-wrap svg{width:min(58vh,520px);height:auto;overflow:visible}
+  .radial-caption{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);align-items:stretch}
+  .col-left{border-right:1px solid var(--line)}
+
+  .chapter{
+    min-height:92svh;display:flex;flex-direction:column;justify-content:center;
+    padding:9vh 4.2vw 9vh 4.2vw;
+    border-bottom:1px solid var(--line);
+    opacity:.32;transform:translateY(14px);
+    transition:opacity .6s ease,transform .6s ease;
+    --acc:var(--teal);
+  }
+  .chapter[data-metric="noise"]{--acc:var(--teal)}
+  .chapter[data-metric="electricity"]{--acc:var(--amber)}
+  .chapter[data-metric="subway"]{--acc:var(--crimson)}
+  .chapter.active{opacity:1;transform:translateY(0)}
+
+  .ch-badge{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.16em;
+    color:var(--acc);display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  }
+  .ch-badge::after{content:"";flex:1;max-width:64px;height:2px;background:var(--acc);opacity:.55}
+  .chapter h2{
+    font-family:'Fraunces',serif;font-weight:900;font-size:clamp(30px,2.6vw,42px);
+    line-height:1.04;letter-spacing:-.015em;margin-bottom:20px;color:var(--ink);
+  }
+  .chapter p{font-size:16px;line-height:1.72;color:var(--ink-2);max-width:52ch;margin-bottom:14px}
+  .chapter p:last-of-type{margin-bottom:22px}
+  .chapter p strong{color:var(--ink)}
+  .chip{
+    display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;
+    padding:10px 16px;border-radius:100px;
+    border:1px solid var(--line);background:rgba(255,255,255,.4);
+    box-shadow:inset 3px 0 0 var(--acc);
+    color:var(--ink-2);
+  }
+  .chip b{color:var(--acc);font-weight:600}
+
+  /* ---------- sticky panel ---------- */
+  .col-right{position:relative}
+  .panel{
+    position:sticky;top:0;height:100svh;
+    background:linear-gradient(180deg,var(--dark) 0%,#1a2029 100%);
+    color:var(--cream);
+    display:flex;flex-direction:column;justify-content:flex-start;
+    padding:76px 30px 22px;
+    border-left:1px solid var(--line);
+    overflow:hidden;
+  }
+  .panel-eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--cream-dim);display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--dark-line);padding-bottom:14px;
+  }
+  .panel-eyebrow .ch{color:var(--amber-l)}
+  .panel-metric{
+    font-family:'Fraunces',serif;font-weight:600;font-size:19px;letter-spacing:.01em;margin-top:16px;
+    color:var(--cream);
+  }
+  .panel-readout{display:flex;align-items:baseline;gap:16px;margin:10px 0 4px}
+  .panel-hour{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;color:var(--cream);letter-spacing:.04em}
+  .panel-value{font-family:'Fraunces',serif;font-weight:900;font-size:34px;letter-spacing:-.01em;transition:color .4s}
+  .panel-unit{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--cream-dim)}
+
+  .chart-wrap{position:relative;margin-top:8px;flex:0 0 auto}
+  #mainChart{width:100%;height:auto;display:block;overflow:visible}
+
+  .tooltip{
+    position:absolute;pointer-events:none;z-index:5;
+    background:#f8f4ea;color:var(--ink);
+    border-radius:10px;padding:10px 12px;min-width:170px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    opacity:0;transform:translate(-50%,-112%) scale(.96);
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  .tooltip.show{opacity:1;transform:translate(-50%,-112%) scale(1)}
+  .tt-hour{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:5px}
+  .tt-row{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:2.5px 0}
+  .tt-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .tt-name{color:var(--ink-2);flex:1}
+  .tt-val{font-weight:600}
+
+  .anomaly-chip{
+    margin-top:10px;display:flex;gap:10px;align-items:flex-start;
+    background:rgba(244,168,63,.12);border:1px solid rgba(244,168,63,.4);
+    border-radius:10px;padding:10px 12px;
+    font-size:11.5px;line-height:1.5;color:#f6d9ae;
+    opacity:0;transform:translateY(6px);pointer-events:none;
+    transition:opacity .45s ease,transform .45s ease;
+  }
+  .anomaly-chip.show{opacity:1;transform:translateY(0)}
+  .anomaly-chip b{color:var(--amber-l);font-family:'IBM Plex Mono',monospace;letter-spacing:.06em}
+
+  .legend{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .legend button{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+    background:transparent;border:1px solid var(--dark-line);border-radius:100px;
+    color:var(--cream-dim);font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    padding:8px 10px;cursor:pointer;transition:all .25s ease;
+  }
+  .legend button .dot{width:8px;height:8px;border-radius:50%}
+  .legend button:hover{border-color:rgba(242,236,223,.4);color:var(--cream)}
+  .legend button.on{background:rgba(242,236,223,.08);color:var(--cream);border-color:rgba(242,236,223,.4)}
+  .hint{margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);opacity:.75;text-align:center}
+
+  /* ---------- methodology ---------- */
+  .methodology{
+    padding:110px 5vw 90px;
+    background:var(--paper-2);
+    border-top:1px solid var(--line);
+  }
+  .method-inner{max-width:1060px;margin:0 auto}
+  .method-inner h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(34px,3.4vw,52px);letter-spacing:-.02em;margin-bottom:14px}
+  .method-inner .lede{font-family:'Fraunces',serif;font-style:italic;font-size:18px;color:var(--ink-2);max-width:60ch;line-height:1.5;margin-bottom:38px}
+  .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:34px}
+  .method-cell{background:var(--paper);padding:26px 24px}
+  .method-cell .m-name{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .method-cell .m-name i{width:11px;height:11px;border-radius:50%}
+  .method-cell p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+  .method-note{
+    border-left:4px solid var(--crimson);background:rgba(207,71,87,.07);
+    padding:18px 22px;border-radius:0 12px 12px 0;
+    font-size:14px;line-height:1.7;color:var(--ink-2);max-width:72ch;
+  }
+  .method-note strong{color:var(--ink)}
+  .foot{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- svg chart ---------- */
+  .grid-line{stroke:var(--dark-line);stroke-width:1}
+  .grid-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;fill:var(--cream-dim)}
+  .x-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;fill:var(--cream-dim)}
+  .area-path{transition:opacity .3s}
+  .line-path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .dot{cursor:pointer;transition:r .15s ease}
+  .active-halo{fill:none;stroke-width:2;opacity:.9;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{stroke-opacity:.9}50%{stroke-opacity:.25}}
+  .active-line{stroke:rgba(242,236,223,.55);stroke-width:1.2;stroke-dasharray:4 5}
+  .spike-label{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.08em;fill:var(--amber-l)}
+
+  .radial-ring-path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .drawn .radial-ring-path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards}
+  .drawn .r1{animation-delay:.1s}.drawn .r2{animation-delay:.35s}.drawn .r3{animation-delay:.6s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  @media (max-width:1080px){
+    .hero{grid-template-columns:1fr;min-height:auto;padding-top:96px}
+    .radial-wrap svg{width:min(80vw,440px)}
+    .layout{grid-template-columns:1fr}
+    .col-right{order:-1}
+    .col-right .panel{position:static;height:auto;border-left:none;border-bottom:1px solid var(--line)}
+    .col-left{border-right:none}
+    .chapter{min-height:auto;opacity:1;transform:none;padding:60px 7vw}
+    .chapter.active{opacity:1}
+    .method-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">24 Hours in a City <em>· Lanmere</em></div>
+  <div class="right-note">A scrollytelling feature</div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="eyebrow">Fictional metropolis · One ordinary day</div>
+    <h1>24 Hours<br>in a <span class="ital">City</span></h1>
+    <p class="subtitle">Lanmere, at every hour — the rhythm of subway entries, grid load and sound.</p>
+    <p class="standfirst">In the imaginary city of <strong>Lanmere</strong>, a single day hums in three rhythms: bodies on the train, electrons in the grid, and the sound of a city breathing. Scroll through six hours of one day — and find the one blip where the ledger refuses to make sense.</p>
+    <div class="hero-meta">
+      <span><i style="background:var(--teal)"></i>Noise · dB</span>
+      <span><i style="background:var(--amber)"></i>Electricity · MW</span>
+      <span><i style="background:var(--crimson)"></i>Subway · riders</span>
+      <span>24 points each</span>
+    </div>
+    <div class="scroll-hint"><span class="arrow">↓</span> Scroll through the day</div>
+  </div>
+  <div class="radial-wrap">
+    <svg id="radialChart" viewBox="0 0 720 720" role="img" aria-label="24-hour radial chart of noise, electricity and subway entries in Lanmere"></svg>
+    <div class="radial-caption">Midnight at top → clockwise · inner rings = lower values</div>
+  </div>
+</section>
+
+<!-- ============ BODY ============ -->
+<main class="layout">
+  <div class="col-left">
+
+    <article class="chapter" data-hour="0" data-metric="noise" id="ch-00">
+      <div class="ch-badge">00:00 — DEEP NIGHT</div>
+      <h2>The city falls asleep</h2>
+      <p>At midnight the great streets carry lights but almost no traffic. The metro runs sparse and slow, the last dinner rushes have wound down, and the soundscape drops toward <strong>29 dB</strong> — quieter than the average library.</p>
+      <p>It is a still, interstate-quiet hour: the grid sits near its overnight baseline, and nothing in the numbers shouts for attention — yet.</p>
+      <div class="chip" data-chip data-metric="noise" data-hour="0" data-prefix="Noise floor ·"></div>
+    </article>
+
+    <article class="chapter" data-hour="5" data-metric="electricity" id="ch-05">
+      <div class="ch-badge">05:00 — FIRST LIGHT</div>
+      <h2>The 3 a.m. blip</h2>
+      <p>Five a.m. is Lanmere's pivot hour — but the night holds a single secret. At <strong>03:00</strong>, the grid detonated from its ~160 MW floor to <strong>296 MW</strong>, a spike that lasted ten minutes and looks, on a glance, like a broken meter.</p>
+      <p>The utilities log explains it: the <strong>Halvern Cold-Storage Campus</strong> — a riverside depot of 9,000 m² of chillers and compressors feeding the morning delivery fleet — restarted its full refrigeration bank right after a planned maintenance window. Those pallets of frozen inventory cannot be allowed to warm up without risk, so the compressors came back at full load and drew roughly <strong>+130 MW</strong> above the overnight floor — for a ten-minute cycle.</p>
+      <div class="chip" data-chip data-metric="electricity" data-hour="3" data-prefix="03:00 anomaly ·"></div>
+    </article>
+
+    <article class="chapter" data-hour="8" data-metric="subway" id="ch-08">
+      <div class="ch-badge">08:00 — THE RUSH</div>
+      <h2>The morning rush</h2>
+      <p>The 08:00 hour opens the door of Lanmere's metro a crack, then floods it: <strong>5,200 riders</strong> enter the network in a single clock hour — the densest crossing of the morning.</p>
+      <p>Stations near the Dockyard and Old Quarter lines fill in minutes. Vendors roll their trolleys into the concourse tunnels, commuters hold coffee collars against their chests, and the whole system vibrates with the sound of an economy clearing its throat.</p>
+      <div class="chip" data-chip data-metric="subway" data-hour="8" data-prefix="Peak hour ·"></div>
+    </article>
+
+    <article class="chapter" data-hour="12" data-metric="noise" id="ch-12">
+      <div class="ch-badge">12:00 — MIDDAY</div>
+      <h2>The midday murmur</h2>
+      <p>Lunch hour raises the city's voice. Street noise climbs to <strong>71 dB</strong> — markets roaring, buses idling at crossings, office towers exhaling the day's rhythm.</p>
+      <p>Electricity follows the same arc, topping out around <strong>318 MW</strong> as kitchens, lifts and air-conditioning all wake up together — a smaller second peak, but an honest one.</p>
+      <div class="chip" data-chip data-metric="noise" data-hour="12" data-prefix="Loud hour ·"></div>
+    </article>
+
+    <article class="chapter" data-hour="18" data-metric="subway" id="ch-18">
+      <div class="ch-badge">18:00 — HOMEWARD</div>
+      <h2>The evening peak</h2>
+      <p>Lanmere's loudest hour is not noon — it is <strong>18:00</strong>. <strong>5,600 riders</strong> push back toward the suburbs, topping even the morning rush by four hundred.</p>
+      <p>The grid follows: <strong>382 MW</strong> at peak. Restaurants light up, the metro runs every two minutes, and the city's 72 dB roar lingers until the last trains head home.</p>
+      <div class="chip" data-chip data-metric="subway" data-hour="18" data-prefix="Biggest hour ·"></div>
+    </article>
+
+    <article class="chapter" data-hour="22" data-metric="electricity" id="ch-22">
+      <div class="ch-badge">22:00 — WINDING DOWN</div>
+      <h2>The long descent</h2>
+      <p>By 22:00 the grid drops back to <strong>205 MW</strong> and the soundscape thins to <strong>39 dB</strong>. Insoles are scarce, buses roll sparser, and the last night-shift custodians lock up the lobbies.</p>
+      <p>It is the slow return to the first chapter of the day — and soon the subway will dip under 1,000 and the noise will fall below 30 dB again. Another 24 hours await.</p>
+      <div class="chip" data-chip data-metric="electricity" data-hour="22" data-prefix="Winding down ·"></div>
+    </article>
+
+  </div>
+
+  <div class="col-right">
+    <aside class="panel" id="panel" aria-label="Main hourly chart">
+      <div class="panel-eyebrow"><span>Now reading</span><span class="ch" id="panelChapter">00:00</span></div>
+      <div class="panel-metric" id="panelMetric">Ambient noise</div>
+      <div class="panel-readout">
+        <span class="panel-hour" id="panelHour">00:00</span>
+        <span class="panel-value" id="panelValue">29 dB</span>
+        <span class="panel-unit" id="panelUnit">avg. across 40 mics</span>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="mainChart" viewBox="0 0 640 440" role="img" aria-label="Line chart of the selected metric across 24 hours"></svg>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+
+      <div class="anomaly-chip" id="anomalyChip"><b>03:00</b><span>Anomalous spike — the Halvern Cold-Storage Campus restarted its refrigeration bank (+130 MW over the overnight floor).</span></div>
+
+      <div class="legend" id="legend">
+        <button data-metric="noise" class="on"><span class="dot" style="background:var(--teal-l)"></span>Noise</button>
+        <button data-metric="electricity"><span class="dot" style="background:var(--amber-l)"></span>Electricity</button>
+        <button data-metric="subway"><span class="dot" style="background:var(--crimson-l)"></span>Subway</button>
+      </div>
+      <div class="hint">Hover the chart — every point is a clock hour</div>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ METHODOLOGY ============ -->
+<section class="methodology">
+  <div class="method-inner">
+    <div class="eyebrow" style="margin-bottom:14px">Methodology</div>
+    <h2>How to read this day</h2>
+    <p class="lede">Lanmere is a fictional city. Every number on this page is invented — but it is invented to be plausible, and it is consistent across every chart.</p>
+    <div class="method-grid">
+      <div class="method-cell">
+        <div class="m-name"><i style="background:var(--teal)"></i>Ambient noise — dB</div>
+        <p>Average sound pressure level, in decibels (A-weighted), computed across a hypothetical array of 40 microphones spread over the city center and transit corridors. Peaks follow street traffic and lunch/rush hour.</p>
+      </div>
+      <div class="method-cell">
+        <div class="m-name"><i style="background:var(--amber)"></i>Electricity load — MW</div>
+        <p>Total city-wide power demand in megawatts, measured at Lanmere's regional substation group. Morning and evening peaks reflect commuting and heating; the 03:00 spike is a single invented anomaly explained in the feature.</p>
+      </div>
+      <div class="method-cell">
+        <div class="m-name"><i style="background:var(--crimson)"></i>Subway entries — riders</div>
+        <p>Riders entering Lanmere's metro network in a given clock hour, aggregated across all stations and all lines. Morning and evening rushes peak near 5,200–5,600; midday holds a modest bump.</p>
+      </div>
+      <div class="method-cell">
+        <div class="m-name"><i style="background:var(--ink-2)"></i>24-hour resolution</div>
+        <p>Values are reported at the top of each clock hour (00:00 through 23:00), one point per hour per metric. Figures are unweighted — no seasonal, weather or event adjustments are applied.</p>
+      </div>
+    </div>
+    <div class="method-note">
+      <strong>Important disclaimer:</strong> All data on this page is <strong>entirely fictional</strong>. The city of Lanmere, the Halvern Cold-Storage Campus, and all figures — including the 03:00 electricity spike — are invented for illustrative and storytelling purposes and do not describe any real place, system or event.
+    </div>
+    <div class="foot">
+      <span>24 Hours in a City · Lanmere</span>
+      <span>A scrollytelling data feature · 2025</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   1. DATA — three hourly datasets (hours 0–23, 24 points)
+   ============================================================ */
+const SUBWAY = [900,650,520,480,600,950,1800,3300,5200,4300,3500,3200,3350,3050,3050,3300,3900,4600,5600,4800,3300,2300,1600,1150];
+const ELEC   = [168,158,152,296,160,185,235,305,345,320,300,300,318,305,300,300,310,350,382,355,290,235,205,180];
+const NOISE  = [29,27,26,27,28,30,42,58,66,64,65,68,71,69,66,66,67,70,72,68,58,47,39,33];
+
+const MET = {
+  noise:      { name:'Ambient noise',   short:'Noise',      unit:'dB',     color:'#45c8b4', colorRaw:'#0e8a76', data:NOISE,  unitLong:'avg. across 40 mics' },
+  electricity:{ name:'Electricity load',short:'Load',       unit:'MW',     color:'#f4a83f', colorRaw:'#dd7d1c', data:ELEC,   unitLong:'total city demand' },
+  subway:     { name:'Subway entries',  short:'Subway',     unit:'riders', color:'#f16d88', colorRaw:'#cf4757', data:SUBWAY, unitLong:'all stations, all lines' }
+};
+const ORDER = ['noise','electricity','subway'];
+const ANOMALY_HOUR = 3;
+
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SVGNS = 'http://www.w3.org/2000/svg';
+const pad2 = n => String(n).padStart(2,'0');
+const fmtVal = (k,v) => k==='subway' ? v.toLocaleString('en-US')+' riders' : v.toLocaleString('en-US')+' '+MET[k].unit;
+
+/* ============================================================
+   2. SMOOTHING HELPERS
+   ============================================================ */
+function smoothClosed(pts){
+  const n = pts.length;
+  let d = `M ${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
+  for(let i=0;i<n;i++){
+    const p0=pts[(i-1+n)%n], p1=pts[i], p2=pts[(i+1)%n], p3=pts[(i+2)%n];
+    const c1x=p1.x+(p2.x-p0.x)/6, c1y=p1.y+(p2.y-p0.y)/6;
+    const c2x=p2.x-(p3.x-p1.x)/6, c2y=p2.y-(p3.y-p1.y)/6;
+    d+=` C ${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`;
+  }
+  return d+' Z';
+}
+function smoothOpen(pts){
+  if(pts.length<2) return '';
+  let d=`M ${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(0,i-1)], p1=pts[i], p2=pts[i+1], p3=pts[Math.min(pts.length-1,i+2)];
+    const c1x=p1.x+(p2.x-p0.x)/6, c1y=p1.y+(p2.y-p0.y)/6;
+    const c2x=p2.x-(p3.x-p1.x)/6, c2y=p2.y-(p3.y-p1.y)/6;
+    d+=` C ${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`;
+  }
+  return d;
+}
+
+/* ============================================================
+   3. RADIAL CLOCK-FACE (hero)
+   ============================================================ */
+(function buildRadial(){
+  const svg = document.getElementById('radialChart');
+  const cx=360, cy=360;
+  const bands = [
+    {key:'noise',       r0:86,  r1:156},
+    {key:'electricity', r0:168, r1:238},
+    {key:'subway',      r0:252, r1:318}
+  ];
+  function el(name, attrs){
+    const e=document.createElementNS(SVGNS,name);
+    for(const k in attrs) e.setAttribute(k,attrs[k]);
+    return e;
+  }
+  // center disk
+  svg.appendChild(el('circle',{cx,cy,r:76,fill:'#1c2430'}));
+  const t1=el('text',{x:cx,y:cy-8,'text-anchor':'middle',fill:'#f2ecdf','font-family':"'Fraunces',serif",'font-size':30,'font-weight':900});
+  t1.textContent='LANMERE'; svg.appendChild(t1);
+  const t2=el('text',{x:cx,y:cy+18,'text-anchor':'middle',fill:'#b3ac9a','font-family':"'IBM Plex Mono',monospace",'font-size':10,'letter-spacing':'0.2em'});
+  t2.textContent='A 24-HOUR DAY'; svg.appendChild(t2);
+
+  // hour ticks + labels
+  for(let h=0;h<24;h++){
+    const a=(h/24)*Math.PI*2-Math.PI/2;
+    const major = h%6===0;
+    const r0=326, r1=major?342:336;
+    svg.appendChild(el('line',{
+      x1:cx+r0*Math.cos(a), y1:cy+r0*Math.sin(a),
+      x2:cx+r1*Math.cos(a), y2:cy+r1*Math.sin(a),
+      stroke:'#1c2430','stroke-width':major?2.4:1.2,'stroke-linecap':'round',opacity:major?.85:.4
+    }));
+    if(major){
+      const lt=el('text',{x:cx+360*Math.cos(a),y:cy+360*Math.sin(a)+4,'text-anchor':'middle','font-family':"'IBM Plex Mono',monospace",'font-size':13,'font-weight':600,fill:'#1c2430'});
+      lt.textContent=pad2(h)+':00'; svg.appendChild(lt);
+    }
+  }
+
+  // bands: grid circles + ring paths
+  bands.forEach((b,bi)=>{
+    const data=MET[b.key].data;
+    const mn=Math.min(...data), mx=Math.max(...data);
+    // grid circles
+    [0.25,0.5,0.75].forEach(t=>{
+      svg.appendChild(el('circle',{cx,cy,r:b.r0+(b.r1-b.r0)*t,fill:'none',stroke:'rgba(28,36,48,.14)','stroke-width':1,'stroke-dasharray':'2 5'}));
+    });
+    svg.appendChild(el('circle',{cx,cy,r:b.r1,fill:'none',stroke:'rgba(28,36,48,.22)','stroke-width':1}));
+    svg.appendChild(el('circle',{cx,cy,r:b.r0,fill:'none',stroke:'rgba(28,36,48,.22)','stroke-width':1}));
+
+    const pts=[];
+    for(let h=0;h<24;h++){
+      const t=(data[h]-mn)/(mx-mn);
+      const r=b.r0+t*(b.r1-b.r0);
+      const a=(h/24)*Math.PI*2-Math.PI/2;
+      pts.push({x:cx+r*Math.cos(a), y:cy+r*Math.sin(a)});
+    }
+    const ring=el('path',{
+      d:smoothClosed(pts), fill:'none',
+      stroke:MET[b.key].colorRaw,
+      class:'radial-ring-path r'+(bi+1),
+      pathLength:'1'
+    });
+    ring.setAttribute('stroke-width','2.6');
+    svg.appendChild(ring);
+    // points
+    pts.forEach(p=>{
+      svg.appendChild(el('circle',{cx:p.x,cy:p.y,r:2.6,fill:MET[b.key].colorRaw,opacity:.85}));
+    });
+  });
+
+  // legend chips
+  const legend=document.createElement('div');
+  legend.style.cssText='display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:4px';
+  ORDER.forEach(k=>{
+    const s=document.createElement('span');
+    s.style.cssText='display:flex;align-items:center;gap:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#3a4350';
+    s.innerHTML=`<i style="width:10px;height:10px;border-radius:50%;background:${MET[k].colorRaw};display:inline-block"></i>${MET[k].name}`;
+    legend.appendChild(s);
+  });
+  svg.parentElement.insertBefore(legend, svg.nextSibling);
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>svg.classList.add('drawn')));
+})();
+
+/* ============================================================
+   4. MAIN CHART (sticky panel)
+   ============================================================ */
+const CW=640, CH=440, PAD={l:56,r:18,t:30,b:40};
+const IW=CW-PAD.l-PAD.r, IH=CH-PAD.t-PAD.b;
+
+const chartWrap=document.getElementById('chartWrap');
+const chartSvg=document.getElementById('mainChart');
+const tooltip=document.getElementById('tooltip');
+const panelHour=document.getElementById('panelHour');
+const panelValue=document.getElementById('panelValue');
+const panelUnit=document.getElementById('panelUnit');
+const panelMetric=document.getElementById('panelMetric');
+const panelChapter=document.getElementById('panelChapter');
+const anomalyChip=document.getElementById('anomalyChip');
+
+let curMetric='noise';
+let activeHour=0;
+let displayed=[...NOISE];
+let target=[...NOISE];
+let tweenRaf=null;
+let scaleMin=0, scaleMax=1;
+
+function niceStep(range,target=4){
+  const raw=range/target, mag=Math.pow(10,Math.floor(Math.log10(raw))), norm=raw/mag;
+  return (norm<1.5?1:norm<3?2:norm<7?5:10)*mag;
+}
+function computeScale(data){
+  const mn=Math.min(...data), mx=Math.max(...data);
+  const step=niceStep(mx-mn,4);
+  scaleMin=Math.floor((mn-step*0.4)/step)*step;
+  scaleMax=Math.ceil((mx+step*0.4)/step)*step;
+  if(scaleMax-scaleMin<step*2) scaleMax=scaleMin+step*2;
+}
+const x=h=>PAD.l+(h/23)*IW;
+const y=v=>CH-PAD.b-((v-scaleMin)/(scaleMax-scaleMin))*IH;
+
+/* build static SVG skeleton */
+const defs=document.createElementNS(SVGNS,'defs');
+chartSvg.appendChild(defs);
+const grad=document.createElementNS(SVGNS,'linearGradient');
+grad.setAttribute('id','areaGrad'); grad.setAttribute('x1','0'); grad.setAttribute('y1','0'); grad.setAttribute('x2','0'); grad.setAttribute('y2','1');
+grad.innerHTML=`<stop offset="0%" stop-color="#45c8b4" stop-opacity="0.32"></stop><stop offset="100%" stop-color="#45c8b4" stop-opacity="0"></stop>`;
+defs.appendChild(grad);
+
+const gGrid=document.createElementNS(SVGNS,'g'); chartSvg.appendChild(gGrid);
+const gXLabels=document.createElementNS(SVGNS,'g'); chartSvg.appendChild(gXLabels);
+const areaPath=document.createElementNS(SVGNS,'path'); areaPath.setAttribute('class','area-path'); areaPath.setAttribute('fill','url(#areaGrad)'); chartSvg.appendChild(areaPath);
+const linePath=document.createElementNS(SVGNS,'path'); linePath.setAttribute('class','line-path'); chartSvg.appendChild(linePath);
+const gDots=document.createElementNS(SVGNS,'g'); chartSvg.appendChild(gDots);
+const gSpike=document.createElementNS(SVGNS,'g'); gSpike.setAttribute('opacity','0'); gSpike.style.transition='opacity .4s'; chartSvg.appendChild(gSpike);
+const spikeLabel=document.createElementNS(SVGNS,'text'); spikeLabel.setAttribute('class','spike-label'); spikeLabel.setAttribute('x',x(ANOMALY_HOUR)+10); spikeLabel.setAttribute('y',PAD.t+4); spikeLabel.textContent='03:00 · ANOMALY'; gSpike.appendChild(spikeLabel);
+const spikeDot=document.createElementNS(SVGNS,'circle'); spikeDot.setAttribute('r','9'); spikeDot.setAttribute('fill','none'); spikeDot.setAttribute('stroke','#f4a83f'); spikeDot.setAttribute('stroke-width','2'); spikeDot.setAttribute('stroke-dasharray','3 3'); gSpike.appendChild(spikeDot);
+const gMarker=document.createElementNS(SVGNS,'g'); chartSvg.appendChild(gMarker);
+const markerLine=document.createElementNS(SVGNS,'line');
+markerLine.setAttribute('class','active-line');
+markerLine.setAttribute('x1',0); markerLine.setAttribute('x2',0);
+markerLine.setAttribute('y1',PAD.t); markerLine.setAttribute('y2',CH-PAD.b);
+gMarker.appendChild(markerLine);
+const markerHalo=document.createElementNS(SVGNS,'circle');
+markerHalo.setAttribute('class','active-halo'); markerHalo.setAttribute('r','11');
+gMarker.appendChild(markerHalo);
+const dots=[];
+for(let h=0;h<24;h++){
+  const c=document.createElementNS(SVGNS,'circle');
+  c.setAttribute('class','dot');
+  c.setAttribute('cx',x(h)); c.setAttribute('r','4');
+  c.setAttribute('fill','#45c8b4'); c.setAttribute('stroke','#1d232e'); c.setAttribute('stroke-width','2');
+  gDots.appendChild(c); dots.push(c);
+}
+const overlay=document.createElementNS(SVGNS,'rect');
+overlay.setAttribute('x',PAD.l); overlay.setAttribute('y',PAD.t);
+overlay.setAttribute('width',IW); overlay.setAttribute('height',IH);
+overlay.setAttribute('fill','transparent'); overlay.style.cursor='pointer';
+chartSvg.appendChild(overlay);
+
+function renderXLabels(){
+  gXLabels.innerHTML='';
+  [0,3,6,9,12,15,18,21,23].forEach(h=>{
+    const t=document.createElementNS(SVGNS,'text');
+    t.setAttribute('class','x-label'); t.setAttribute('x',x(h)); t.setAttribute('y',CH-12); t.setAttribute('text-anchor','middle');
+    t.textContent=pad2(h);
+    gXLabels.appendChild(t);
+  });
+}
+function renderGrid(){
+  gGrid.innerHTML='';
+  const n=4;
+  for(let i=0;i<=n;i++){
+    const v=scaleMin+(scaleMax-scaleMin)*i/n;
+    const yy=y(v);
+    const ln=document.createElementNS(SVGNS,'line');
+    ln.setAttribute('class','grid-line'); ln.setAttribute('x1',PAD.l); ln.setAttribute('x2',CW-PAD.r); ln.setAttribute('y1',yy); ln.setAttribute('y2',yy);
+    gGrid.appendChild(ln);
+    const t=document.createElementNS(SVGNS,'text');
+    t.setAttribute('class','grid-label'); t.setAttribute('x',PAD.l-10); t.setAttribute('y',yy+3.5); t.setAttribute('text-anchor','end');
+    t.textContent=v>=1000?(v/1000).toFixed(v%1000===0?0:1)+'k':Math.round(v);
+    gGrid.appendChild(t);
+  }
+}
+
+function setMetric(k){
+  curMetric=k;
+  target=[...MET[k].data];
+  computeScale(MET[k].data);
+  // colors
+  const col=MET[k].color;
+  linePath.setAttribute('stroke',col);
+  areaPath.setAttribute('fill','url(#areaGrad)');
+  grad.innerHTML=`<stop offset="0%" stop-color="${col}" stop-opacity="0.32"></stop><stop offset="100%" stop-color="${col}" stop-opacity="0"></stop>`;
+  dots.forEach(d=>d.setAttribute('fill',col));
+  markerHalo.setAttribute('stroke',col);
+  // panel text
+  panelMetric.textContent=MET[k].name;
+  panelMetric.style.color=col;
+  panelUnit.textContent=MET[k].unitLong;
+  document.querySelectorAll('#legend button').forEach(b=>b.classList.toggle('on',b.dataset.metric===k));
+  anomalyChip.classList.toggle('show',k==='electricity');
+  gSpike.setAttribute('opacity',k==='electricity'?'1':'0');
+  // grid fade
+  gGrid.style.opacity='0'; gXLabels.style.transition='opacity .3s'; gXLabels.style.opacity='1';
+  setTimeout(()=>{ renderGrid(); gGrid.style.transition='opacity .35s'; gGrid.style.opacity='1'; },120);
+  animateTween();
+  updateReadout();
+}
+
+function updateReadout(){
+  const v=MET[curMetric].data[activeHour];
+  panelHour.textContent=pad2(activeHour)+':00';
+  panelValue.textContent=fmtVal(curMetric,v);
+  panelValue.style.color=MET[curMetric].color;
+}
+
+function render(){
+  const pts=displayed.map((v,h)=>({x:x(h),y:y(v)}));
+  const line=smoothOpen(pts);
+  linePath.setAttribute('d',line);
+  areaPath.setAttribute('d',line+` L ${x(23).toFixed(2)},${CH-PAD.b} L ${x(0).toFixed(2)},${CH-PAD.b} Z`);
+  dots.forEach((d,h)=>d.setAttribute('cy',y(displayed[h])));
+  // active marker
+  gMarker.style.transform=`translateX(${x(activeHour)}px)`;
+  gMarker.style.transition=RM?'none':'transform .5s cubic-bezier(.4,0,.2,1)';
+  markerHalo.setAttribute('cx',0);
+  markerHalo.setAttribute('cy',y(displayed[activeHour]));
+  spikeDot.setAttribute('cx',x(ANOMALY_HOUR)); spikeDot.setAttribute('cy',y(displayed[ANOMALY_HOUR]));
+  spikeLabel.setAttribute('opacity', displayed[ANOMALY_HOUR]?'1':'1');
+}
+
+function animateTween(){
+  if(tweenRaf) cancelAnimationFrame(tweenRaf);
+  if(RM){ displayed=[...target]; render(); return; }
+  const from=[...displayed];
+  const t0=performance.now(), dur=820;
+  const ease=t=>1-Math.pow(1-t,3);
+  function frame(now){
+    const t=Math.min(1,(now-t0)/dur);
+    const e=ease(t);
+    displayed=from.map((f,i)=>f+(target[i]-f)*e);
+    render();
+    if(t<1) tweenRaf=requestAnimationFrame(frame);
+  }
+  tweenRaf=requestAnimationFrame(frame);
+}
+
+function setActiveHour(h,animate=true){
+  activeHour=h;
+  updateReadout();
+  render();
+}
+
+/* hover */
+function svgPoint(evt){
+  const r=chartSvg.getBoundingClientRect();
+  return { x:(evt.clientX-r.left)/r.width*CW, y:(evt.clientY-r.top)/r.height*CH, rect:r };
+}
+function tooltipHTML(h){
+  const rows=ORDER.map(k=>`<div class="tt-row"><span class="tt-dot" style="background:${MET[k].color}"></span><span class="tt-name">${MET[k].short}</span><span class="tt-val">${fmtVal(k,MET[k].data[h])}</span></div>`).join('');
+  return `<div class="tt-hour">${pad2(h)}:00</div>${rows}`;
+}
+overlay.addEventListener('mousemove',evt=>{
+  const p=svgPoint(evt);
+  const h=Math.round((p.x-PAD.l)/IW*23);
+  const ch=Math.max(0,Math.min(23,h));
+  const scale=p.rect.width/CW;
+  tooltip.innerHTML=tooltipHTML(ch);
+  tooltip.style.left=(x(ch)*scale)+'px';
+  tooltip.style.top=(y(MET[curMetric].data[ch])*scale)+'px';
+  tooltip.classList.add('show');
+});
+overlay.addEventListener('mouseleave',()=>tooltip.classList.remove('show'));
+
+/* legend click */
+document.getElementById('legend').addEventListener('click',evt=>{
+  const btn=evt.target.closest('button'); if(!btn) return;
+  setMetric(btn.dataset.metric);
+});
+
+/* ============================================================
+   5. CHAPTERS / SCROLLSPY
+   ============================================================ */
+const chapters=[...document.querySelectorAll('.chapter')];
+function activate(chapter){
+  chapters.forEach(c=>c.classList.toggle('active',c===chapter));
+  const h=parseInt(chapter.dataset.hour,10);
+  const m=chapter.dataset.metric;
+  panelChapter.textContent=pad2(h)+':00';
+  setActiveHour(h);
+  if(m!==curMetric) setMetric(m); else updateReadout();
+}
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting) activate(en.target); });
+},{rootMargin:'-38% 0px -52% 0px',threshold:0});
+chapters.forEach(c=>io.observe(c));
+
+/* fill chips */
+document.querySelectorAll('[data-chip]').forEach(el=>{
+  const k=el.dataset.metric, h=parseInt(el.dataset.hour,10);
+  const prefix=el.dataset.prefix?el.dataset.prefix+' ':'';
+  el.innerHTML=`<b>${prefix}</b>&nbsp;${fmtVal(k,MET[k].data[h])}`;
+});
+
+/* progress bar */
+const progress=document.getElementById('progress');
+function onScroll(){
+  const sc=window.scrollY;
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(max>0?(sc/max)*100:0)+'%';
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+
+/* init */
+computeScale(NOISE);
+renderXLabels();
+renderGrid();
+render();
+updateReadout();
+setMetric('noise');
+activate(chapters[0]);
+</script>
+</body>
+</html>

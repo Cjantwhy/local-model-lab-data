@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080B14">
+<title>Twenty-Four Hours in Calder City · City Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+@property --sky-top { syntax: "<color>"; inherits: false; initial-value: #070a12; }
+@property --sky-bottom { syntax: "<color>"; inherits: false; initial-value: #0c1120; }
+
+:root {
+  color-scheme: dark;
+  --ink: #080b14;
+  --panel: #0e1526;
+  --rule: #232c42;
+  --paper: #f2efe6;
+  --muted: #8a93a8;
+  --amber: #f5b841;
+  --transit: #3fd0c9;
+  --noise: #f2545b;
+  --air: #a98bff;
+  --cyan: #63d2e8;
+  --rose: #e07c8a;
+  --serif: Fraunces, Georgia, serif;
+  --sans: "IBM Plex Sans", Arial, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0;
+  isolation: isolate;
+  color: var(--paper);
+  font: 19px/1.62 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; font: inherit; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+::selection { background: var(--amber); color: var(--ink); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-optical-sizing: auto; }
+h2 { font-size: clamp(46px, 5vw, 74px); line-height: 1; letter-spacing: -.055em; }
+svg { display: block; }
+.mono, time { font-family: var(--mono); }
+.num { font: .91em var(--mono); white-space: nowrap; }
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 73% 43%, #727bc90b, transparent 52%),
+    linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  transition: --sky-top 900ms cubic-bezier(.4,0,.2,1), --sky-bottom 900ms cubic-bezier(.4,0,.2,1);
+}
+.wrap { width: min(1200px, calc(100% - 96px)); margin-inline: auto; }
+.kicker {
+  color: var(--amber);
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+.kicker .index { margin-right: 12px; }
+.section-header { display: grid; gap: 14px; }
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 700ms ease-out, transform 700ms ease-out;
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+.masthead {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: 56px;
+  border-bottom: 1px solid var(--rule);
+  background: #080b14d9;
+  backdrop-filter: blur(16px);
+  animation: enter 300ms ease-out both;
+}
+.mast-inner {
+  width: calc(100% - 112px);
+  height: 100%;
+  max-width: 1552px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.wordmark {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 21px/1 var(--serif);
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.wordmark svg { flex: 0 0 19px; }
+.wordmark sup {
+  align-self: flex-start;
+  color: var(--amber);
+  font: 500 8px/1.2 var(--mono);
+  letter-spacing: .11em;
+  margin-top: 1px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  white-space: nowrap;
+  font: 12px/1 var(--mono);
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.nav b { color: #5c667f; font-weight: 400; }
+.nav a:hover, .nav a.active { color: var(--paper); }
+.clock-button {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #0e152680;
+  cursor: pointer;
+}
+.clock-button:hover { border-color: var(--amber); }
+.clock-button svg { width: 12px; height: 12px; color: var(--muted); }
+.clock-button.playing svg, .clock-button.playing time { color: var(--amber); }
+.clock-button time { font-size: 14px; line-height: 1; }
+.clock-phase {
+  padding-left: 10px;
+  border-left: 1px solid var(--rule);
+  color: var(--muted);
+  font: 10px/1.2 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  min-width: 85px;
+  text-align: left;
+}
+.colon.blink { animation: blink 320ms steps(1, end) 2; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+.float-clock {
+  position: fixed;
+  z-index: 9;
+  left: 24px;
+  bottom: 24px;
+  width: 208px;
+  height: 56px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 4px;
+  background: #0e1526f5;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+.float-clock.shown { opacity: 1; transform: none; }
+.float-clock time { font-size: 34px; line-height: 1; letter-spacing: -.07em; }
+.float-clock .clock-phase { min-width: 0; max-width: 65px; }
+.float-progress { position: absolute; inset: auto 0 0; height: 4px; background: var(--rule); }
+.float-progress i { display: block; width: 100%; height: 100%; transform-origin: left; background: var(--amber); }
+
+.hero { height: 900px; position: relative; overflow: hidden; }
+.hero-shell { position: relative; height: 100%; display: flex; align-items: center; }
+.hero-copy { width: 560px; position: relative; z-index: 2; padding-bottom: 19px; pointer-events: none; }
+.hero-copy .kicker { font-size: 13px; display: flex; align-items: center; gap: 13px; }
+.hero-copy .kicker::before { content: ""; width: 24px; height: 1px; background: var(--amber); }
+.hero h1 {
+  font-size: clamp(66px, 6.67vw, 96px);
+  line-height: .95;
+  letter-spacing: -.064em;
+  margin: 24px 0 27px -5px;
+}
+.hero h1 span { display: block; width: max-content; }
+.hero .deck { max-width: 505px; font-size: 24px; line-height: 1.44; color: #c9c9cf; }
+.byline { margin-top: 25px; padding-top: 18px; position: relative; max-width: 470px; color: var(--muted); font-size: 14px; }
+.byline::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 44px; height: 1px; background: #596079; }
+.intro { animation: rise 680ms ease-out both; animation-delay: var(--intro); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.ring-instruction {
+  position: absolute;
+  z-index: 3;
+  top: 74px;
+  left: calc(50% + 310px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--muted);
+  font: 11px/1.4 var(--mono);
+  letter-spacing: .085em;
+  animation: enter 700ms 650ms both;
+}
+.dial {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + 310px);
+  top: 470px;
+  transform: translate(-50%, -50%);
+  width: min(760px, 54vw);
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  border-radius: 50%;
+}
+.dial:active, .plot:active, .hour-strip.dragging { cursor: grabbing; }
+.dial > svg { width: 100%; height: 100%; overflow: visible; }
+.dial .scale-label {
+  fill: #a7aec2;
+  stroke: #0b1020;
+  stroke-width: 2px;
+  paint-order: stroke;
+  font: 10px var(--mono);
+  letter-spacing: .035em;
+  text-anchor: middle;
+}
+.dial-center {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -43%);
+  width: 46%;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 0 10px #080b14, 0 2px 12px #080b14, 0 0 25px #080b14;
+}
+.dial-time { display: block; font: 500 clamp(56px, 6.67vw, 96px)/.98 var(--mono); letter-spacing: -.065em; padding-right: .065em; }
+.dial-phase { color: var(--amber); font: italic 400 26px/1.15 var(--serif); margin-top: 9px; }
+.dial-metrics { margin: 19px auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 15px; width: max-content; text-align: left; }
+.dial-metric { display: grid; grid-template-columns: 6px auto; gap: 0 7px; align-items: center; line-height: 1.18; min-width: 83px; }
+.dial-metric i, .swatch { width: 6px; height: 6px; border-radius: 50%; background: var(--series); box-shadow: 0 0 8px color-mix(in srgb, var(--series), transparent 55%); }
+.dial-metric strong { font: 500 17px/1.05 var(--mono); }
+.dial-metric small { grid-column: 2; color: #b4b8c8; font: 9px/1.2 var(--mono); letter-spacing: .05em; margin-top: 3px; }
+.tick-live { transform-box: view-box; transform-origin: center; }
+.boot .tick-live { animation: tick-in 290ms ease-out both; animation-delay: var(--start); }
+@keyframes tick-in { from { transform: scale(.923); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ring-shape { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.boot .ring-shape { animation: draw 800ms 600ms ease-out both; }
+.boot .ring-fill, .boot .air-layer, .boot .playhead { animation: enter 800ms 600ms ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.hero-rail {
+  position: absolute;
+  inset: auto 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font: 11px/1.4 var(--mono);
+  letter-spacing: .09em;
+}
+.hero-rail a { display: flex; align-items: center; gap: 10px; }
+.hero-rail a:hover { color: var(--paper); }
+.hero-rail a span { color: var(--amber); font-size: 16px; }
+.hero-rail > span { display: flex; gap: 9px; align-items: center; }
+.hero-rail > span::before { content: ""; display: block; height: 9px; width: 17px; background: repeating-linear-gradient(90deg, #3fd0c9 0 1px, transparent 1px 4px); opacity: .68; }
+
+.lede { min-height: 720px; display: grid; align-items: center; border-top: 1px solid var(--rule); }
+.lede-inner { padding-block: 92px; }
+.standfirst { max-width: 900px; margin: 20px auto 57px; font-size: 21px; line-height: 1.64; }
+.lede .kicker { max-width: 900px; margin: auto; }
+.counters { max-width: 1080px; margin: auto; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--rule); }
+.counter { min-height: 134px; padding: 25px 21px 23px; border-right: 1px solid var(--rule); }
+.counter:last-child { border-right: 0; }
+.counter strong { display: block; color: var(--amber); font: 500 clamp(26px, 3.05vw, 44px)/1.16 var(--mono); letter-spacing: -.075em; white-space: nowrap; }
+.counter strong small { font-size: .52em; letter-spacing: -.05em; }
+.counter p { margin-top: 12px; color: var(--muted); font: 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+
+.pulse { height: calc(3600px + 900px); }
+.pulse-panel {
+  position: sticky;
+  top: 0;
+  height: 900px;
+  padding: 94px 40px 42px;
+  border-top: 1px solid var(--rule);
+  background: linear-gradient(180deg, #080b1438, #080b14b3);
+}
+.pulse-inner { height: 100%; max-width: 1360px; margin: auto; }
+.pulse-top { display: flex; justify-content: space-between; gap: 28px; align-items: end; min-height: 119px; }
+.plot-guide { color: var(--muted); font: 11px/1.5 var(--mono); letter-spacing: .075em; text-align: right; padding-bottom: 6px; }
+.plot-guide span { color: var(--amber); margin-left: 8px; }
+.plot { position: relative; height: 470px; margin-top: 36px; cursor: grab; touch-action: pan-y; }
+.plot canvas { width: 100%; height: 100%; display: block; }
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  width: min(300px, calc(100% - 16px));
+  padding: 15px 17px;
+  border: 1px solid #39445f;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 12px 35px #05070e80;
+  pointer-events: none;
+}
+.tooltip[hidden] { display: none; }
+.tooltip time { color: var(--amber); font-size: 25px; line-height: 1.4; display: block; margin-bottom: 7px; }
+.tooltip-row { display: grid; grid-template-columns: 7px 1fr auto; gap: 10px; align-items: center; font-size: 14px; line-height: 1.65; }
+.tooltip-row b { font: 12px var(--mono); }
+.legend { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--rule); }
+.legend button {
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  min-height: 71px;
+  padding: 10px 13px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 9px 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 5px 8px;
+  transition: background 250ms;
+}
+.legend button:hover, .legend button:focus-visible, .legend button[aria-pressed="true"] { background: #1b243aaa; }
+.legend button:last-child { border-right: 0; }
+.legend strong { font-size: 14px; font-weight: 500; line-height: 1.25; }
+.legend small { grid-column: 2; color: var(--muted); font: 11px/1.3 var(--mono); }
+.pulse-caption { color: var(--muted); font: 11px/1.5 var(--mono); margin-top: 12px; }
+
+.six { min-height: 760px; border-top: 1px solid var(--rule); padding: 64px 0 60px; }
+.small-multiples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+.series-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; min-height: 260px; padding: 17px 19px 14px; }
+.series-card h3 { font-size: 26px; line-height: 1.1; letter-spacing: -.035em; }
+.series-total { color: var(--amber); font: 500 15px/1.3 var(--mono); margin-top: 7px; }
+.spark { width: 100%; height: 96px; margin-top: 7px; overflow: visible; }
+.spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.visible .spark-line { animation: draw 900ms var(--delay, 0ms) ease-out forwards; }
+.spark-area { opacity: 0; }
+.visible .spark-area { animation: enter 900ms var(--delay, 0ms) ease-out forwards; }
+.series-caption { font-size: 15px; line-height: 1.35; min-height: 41px; margin-top: 5px; }
+.series-hours { color: var(--muted); font: 12px/1.2 var(--mono); padding-top: 8px; border-top: 1px solid var(--rule); }
+
+.dark-section { border-top: 1px solid var(--rule); padding: 69px 0 72px; overflow: hidden; }
+.dark-section .section-header { margin-bottom: 27px; }
+.skyline { height: 380px; position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); background: linear-gradient(0deg, #0c1427c0, #0c142700); }
+.skyline svg { height: 100%; width: 100%; }
+.skyline .window { fill: #f5b841; opacity: 0; transition: opacity 600ms; transition-delay: var(--light-delay); }
+.skyline .window.lit { opacity: .85; }
+.sky-status {
+  position: absolute;
+  top: 22px;
+  left: max(48px, calc((100% - 1200px)/2));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d3d3da;
+  font: 11px/1.3 var(--mono);
+  letter-spacing: .075em;
+}
+.sky-status i { width: 6px; height: 6px; background: var(--amber); box-shadow: 0 0 10px #f5b84180; border-radius: 50%; }
+.sky-status .sky-mw { color: var(--amber); }
+.strip-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: baseline;
+  margin-top: 25px;
+  margin-bottom: 13px;
+  font: 11px/1.4 var(--mono);
+  color: var(--muted);
+  letter-spacing: .075em;
+}
+.strip-head strong { font-weight: 500; color: var(--paper); }
+.hour-strip {
+  padding: 6px max(48px, calc((100% - 1200px)/2)) 7px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+.hour-strip::-webkit-scrollbar { display: none; }
+.hour-tile {
+  flex: 0 0 208px;
+  height: 300px;
+  padding: 21px 19px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--panel);
+  cursor: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+  transition: background 200ms, border-color 200ms;
+}
+.hour-tile:hover { background: #141e33; border-color: #46516a; }
+.hour-tile.pinned { border-color: var(--amber); outline: 1px solid var(--amber); }
+.hour-tile time { color: var(--amber); font: 500 28px/1.1 var(--mono); letter-spacing: -.05em; }
+.hour-tile time small { display: block; font: 11px/1.2 var(--mono); letter-spacing: .06em; margin-top: 5px; }
+.hour-tile p { font-size: 17px; line-height: 1.45; color: #c5c9d4; }
+.hour-tile p strong { color: var(--paper); font-weight: 600; }
+.tile-glyph { width: 41px; height: 41px; padding: 8px; margin-top: auto; color: var(--series); background: color-mix(in srgb, var(--series) 9%, transparent); border-radius: 4px; }
+.strip-progress { position: relative; height: 2px; margin-top: 16px; background: var(--rule); }
+.strip-progress i { position: absolute; top: 0; left: 0; height: 2px; background: var(--amber); }
+
+.method { min-height: 900px; padding: 90px 0 65px; border-top: 1px solid var(--rule); display: flex; align-items: center; }
+.method-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: 100px; }
+.method-copy { font-size: 19px; max-width: 68ch; margin-top: 25px; }
+.data-note { color: var(--muted); font-size: 14px; margin-top: 18px; }
+.method-notes { margin: 5px 0 0; }
+.method-notes div { border-top: 1px solid var(--rule); padding: 13px 0 15px; }
+.method-notes dt { color: var(--amber); font: 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .11em; }
+.method-notes dd { margin: 3px 0 0; font-size: 16px; }
+.method-notes a:hover { text-decoration: underline; }
+.restart {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 15px;
+  border: 1px solid var(--amber);
+  background: #f5b8410a;
+  border-radius: 5px;
+  padding: 16px 18px;
+  color: var(--amber);
+  cursor: pointer;
+  font: 500 14px/1.35 var(--mono);
+  letter-spacing: .1em;
+}
+.restart:hover { background: var(--amber); color: var(--ink); }
+.restart span { font-size: 19px; line-height: 1; }
+.footer { border-top: 1px solid var(--rule); padding: 21px 0 25px; color: var(--muted); font: 11px/1.4 var(--mono); letter-spacing: .075em; }
+.footer .wrap { display: flex; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 1190px) {
+  .mast-inner { width: calc(100% - 56px); }
+  .nav { gap: 8px; font-size: 10px; }
+  .dial, .ring-instruction { left: 73%; }
+  .hero-copy { width: 46%; }
+  .hero .deck { font-size: 21px; }
+  .dial-time { font-size: clamp(50px, 6.7vw, 85px); }
+  .dial-phase { font-size: 23px; }
+  .dial-metrics { gap: 7px 10px; margin-top: 12px; }
+  .dial-metric strong { font-size: 14px; }
+  .method-grid { gap: 55px; }
+}
+@media (max-width: 850px) {
+  .wrap { width: calc(100% - 48px); }
+  .mast-inner { width: calc(100% - 40px); grid-template-columns: 1fr auto; }
+  .nav { display: none; }
+  .hero { height: auto; padding-top: 112px; }
+  .hero-shell { display: block; }
+  .hero-copy { width: auto; padding: 0; }
+  .hero h1 { font-size: clamp(56px, 10vw, 86px); margin-left: -3px; }
+  .hero h1 span { display: inline; width: auto; }
+  .hero .deck { max-width: 560px; }
+  .ring-instruction { position: static; transform: none; text-align: center; margin: 38px 0 10px; white-space: normal; font-size: 10px; padding: 0 20px; }
+  .dial { position: relative; inset: auto; transform: none; width: min(94vw, 650px); margin: auto; }
+  .dial-time { font-size: clamp(39px, 11vw, 83px); }
+  .dial-phase { font-size: clamp(17px, 4vw, 24px); }
+  .dial-metric { min-width: 57px; gap: 0 4px; }
+  .dial-metric strong { font-size: clamp(11px, 2.2vw, 15px); }
+  .dial-metric small { font-size: 8px; }
+  .hero-rail { position: static; width: calc(100% - 48px); margin: 14px auto 20px; gap: 12px; font-size: 9px; }
+  .lede { min-height: auto; }
+  .lede-inner { padding-block: 70px; }
+  .standfirst { margin-bottom: 33px; }
+  .counters { grid-template-columns: repeat(2, 1fr); }
+  .counter:nth-child(2) { border-right: 0; }
+  .counter:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .pulse { height: calc(2300px + 100svh); }
+  .pulse-panel { height: 100svh; min-height: 530px; padding: 75px 24px 14px; }
+  .pulse-top { min-height: 0; align-items: start; flex-direction: column; gap: 12px; }
+  .plot-guide { text-align: left; font-size: 9px; }
+  .plot { height: min(43svh, 425px); margin-top: 13px; }
+  .legend { grid-template-columns: repeat(3, 1fr); }
+  .legend button { min-height: 50px; padding: 6px 8px; }
+  .legend button:nth-child(3) { border-right: 0; }
+  .legend button:nth-child(-n+3) { border-bottom: 1px solid var(--rule); }
+  .legend strong { font-size: 12px; }
+  .legend small, .pulse-caption { font-size: 9px; }
+  .small-multiples { grid-template-columns: repeat(2, 1fr); gap: 13px; }
+  .skyline { height: 290px; }
+  .sky-status { left: 24px; }
+  .hour-strip { padding-inline: 24px; }
+  .method { min-height: 770px; }
+  .method-grid { grid-template-columns: 1fr; gap: 32px; }
+  .float-clock { width: 148px; height: 48px; left: 12px; bottom: 12px; }
+  .float-clock time { font-size: 25px; }
+  .float-clock .clock-phase { font-size: 8px; }
+}
+@media (max-width: 530px) {
+  .small-multiples { grid-template-columns: 1fr; }
+  .plot-guide { padding-bottom: 0; }
+  .plot { height: min(38svh, 320px); }
+  .tooltip { padding: 8px 12px; }
+  .tooltip time { font-size: 19px; margin-bottom: 3px; }
+  .tooltip-row { font-size: 11px; }
+  .tooltip-row b { font-size: 10px; }
+  .dial-metrics { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="background" id="background" aria-hidden="true"></div>
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="wordmark" href="#ring" aria-label="City Signal Data Desk, back to the Day Ring">
+      <svg viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="9.5" stroke="#f5b841" opacity=".63"/>
+        <path d="M2 11h5l2-4 3.1 8 2.2-4H20M11 1.5V4m0 14v2.5" stroke="#f5b841" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      CITY SIGNAL <sup>DATA DESK</sup>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#ring" class="active">THE RING</a><b aria-hidden="true">·</b>
+      <a href="#pulse">PULSE</a><b aria-hidden="true">·</b>
+      <a href="#six">SIX LINES</a><b aria-hidden="true">·</b>
+      <a href="#after-dark">AFTER DARK</a><b aria-hidden="true">·</b>
+      <a href="#method">METHOD</a>
+    </nav>
+    <button class="clock-button" id="play-toggle" type="button" aria-label="Pause playback">
+      <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path id="play-icon" d="M3 2h2v8H3zm4 0h2v8H7z"/></svg>
+      <time id="mast-time" datetime="00:00"><span>00</span><span class="colon">:</span><span>00</span></time>
+      <span class="clock-phase" id="mast-phase">Deep night</span>
+    </button>
+  </div>
+</header>
+<div class="float-clock" id="float-clock" aria-hidden="true">
+  <time id="float-time" datetime="00:00">00:00</time><span class="clock-phase" id="float-phase">Deep night</span>
+  <span class="float-progress"><i id="day-progress"></i></span>
+</div>
+
+<main>
+  <section class="hero" id="ring" aria-labelledby="headline">
+    <div class="hero-shell wrap">
+      <div class="hero-copy">
+        <p class="kicker intro" style="--intro:300ms">THURSDAY, 3 APRIL · CALDER CITY</p>
+        <h1 id="headline"><span class="intro" style="--intro:380ms">Twenty-Four</span> <span class="intro" style="--intro:460ms">Hours in</span> <span class="intro" style="--intro:540ms">Calder City</span></h1>
+        <p class="deck intro" style="--intro:620ms">Six datasets, one million people, a single day measured minute by minute — from the quietest hour to the loudest.</p>
+        <p class="byline intro" style="--intro:700ms">Words and data by the Signal Data Desk · Illustration by the graphics unit</p>
+      </div>
+    </div>
+    <p class="ring-instruction" id="ring-instruction">DRAG THE RING TO CHANGE THE HOUR · PRESS SPACE TO PAUSE</p>
+    <div class="dial boot" id="dial" tabindex="0" role="slider" aria-label="Minute of the day" aria-describedby="ring-instruction" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" aria-valuetext="00:00, Deep night">
+      <svg viewBox="0 0 760 760" aria-hidden="true">
+        <defs>
+          <filter id="trace-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+          <filter id="dot-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+          <radialGradient id="dial-ground">
+            <stop offset="0" stop-color="#111a31" stop-opacity=".92"/>
+            <stop offset=".74" stop-color="#101b32" stop-opacity=".37"/>
+            <stop offset="1" stop-color="#0c162b" stop-opacity=".37"/>
+          </radialGradient>
+          <radialGradient id="readout-ground">
+            <stop offset=".32" stop-color="#0a101f" stop-opacity=".94"/>
+            <stop offset=".75" stop-color="#0a101f" stop-opacity=".58"/>
+            <stop offset="1" stop-color="#0a101f" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="380" cy="380" r="369.5" fill="url(#dial-ground)" stroke="#34405a" stroke-width="1"/>
+        <circle cx="380" cy="380" r="338" fill="none" stroke="#343e57" stroke-width="1"/>
+        <g id="dial-guides"></g>
+        <g id="ticks"></g>
+        <g id="dial-data"></g>
+        <path id="time-trail" class="playhead" fill="#f5b841" fill-opacity=".12"/>
+        <circle cx="380" cy="380" r="125" fill="url(#readout-ground)"/>
+        <g id="needle" class="playhead">
+          <path d="M380 380V8" fill="none" stroke="#f2efe6" stroke-width="3" opacity=".78"/>
+          <circle cx="380" cy="8" r="9" fill="#f5b841" opacity=".7" filter="url(#dot-glow)"/>
+          <circle cx="380" cy="8" r="5.5" fill="#f5b841" stroke="#ffe2a1" stroke-width="1"/>
+        </g>
+        <g id="dial-labels"></g>
+      </svg>
+      <div class="dial-center" aria-hidden="true">
+        <time class="dial-time" id="dial-time" datetime="00:00">00:00</time>
+        <p class="dial-phase" id="dial-phase">Deep night</p>
+        <div class="dial-metrics">
+          <div class="dial-metric" style="--series:var(--transit)"><i></i><strong id="dial-transit">9,400</strong><small>METRO /h</small></div>
+          <div class="dial-metric" style="--series:var(--noise)"><i></i><strong id="dial-noise">61</strong><small>NOISE dB</small></div>
+          <div class="dial-metric" style="--series:var(--amber)"><i></i><strong id="dial-grid">540</strong><small>GRID MW</small></div>
+          <div class="dial-metric" style="--series:var(--air)"><i></i><strong id="dial-air">10</strong><small>PM2.5</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-rail wrap">
+      <a href="#lede"><span aria-hidden="true">↓</span> CONTINUE READING</a>
+      <span>01 — THE DAY RING · ONE TICK PER MINUTE</span>
+    </div>
+  </section>
+
+  <section class="lede" id="lede" aria-label="The daily totals">
+    <div class="lede-inner wrap">
+      <p class="kicker reveal"><span class="index">02 —</span> The daily totals</p>
+      <p class="standfirst reveal" style="--delay:80ms">The city leaves its own record every minute it is awake. Gates count the boardings. Meters count the watts. A microphone on Fifth Street counts decibels, and a sensor above the market counts the air. Read together, they draw a portrait no census can.</p>
+      <div class="counters">
+        <div class="counter reveal" style="--delay:0ms"><strong><span data-counter="947300">947,300</span></strong><p>Transit boardings</p></div>
+        <div class="counter reveal" style="--delay:80ms"><strong><span data-counter="1180">1,180</span> <small>MW</small></strong><p>Peak demand at 19:00</p></div>
+        <div class="counter reveal" style="--delay:160ms"><strong><span data-counter="58">58</span></strong><p>Emergency calls in the 23:00 hour</p></div>
+        <div class="counter reveal" style="--delay:240ms"><strong><span data-counter="6">6</span> <small>µg/m³</small></strong><p>Cleanest air, at 04:05</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pulse" id="pulse" aria-labelledby="pulse-heading">
+    <div class="pulse-panel">
+      <div class="pulse-inner">
+        <div class="pulse-top">
+          <div class="section-header reveal">
+            <p class="kicker"><span class="index">03 —</span> Activity by hour</p>
+            <h2 id="pulse-heading">The Pulse</h2>
+          </div>
+          <p class="plot-guide" id="plot-guide">SCROLL TO ADVANCE THE DAY · HOVER TO SCRUB <span aria-hidden="true">↓</span></p>
+        </div>
+        <div class="plot" id="plot" tabindex="0" role="slider" aria-label="Time in the Pulse chart" aria-describedby="plot-guide" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" aria-valuetext="00:00">
+          <canvas id="pulse-canvas" aria-hidden="true"></canvas>
+          <div class="tooltip" id="plot-tooltip" aria-hidden="true" hidden></div>
+        </div>
+        <div class="legend" id="legend" aria-label="Chart series"></div>
+        <p class="pulse-caption">Shaded bands show relative activity by sector. Lines show the four headline measures on normalized scales.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="six" id="six" aria-labelledby="six-heading">
+    <div class="wrap">
+      <div class="section-header reveal">
+        <p class="kicker"><span class="index">04 —</span> A closer look</p>
+        <h2 id="six-heading">Six Lines, One Day</h2>
+      </div>
+      <div class="small-multiples" id="small-multiples"></div>
+    </div>
+  </section>
+
+  <section class="dark-section" id="after-dark" aria-labelledby="dark-heading">
+    <div class="wrap section-header reveal">
+      <p class="kicker"><span class="index">05 —</span> The city in moments</p>
+      <h2 id="dark-heading">After Dark</h2>
+    </div>
+    <div class="skyline">
+      <svg id="skyline" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Calder City skyline with windows lit in proportion to electricity demand">
+        <defs>
+          <linearGradient id="building-fill" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#131c31"/><stop offset="1" stop-color="#0a1020"/>
+          </linearGradient>
+          <radialGradient id="orb-halo"><stop stop-color="#ffe2a2" stop-opacity=".24"/><stop offset="1" stop-color="#ffe2a2" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="sky-stars"></g>
+        <g id="sky-orb">
+          <circle r="74" fill="url(#orb-halo)"/>
+          <circle id="orb-disc" r="28" fill="#d9deea"/>
+          <g id="craters" fill="#8594ae" opacity=".35">
+            <ellipse cx="-10" cy="7" rx="8" ry="5" transform="rotate(-27 -10 7)"/>
+            <ellipse cx="8" cy="-11" rx="5" ry="3"/>
+            <circle cx="13" cy="7" r="3.6"/>
+          </g>
+        </g>
+        <g id="far-buildings"></g>
+        <g id="buildings"></g>
+        <path d="M0 340H1440" stroke="#2a3550" stroke-width="4"/>
+        <path d="M0 342H1440V380H0Z" fill="#0a1020"/>
+        <path d="M0 360H1440" stroke="#232c42" opacity=".55"/>
+      </svg>
+      <p class="sky-status"><i aria-hidden="true"></i> GRID DEMAND <span class="sky-mw" id="sky-mw">540 MW</span></p>
+    </div>
+    <div class="wrap strip-head"><strong>THE DAY, HOUR BY HOUR</strong><span>DRAG TO EXPLORE · SELECT TO PIN</span></div>
+    <div class="hour-strip" id="hour-strip" role="region" aria-label="Timeline of 25 moments in Calder City"></div>
+    <div class="strip-progress wrap" aria-hidden="true"><i id="strip-indicator"></i></div>
+  </section>
+
+  <section class="method" id="method" aria-labelledby="method-heading">
+    <div class="wrap method-grid">
+      <div class="reveal">
+        <div class="section-header">
+          <p class="kicker"><span class="index">06 —</span> Method</p>
+          <h2 id="method-heading">How we counted</h2>
+        </div>
+        <p class="method-copy">Calder City publishes transit gate counts, utility demand and sensor readings at one-minute resolution; figures here are normalised to hourly values and rounded. This page is an illustration of a typical weekday built from synthetic data modelled on those patterns — the shape is real, the numbers are not.</p>
+        <p class="data-note">The daily boarding figure estimates the full network. The plotted transit profile is an illustrative hourly sample. Timeline tiles record individual observations alongside the modeled series.</p>
+      </div>
+      <div class="reveal" style="--delay:80ms">
+        <dl class="method-notes">
+          <div><dt>Sources</dt><dd>Gate counters, substation telemetry, <span class="num">41</span> noise sensors</dd></div>
+          <div><dt>Window</dt><dd>Thursday, <span class="num">3</span> April, <span class="num">00:00–23:59</span></dd></div>
+          <div><dt>Corrections</dt><dd><a href="mailto:corrections@citysignal.example">corrections@citysignal.example</a></dd></div>
+        </dl>
+        <button class="restart" id="restart" type="button">RUN THE DAY AGAIN <span aria-hidden="true">↻</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><span>CITY SIGNAL · DATA DESK</span><span>CALDER CITY · ILLUSTRATIVE DATA</span></div></footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const day = 1440;
+  const fullTurn = Math.PI * 2;
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const format = new Intl.NumberFormat("en-US");
+  const number = n => format.format(Math.round(n));
+  const minuteAt = label => {
+    const [hour, minute] = label.split(":").map(Number);
+    return hour * 60 + minute;
+  };
+  const timeAt = minute => [Math.floor(minute / 60), minute % 60].map(value => String(value).padStart(2, "0")).join(":");
+  const seeded = seed => {
+    let n = (seed + 374761393) | 0;
+    n = Math.imul(n ^ n >>> 13, 1274126177);
+    return ((n ^ n >>> 16) >>> 0) / 4294967296;
+  };
+  const palette = ["#3fd0c9", "#f2545b", "#f5b841", "#a98bff", "#63d2e8", "#e07c8a"];
+  const colorMix = (a, b, t) => {
+    const parts = [1, 3, 5].map(i => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)));
+    return `rgb(${parts.join(",")})`;
+  };
+  const phaseAt = minute => {
+    if (minute < 348) return "Deep night";
+    if (minute < 420) return "First light";
+    if (minute < 570) return "Morning rush";
+    if (minute < 960) return "Midday";
+    if (minute < 1110) return "Evening rush";
+    if (minute < 1276) return "Dusk";
+    if (minute < 1380) return "After dark";
+    return "Night shift";
+  };
+  const toPoints = points => points.map(([hour, value]) => [typeof hour === "string" ? minuteAt(hour) : hour * 60, value]);
+  const interpolate = (points, minute) => {
+    for (let i = 1; i < points.length; i++) {
+      const [end, last] = points[i];
+      if (minute <= end) {
+        const [start, first] = points[i - 1];
+        return mix(first, last, clamp((minute - start) / (end - start), 0, 1));
+      }
+    }
+    return points.at(-1)[1];
+  };
+
+  const series = [
+    {
+      name: "Metro and bus boardings", short: "Metro + bus", unit: "/h", summary: "947,300 boardings",
+      caption: "The morning peak moves more people than the other twenty-three hours combined.",
+      range: "PEAK 08:00 · LOW 03:00",
+      anchors: [[0,9400],[3,740],[6,18200],[8,61900],[10,27500],[13,31000],[17,54300],[19,33800],[22,14600],[24,8100]]
+    },
+    {
+      name: "Street noise", short: "Street noise", unit: " dB", summary: "72 dB peak",
+      caption: "At 04:12 an ambulance crossing the bridge is the loudest thing in the city.",
+      range: "PEAK 08:00 / 17:00 · LOW 02:00",
+      anchors: [[0,61],[2,41],[5,47],[8,72],[11,64],[13,69],[17,72],[20,66],[23,68],[24,62]]
+    },
+    {
+      name: "Electricity demand", short: "Grid demand", unit: " MW", summary: "1,180 MW peak",
+      caption: "Homes, kitchens and cinemas lift demand into the evening.",
+      range: "PEAK 19:00 · LOW 02:48",
+      anchors: [[0,540],["02:48",374],[7,720],[10,910],[14,960],[19,1180],[22,780],[24,560]]
+    },
+    {
+      name: "Air quality, PM2.5", short: "PM2.5", unit: " µg/m³", summary: "6 µg/m³ low",
+      caption: "An evening heating inversion traps particulate matter close to the ground.",
+      range: "HIGH 19:00 · LOW 04:05",
+      anchors: [[0,10],["04:05",6],["06:35",7],[9,21],[13,14],[17,24],[19,28],[23,16],[24,12]]
+    },
+    {
+      name: "Bike-share trips", short: "Bike-share", unit: "/h",
+      caption: "The busiest crossing comes as commuters head home over Calder Bridge.",
+      range: "PEAK 17:30 · LOW 03:00",
+      anchors: [[0,92],[3,24],[6,180],["08:30",3100],[12,1450],["17:30",3940],[21,620],[24,110]]
+    },
+    {
+      name: "Emergency calls", short: "Emergency calls", unit: "/h",
+      caption: "The night shift answers its busiest hour just before midnight.",
+      range: "PEAK 23:00 · LOW 04:00",
+      anchors: [[0,27],[4,9],[10,14],[16,22],[20,38],[23,58],[24,40]]
+    }
+  ];
+
+  series.forEach((item, index) => {
+    item.color = palette[index];
+    const anchors = toPoints(item.anchors);
+    const jitter = Array.from({ length: 25 }, (_, hour) => (seeded(hour * 100 + index) * 2 - 1) * .03);
+    let segment = 0;
+    item.values = Array.from({ length: day + 1 }, (_, minute) => {
+      while (minute > anchors[segment + 1][0]) segment++;
+      const [start, first] = anchors[segment];
+      const [end, last] = anchors[segment + 1];
+      const step = (minute - start) / (end - start);
+      const hour = Math.min(23, Math.floor(minute / 60));
+      const noise = mix(jitter[hour], jitter[hour + 1], minute / 60 - hour);
+      const base = mix(first, last, step);
+      return clamp(base * (1 + noise * Math.sin(Math.PI * step)), Math.min(first, last), Math.max(first, last));
+    });
+    item.value = minute => item.values[minute];
+    item.min = Math.min(...item.values);
+    item.max = Math.max(...item.values);
+    item.normal = minute => (item.value(minute) - item.min) / (item.max - item.min);
+    if (!item.summary) {
+      const total = item.values.slice(0, day).reduce((sum, value) => sum + value, 0) / 60;
+      item.summary = `${number(total)} ${index === 4 ? "trips" : "calls"}`;
+    }
+  });
+
+  const clock = (() => {
+    let minute = reduced.matches ? 492 : 0;
+    let playing = false;
+    let frame = 0;
+    let ready = 0;
+    const listeners = [];
+    const stateListeners = [];
+
+    function set(value, source = "input", force = false) {
+      const next = ((Math.round(value) % day) + day) % day;
+      if (next === minute && !force) return;
+      const wrapped = source === "playback" && next < minute;
+      minute = next;
+      listeners.forEach(listener => listener(minute, wrapped));
+    }
+    function state(next) {
+      playing = next;
+      stateListeners.forEach(listener => listener(playing));
+    }
+    function pause() {
+      clearTimeout(ready);
+      cancelAnimationFrame(frame);
+      if (playing) state(false);
+    }
+    function play(delay = 0) {
+      pause();
+      if (reduced.matches) return;
+      state(true);
+      ready = setTimeout(() => {
+        const start = performance.now();
+        const initial = minute;
+        function advance(now) {
+          const elapsed = clamp(now - start, 0, 24000);
+          set(initial + Math.floor(elapsed * day / 24000), "playback");
+          if (elapsed < 24000) frame = requestAnimationFrame(advance);
+          else state(false);
+        }
+        frame = requestAnimationFrame(advance);
+      }, delay);
+    }
+    return {
+      get minute() { return minute; },
+      get playing() { return playing; },
+      set, play, pause,
+      listen(listener) { listeners.push(listener); },
+      onState(listener) { stateListeners.push(listener); }
+    };
+  })();
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  function svgElement(tag, attrs, parent) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    if (parent) parent.append(node);
+    return node;
+  }
+  const pointAt = (minute, radius) => {
+    const angle = minute * fullTurn / day - Math.PI / 2;
+    return [380 + Math.cos(angle) * radius, 380 + Math.sin(angle) * radius];
+  };
+  const xy = point => point.map(n => n.toFixed(2)).join(" ");
+  const dial = byId("dial");
+  const guides = byId("dial-guides");
+  const labels = byId("dial-labels");
+  [104, 150, 200, 250, 280, 304, 323].forEach(radius => {
+    svgElement("circle", { cx: 380, cy: 380, r: radius, fill: "none", stroke: "#37435d", "stroke-opacity": radius === 304 ? .65 : .44, "stroke-dasharray": radius === 323 ? "1 5" : "none" }, guides);
+  });
+  for (let hour = 0; hour < 24; hour++) {
+    const major = hour % 3 === 0;
+    svgElement("path", {
+      d: `M${xy(pointAt(hour * 60, major ? 111 : 311))}L${xy(pointAt(hour * 60, 335))}`,
+      stroke: "#414c66", "stroke-opacity": major ? .64 : .45, "stroke-dasharray": major ? "2 5" : "none"
+    }, guides);
+    if (major) {
+      const [x, y] = pointAt(hour * 60, hour % 6 === 0 ? 307 : 319);
+      const label = svgElement("text", { x, y: y + 3.5, class: "scale-label" }, labels);
+      label.textContent = timeAt(hour * 60);
+    }
+  }
+
+  const ticks = byId("ticks");
+  const tickFragment = document.createDocumentFragment();
+  for (let minute = 0; minute < day; minute++) {
+    const transit = series[0].normal(minute);
+    const hour = minute / 60;
+    const peak = (hour >= 7 && hour < 9) || (hour >= 16 && hour < 18) || (hour >= 19 && hour < 22);
+    const randomness = seeded(minute + 10300);
+    const strength = clamp(transit * .78 + randomness * .30 + (peak ? .12 : 0), 0, 1);
+    const length = 6 + 24 * strength;
+    const outer = minute % 60 === 0 ? 370 : 368;
+    const tick = svgElement("path", {
+      d: `M${xy(pointAt(minute, outer - length))}L${xy(pointAt(minute, outer))}`,
+      class: "tick-live",
+      stroke: peak ? colorMix(palette[0], palette[2], .50 + randomness * .49) : palette[0],
+      "stroke-opacity": .15 + .85 * strength,
+      "stroke-width": 2
+    }, tickFragment);
+    tick.style.setProperty("--start", `${minute * 1.1}ms`);
+  }
+  ticks.append(tickFragment);
+
+  function closedCurve(points) {
+    let path = `M${xy(points[0])}`;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[(i - 1 + points.length) % points.length];
+      const b = points[i];
+      const c = points[(i + 1) % points.length];
+      const d = points[(i + 2) % points.length];
+      const first = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
+      const last = [c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6];
+      path += `C${xy(first)} ${xy(last)} ${xy(c)}`;
+    }
+    return path + "Z";
+  }
+  const dialData = byId("dial-data");
+  [250, 200, 150].forEach((radius, index) => {
+    const item = series[index];
+    const amplitude = [42, 32, 31][index];
+    const points = Array.from({ length: 96 }, (_, i) => pointAt(i * 15, radius + (item.normal(i * 15) - .46) * amplitude));
+    const d = closedCurve(points);
+    svgElement("path", { d, fill: item.color, "fill-opacity": .06, class: "ring-fill" }, dialData);
+    const line = { d, fill: "none", stroke: item.color, "stroke-width": 3, pathLength: 1, class: "ring-shape" };
+    svgElement("path", { ...line, "stroke-width": 8, opacity: .35, filter: "url(#trace-glow)" }, dialData);
+    svgElement("path", line, dialData);
+  });
+  const airLayer = svgElement("g", { class: "air-layer" }, dialData);
+  for (let i = 0; i < 210; i++) {
+    const minute = i * day / 210;
+    const strength = series[3].normal(Math.floor(minute));
+    const radius = 104 + (strength - .48) * 10;
+    svgElement("path", {
+      d: `M${xy(pointAt(minute, radius))}A${radius} ${radius} 0 0 1 ${xy(pointAt(minute + 4, radius))}`,
+      stroke: palette[3], fill: "none", "stroke-width": 1 + strength * 5, opacity: .84
+    }, airLayer);
+  }
+
+  let ringPointer = null;
+  function scrubRing(event) {
+    const box = dial.getBoundingClientRect();
+    const angle = Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2);
+    clock.set((angle + Math.PI / 2) * day / fullTurn);
+  }
+  dial.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    clock.pause();
+    ringPointer = event.pointerId;
+    dial.setPointerCapture(event.pointerId);
+    scrubRing(event);
+  });
+  dial.addEventListener("pointermove", event => {
+    if (ringPointer === event.pointerId) scrubRing(event);
+  });
+  dial.addEventListener("lostpointercapture", () => { ringPointer = null; });
+
+  const background = byId("background");
+  const skyKeys = [
+    [0, "#070a12", "#0c1120"], [348, "#16182e", "#3b2334"], [450, "#0f1d33", "#123049"],
+    [780, "#0b1e2e", "#17384b"], [1140, "#201632", "#4a2a2e"], [1439, "#070a12", "#0c1120"]
+  ];
+  const mastTime = byId("mast-time");
+  const mastSegments = mastTime.children;
+  const mastPhase = byId("mast-phase");
+  const floatTime = byId("float-time");
+  const floatPhase = byId("float-phase");
+  const dialTime = byId("dial-time");
+  const dialPhase = byId("dial-phase");
+  const dayProgress = byId("day-progress");
+  const trail = byId("time-trail");
+  const needle = byId("needle");
+  const dialValues = ["dial-transit", "dial-noise", "dial-grid", "dial-air"].map(byId);
+  const toggle = byId("play-toggle");
+  const playIcon = byId("play-icon");
+  clock.listen((minute, wrapped) => {
+    const time = timeAt(minute);
+    const phase = phaseAt(minute);
+    mastSegments[0].textContent = time.slice(0, 2);
+    mastSegments[2].textContent = time.slice(3);
+    mastTime.dateTime = time;
+    mastPhase.textContent = phase;
+    floatPhase.textContent = phase;
+    dialPhase.textContent = phase;
+    for (const label of [floatTime, dialTime]) {
+      label.textContent = time;
+      label.dateTime = time;
+    }
+    dayProgress.style.transform = `scaleX(${minute / 1439})`;
+    dialValues.forEach((value, i) => { value.textContent = number(series[i].value(minute)); });
+    dial.setAttribute("aria-valuenow", minute);
+    dial.setAttribute("aria-valuetext", `${time}, ${phase}`);
+    needle.setAttribute("transform", `rotate(${minute / 4} 380 380)`);
+    trail.setAttribute("d", `M380 380L${xy(pointAt(minute - 480, 370))}A370 370 0 0 1 ${xy(pointAt(minute, 370))}Z`);
+
+    const index = skyKeys.findIndex(key => key[0] >= minute && key[0] !== 0);
+    const first = skyKeys[index - 1];
+    const last = skyKeys[index];
+    const step = (minute - first[0]) / (last[0] - first[0]);
+    background.style.setProperty("--sky-top", colorMix(first[1], last[1], step));
+    background.style.setProperty("--sky-bottom", colorMix(first[2], last[2], step));
+
+    if (wrapped) {
+      mastSegments[1].classList.remove("blink");
+      void mastSegments[1].offsetWidth;
+      mastSegments[1].classList.add("blink");
+    }
+  });
+  function playbackState(playing) {
+    toggle.classList.toggle("playing", playing);
+    toggle.setAttribute("aria-label", playing ? "Pause playback" : "Play the day");
+    playIcon.setAttribute("d", playing ? "M3 2h2v8H3zm4 0h2v8H7z" : "M4 1.5 10 6 4 10.5Z");
+  }
+  clock.onState(playbackState);
+  function togglePlayback() {
+    if (clock.playing) clock.pause();
+    else clock.play();
+  }
+  toggle.addEventListener("click", togglePlayback);
+
+  const canvas = byId("pulse-canvas");
+  const plot = byId("plot");
+  const ctx = canvas.getContext("2d");
+  const tooltip = byId("plot-tooltip");
+  const legend = byId("legend");
+  const tooltipTime = document.createElement("time");
+  tooltip.append(tooltipTime);
+  const totals = series.map((item, index) => {
+    const row = document.createElement("div");
+    row.className = "tooltip-row";
+    row.style.setProperty("--series", item.color);
+    row.innerHTML = `<i class="swatch"></i><span>${item.short}</span><b></b>`;
+    tooltip.append(row);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.style.setProperty("--series", item.color);
+    button.setAttribute("aria-pressed", "false");
+    button.innerHTML = `<i class="swatch" aria-hidden="true"></i><strong>${item.short}</strong><small>${item.summary}</small>`;
+    legend.append(button);
+    button.addEventListener("pointerenter", () => isolate(index));
+    button.addEventListener("pointerleave", () => isolate(button.matches(":focus-visible") ? index : legendPin));
+    button.addEventListener("focus", () => isolate(index));
+    button.addEventListener("blur", () => isolate(legendPin));
+    button.addEventListener("click", () => {
+      legendPin = legendPin === index ? -1 : index;
+      [...legend.children].forEach((node, position) => node.setAttribute("aria-pressed", position === legendPin));
+      isolate(legendPin);
+    });
+    return row.lastElementChild;
+  });
+
+  const sector = [
+    { color: "#205f66", group: 0, get: m => 8 + series[0].normal(m) * 40 },
+    { color: "#2e7777", group: 0, get: m => 6 + series[0].normal(m) * 21 },
+    { color: "#317592", group: 4, get: m => 2 + series[4].normal(m) * 24 },
+    { color: "#874a60", group: 1, get: m => 4 + series[1].normal(m) * 24 },
+    { color: "#986b44", group: 2, get: m => interpolate(office, m) },
+    { color: "#846140", group: 2, get: m => interpolate(hospitality, m) },
+    { color: "#68568d", group: 3, get: m => interpolate(retail, m) },
+    { color: "#70445e", group: 5, get: m => interpolate(nightlife, m) }
+  ];
+  const office = toPoints([[0,4],[6,5],[9,24],[11.5,33],[15,32],[18,22],[22,7],[24,4]]);
+  const hospitality = toPoints([[0,11],[4,3],[8,9],[13,23],[16,16],[20.25,35],[24,13]]);
+  const retail = toPoints([[0,3],[6,3],[10,14],[13,33],[16,25],[20,29],[24,3]]);
+  const nightlife = toPoints([[0,24],[3,8],[7,2],[16,4],[19,16],[21,31],[23,39],[24,28]]);
+  const curveMinutes = Array.from({ length: 241 }, (_, i) => i * 6);
+  const bandSamples = curveMinutes.map(minute => sector.map((band, index) => {
+    const hour = Math.min(23, Math.floor(minute / 60));
+    const noise = mix(seeded(hour * 100 + 30 + index), seeded((hour + 1) * 100 + 30 + index), minute / 60 - hour);
+    return band.get(minute) * (.97 + noise * .06);
+  }));
+
+  let chartWidth = 0;
+  let chartHeight = 0;
+  let chartFrame = 0;
+  let revealMinute = 0;
+  let plotHover = false;
+  let plotPointer = null;
+  let plotY = 24;
+  let legendPin = -1;
+  let isolated = -1;
+  let isolateStart = 0;
+  let opacityBase = Array(6).fill(1);
+  let opacityNow = Array(6).fill(1);
+  const boundaries = () => ({
+    left: chartWidth < 550 ? 13 : 24,
+    right: chartWidth - (chartWidth < 550 ? 14 : 25),
+    top: 23,
+    bottom: chartHeight - 37
+  });
+  function isolate(index) {
+    if (index === isolated) return;
+    isolated = index;
+    opacityBase = opacityNow.slice();
+    isolateStart = performance.now();
+    queueChart();
+  }
+  function queueChart() {
+    if (!chartFrame) chartFrame = requestAnimationFrame(drawChart);
+  }
+  function drawChart(now) {
+    chartFrame = 0;
+    if (!chartWidth || !chartHeight) return;
+    const transition = reduced.matches ? 1 : clamp((now - isolateStart) / 250, 0, 1);
+    opacityNow = opacityBase.map((opacity, i) => mix(opacity, isolated < 0 || i === isolated ? 1 : .08, transition));
+    const { left, right, top, bottom } = boundaries();
+    const width = right - left;
+    const height = bottom - top;
+    const x = minute => left + minute / day * width;
+    const y = value => top + height * value;
+    const lineHeight = (item, minute, index) => y(.84 - .09 * index - item.normal(minute) * .49);
+
+    ctx.clearRect(0, 0, chartWidth, chartHeight);
+    ctx.fillStyle = "#0a10206e";
+    ctx.fillRect(left, top, width, height);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#39456192";
+    ctx.setLineDash([2, 5]);
+    for (let i = 0; i <= 4; i++) {
+      const baseline = Math.round(y(i / 4)) + .5;
+      ctx.beginPath();
+      ctx.moveTo(left, baseline);
+      ctx.lineTo(right, baseline);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, Math.max(0, x(revealMinute) - left), height);
+    ctx.clip();
+
+    const stacks = bandSamples.map((values, i) => {
+      const total = values.reduce((sum, value) => sum + value, 0);
+      let boundary = .56 + .06 * Math.sin(i / 240 * fullTurn - 1) + total * .00138;
+      return [boundary, ...values.map(value => {
+        boundary -= value * .00276;
+        return boundary;
+      })];
+    });
+    sector.forEach((band, k) => {
+      ctx.beginPath();
+      stacks.forEach((stack, i) => ctx.lineTo(x(curveMinutes[i]), y(stack[k + 1])));
+      for (let i = stacks.length - 1; i >= 0; i--) ctx.lineTo(x(curveMinutes[i]), y(stacks[i][k]));
+      ctx.closePath();
+      ctx.globalAlpha = opacityNow[band.group] * .8;
+      ctx.fillStyle = band.color;
+      ctx.fill();
+      ctx.globalAlpha = opacityNow[band.group] * .37;
+      ctx.strokeStyle = "#bec9dc";
+      ctx.lineWidth = .6;
+      ctx.stroke();
+    });
+    series.slice(0, 4).forEach((item, index) => {
+      ctx.beginPath();
+      curveMinutes.forEach(minute => ctx.lineTo(x(minute), lineHeight(item, minute, index)));
+      ctx.globalAlpha = opacityNow[index] * .95;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = item.color;
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    ctx.font = '10px "IBM Plex Mono", monospace';
+    ctx.textBaseline = "top";
+    ctx.textAlign = "center";
+    for (let hour = 0; hour <= 24; hour++) {
+      const major = hour % 3 === 0;
+      const column = Math.round(x(hour * 60)) + .5;
+      ctx.beginPath();
+      ctx.moveTo(column, bottom);
+      ctx.lineTo(column, bottom + (major ? 9 : 5));
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = major ? "#758099" : "#394561";
+      ctx.stroke();
+      if (major && hour < 24) {
+        ctx.fillStyle = "#a2abc0";
+        ctx.textAlign = hour === 0 ? "left" : "center";
+        ctx.fillText(timeAt(hour * 60), column, bottom + 13);
+      }
+    }
+    ctx.strokeStyle = "#53607a";
+    ctx.beginPath();
+    ctx.moveTo(left, bottom + .5);
+    ctx.lineTo(right, bottom + .5);
+    ctx.stroke();
+
+    if (revealMinute > 0 || plotHover) {
+      const cursor = x(plotHover ? clock.minute : revealMinute);
+      ctx.beginPath();
+      ctx.moveTo(cursor, top);
+      ctx.lineTo(cursor, bottom);
+      ctx.strokeStyle = plotHover ? "#f2efe6" : "#f5b841bc";
+      ctx.lineWidth = plotHover ? 2 : 1;
+      ctx.stroke();
+      if (plotHover) {
+        series.slice(0, 4).forEach((item, index) => {
+          ctx.beginPath();
+          ctx.arc(cursor, lineHeight(item, clock.minute, index), 3.5, 0, fullTurn);
+          ctx.fillStyle = item.color;
+          ctx.fill();
+        });
+      }
+    }
+    if (transition < 1) queueChart();
+  }
+  function resizeChart() {
+    const rect = plot.getBoundingClientRect();
+    chartWidth = rect.width;
+    chartHeight = rect.height;
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.max(1, Math.floor(chartWidth * ratio));
+    canvas.height = Math.max(1, Math.floor(chartHeight * ratio));
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    queueChart();
+  }
+  function updateTooltip(minute) {
+    const text = timeAt(minute);
+    tooltipTime.dateTime = text;
+    tooltipTime.textContent = text;
+    totals.forEach((node, index) => {
+      node.textContent = number(series[index].value(minute)) + series[index].unit;
+    });
+    const { left, right } = boundaries();
+    const cursor = left + (right - left) * minute / day;
+    const tooltipWidth = tooltip.offsetWidth;
+    tooltip.style.left = `${clamp(cursor + (cursor + tooltipWidth + 23 > chartWidth ? -tooltipWidth - 15 : 15), 8, chartWidth - tooltipWidth - 8)}px`;
+    tooltip.style.top = `${clamp(plotY + 12, 6, Math.max(6, chartHeight - tooltip.offsetHeight - 32))}px`;
+  }
+  function scrubPlot(event) {
+    const rect = plot.getBoundingClientRect();
+    const { left, right, top, bottom } = boundaries();
+    const position = event.clientX - rect.left;
+    plotY = event.clientY - rect.top;
+    if (plotPointer === null && (position < left || position > right || plotY < top || plotY > bottom)) {
+      hideTooltip();
+      return;
+    }
+    clock.pause();
+    plotHover = true;
+    tooltip.hidden = false;
+    const minute = clamp(Math.round((position - left) / (right - left) * day), 0, day - 1);
+    revealMinute = minute;
+    clock.set(minute, "plot");
+    updateTooltip(minute);
+    queueChart();
+  }
+  function hideTooltip() {
+    plotHover = false;
+    tooltip.hidden = true;
+    queueChart();
+  }
+  plot.addEventListener("pointermove", scrubPlot);
+  plot.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    plotPointer = event.pointerId;
+    plot.setPointerCapture(event.pointerId);
+    scrubPlot(event);
+  });
+  plot.addEventListener("lostpointercapture", () => { plotPointer = null; });
+  plot.addEventListener("pointerleave", () => { if (plotPointer === null) hideTooltip(); });
+  plot.addEventListener("blur", hideTooltip);
+  plot.addEventListener("focus", () => {
+    if (!plot.matches(":focus-visible")) return;
+    plotHover = true;
+    tooltip.hidden = false;
+    updateTooltip(clock.minute);
+    queueChart();
+  });
+  clock.listen(minute => {
+    plot.setAttribute("aria-valuenow", minute);
+    plot.setAttribute("aria-valuetext", timeAt(minute));
+    if (plotHover) {
+      revealMinute = minute;
+      updateTooltip(minute);
+    }
+    queueChart();
+  });
+  new ResizeObserver(resizeChart).observe(plot);
+  if (document.fonts) document.fonts.ready.then(queueChart);
+
+  const smallMultiples = byId("small-multiples");
+  series.forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "series-card reveal";
+    card.style.setProperty("--delay", `${index * 80}ms`);
+    card.innerHTML = `<h3>${item.name}</h3><p class="series-total">${item.summary}</p>`;
+    const svg = svgElement("svg", { viewBox: "0 0 344 96", preserveAspectRatio: "none", class: "spark", "aria-hidden": "true" }, card);
+    const defs = svgElement("defs", {}, svg);
+    const gradient = svgElement("linearGradient", { id: `spark-fill-${index}`, x2: 0, y2: 1 }, defs);
+    svgElement("stop", { offset: 0, "stop-color": item.color, "stop-opacity": .12 }, gradient);
+    svgElement("stop", { offset: 1, "stop-color": item.color, "stop-opacity": .025 }, gradient);
+    [22, 47, 72].forEach(y => svgElement("path", { d: `M0 ${y}H344`, stroke: "#232c42", "stroke-dasharray": "2 4" }, svg));
+    const points = curveMinutes.map(minute => [minute / day * 344, 75 - item.normal(minute) * 65]);
+    const line = points.map((point, i) => `${i ? "L" : "M"}${xy(point)}`).join("");
+    svgElement("path", { d: line + "V89H0Z", fill: `url(#spark-fill-${index})`, class: "spark-area" }, svg);
+    svgElement("path", { d: line, fill: "none", stroke: item.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", pathLength: 1, class: "spark-line" }, svg);
+    svgElement("path", { d: "M0 89H344", stroke: "#374057" }, svg);
+    card.insertAdjacentHTML("beforeend", `<p class="series-caption">${item.caption.replace("04:12", '<span class="num">04:12</span>')}</p><p class="series-hours">${item.range}</p>`);
+    smallMultiples.append(card);
+  });
+
+  const farBuildings = byId("far-buildings");
+  const buildings = byId("buildings");
+  const stars = byId("sky-stars");
+  for (let i = 0; i < 65; i++) {
+    svgElement("circle", { cx: seeded(i + 4000) * 1440, cy: 10 + seeded(i + 4100) * 230, r: .5 + seeded(i + 4200) * 1.05, fill: "#c3cce4", opacity: .12 + seeded(i + 4300) * .42 }, stars);
+  }
+  for (let i = 0; i < 43; i++) {
+    const x = i * 34 - 8;
+    const w = 28 + seeded(i + 6100) * 27;
+    const h = 51 + seeded(i + 6200) * 125;
+    svgElement("path", { d: `M${x} 340V${340 - h}h${w}V340Z`, fill: "#111a2e", stroke: "#232c42", "stroke-width": .6, opacity: .72 }, farBuildings);
+  }
+  const cityBlocks = Array.from({ length: 26 }, (_, i) => ({
+    width: 34 + seeded(i + 7100) * 30,
+    gap: 6 + seeded(i + 7200) * 7,
+    height: 90 + Math.pow(seeded(i + 7300), 1.26) * 210
+  }));
+  const totalWidth = cityBlocks.reduce((sum, block) => sum + block.width + block.gap, 0);
+  const cityScale = 1446 / totalWidth;
+  const windows = [];
+  let buildingX = -2;
+  cityBlocks.forEach((block, i) => {
+    const width = block.width * cityScale;
+    const roof = 340 - block.height;
+    const group = svgElement("g", {}, buildings);
+    const setback = 4 + seeded(i + 7400) * 8;
+    svgElement("path", {
+      d: `M${buildingX} 340V${roof + 10}h${setback}V${roof}h${width - setback * 2}v10h${setback}V340Z`,
+      fill: "url(#building-fill)", stroke: "#29334d", "stroke-width": .85
+    }, group);
+    svgElement("path", { d: `M${buildingX + setback} ${roof}h${width - setback * 2}M${buildingX} ${roof+13}h${width}`, stroke: "#37445e", "stroke-width": .8 }, group);
+    if (i % 5 === 1 || i % 7 === 3) {
+      svgElement("path", { d: `M${buildingX + width * .62} ${roof}v-17m-5 6h10`, stroke: "#4b5670", "stroke-width": .85 }, group);
+      svgElement("circle", { cx: buildingX + width * .62, cy: roof - 17, r: 1.4, fill: "#f2545b", opacity: .7 }, group);
+    }
+    const columns = Math.max(2, Math.floor((width - 8) / 11));
+    const gutterX = (width - (columns * 11 - 5)) / 2;
+    for (let row = 0, y = roof + 21; y <= 323; row++, y += 14) {
+      for (let column = 0; column < columns; column++) {
+        const key = i * 300 + row * 10 + column;
+        if (seeded(key + 8100) > .69) continue;
+        const pane = { x: buildingX + gutterX + column * 11, y, width: 6, height: 9, rx: .45 };
+        svgElement("rect", { ...pane, fill: "#1a2338" }, group);
+        const lit = svgElement("rect", { ...pane, class: "window" }, group);
+        lit.style.setProperty("--light-delay", `${Math.round(seeded(key + 9100) * 490)}ms`);
+        windows.push({ lit, threshold: seeded(key + 9800) });
+      }
+    }
+    buildingX += (block.width + block.gap) * cityScale;
+  });
+  windows.sort((a, b) => a.threshold - b.threshold);
+  const orb = byId("sky-orb");
+  const orbDisc = byId("orb-disc");
+  const craters = byId("craters");
+  const skyMW = byId("sky-mw");
+  let litCount = 0;
+  let lastLights = -100;
+  let lightTimer = 0;
+  function updateLights(minute) {
+    const value = series[2].value(reduced.matches ? 492 : minute);
+    const fraction = clamp(value / 1180, 0, 1);
+    const next = Math.round(windows.length * fraction);
+    if (next > litCount) {
+      for (let i = litCount; i < next; i++) windows[i].lit.classList.add("lit");
+    } else {
+      for (let i = next; i < litCount; i++) windows[i].lit.classList.remove("lit");
+    }
+    litCount = next;
+    lastLights = performance.now();
+  }
+  clock.listen(minute => {
+    const daylight = minute >= 348 && minute < 1276;
+    const lunarMinute = minute >= 1276 ? minute - 1276 : minute + day - 1276;
+    const progress = daylight ? (minute - 348) / (1276 - 348) : lunarMinute / (day - 1276 + 348);
+    const x = 32 + progress * 1376;
+    const y = 311 - (daylight ? 250 : 229) * 4 * progress * (1 - progress);
+    orb.setAttribute("transform", `translate(${x} ${y})`);
+    orbDisc.setAttribute("fill", daylight ? "#f7e3b0" : "#d9deea");
+    craters.setAttribute("visibility", daylight ? "hidden" : "visible");
+    stars.setAttribute("opacity", daylight ? .13 : 1);
+    skyMW.textContent = `${number(series[2].value(minute))} MW`;
+    if (performance.now() - lastLights > 66) {
+      clearTimeout(lightTimer);
+      lightTimer = 0;
+      updateLights(minute);
+    } else if (!lightTimer) {
+      lightTimer = setTimeout(() => {
+        lightTimer = 0;
+        updateLights(clock.minute);
+      }, 66);
+    }
+  });
+
+  const glyphs = [
+    '<rect x="5" y="3.5" width="14" height="14" rx="2"/><path d="M5 11h14m-10 7-3 3m9-3 3 3M9 14.5h.1m5.8 0h.1M9 3.5V2m6 1.5V2"/>',
+    '<path d="M2 12h3l2-5 3 11 3-14 3 13 2-6 2 1h2"/>',
+    '<path d="m13.5 2-9 12h6l-1 8 10-12h-6.5z"/>',
+    '<path d="M2 8h12c3 0 3-4 .4-4M2 12h17c3.7 0 3.7-5 .5-5M2 16h12c3.5 0 3.5 4.5 .7 4.5"/>',
+    '<circle cx="5.5" cy="16.5" r="4"/><circle cx="18.5" cy="16.5" r="4"/><path d="m5.5 16.5 4-7 4 7h-8m4-7h7m2 7L15 6h3M7 7h4"/>',
+    '<path d="M5 17h14m-12 0v-5a5 5 0 1 1 10 0v5M12 2v2M4 5l2 2m14-2-2 2M3 20h18"/>',
+    '<path d="M2 17h20M6 14a6 6 0 0 1 12 0M12 3v3M3 8l2 2m16-2-2 2M6 21h12"/>'
+  ];
+  const moments = [
+    ["00:00", "61 dB", " — Fifth and Warren is still awake.", 1],
+    ["01:24", "31 riders", " on the entire network.", 0],
+    ["02:48", "374 MW", " — the day's lowest draw.", 2],
+    ["04:05", "6 µg/m³", " — the day’s lowest particulate reading.", 3],
+    ["04:12", "The last night bus", " leaves Northgate; it returns empty.", 0],
+    ["05:20", "Nine bakery vans", " leave one depot on Kell Street.", 1],
+    ["05:48", "Sunrise.", " Traffic has not noticed yet.", 6],
+    ["06:35", "7 µg/m³", " — the cleanest air of the day.", 3],
+    ["07:02", "First surge:", " 24,100 boardings in one hour.", 0],
+    ["08:12", "Peak boarding hour:", " 61,900 people move.", 0],
+    ["09:40", "Bike-share trips triple", " since sunrise.", 4],
+    ["10:00", "14 emergency calls", " in the morning hour.", 5],
+    ["11:30", "Office towers run at 82%", " of daytime lighting load.", 2],
+    ["13:07", "Market decibels touch 69", " before easing.", 1],
+    ["14:45", "Rooftop solar covers 19%", " of demand — the high point.", 2],
+    ["16:00", "The evening surge", " begins on time, as ever.", 0],
+    ["17:10", "Roads reach 72 dB;", " freight moves inland.", 1],
+    ["17:30", "3,940 bikes", " cross Calder Bridge in one hour.", 4],
+    ["19:00", "Peak demand: 1,180 MW.", " Every window lit.", 2],
+    ["20:15", "Kitchens and cinemas peak together,", " footfall index 88.", 2],
+    ["21:16", "Sunset;", " streetlights come on all at once.", 6],
+    ["22:30", "Emergency calls climb to 41.", " Night shift begins.", 5],
+    ["23:00", "Busiest emergency hour:", " 58 calls, most not emergencies.", 5],
+    ["23:41", "The last train north", " departs with 412 riders.", 0],
+    ["00:00 tomorrow", "It happens again.", "", 6]
+  ];
+  function withNumbers(text) {
+    return text.replace(/\d[\d,]*(?:\s(?:µg\/m³|MW|dB)|%)?/g, match => `<span class="num">${match}</span>`);
+  }
+  const strip = byId("hour-strip");
+  const stripIndicator = byId("strip-indicator");
+  let pinTimer = 0;
+  let pinnedTile = null;
+  let stripGesture = null;
+  let suppressClick = false;
+  const tiles = moments.map(([label, headline, rest, icon]) => {
+    const minute = minuteAt(label.slice(0, 5));
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "hour-tile";
+    tile.setAttribute("aria-pressed", "false");
+    tile.style.setProperty("--series", palette[icon] || palette[2]);
+    tile.innerHTML = `<time datetime="${label.slice(0, 5)}">${label.slice(0, 5)}${label.length > 5 ? "<small>tomorrow</small>" : ""}</time><p><strong>${withNumbers(headline)}</strong>${withNumbers(rest)}</p><svg class="tile-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[icon]}</svg>`;
+    tile.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch" || stripGesture || pinnedTile) return;
+      clock.pause();
+      clock.set(minute);
+    });
+    tile.addEventListener("focus", () => {
+      if (!tile.matches(":focus-visible") || pinnedTile) return;
+      clock.pause();
+      clock.set(minute);
+    });
+    tile.addEventListener("click", event => {
+      if (event.detail && suppressClick) return;
+      clock.pause();
+      clock.set(minute);
+      releasePin();
+      pinnedTile = tile;
+      tile.classList.add("pinned");
+      tile.setAttribute("aria-pressed", "true");
+      pinTimer = setTimeout(releasePin, 3000);
+    });
+    return tile;
+  });
+  strip.append(...tiles);
+  function releasePin() {
+    clearTimeout(pinTimer);
+    if (pinnedTile) {
+      pinnedTile.classList.remove("pinned");
+      pinnedTile.setAttribute("aria-pressed", "false");
+      pinnedTile = null;
+    }
+  }
+  function updateStrip() {
+    const ratio = strip.clientWidth / strip.scrollWidth;
+    stripIndicator.style.width = `${ratio * 100}%`;
+    stripIndicator.style.left = `${strip.scrollLeft / strip.scrollWidth * 100}%`;
+  }
+  strip.addEventListener("scroll", updateStrip, { passive: true });
+  new ResizeObserver(updateStrip).observe(strip);
+  strip.addEventListener("wheel", event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientWidth : 1);
+    const max = strip.scrollWidth - strip.clientWidth;
+    if ((delta < 0 && strip.scrollLeft <= 0) || (delta > 0 && strip.scrollLeft >= max - 1)) return;
+    event.preventDefault();
+    strip.scrollLeft += delta;
+  }, { passive: false });
+  strip.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.pointerType === "touch") return;
+    suppressClick = false;
+    stripGesture = { id: event.pointerId, x: event.clientX, left: strip.scrollLeft, moving: false };
+  });
+  window.addEventListener("pointermove", event => {
+    if (!stripGesture || stripGesture.id !== event.pointerId) return;
+    const distance = event.clientX - stripGesture.x;
+    if (!stripGesture.moving && Math.abs(distance) > 5) {
+      stripGesture.moving = true;
+      suppressClick = true;
+      strip.classList.add("dragging");
+      strip.setPointerCapture(event.pointerId);
+    }
+    if (stripGesture.moving) strip.scrollLeft = stripGesture.left - distance;
+  });
+  function endStripGesture(event) {
+    if (!stripGesture || stripGesture.id !== event.pointerId) return;
+    stripGesture = null;
+    strip.classList.remove("dragging");
+    setTimeout(() => { suppressClick = false; }, 0);
+  }
+  window.addEventListener("pointerup", endStripGesture);
+  window.addEventListener("pointercancel", endStripGesture);
+
+  const reveals = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const target = entry.target;
+      target.classList.add("visible");
+      reveals.unobserve(target);
+      const counter = target.querySelector("[data-counter]");
+      if (!counter || reduced.matches) return;
+      const end = Number(counter.dataset.counter);
+      const delay = parseFloat(target.style.getPropertyValue("--delay")) || 0;
+      const start = performance.now() + delay;
+      counter.textContent = "0";
+      function count(now) {
+        const step = clamp((now - start) / 1200, 0, 1);
+        counter.textContent = number(end * (1 - Math.pow(1 - step, 3)));
+        if (step < 1) requestAnimationFrame(count);
+      }
+      requestAnimationFrame(count);
+    });
+  }, { threshold: .25 });
+  document.querySelectorAll(".reveal").forEach(node => reveals.observe(node));
+
+  const hero = byId("ring");
+  const pulse = byId("pulse");
+  const pulsePanel = pulse.firstElementChild;
+  const floatingClock = byId("float-clock");
+  const navLinks = [...document.querySelectorAll(".nav a")];
+  const navSections = navLinks.map(link => byId(link.hash.slice(1)));
+  let scrollFrame = 0;
+  let lastScroll = scrollY;
+  let lastPulseProgress = null;
+  let restarting = false;
+  let restartFrame = 0;
+
+  function updateScroll() {
+    scrollFrame = 0;
+    floatingClock.classList.toggle("shown", hero.getBoundingClientRect().bottom <= 56);
+    let active = 0;
+    navSections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= 124) active = index;
+    });
+    navLinks.forEach((link, index) => {
+      link.classList.toggle("active", index === active);
+      if (index === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    const box = pulse.getBoundingClientRect();
+    const travel = Math.max(1, box.height - pulsePanel.offsetHeight);
+    const progress = clamp(-box.top / travel, 0, 1);
+    const within = box.top <= 0 && box.top >= -travel;
+    const changed = Math.abs(scrollY - lastScroll) > .1;
+    if (!restarting && changed && (within || (lastPulseProgress > 0 && lastPulseProgress < 1))) {
+      clock.pause();
+      hideTooltip();
+      revealMinute = progress * day;
+      clock.set(clamp(Math.floor(revealMinute), 0, day - 1), "scroll");
+      queueChart();
+    } else if (lastPulseProgress === null) {
+      revealMinute = progress * day;
+      queueChart();
+    }
+    lastPulseProgress = progress;
+    lastScroll = scrollY;
+  }
+  function queueScroll() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+  }
+  window.addEventListener("scroll", queueScroll, { passive: true });
+  window.addEventListener("resize", queueScroll, { passive: true });
+
+  function interrupt() {
+    clock.pause();
+    if (restarting) {
+      cancelAnimationFrame(restartFrame);
+      restarting = false;
+    }
+  }
+  window.addEventListener("wheel", interrupt, { passive: true, capture: true });
+  document.addEventListener("pointerdown", event => {
+    if (!event.target.closest("#play-toggle, #restart")) interrupt();
+  }, { capture: true });
+
+  document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.target.matches("input, textarea, select, [contenteditable]")) return;
+    if (event.code === "Space" && !event.target.closest("button, a")) {
+      event.preventDefault();
+      if (!event.repeat) togglePlayback();
+      return;
+    }
+    const isSlider = event.target === dial || event.target === plot;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight" || (isSlider && ["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))) {
+      event.preventDefault();
+      interrupt();
+      const increment = (event.key === "ArrowLeft" || event.key === "ArrowDown" ? -1 : 1) * (event.shiftKey ? 10 : 1);
+      const minute = event.key === "Home" ? 0 : event.key === "End" ? day - 1 : clock.minute + increment;
+      clock.set(minute, "keyboard");
+      if (event.target === plot) {
+        plotHover = true;
+        revealMinute = clock.minute;
+        tooltip.hidden = false;
+        updateTooltip(clock.minute);
+        queueChart();
+      }
+    }
+  });
+
+  byId("restart").addEventListener("click", () => {
+    clock.pause();
+    releasePin();
+    cancelAnimationFrame(restartFrame);
+    restarting = true;
+    const startY = scrollY;
+    const start = performance.now();
+    clock.set(reduced.matches ? 492 : 0, "restart", true);
+    revealMinute = 0;
+    queueChart();
+    function returnToTop(now) {
+      const step = reduced.matches ? 1 : clamp((now - start) / 700, 0, 1);
+      window.scrollTo(0, startY * (1 - step) ** 3);
+      if (step < 1) {
+        restartFrame = requestAnimationFrame(returnToTop);
+      } else {
+        updateScroll();
+        restarting = false;
+        document.querySelector(".wordmark").focus({ preventScroll: true });
+        clock.play();
+      }
+    }
+    restartFrame = requestAnimationFrame(returnToTop);
+  });
+
+  reduced.addEventListener("change", () => {
+    clock.pause();
+    if (reduced.matches) clock.set(492, "preference", true);
+  });
+  if (reduced.matches) dial.classList.remove("boot");
+  else setTimeout(() => dial.classList.remove("boot"), 1930);
+  resizeChart();
+  updateStrip();
+  updateScroll();
+  clock.set(clock.minute, "initial", true);
+  playbackState(false);
+  clock.play(1950);
+})();
+</script>
+</body>
+</html>

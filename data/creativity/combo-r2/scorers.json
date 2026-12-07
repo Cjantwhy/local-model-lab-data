@@ -1,0 +1,81 @@
+{
+  "tasks_compared": 18,
+  "missing_gemini": [],
+  "run_fail_agree": 18,
+  "run_fail_disagree": [],
+  "mean_total": {
+    "claude": 24.33,
+    "gemini": 26.5
+  },
+  "spearman_total": 0.81,
+  "mean_abs_diff_total_running": 2.39,
+  "per_dimension_running": {
+    "A": {
+      "claude_mean": 4.5,
+      "gemini_mean": 4.44,
+      "mean_abs_diff": 0.06,
+      "exact": 0.94,
+      "within_1": 1.0,
+      "n": 18
+    },
+    "B": {
+      "claude_mean": 4.28,
+      "gemini_mean": 4.17,
+      "mean_abs_diff": 0.44,
+      "exact": 0.56,
+      "within_1": 1.0,
+      "n": 18
+    },
+    "C": {
+      "claude_mean": 4.0,
+      "gemini_mean": 4.72,
+      "mean_abs_diff": 0.83,
+      "exact": 0.17,
+      "within_1": 1.0,
+      "n": 18
+    },
+    "D": {
+      "claude_mean": 3.94,
+      "gemini_mean": 4.56,
+      "mean_abs_diff": 0.61,
+      "exact": 0.39,
+      "within_1": 1.0,
+      "n": 18
+    },
+    "E": {
+      "claude_mean": 3.61,
+      "gemini_mean": 3.89,
+      "mean_abs_diff": 0.28,
+      "exact": 0.72,
+      "within_1": 1.0,
+      "n": 18
+    },
+    "fid": {
+      "claude_mean": 4.67,
+      "gemini_mean": 4.67,
+      "mean_abs_diff": 0.22,
+      "exact": 0.78,
+      "within_1": 1.0,
+      "n": 18
+    }
+  },
+  "checkpoint_agree": "35/36",
+  "t1_item_agree": "48/48",
+  "largest_gaps": [
+    {
+      "id": "D1-T3",
+      "claude": 25,
+      "gemini": 30
+    },
+    {
+      "id": "F3-T3",
+      "claude": 24,
+      "gemini": 28
+    },
+    {
+      "id": "D2-T2",
+      "claude": 18,
+      "gemini": 22
+    }
+  ]
+}

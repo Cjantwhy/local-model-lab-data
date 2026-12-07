@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF7F1">
+<title>24 Hours in a City — Lanmere Data Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:#FAF7F1; --card:#FFFDF8; --ink:#16181B; --muted:#6E6A61; --rule:#DFD9CC;
+  --foot:#B03A2E; --power:#C08A16; --power-text:#7A5606; --noise:#2F5D62; --plum:#8A3B5A;
+  --serif:"Newsreader",Georgia,serif; --sans:"IBM Plex Sans",Arial,sans-serif;
+  --mono:"IBM Plex Mono","Courier New",monospace;
+}
+*,*::before,*::after {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:20px}
+button,a {-webkit-tap-highlight-color:transparent}
+button {font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,.step:focus-visible {outline:1px solid var(--plum);outline-offset:5px}
+button {cursor:pointer}
+a {color:inherit}
+h1,h2,p,figure {margin:0}
+svg {display:block;max-width:100%}
+.wrap {width:min(1280px,calc(100% - 112px));margin-inline:auto}
+.mono,.data-number {font-family:var(--mono);font-variant-numeric:tabular-nums}
+.data-number {font-size:.79em;white-space:nowrap}
+.eyebrow,.section-rule,.small-label {font:600 11px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.section-rule {border-top:1px solid var(--rule);padding-top:11px;display:flex;gap:9px;align-items:baseline;color:var(--muted)}
+.section-rule .mono {font-weight:500;font-size:10px}
+.metric-foot {--series:var(--foot);--series-text:var(--foot)}
+.metric-power {--series:var(--power);--series-text:var(--power-text)}
+.metric-noise {--series:var(--noise);--series-text:var(--noise)}
+.swatch {display:inline-block;width:8px;height:8px;background:var(--series);flex:none}
+.hero {height:900px;position:relative;isolation:isolate;overflow:hidden}
+.hero-inner {height:100%;position:relative;padding-top:58px}
+.hero-mast {position:relative;z-index:2;border-top:1px solid var(--ink);padding-top:16px;display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.hero-mast .eyebrow {font-size:12px}
+.hero-edition {font:400 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.065em;white-space:nowrap}
+.hero-copy {position:relative;z-index:1;margin-top:80px;width:max-content;max-width:100%}
+.byline {width:min(454px,100%);border-block:1px solid var(--rule);padding:10px 0;display:flex;align-items:center;gap:15px;font:500 12px/1.4 var(--sans)}
+.pill {display:inline-block;padding:3px 7px;border:1px solid var(--rule);font:600 10px/1.2 var(--sans);letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.hero h1 {font-size:108px;line-height:.95;letter-spacing:-.055em;font-weight:600;max-width:13ch;margin:33px 0 23px}
+.hero-dek {font-style:italic;font-size:25px;line-height:1.5;max-width:40ch}
+.hero-plot {position:absolute;z-index:-1;width:100%;left:0;bottom:100px;pointer-events:none;overflow:visible}
+.hero-guide {stroke:var(--rule);stroke-opacity:.58;stroke-width:1;vector-effect:non-scaling-stroke}
+.hero-tick {font:400 11px var(--mono);fill:var(--muted);opacity:.86}
+.hero-curve {fill:none;stroke:var(--series);stroke-width:2.1;opacity:.10;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s cubic-bezier(.3,.1,.25,1) var(--delay) both}
+@keyframes draw {to {stroke-dashoffset:0}}
+.hero-legend {position:absolute;bottom:161px;left:0;display:flex;flex-wrap:wrap;gap:22px;z-index:1}
+.hero-legend span {display:inline-flex;align-items:center;gap:7px;color:var(--series-text);font:600 10px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.105em}
+.hero-legend i {width:17px;height:2px;background:var(--series)}
+.scroll-cue {position:absolute;bottom:24px;left:50%;translate:-50% 0;display:grid;place-items:center;width:44px;height:44px;color:var(--ink);animation:nudge 2.4s ease-in-out 124}
+.has-scrolled .scroll-cue {display:none}
+@keyframes nudge {0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)}}
+.ribbon {position:fixed;inset:0 0 auto;z-index:10;display:block;padding:0;width:100%;height:4px;border:0;background:var(--rule);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;text-align:right}
+.ribbon::after {content:"";position:absolute;inset:0;width:100%;background:var(--ribbon-color,#0D1120);transform:scaleX(var(--progress,0));transform-origin:left}
+.ribbon.visible {opacity:1;visibility:visible}
+.ribbon-label {position:absolute;top:4px;right:max(24px,calc((100vw - 1280px) / 2));display:grid;padding:7px 10px 8px;background:var(--paper);border:1px solid var(--rule);border-top:0}
+.ribbon-label strong {font:500 14px/1.1 var(--mono)}
+.ribbon-label span {margin-top:3px;color:var(--muted);font:600 8px/1.2 var(--sans);letter-spacing:.12em}
+.stage {position:relative;display:grid;grid-template-columns:minmax(0,540px) minmax(0,620px);gap:clamp(32px,6.11vw,88px);align-items:start;border-top:1px solid var(--rule)}
+.steps {min-width:0}
+.step {min-height:92vh;display:flex;align-items:center;opacity:.35;transition:opacity 400ms;scroll-margin-top:4vh}
+.step.active,.step:focus-within {opacity:1}
+.step:first-child {padding-top:36px}
+.step:last-child {padding-bottom:64px}
+.step-content {width:100%;max-width:510px;padding:32px 0}
+.step h2,.closing h2 {font-weight:600;font-size:clamp(38px,3.9vw,56px);letter-spacing:-.04em;line-height:.98;margin:24px 0 14px}
+.step p,.history-copy p {font-size:24px;line-height:1.39}
+.instrument {position:sticky;top:120px;min-width:0;height:600px;display:grid;grid-template-rows:112px 344px 124px;gap:10px}
+.instrument-head {border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr minmax(236px,48%);gap:14px;align-items:start}
+.clock-label {font:600 10px/1.25 var(--sans);letter-spacing:.15em}
+.clock-time {font:500 72px/.99 var(--mono);letter-spacing:-.085em;margin-left:-4px;font-variant-numeric:tabular-nums}
+.clock-phase {margin-top:3px;font:600 10px/1.4 var(--sans);color:var(--muted);letter-spacing:.15em}
+.stat-row {height:34px;display:grid;grid-template-columns:8px 1fr auto;gap:9px;align-items:center;color:var(--muted);transition:color 400ms;border-bottom:1px solid var(--rule)}
+.stat-row:last-child {border:0}
+.stat-row.lead {color:var(--ink)}
+.stat-name {font:600 11px/1.15 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.stat-value {font:500 28px/1 var(--mono);letter-spacing:-.055em;white-space:nowrap}
+.stat-unit {display:inline-block;min-width:34px;color:var(--muted);font:400 10px/1 var(--mono);letter-spacing:0}
+.chart {position:relative;min-width:0}
+.instrument-chart svg {width:100%;height:344px}
+.plot-grid,.plot-baseline {stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+.plot-tick {fill:var(--muted);font:400 10px var(--mono);font-variant-numeric:tabular-nums}
+.plot-heading {fill:var(--series-text);font:600 11px var(--sans);letter-spacing:.10em}
+.plot-unit {fill:var(--muted);font:400 10px var(--mono)}
+.plot-line {fill:none;stroke:var(--series);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.plot-area {fill:var(--series);fill-opacity:.10}
+.annotation {fill:var(--plum);font:500 9px var(--mono);letter-spacing:.012em;opacity:0;transform:translateY(4px);transition:opacity 350ms,transform 350ms;pointer-events:none}
+.annotation.shown {opacity:1;transform:translateY(0)}
+.annotation text,.chart-note {paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.annotation .annotation-rule {fill:none;stroke:var(--plum);stroke-width:.75;vector-effect:non-scaling-stroke}
+.annotation.shown.marker {pointer-events:auto;cursor:crosshair}
+.annotation .peak-dot {stroke:var(--paper);stroke-width:1.5}
+.play-line {stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.play-dot {stroke:var(--paper);stroke-width:1}
+.play-chip {fill:var(--ink)}
+.play-time {fill:var(--card);font:500 9px var(--mono)}
+.hover-rule {stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.chart-tip {pointer-events:none;position:absolute;z-index:4;top:26px;padding:10px 12px;background:var(--card);border:1px solid var(--rule);white-space:nowrap;font:400 11px/1.65 var(--mono)}
+.chart-tip strong {display:block;font-weight:500;border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:4px}
+.chart-tip div {display:flex;align-items:baseline;justify-content:space-between;gap:15px}
+.chart-tip div span:first-child {color:var(--series-text)}
+.cityscape {width:100%;height:124px}
+.window-light {transition:opacity 155ms linear}
+.inset {background:var(--card);border:1px solid var(--rule);margin-top:19px;padding:14px 16px 13px;opacity:0;transform:translateY(6px);transition:opacity 500ms,transform 500ms}
+.step.active .inset,.step:focus-within .inset {opacity:1;transform:translateY(0)}
+.inset-top {display:flex;justify-content:space-between;gap:12px;padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.inset-total {font:500 11px/1.4 var(--mono);color:var(--power-text);white-space:nowrap}
+.load-body {display:grid;grid-template-columns:49px minmax(0,1fr);gap:13px;margin:10px 0}
+.load-stack {display:flex;flex-direction:column-reverse;background:var(--paper)}
+.load-slice {display:block;min-height:0;padding:0;width:100%;border:0;border-top:1px solid var(--card);background:var(--slice);transition:opacity .2s}
+.load-slice:hover,.load-slice:focus-visible {outline:1px solid var(--ink);outline-offset:-1px;z-index:1}
+.load-key {display:grid;gap:2px}
+.load-row {display:grid;grid-template-columns:7px 1fr auto;align-items:baseline;gap:7px;padding:2px 0;font:400 11px/1.15 var(--sans);opacity:0;transform:translateY(3px);transition:opacity .27s,transform .27s}
+.step.active .load-row,.step:focus-within .load-row {opacity:1;transform:translateY(0);transition-delay:var(--delay)}
+.load-row i {background:var(--slice);width:7px;height:7px;align-self:center}
+.load-row b {font:500 10px/1.15 var(--mono);white-space:nowrap}
+.load-row:first-child,.load-row.selected {font-weight:600;color:var(--power-text)}
+.load-stack.has-selection .load-slice:not(.selected) {opacity:.4}
+.inset figcaption {border-top:1px solid var(--rule);padding-top:9px;font-size:16px;line-height:1.24}
+.quiet-plot {width:100%;height:auto;margin:8px 0 6px}
+.closing {padding-top:60px}
+.closing section {margin-bottom:90px}
+.closing h2 {margin-top:21px;margin-bottom:23px}
+.full-card,.history-card {background:var(--card);border:1px solid var(--rule)}
+.full-card {height:560px;padding:18px 25px 16px;display:flex;flex-direction:column}
+.full-card .chart {flex:1;min-height:0}
+.full-card svg {width:100%;height:100%}
+.chart-legend {display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-bottom:12px}
+.chart-legend button {display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--rule);padding:6px 9px;font:600 10px/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--series-text)}
+.chart-legend button[aria-pressed="true"] {border-color:var(--series);background:var(--paper)}
+.chart-legend button:hover {border-color:var(--series)}
+.full-series {transition:opacity 300ms}
+.full-series.dim {opacity:.15}
+.full-card .annotation text {stroke:var(--card)}
+.history {display:grid;grid-template-columns:minmax(0,500px) minmax(0,620px);gap:clamp(35px,8vw,112px);align-items:center}
+.history .section-rule {grid-column:1/-1;margin-bottom:-76px;align-self:start}
+.history {padding-top:0;position:relative}
+.history-copy,.history-card {margin-top:31px}
+.history-copy p+p {margin-top:14px}
+.history-card {padding:15px 17px 10px}
+.history-card svg {width:100%;height:auto}
+.history-dot {fill:var(--ink)}
+.history-pulse {fill:none;stroke:var(--plum);stroke-width:1.4;opacity:0}
+.history-pulse.play {animation:peak-pulse .8s ease-out 1}
+@keyframes peak-pulse {0% {r:4px;opacity:.75} 100% {r:14px;opacity:0}}
+.finding-grid {display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule)}
+.finding-stat {padding:24px 24px 24px 0}
+.finding-stat+.finding-stat {border-left:1px solid var(--rule);padding-left:27px}
+.finding-stat strong {display:block;color:var(--series-text);font:500 clamp(36px,5vw,71px)/1.1 var(--mono);letter-spacing:-.07em;margin-bottom:6px}
+.finding-stat strong small {font-size:.38em;letter-spacing:-.05em}
+.finding-stat p {font-size:19px;line-height:1.23;max-width:25ch}
+.finding-line {font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.025em;margin-top:25px}
+.method p {max-width:76ch;font-size:20px;line-height:1.42}
+.footer {border-top:1px solid var(--rule);padding:21px 0 36px}
+.footer-main {display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:baseline;font:500 11px/1.4 var(--sans)}
+.footer-credit {font-size:10px;color:var(--muted)}
+.back {justify-self:end;font:500 11px/1.4 var(--mono);text-decoration:none;border-bottom:1px solid var(--rule)}
+.back:hover {border-color:var(--ink)}
+.footer p {margin-top:22px;color:var(--muted);font-style:italic;font-size:15px}
+@media (max-height:780px) and (min-width:901px) {.instrument {top:64px}}
+@media (max-width:1100px) {
+  .wrap {width:calc(100% - 72px)}
+  .clock-time {font-size:61px}
+  .instrument-head {grid-template-columns:1fr minmax(205px,52%)}
+  .stat-value {font-size:23px}
+  .stat-name {font-size:9px}
+}
+@media (max-width:900px) {
+  .wrap {width:calc(100% - 44px)}
+  .hero {height:min(900px,100svh);min-height:690px}
+  .hero-inner {padding-top:32px}
+  .hero-copy {margin-top:65px}
+  .hero h1 {font-size:clamp(70px,13vw,108px)}
+  .hero-plot {width:135%;max-width:none;left:-17%;bottom:88px}
+  .hero-legend {bottom:126px}
+  .stage {grid-template-columns:minmax(0,1fr);gap:0}
+  .instrument,.steps {grid-area:1/1}
+  .instrument {top:0;z-index:2;align-self:start;width:100%;padding-top:9px;background:var(--paper);height:345px;grid-template-rows:74px 182px 63px;gap:6px;border-bottom:1px solid var(--rule)}
+  .instrument-chart svg {height:182px}
+  .cityscape {height:63px}
+  .instrument-head {grid-template-columns:1fr minmax(170px,46%)}
+  .clock-time {font-size:40px}
+  .clock-phase,.clock-label {font-size:9px}
+  .stat-row {height:22px;gap:5px}
+  .stat-value {font-size:17px}
+  .stat-unit {font-size:8px;min-width:27px}
+  .step {min-height:max(92vh,680px);padding-top:350px;align-items:flex-start}
+  .step:first-child {padding-top:350px}
+  .step:last-child {padding-bottom:38px}
+  .step p,.history-copy p {font-size:21px}
+  .history {display:block}
+  .history .section-rule {margin-bottom:0}
+  .history-copy {margin-top:0}
+  .full-card {height:auto;padding:14px}
+  .full-card svg {min-height:260px}
+}
+@media (max-width:530px) {
+  .hero-mast .eyebrow,.hero-edition {font-size:9px}
+  .hero h1 {font-size:clamp(62px,15vw,79px)}
+  .hero-dek {font-size:21px}
+  .hero-legend {gap:12px}
+  .finding-stat {padding-right:8px}
+  .finding-stat+.finding-stat {padding-left:9px}
+  .finding-stat strong {font-size:32px}
+  .finding-stat p {font-size:16px}
+  .footer-main {grid-template-columns:1fr auto}
+  .footer-credit {grid-row:2}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+  .hero-curve {stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<button class="ribbon" id="ribbon" type="button" aria-label="Back to midnight">
+  <span class="ribbon-label" aria-hidden="true"><strong id="ribbon-time">00:00</strong><span id="ribbon-phase">SMALL HOURS</span></span>
+</button>
+
+<header class="hero" id="midnight">
+  <div class="wrap hero-inner">
+    <div class="hero-mast">
+      <p class="eyebrow">Lanmere · A Day in Three Numbers</p>
+      <p class="hero-edition">TUESDAY / 00:00–24:00</p>
+    </div>
+    <div class="hero-copy">
+      <div class="byline"><span>By the Lanmere Data Desk</span><span class="pill">SIMULATED DATA</span></div>
+      <h1>24 Hours<br>in a City</h1>
+      <p class="hero-dek">We followed one city through a single Tuesday — its footsteps, its current and its noise. Only one of those three measures pays any attention to whether anyone is awake.</p>
+    </div>
+    <svg id="hero-plot" class="hero-plot" viewBox="0 0 1280 432" aria-hidden="true"></svg>
+    <div class="hero-legend" aria-label="Chart legend">
+      <span class="metric-foot"><i></i>Foot traffic</span>
+      <span class="metric-power"><i></i>Electricity</span>
+      <span class="metric-noise"><i></i>Noise</span>
+    </div>
+    <a class="scroll-cue" href="#tuesday" aria-label="Follow the day">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap stage" id="tuesday" aria-label="One Tuesday in Lanmere">
+    <div class="steps">
+      <article class="step" tabindex="-1" data-time="7" data-lead="foot">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">01</span><span>— The Small Hours</span></div>
+          <h2>Just after midnight</h2>
+          <p>Just after midnight the sensors can still hear the city, though hardly anyone is in it. Lanmere’s counters log <span class="data-number">84,500</span> passages this hour — about a fifth of what they log at half past six in the evening. The grid is drawing <span class="data-number">692</span> megawatts, well over half its busy-evening load. On Ferrier Street a meter reads <span class="data-number">46</span> decibels, which is roughly the sound of a city idling.</p>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="205" data-lead="power">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">02</span><span>— The Small Hours</span></div>
+          <h2>What stays on</h2>
+          <p>Here is the strangest number in the dataset. By half past three, foot traffic has fallen to two percent of its daily peak. Electricity has fallen only to forty-two percent. Noise has genuinely dropped — thirty-one decibels, quieter than a library. Two of our three instruments have gone to bed; the third hasn’t noticed.</p>
+          <figure class="inset">
+            <div class="inset-top"><span class="small-label">The overnight load</span><span class="inset-total">496 MW TOTAL</span></div>
+            <div class="load-body">
+              <div class="load-stack" id="load-stack" role="group" aria-label="Electricity uses at 03:25, stacked from bottom to top"></div>
+              <div class="load-key" id="load-key"></div>
+            </div>
+            <figcaption>Where Lanmere’s electricity goes at <span class="data-number">03:25</span>. Street lighting and signage use <span class="data-number">104 MW</span> across the city. The largest single facility is the refrigeration plant behind two grocery distribution depots, at <span class="data-number">96 MW</span>.</figcaption>
+          </figure>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="297" data-lead="power">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">03</span><span>— Before Dawn</span></div>
+          <h2>The timer city</h2>
+          <p>At twenty to five, something happens that no commuter will ever notice. Between <span class="data-number">04:39</span> and <span class="data-number">04:57</span> the city’s demand climbs eighty-eight megawatts in eighteen minutes. It is not an event; it is a schedule. Bakeries, laundries, hospital theatres, brewery kettles and ten thousand fixed-timer appliances start at once.</p>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="408" data-lead="noise">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">04</span><span>— Dawn</span></div>
+          <h2>Machines wake first</h2>
+          <p>Noise wakes before people do. Refuse collection, first trams, ovens: by <span class="data-number">06:48</span> the city is already more than twenty decibels louder than it was three hours earlier, while foot traffic is still short of its morning peak. For forty minutes the sound of Lanmere belongs almost entirely to machines.</p>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="495" data-lead="foot">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">05</span><span>— Morning</span></div>
+          <h2>The smaller rush</h2>
+          <p>The commuter maximum arrives broad and shallow at <span class="data-number">08:15</span> — an index of <span class="data-number">79</span>. The evening will reach <span class="data-number">100</span>. In other words, the morning rush moves about four fifths as many people as the night out does, which is not how a city usually describes itself.</p>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="750" data-lead="all">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">06</span><span>— Midday</span></div>
+          <h2>The average hour</h2>
+          <p>Midday is the flattest stretch of the day on all three measures at once. The grid holds around <span class="data-number">890</span> megawatts for five hours; foot traffic never leaves the range <span class="data-number">57</span> to <span class="data-number">74</span>. If you had to run Lanmere on its average hour, this would be it — and nothing much happens in it.</p>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="852" data-lead="noise">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">07</span><span>— Afternoon</span></div>
+          <h2>Ferrier Street goes quiet</h2>
+          <p>For nineteen minutes from <span class="data-number">14:12</span>, a burst water main closes Ferrier Street. The block goes seven decibels quieter and pedestrian routing drops by about <span class="data-number">3,400</span> an hour. Across Lanmere, the drop is just <span class="data-number">0.6</span> decibels.</p>
+          <figure class="inset">
+            <div class="inset-top"><span class="small-label">Ferrier Street · Noise</span><span class="inset-total">−7 dB(A)</span></div>
+            <svg class="quiet-plot" id="quiet-chart" viewBox="0 0 470 105" role="img" aria-label="Sound on Ferrier Street drops seven decibels from 14:12 until 14:31"></svg>
+            <figcaption><strong>Nineteen quiet minutes.</strong> It is the only sustained silence in Lanmere’s day that no one planned.</figcaption>
+          </figure>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="1080" data-lead="all">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">08</span><span>— Evening</span></div>
+          <h2>Three different peaks</h2>
+          <p>The city peaks three times, and never twice at the same moment. Sound tops out at <span class="data-number">17:42</span>, when traffic thickens and a building site comes down for its afternoon break. People top out thirty-eight minutes later, at <span class="data-number">18:20</span>, on their way to dinner. Electricity follows last of all, reaching <span class="data-number">1,187</span> megawatts at <span class="data-number">20:15</span> — two hours and thirty-three minutes after the loudest moment of the day. Buildings do not run on footsteps; they run on thermostats, ovens and car chargers.</p>
+        </div>
+      </article>
+      <article class="step" tabindex="-1" data-time="1427" data-lead="noise">
+        <div class="step-content">
+          <div class="section-rule"><span class="mono">09</span><span>— Night</span></div>
+          <h2>The other shift</h2>
+          <p>The last tram is a quarter of an hour old by now. Foot traffic has eased to about a quarter of the evening peak, electricity is still above nine hundred megawatts, and the city holds at fifty-three decibels — noisier than the morning commute’s shoulder, though nowhere near its own maximum. Lanmere at midnight is not a sleeping thing with a few lights on. It is a different shift, clocking in.</p>
+        </div>
+      </article>
+    </div>
+
+    <aside class="instrument" aria-label="Lanmere live instrument panel">
+      <div class="instrument-head">
+        <div>
+          <div class="clock-label">LANMERE · TUESDAY</div>
+          <div class="clock-time" id="clock">00:00</div>
+          <div class="clock-phase" id="phase">SMALL HOURS</div>
+        </div>
+        <div>
+          <div class="stat-row metric-foot" data-metric="foot"><i class="swatch"></i><span class="stat-name">Foot traffic</span><span class="stat-value"><span id="read-foot">22</span> <small class="stat-unit">index</small></span></div>
+          <div class="stat-row metric-power" data-metric="power"><i class="swatch"></i><span class="stat-name">Electricity</span><span class="stat-value"><span id="read-power">692</span> <small class="stat-unit">MW</small></span></div>
+          <div class="stat-row metric-noise" data-metric="noise"><i class="swatch"></i><span class="stat-name">Noise</span><span class="stat-value"><span id="read-noise">46</span> <small class="stat-unit">dB(A)</small></span></div>
+        </div>
+      </div>
+      <div class="chart instrument-chart">
+        <svg id="instrument-chart" viewBox="0 0 620 344" role="img" aria-label="Foot traffic, electricity demand and sound levels on aligned 24-hour axes"></svg>
+        <div class="chart-tip" hidden aria-hidden="true"></div>
+      </div>
+      <svg class="cityscape" id="cityscape" viewBox="0 0 620 124" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    </aside>
+  </section>
+
+  <div class="wrap closing">
+    <section aria-labelledby="overview-heading">
+      <div class="section-rule"><span class="mono">10</span><span>— The Full Day</span></div>
+      <h2 id="overview-heading">One day, all three at once</h2>
+      <figure class="full-card">
+        <div class="chart-legend" aria-label="Highlight a metric">
+          <button type="button" class="metric-foot" data-highlight="foot" aria-pressed="false"><i class="swatch"></i>Foot traffic</button>
+          <button type="button" class="metric-power" data-highlight="power" aria-pressed="false"><i class="swatch"></i>Electricity</button>
+          <button type="button" class="metric-noise" data-highlight="noise" aria-pressed="false"><i class="swatch"></i>Noise</button>
+        </div>
+        <div class="chart">
+          <svg id="full-chart" viewBox="0 0 1220 477" role="img" aria-label="The full day in three strips. Noise peaks at 17:42, foot traffic at 18:20, and electricity at 20:15."></svg>
+          <div class="chart-tip" hidden aria-hidden="true"></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="history" id="history" aria-labelledby="history-heading">
+      <div class="section-rule"><span class="mono">11</span><span>— The Evening Over Time</span></div>
+      <div class="history-copy">
+        <h2 id="history-heading">Five years of the same evening</h2>
+        <p>In <span class="data-number">2020</span>, Lanmere’s evening grid demand peaked at <span class="data-number">19:40</span>. Five years later it peaked at <span class="data-number">20:15</span>. The older <span class="data-number">2016</span> curve puts the crest earlier still, at <span class="data-number">18:55</span>.</p>
+        <p>In these modelled evenings, more of the day’s demand arrives after people have reached home, when kitchens, thermostats and car chargers draw power at the same time.</p>
+      </div>
+      <figure class="history-card">
+        <figcaption class="small-label">Evening electricity demand <span class="plot-unit">· MW</span></figcaption>
+        <svg id="history-chart" viewBox="0 0 584 257" role="img" aria-label="Evening electricity demand peaks at 18:55 in 2016, 19:40 in 2020 and 20:15 in 2025."></svg>
+      </figure>
+    </section>
+
+    <section aria-labelledby="finding-heading">
+      <div class="section-rule"><span class="mono">12</span><span>— What the Instruments Found</span></div>
+      <h2 id="finding-heading">The finding</h2>
+      <div class="finding-grid">
+        <div class="finding-stat metric-foot"><strong>2%</strong><p>Foot traffic at its daily minimum, as a share of peak.</p></div>
+        <div class="finding-stat metric-power"><strong>42%</strong><p>Electricity at the same moment, as a share of peak.</p></div>
+        <div class="finding-stat metric-noise"><strong>31 <small>dB(A)</small></strong><p>The quietest reading recorded.</p></div>
+      </div>
+      <p class="finding-line">The city does not switch off overnight. It changes shift.</p>
+    </section>
+
+    <section class="method" aria-labelledby="method-heading">
+      <div class="section-rule"><span class="mono">13</span><span>— Methodology</span></div>
+      <h2 id="method-heading">About this data</h2>
+      <p>Lanmere is not a real city. Every figure in this feature is simulated for demonstration: hourly anchors for three measures across one fictional Tuesday in a city of <span class="data-number">1.2 million</span>, interpolated continuously, with two authored events. Foot traffic is an index whose maximum is set to <span class="data-number">100</span>; converting it to people requires the assumed peak of <span class="data-number">384,000</span> person-passages per hour across <span class="data-number">340</span> sensor sites. Electricity is total grid demand in megawatts, modelled on half-hourly metering with sub-hour events authored into the curve. Noise is citywide equivalent continuous level, dB(A), from distributed logging stations. The overnight load split is a modelled breakdown, not an audited one. Comparisons to libraries, kitchens and conversation are approximate.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap footer">
+  <div class="footer-main">
+    <span>Lanmere Data Desk · Simulated data journalism feature</span>
+    <span class="footer-credit">Newsreader and IBM Plex</span>
+    <a href="#midnight" class="back" id="back">BACK TO MIDNIGHT</a>
+  </div>
+  <p>Made up entirely. Plausibly.</p>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const DAY = 1440;
+  const PEOPLE_PER_INDEX = 3840;
+  const PEAK_PASSAGES_PER_HOUR = 384000;
+  const PEAK_POWER_MW = 1187;
+  const SENSOR_SITES = 340;
+  const POPULATION = 1200000;
+  const hourly = {
+    foot: [22,11,5,2,4,14,36,63,74,63,57,59,69,70,64,62,69,85,98,91,78,60,34,24,22],
+    power: [692,604,536,492,486,604,700,812,883,858,846,852,880,902,893,888,903,962,1048,1116,1170,1146,1078,966,914],
+    noise: [46,38,35,32,33,44,52,59,64,62,62,63,65,66,65,64,66,71,72,68,65,60,57,54,53]
+  };
+  const EVENT_SHIFT_START = { time:297, metric:"electricity", start:279, before:470, after:558, change:88, duration:18, sustained:true };
+  const EVENT_QUET_MINUTES = { time:852, metric:"noise", change:-7, duration:19, site:"Ferrier Street", cause:"Water-main repair", citywideChange:-0.6, passagesPerHourChange:-3400 };
+  const overnight = [
+    ["Refrigeration and cold chain",96,"#E9CE8E"],
+    ["Street lighting and signage",104,"#D9B45F"],
+    ["Data centres and telecoms",84,"#CDA23F"],
+    ["Water pumping and treatment",72,"#C08A16"],
+    ["Hospitals and other round-the-clock services",66,"#A77211"],
+    ["Ventilation, pumps and lifts in empty buildings",40,"#885C0C"],
+    ["Homes still awake",34,"#654306"]
+  ];
+  const authored = {
+    foot: [
+      {points:[[7,84500 / PEOPLE_PER_INDEX]]}, {points:[[205,1.9]]},
+      {points:[[495,79]]}, {points:[[1100,100]]}, {points:[[1395,27]]}, {points:[[1427,24]]}
+    ],
+    power: [
+      {points:[[7,692]]}, {points:[[205,496]]},
+      {from:259,to:308,points:[[EVENT_SHIFT_START.start,EVENT_SHIFT_START.before],[EVENT_SHIFT_START.time,EVENT_SHIFT_START.after]]},
+      {points:[[1215,PEAK_POWER_MW]]}
+    ],
+    noise: [
+      {points:[[7,46]]}, {points:[[205,31]]}, {points:[[492,66]]},
+      {points:[[1062,74]]}, {points:[[1427,53]]}
+    ]
+  };
+  const metrics = [
+    {id:"foot",name:"Foot traffic",unit:"index, peak = 100",short:"index",min:0,max:110,ticks:[100,0]},
+    {id:"power",name:"Electricity",unit:"megawatts",short:"MW",min:420,max:1250,ticks:[1200,450]},
+    {id:"noise",name:"Noise",unit:"dB(A)",short:"dB(A)",min:26,max:80,ticks:[75,30]}
+  ];
+  const peaks = {
+    foot:{time:1100,word:"BUSIEST"},power:{time:1215,word:"MOST POWER"},noise:{time:1062,word:"LOUDEST"}
+  };
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+  const mix = (a,b,t) => a+(b-a)*t;
+  const ease = t => t*t*(3-2*t);
+  const timeText = minute => {
+    const n = clamp(Math.round(minute),0,DAY);
+    return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
+  };
+  const phaseAt = t => t<270?"SMALL HOURS":t<420?"DAWN":t<690?"MORNING":t<825?"MIDDAY":t<1020?"AFTERNOON":t<1260?"EVENING":"NIGHT";
+  const format = (id,n) => id==="foot" && n<10 ? n.toFixed(1) : Math.round(n).toLocaleString("en-US");
+
+  // Shape-preserving cubic Hermite interpolation on ordered time/value knots.
+  function spline(knots, edges = []) {
+    const gaps = knots.slice(1).map(([x],i) => x-knots[i][0]);
+    const slopes = gaps.map((gap,i) => (knots[i+1][1]-knots[i][1])/gap);
+    const limit = (value,secant) => value*secant<=0 ? 0 : Math.sign(secant)*Math.min(Math.abs(value),3*Math.abs(secant));
+    const tangents = knots.map((_,i) => {
+      if (i===0) return limit(edges[0] ?? slopes[0],slopes[0]);
+      if (i===knots.length-1) return limit(edges[1] ?? slopes[i-1],slopes[i-1]);
+      if (slopes[i-1]*slopes[i]<=0) return 0;
+      const left = 2*gaps[i]+gaps[i-1];
+      const right = gaps[i]+2*gaps[i-1];
+      return (left+right)/(left/slopes[i-1]+right/slopes[i]);
+    });
+    return time => {
+      const t = clamp(time,knots[0][0],knots[knots.length-1][0]);
+      let low=0, high=knots.length-1;
+      while (high-low>1) {
+        const middle = (high+low)>>1;
+        if (t<knots[middle][0]) high=middle;
+        else low=middle;
+      }
+      const u = (t-knots[low][0])/gaps[low];
+      const u2=u*u, u3=u2*u;
+      return (2*u3-3*u2+1)*knots[low][1]+(u3-2*u2+u)*gaps[low]*tangents[low]
+        +(-2*u3+3*u2)*knots[high][1]+(u3-u2)*gaps[low]*tangents[high];
+    };
+  }
+
+  function makeCurve(id) {
+    const anchors = hourly[id].map((value,hour) => [hour*60,value]);
+    const base = spline(anchors);
+    const slopeAt = t => (base(t+.05)-base(t-.05))/(t===0 || t===DAY ? .05 : .10);
+    const overrides = authored[id].map(({points,from,to}) => {
+      const start = from ?? Math.max(0,points[0][0]-20);
+      const end = to ?? Math.min(DAY,points[points.length-1][0]+20);
+      const knots = [[start,base(start)],...anchors.filter(([t]) => t>start && t<end), ...points,[end,base(end)]];
+      knots.sort((a,b) => a[0]-b[0]);
+      return {start,end,at:spline(knots,[slopeAt(start),slopeAt(end)])};
+    });
+    return t => {
+      const local = overrides.find(section => t>=section.start && t<=section.end);
+      return local ? local.at(t) : base(t);
+    };
+  }
+
+  const curves = Object.fromEntries(metrics.map(({id}) => [id,makeCurve(id)]));
+  function quietShare(t) {
+    const end = EVENT_QUET_MINUTES.time+EVENT_QUET_MINUTES.duration;
+    return Math.min(ease(clamp((t-EVENT_QUET_MINUTES.time+1)/1,0,1)),ease(clamp((end+1-t)/1,0,1)));
+  }
+  const at = (id,t) => curves[id](t)+(id==="noise" ? EVENT_QUET_MINUTES.citywideChange*quietShare(t) : 0);
+  const samples = Object.fromEntries(metrics.map(({id}) => [id,Array.from({length:DAY+1},(_,t) => at(id,t))]));
+  function linePath(start,end,density,x,y) {
+    const n = Math.ceil((end-start)/density);
+    const parts = [];
+    for (let i=0;i<=n;i++) {
+      const t = mix(start,end,i/n);
+      parts.push(`${i===0?"M":"L"}${x(t).toFixed(2)},${y(t).toFixed(2)}`);
+    }
+    return parts.join("");
+  }
+
+  const heroX = t => 39+t/DAY*1202;
+  $("#hero-plot").innerHTML = [0,360,720,1080,1440].map(t => {
+    const x = heroX(t);
+    const align = t===0?"start":t===DAY?"end":"middle";
+    return `<path class="hero-guide" d="M${x} 34V391"/><text class="hero-tick" text-anchor="${align}" x="${x}" y="415">${timeText(t)}</text>`;
+  }).join("") + [94,192,290,391].map(y => `<path class="hero-guide" d="M39 ${y}H1241"/>`).join("")
+    + metrics.map(({id,min,max},i) => {
+      const d = linePath(0,DAY,1,heroX,t => 297+i*36-clamp((samples[id][t]-min)/(max-min),0,1)*246);
+      return `<path class="hero-curve metric-${id}" style="--delay:${i*.3}s" pathLength="1" d="${d}"/>`;
+    }).join("");
+
+  function buildChart(svg,full) {
+    const width = full ? 1220 : 620;
+    const left = full ? 37 : 34;
+    const right = width-14;
+    const top = full ? 11 : 18;
+    const strip = full ? 130 : 96;
+    const gap = full ? 14 : 12;
+    const bottom = top+3*strip+2*gap;
+    const x = t => left+t/DAY*(right-left);
+    const topOf = i => top+i*(strip+gap);
+    const y = (m,i,n) => topOf(i)+(full?31:12)+(1-(n-m.min)/(m.max-m.min))*(strip-(full?40:18));
+    const guides = full ? [0,180,360,540,720,900,1080,1260,1440] : [0,360,720,1080,1440];
+    const grid = guides.map(t => {
+      const end = t===DAY?"end":t===0?"start":"middle";
+      return `<path class="plot-grid" d="M${x(t)} ${top}V${bottom}"/><text class="plot-tick" text-anchor="${end}" x="${x(t)}" y="${bottom+(full?23:14)}">${timeText(t)}</text>`;
+    }).join("");
+    let definitions = "", strips = "";
+    metrics.forEach((m,i) => {
+      const {id} = m;
+      const y0 = topOf(i);
+      const floor = y0+strip;
+      const path = linePath(0,DAY,1,x,t => y(m,i,samples[id][t]));
+      const clip = `clip-${svg.id}-${id}`;
+      if (!full) definitions += `<clipPath id="${clip}"><rect x="${left-2}" y="${y0}" width="0" height="${strip}" data-reveal/></clipPath>`;
+      const axes = m.ticks.map(t => `<text class="plot-tick" text-anchor="end" x="${left-6}" y="${y(m,i,t)+3}">${t.toLocaleString("en-US")}</text>`).join("");
+      const label = full ? `<text class="plot-heading" x="${left+8}" y="${y0+16}">${m.name.toUpperCase()} <tspan class="plot-unit">· ${m.unit}</tspan></text>` : "";
+      const area = id==="foot" ? `<path class="plot-area" d="${path}L${right},${floor}H${left}Z"/>` : "";
+      const peak = peaks[id];
+      const px=x(peak.time), py=y(m,i,at(id,peak.time));
+      const anchor = full ? "middle" : "end";
+      const labelX = full ? px : px-7;
+      const peakLabel = `<g class="annotation marker${full?" shown":""}" data-at="${peak.time}"><circle class="peak-dot" cx="${px}" cy="${py}" r="3.7"/><text x="${labelX}" y="${py-8}" text-anchor="${anchor}">${peak.word} · ${timeText(peak.time)}</text></g>`;
+      let notes = "";
+      if (!full && id==="power") {
+        const time = EVENT_SHIFT_START.time;
+        const nx=x(time), ny=y(m,i,at(id,time));
+        notes = `<g class="annotation" data-at="${time}"><circle cx="${nx}" cy="${ny}" r="3"/><path class="annotation-rule" d="M${nx+3} ${ny-2}l10 -11h6"/><text x="${nx+23}" y="${ny-15}">THE TIMER CITY STARTS</text><text x="${nx+23}" y="${ny-3}">+88 MW IN 18 MINUTES</text></g>`;
+      }
+      if (!full && id==="foot") {
+        const a=x(495), b=x(1100), by=floor-7, mid=(a+b)/2;
+        notes = `<g class="annotation" data-at="495"><path class="annotation-rule" d="M${a} ${by-4}v4H${mid-5}m10 0H${b}v-4"/><text x="${mid}" y="${by-5}" text-anchor="middle">MORNING RUSH = 79% OF EVENING</text></g>`;
+      }
+      strips += `<path class="plot-baseline" d="M${left} ${floor}H${right}"/>
+        <g class="metric-${id} ${full?"full-series":""}" data-series="${id}">${axes}${label}
+        <g ${full?"":`clip-path="url(#${clip})"`}>${area}<path class="plot-line" d="${path}"/></g>${peakLabel}${notes}</g>`;
+    });
+    const playhead = full ? "" : `<g id="playhead" pointer-events="none">
+      <path class="play-line" id="play-line" d="M0 ${top}V${bottom}"/>
+      ${metrics.map(({id}) => `<circle class="play-dot metric-${id}" fill="var(--series)" data-dot="${id}" r="3.25"/>`).join("")}
+      <g id="play-chip"><rect class="play-chip" x="-21" y="0" width="42" height="15" rx="1"/><text class="play-time" x="0" y="10.5" text-anchor="middle" id="plot-time">00:00</text></g>
+    </g>`;
+    svg.innerHTML = `<defs>${definitions}</defs>${grid}${strips}${playhead}<path class="hover-rule" d="M0 ${top}V${bottom}" style="display:none"/>`;
+    return {svg,x,y,left,right,top,bottom};
+  }
+
+  const instrumentPlot = buildChart($("#instrument-chart"),false);
+  const fullPlot = buildChart($("#full-chart"),true);
+  function addHover(plot) {
+    const {svg,left,right,top,bottom,x} = plot;
+    const wrapper = svg.parentElement;
+    const tooltip = $(".chart-tip",wrapper);
+    const rule = $(".hover-rule",svg);
+    const point = svg.createSVGPoint();
+    function hide() {
+      tooltip.hidden = true;
+      rule.style.display = "none";
+    }
+    svg.addEventListener("pointerleave",hide);
+    svg.addEventListener("pointermove",event => {
+      if (event.target.closest(".marker")) { hide(); return; }
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      point.x=event.clientX;
+      point.y=event.clientY;
+      const cursor = point.matrixTransform(matrix.inverse());
+      if (cursor.x<left-2 || cursor.x>right+2 || cursor.y<top || cursor.y>bottom) {hide();return;}
+      const t = clamp(Math.round((cursor.x-left)/(right-left)*DAY),0,DAY);
+      tooltip.innerHTML = `<strong>${timeText(t)}</strong>` + metrics.map(({id,name,short}) =>
+        `<div class="metric-${id}"><span>${name}</span><span>${format(id,samples[id][t])} ${short}</span></div>`).join("");
+      tooltip.hidden=false;
+      point.x=x(t);
+      point.y=top;
+      const screen = point.matrixTransform(matrix);
+      const rect = wrapper.getBoundingClientRect();
+      const desired = screen.x-rect.left+11;
+      tooltip.style.left = `${desired+tooltip.offsetWidth<=rect.width ? desired : Math.max(0,desired-tooltip.offsetWidth-22)}px`;
+      rule.style.display="";
+      rule.setAttribute("transform",`translate(${x(t)} 0)`);
+    });
+  }
+  addHover(instrumentPlot);
+  addHover(fullPlot);
+
+  const toggles = $$("[data-highlight]");
+  toggles.forEach(button => button.addEventListener("click",() => {
+    const selected = button.getAttribute("aria-pressed")==="true" ? "" : button.dataset.highlight;
+    toggles.forEach(item => item.setAttribute("aria-pressed",String(item.dataset.highlight===selected)));
+    $$(".full-series",fullPlot.svg).forEach(group => group.classList.toggle("dim",Boolean(selected && group.dataset.series!==selected)));
+  }));
+
+  const loadStack = $("#load-stack");
+  const loadKey = $("#load-key");
+  const loadTotal = overnight.reduce((sum,row) => sum+row[1],0);
+  overnight.forEach(([name,mw,color],i) => {
+    loadStack.insertAdjacentHTML("beforeend",`<button type="button" class="load-slice" aria-label="${name}, ${mw} megawatts" style="--slice:${color};flex:${mw}"></button>`);
+    loadKey.insertAdjacentHTML("beforeend",`<div class="load-row" style="--slice:${color};--delay:${i*80}ms"><i></i><span>${name}</span><b>${mw} MW</b></div>`);
+  });
+  loadStack.style.minHeight = `${loadTotal*.23}px`;
+  const slices = $$(".load-slice",loadStack);
+  const loadRows = $$(".load-row",loadKey);
+  function highlightLoad(index) {
+    loadStack.classList.toggle("has-selection",index>=0);
+    slices.forEach((slice,i) => slice.classList.toggle("selected",i===index));
+    loadRows.forEach((row,i) => row.classList.toggle("selected",i===index));
+  }
+  slices.forEach((slice,i) => {
+    slice.addEventListener("pointerenter",() => highlightLoad(i));
+    slice.addEventListener("pointerleave",() => highlightLoad(slices.indexOf(document.activeElement)));
+    slice.addEventListener("focus",() => highlightLoad(i));
+    slice.addEventListener("blur",() => highlightLoad(-1));
+  });
+
+  const qStart=EVENT_QUET_MINUTES.time, qEnd=qStart+EVENT_QUET_MINUTES.duration;
+  const qx=t => 32+(t-(qStart-40))*425/80;
+  const qy=n => 12+(67-n)*6.3;
+  const localNoise=t => curves.noise(t)+EVENT_QUET_MINUTES.change*quietShare(t);
+  $("#quiet-chart").innerHTML = `
+    <rect x="${qx(qStart)}" y="7" width="${qx(qEnd)-qx(qStart)}" height="76" fill="#2F5D62" fill-opacity=".10"/>
+    ${[66,62,58].map(n => `<path class="plot-grid" d="M32 ${qy(n)}H457"/><text class="plot-tick" x="26" y="${qy(n)+3}" text-anchor="end">${n}</text>`).join("")}
+    <path class="plot-line metric-noise" d="${linePath(qStart-40,qStart+40,.25,qx,t => qy(localNoise(t)))}"/>
+    ${[qStart-40,qStart,qEnd,qStart+40].map(t => `<text class="plot-tick" text-anchor="${t===qStart-40?"start":t===qStart+40?"end":"middle"}" x="${qx(t)}" y="100">${timeText(t)}</text>`).join("")}`;
+
+  const eveningHistory = [
+    {year:2016,color:"#DFD9CC",peak:1135,knots:[[1020,960],[1080,1030],[1135,1110],[1200,1050],[1320,891],[1440,777],[1500,714]]},
+    {year:2020,color:"#C6BFB1",peak:1180,knots:[[1020,944],[1080,1018],[1180,1140],[1230,1115],[1320,1009],[1440,839],[1500,751]]},
+    {year:2025,color:"#16181B",peak:1215}
+  ];
+  const historyX=t => 41+(t-1020)/480*489;
+  const historyY=n => 221-(n-680)/560*190;
+  const pastMidnight = spline([[1440,hourly.power[24]],[1500,780]]);
+  $("#history-chart").innerHTML = [800,1000,1200].map(n => `<path class="plot-grid" d="M41 ${historyY(n)}H530"/><text class="plot-tick" x="34" y="${historyY(n)+3}" text-anchor="end">${n.toLocaleString("en-US")}</text>`).join("")
+    + [1020,1140,1260,1380,1500].map(t => `<path class="plot-grid" d="M${historyX(t)} 31V221"/><text class="plot-tick" x="${historyX(t)}" y="242" text-anchor="middle">${timeText(t%DAY)}</text>`).join("")
+    + eveningHistory.map(({year,color,peak,knots}) => {
+      const read = knots ? spline(knots) : t => t<=DAY ? at("power",t) : pastMidnight(t);
+      const cx=historyX(peak), cy=historyY(read(peak));
+      return `<path fill="none" stroke="${color}" stroke-width="${knots?1.5:1.8}" d="${linePath(1020,1500,1,historyX,t => historyY(read(t)))}"/>
+        <circle cx="${cx}" cy="${cy}" r="${knots?3:4}" fill="${color}"/>
+        ${knots?"":`<circle class="history-pulse" cx="${cx}" cy="${cy}" r="4"/>`}
+        <text class="plot-tick chart-note" x="${cx}" y="${cy-9}" text-anchor="middle">${timeText(peak)}</text>
+        <text class="plot-tick" x="540" y="${historyY(read(1500))+3}">${year}</text>`;
+    }).join("");
+
+  const skyStops = [
+    [0,"#0D1120","#171D2D"],[210,"#0D1120","#171D2D"],[300,"#1B2237","#363849"],
+    [390,"#4A4E63","#8C6F6B"],[540,"#DCD7C9","#E8E0D2"],[1080,"#DCD7C9","#E8E0D2"],
+    [1170,"#C9BFAE","#C7A796"],[1290,"#5A4E52","#736066"],[1380,"#161C2B","#292B3A"],[1440,"#0D1120","#171D2D"]
+  ];
+  function blendColor(a,b,t) {
+    const components = [1,3,5].map(i => Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),t)));
+    return `rgb(${components.join(",")})`;
+  }
+  function skyAt(t) {
+    const i=Math.max(1,skyStops.findIndex(stop => stop[0]>=t));
+    const a=skyStops[i-1], b=skyStops[i];
+    const s=(t-a[0])/(b[0]-a[0]);
+    return [blendColor(a[1],b[1],s),blendColor(a[2],b[2],s)];
+  }
+  const seeded = n => {
+    const value = Math.sin(n*127.1+13.71)*43758.5453;
+    return value-Math.floor(value);
+  };
+  const buildings = [
+    {x:82,w:96,h:86,cols:6,rows:5},
+    {x:203,w:132,h:104,cols:8,rows:6},
+    {x:360,w:78,h:70,cols:5,rows:4}
+  ];
+  let windowMarkup="";
+  buildings.forEach(({x,w,h,cols,rows}) => {
+    for (let row=0;row<rows;row++) {
+      for (let col=0;col<cols;col++) {
+        const xx=x+(w-(cols-1)*13-7)/2+13*col;
+        const yy=112-h+12+15*row;
+        windowMarkup+=`<g transform="translate(${xx} ${yy})"><rect class="window-outline" width="7" height="9" fill="none" stroke="#A8A394" stroke-width=".6"/>
+          <g class="window-light" opacity="0"><rect width="7" height="9" fill="#F5C55A" opacity=".64" filter="url(#glow)"/><rect width="7" height="9" fill="#F5C55A"/></g></g>`;
+      }
+    }
+  });
+  const scene=$("#cityscape");
+  scene.innerHTML = `<defs><linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop id="sky-upper"/><stop offset="1" id="sky-lower"/></linearGradient><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+    <rect width="620" height="124" fill="url(#sky)"/>
+    <g id="stars">${Array.from({length:40},(_,i) => `<circle cx="${(6+seeded(i+12)*608).toFixed(1)}" cy="${(4+seeded(i+102)*73).toFixed(1)}" r=".5" fill="#FFFDF8"/>`).join("")}</g>
+    <g id="facades" fill="#1D2027">${buildings.map(({x,w,h}) => `<rect x="${x}" y="${112-h}" width="${w}" height="${h}"/>`).join("")}<path d="M225 8V3h13v5zM151 27v-4h11v4z"/></g>
+    <g id="windows">${windowMarkup}</g>
+    <path d="M0 112H620V124H0Z" fill="#1D2027"/>
+    <path d="M0 112H620" stroke="#FAF7F1" stroke-opacity=".40" stroke-width=".65"/>
+    <g fill="none" stroke="#1D2027" stroke-width="1.5"><path d="M580 112V76q0-6 6-6h4"/><path d="M587 72h6" stroke="#F5C55A"/></g>
+    <g id="sound-waves" fill="none" stroke="#2F5D62" stroke-linecap="round">${[10,17,24].map(r => `<path d="M${580-r*.78} ${70-r*.62}A${r} ${r} 0 0 1 ${580+r*.78} ${70-r*.62}"/>`).join("")}</g>
+    <g id="people">${Array.from({length:55},(_,i) => `<rect width="3" height="8" y="${109+i%3}" rx=".55" fill="#16181B" stroke="#FAF7F1" stroke-width=".4" opacity="0"/>`).join("")}</g>
+    <g id="tram" opacity="0"><rect x="0" y="105" width="34" height="9" rx="1.4" fill="#D2C6B6" stroke="#1D2027" stroke-width=".7"/><path d="M5 109h5m3 0h5m3 0h5m3 0h2" stroke="#2F5D62" stroke-width="2"/></g>`;
+  const windows = $$(".window-light",scene).map((node,i) => ({node,rank:seeded(i+200)})).sort((a,b) => a.rank-b.rank).map(item => item.node);
+  const outlines = $$(".window-outline",scene);
+  const people = $$("#people rect",scene);
+  const waves = $$("#sound-waves path",scene);
+  const tram = $("#tram",scene);
+  let lastLit=0, footNow=22, soundNow=46, tramService=false;
+  function setScene(t,foot,power,noise,colors) {
+    $("#sky-upper",scene).setAttribute("stop-color",colors[0]);
+    $("#sky-lower",scene).setAttribute("stop-color",colors[1]);
+    const daylight = Math.min(clamp((t-300)/240,0,1),clamp((1310-t)/200,0,1));
+    $("#facades",scene).setAttribute("fill",blendColor("#1D2027","#3A3B3C",daylight));
+    const starFraction = reduced.matches ? Number(t>=1260 || t<300) :
+      Math.max(clamp((340-t)/40,0,1),clamp((t-1220)/40,0,1));
+    $("#stars",scene).setAttribute("opacity",.7*starFraction);
+    outlines.forEach(node => node.setAttribute("opacity",.35*daylight));
+    const frac = mix(.06,.92,clamp((power-470)/(PEAK_POWER_MW-470),0,1));
+    const lit = Math.round(frac*windows.length);
+    const count = Math.abs(lit-lastLit);
+    if (count) {
+      const origin=lit>lastLit ? lastLit : lastLit-1;
+      for (let i=Math.min(lit,lastLit);i<Math.max(lit,lastLit);i++) {
+        const node=windows[i];
+        node.style.transitionDelay = reduced.matches ? "0ms" : `${Math.abs(i-origin)/Math.max(1,count-1)*445}ms`;
+        node.style.opacity = i<lit?"1":"0";
+      }
+    }
+    lastLit=lit;
+    footNow=foot;
+    soundNow=noise;
+    tramService=(t>=360 && t<540)||(t>=1020 && t<1200);
+  }
+  function animateStreet(seconds,staticView) {
+    const count=Math.round(footNow*.55);
+    people.forEach((node,i) => {
+      const direction=i%3===0?-1:1;
+      const start=seeded(i+339)*620;
+      const distance=staticView?0:seconds*direction*(6+footNow*.12)*(0.65+seeded(i+401)*.7);
+      node.setAttribute("x",((start+distance)%620+620)%620);
+      node.setAttribute("opacity",i<count?".84":"0");
+    });
+    const tramTime=seconds%11;
+    const tramMoving=!staticView && tramService && tramTime<2.7;
+    tram.setAttribute("opacity",tramMoving?"1":"0");
+    if (tramMoving) tram.setAttribute("transform",`translate(${mix(-36,622,tramTime/2.7)} 0)`);
+    const volume=clamp((soundNow-31)/43,0,1);
+    waves.forEach((wave,i) => {
+      const pulse=staticView ? 0 : Math.sin(seconds/2.4*Math.PI*2-i*.75)*volume;
+      wave.setAttribute("stroke-width",mix(.5,3.5,volume)+pulse*.3);
+      wave.setAttribute("opacity",clamp(mix(.05,.65,volume)+pulse*.12,0,1));
+    });
+  }
+
+  const ribbon = $("#ribbon");
+  const stage = $("#tuesday");
+  const steps = $$(".step",stage);
+  const statRows = $$(".stat-row");
+  const clock = $("#clock"), phase = $("#phase");
+  const ribbonTime = $("#ribbon-time"), ribbonPhase = $("#ribbon-phase");
+  const reads = Object.fromEntries(metrics.map(({id}) => [id,$(`#read-${id}`)]));
+  const revealRects = $$("[data-reveal]",instrumentPlot.svg);
+  const playDots = $$("[data-dot]",instrumentPlot.svg);
+  const annotations = $$(".annotation",instrumentPlot.svg);
+  const playLine = $("#play-line"), playChip = $("#play-chip"), plotTime = $("#plot-time");
+  let current=0, active=-1, tween=0, streetFrame=0, scrollFrame=0, stageVisible=false, keyboardTarget=null;
+  const loopDeadline=298000;
+
+  function render(t) {
+    current=clamp(t,0,DAY);
+    const stamp=timeText(current), phaseName=phaseAt(current);
+    clock.textContent=stamp;
+    phase.textContent=phaseName;
+    ribbonTime.textContent=stamp;
+    ribbonPhase.textContent=phaseName;
+    const values=Object.fromEntries(metrics.map(({id}) => [id,at(id,current)]));
+    metrics.forEach(({id}) => {reads[id].textContent=format(id,values[id]);});
+    const {x,y,left,right}=instrumentPlot;
+    const px=x(current);
+    revealRects.forEach(rect => rect.setAttribute("width",Math.max(0,px-left+2)));
+    playLine.setAttribute("transform",`translate(${px} 0)`);
+    playChip.setAttribute("transform",`translate(${clamp(px,left+21,right-21)} 0)`);
+    plotTime.textContent=stamp;
+    playDots.forEach((dot,i) => {
+      dot.setAttribute("cx",px);
+      dot.setAttribute("cy",y(metrics[i],i,values[metrics[i].id]));
+    });
+    annotations.forEach(mark => mark.classList.toggle("shown",current+.01>=Number(mark.dataset.at)));
+    const colors=skyAt(current);
+    ribbon.style.setProperty("--ribbon-color",colors[0]);
+    ribbon.style.setProperty("--progress",String(current/DAY));
+    setScene(current,values.foot,values.power,values.noise,colors);
+    if (!streetFrame) animateStreet(0,true);
+  }
+
+  function streetTick(now) {
+    streetFrame=0;
+    if (stageVisible && !reduced.matches && now<loopDeadline) {
+      animateStreet(now/1000,false);
+      streetFrame=requestAnimationFrame(streetTick);
+    } else {
+      animateStreet(0,true);
+    }
+  }
+  function activate(index) {
+    if (index===active || index<0 || index>=steps.length) return;
+    active=index;
+    steps.forEach((step,i) => {
+      step.classList.toggle("active",i===index);
+      if (i===index) step.setAttribute("aria-current","step");
+      else step.removeAttribute("aria-current");
+    });
+    const step=steps[index];
+    statRows.forEach(row => row.classList.toggle("lead",step.dataset.lead==="all" || row.dataset.metric===step.dataset.lead));
+    const next=Number(step.dataset.time);
+    cancelAnimationFrame(tween);
+    if (reduced.matches) {render(next);return;}
+    const from=current, start=performance.now();
+    const duration=clamp(Math.abs(next-from)*6,900,2200);
+    function advance(now) {
+      const p=clamp((now-start)/duration,0,1);
+      render(mix(from,next,ease(p)));
+      if (p<1) tween=requestAnimationFrame(advance);
+    }
+    tween=requestAnimationFrame(advance);
+  }
+
+  function syncScroll() {
+    scrollFrame=0;
+    if (scrollY>0) document.body.classList.add("has-scrolled");
+    const center=innerHeight*.5;
+    const bounds=stage.getBoundingClientRect();
+    stageVisible=bounds.top<=center && bounds.bottom>=center;
+    ribbon.classList.toggle("visible",stageVisible);
+    if (!stageVisible) return;
+    if (!streetFrame && !reduced.matches && performance.now()<loopDeadline) streetFrame=requestAnimationFrame(streetTick);
+    if (keyboardTarget!==null) {
+      const box=steps[keyboardTarget].getBoundingClientRect();
+      if (box.top<center && box.bottom>=center) keyboardTarget=null;
+      else return;
+    }
+    const index=steps.findIndex(step => {
+      const rect=step.getBoundingClientRect();
+      return rect.top<=center && rect.bottom>center;
+    });
+    activate(index);
+  }
+  function queueScroll() {
+    if (!scrollFrame) scrollFrame=requestAnimationFrame(syncScroll);
+  }
+
+  const observer = new IntersectionObserver(queueScroll,{rootMargin:"-45% 0px -45% 0px",threshold:[0,.05]});
+  steps.forEach(step => observer.observe(step));
+  addEventListener("scroll",queueScroll,{passive:true});
+  addEventListener("resize",queueScroll);
+  addEventListener("wheel",() => {keyboardTarget=null;},{passive:true});
+  addEventListener("touchstart",() => {keyboardTarget=null;},{passive:true});
+  addEventListener("keydown",event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
+    if (event.target.closest && event.target.closest("button,input,textarea,select,[contenteditable]")) return;
+    if (!stageVisible || !["ArrowUp","ArrowDown"].includes(event.key)) {
+      keyboardTarget=null;
+      return;
+    }
+    const target=clamp(active+(event.key==="ArrowDown"?1:-1),0,steps.length-1);
+    if (target===active) return;
+    event.preventDefault();
+    keyboardTarget=target;
+    steps[target].focus({preventScroll:true});
+    activate(target);
+    steps[target].scrollIntoView({block:"center",behavior:reduced.matches?"instant":"smooth"});
+  });
+  reduced.addEventListener("change",() => {
+    if (reduced.matches && active>=0) {
+      cancelAnimationFrame(tween);
+      render(Number(steps[active].dataset.time));
+      animateStreet(0,true);
+    }
+    queueScroll();
+  });
+
+  function goTop(event) {
+    event.preventDefault();
+    keyboardTarget=null;
+    scrollTo({top:0,behavior:reduced.matches?"instant":"smooth"});
+  }
+  ribbon.addEventListener("click",goTop);
+  $("#back").addEventListener("click",goTop);
+  $(".scroll-cue").addEventListener("click",event => {
+    event.preventDefault();
+    stage.scrollIntoView({behavior:reduced.matches?"instant":"smooth"});
+  });
+  const historyObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    if (!reduced.matches) $(".history-pulse").classList.add("play");
+    historyObserver.disconnect();
+  },{threshold:.35});
+  historyObserver.observe($("#history"));
+
+  render(0);
+  queueScroll();
+})();
+</script>
+</body>
+</html>

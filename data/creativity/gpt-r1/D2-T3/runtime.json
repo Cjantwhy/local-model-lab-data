@@ -1,0 +1,68 @@
+{
+  "id": "D2-T3",
+  "pageErrors": [],
+  "consoleErrors": [],
+  "notes": [],
+  "rafTo2s": 2,
+  "rafEarly": 0,
+  "shot3": {
+    "region": "canvas",
+    "flat": 0.571,
+    "topShare": 0.198,
+    "lumStd": 57.8,
+    "lumMean": 183.1,
+    "topColor": "rgb(232,232,216)",
+    "canvasOnly": {
+      "flat": 0.605,
+      "topShare": 0.439,
+      "lumStd": 59,
+      "lumMean": 188.7,
+      "topColor": "rgb(232,232,224)"
+    },
+    "blank": false
+  },
+  "rafLate": 0,
+  "shot8": {
+    "region": "canvas",
+    "flat": 0.571,
+    "topShare": 0.198,
+    "lumStd": 57.8,
+    "lumMean": 183.1,
+    "topColor": "rgb(232,232,216)",
+    "canvasOnly": {
+      "flat": 0.605,
+      "topShare": 0.439,
+      "lumStd": 59,
+      "lumMean": 188.7,
+      "topColor": "rgb(232,232,224)"
+    },
+    "blank": false
+  },
+  "nanLoad": [],
+  "probe": {
+    "ranges": 0,
+    "ariaSliders": 0
+  },
+  "rafAfterProbe": 0,
+  "nanProbe": [],
+  "shotProbe": {
+    "region": "canvas",
+    "flat": 0.571,
+    "topShare": 0.198,
+    "lumStd": 57.8,
+    "lumMean": 183.1,
+    "topColor": "rgb(232,232,216)",
+    "canvasOnly": {
+      "flat": 0.605,
+      "topShare": 0.439,
+      "lumStd": 59,
+      "lumMean": 188.7,
+      "topColor": "rgb(232,232,224)"
+    },
+    "blank": false
+  },
+  "seconds": 15,
+  "tries": 1,
+  "flags": [],
+  "ok": true
+}

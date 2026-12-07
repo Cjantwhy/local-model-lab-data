@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Longwood Sentinel — a sheet that ages while you read it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=UnifrakturMaguntia&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --stage:#131210;
+    --void:#131210;
+    --panel:#1b1917;
+    --line:#2e2a26;
+    --txt:#ded7cb;
+    --dim:#8d857a;
+    --ochre:#c9a45c;
+    --sage:#7f9567;
+    --paper:hsl(42,47%,89%);
+    --ink:#211a15;
+    --acidO:0;
+    --grainO:.16;
+    --fiberO:.05;
+    --bleed:0px;
+    --veilO:0;
+  }
+  html,body{height:100%}
+  body{
+    background:var(--stage);
+    color:var(--txt);
+    font-family:"EB Garamond",Georgia,serif;
+    padding:18px;
+    overflow:hidden;
+  }
+  /* ---------- top bar ---------- */
+  .topbar{
+    height:46px;display:flex;align-items:center;gap:18px;
+    border-bottom:1px solid var(--line);padding-bottom:0;
+  }
+  .mark{font-family:"UnifrakturMaguntia",serif;font-size:22px;color:#e9e2d5;letter-spacing:.5px}
+  .topbar .sep{flex:1}
+  .tag{
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--dim)
+  }
+  .tag b{color:var(--ochre);font-weight:400}
+
+  /* ---------- layout ---------- */
+  main{display:flex;gap:30px;padding-top:20px;height:786px}
+  .wallcol{width:434px;flex:none;display:flex;flex-direction:column}
+  .sheetcol{position:relative;width:560px;flex:none;filter:drop-shadow(0 20px 26px rgba(0,0,0,.55))}
+  .panel{width:350px;flex:none;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;height:740px}
+
+  /* ---------- wall text ---------- */
+  .kicker{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ochre)}
+  h1.disp{font-size:38px;line-height:1.06;font-weight:500;margin:12px 0 14px;letter-spacing:-.01em}
+  h1.disp em{font-style:normal;color:#b9b0a2}
+  .wallcol p.lede{font-size:15.5px;line-height:1.55;color:#c3bbaf}
+  .statebox{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+  .statebox h4,.logwrap h4{
+    font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)
+  }
+  .statebox p#state{
+    margin-top:10px;font-size:16px;line-height:1.5;color:#e7dfd1;min-height:96px;
+    transition:opacity .5s ease
+  }
+  .legend{margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+  .lg{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#a79f93}
+  .chip{width:16px;height:9px;flex:none;border-radius:1px}
+  .footnote{margin-top:14px;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.08em;color:#6d665d;line-height:1.7;text-transform:uppercase}
+
+  /* ---------- the sheet ---------- */
+  .sheet{
+    position:relative;width:560px;height:740px;overflow:hidden;
+    background-color:var(--paper);
+  }
+  .content{position:absolute;inset:0;z-index:2;padding:20px 22px;color:var(--ink);filter:blur(var(--bleed))}
+  .layer{position:absolute;inset:0;pointer-events:none}
+  .acid{z-index:3;background:radial-gradient(115% 85% at 48% 46%,rgba(0,0,0,0) 42%,var(--edgeC) 100%);opacity:var(--acidO)}
+  .veil{z-index:3;background:var(--paper);opacity:var(--veilO)}
+  .grain{z-index:4;mix-blend-mode:multiply}
+  .fiber{z-index:4;mix-blend-mode:multiply;opacity:var(--fiberO)}
+  .ov{position:absolute;inset:0;z-index:5;width:100%;height:100%}
+
+  /* masthead */
+  .mast-row{display:flex;justify-content:space-between;font-family:"EB Garamond",serif;font-size:8.6px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px;color:#3a2f27}
+  h1.title{font-family:"UnifrakturMaguntia","EB Garamond",serif;font-weight:400;font-size:44px;line-height:1.05;text-align:center;margin:6px 0 5px;letter-spacing:.005em}
+  .dateline{display:flex;justify-content:space-between;font-size:8.2px;letter-spacing:.16em;text-transform:uppercase;border-top:1.5px solid currentColor;border-bottom:1px solid currentColor;padding:3px 0;margin-top:2px;color:#3a2f27}
+  h2.head{font-size:19.5px;line-height:1.14;font-weight:600;margin:10px 0 4px;letter-spacing:-.005em}
+  .subhead{font-style:italic;font-size:11.5px;color:#3d332b;border-bottom:1px solid rgba(0,0,0,.35);padding-bottom:6px;margin-bottom:7px}
+  .body{display:flex;gap:14px}
+  article{flex:1;min-width:0}
+  article p{font-size:10.2px;line-height:1.42;text-align:justify;hyphens:auto;margin-bottom:5px;color:#26201a}
+  .dropcap{float:left;font-size:31px;line-height:.82;padding:2px 4px 0 0;font-weight:600}
+  h3.sub2{font-size:12.5px;margin:7px 0 3px;letter-spacing:.02em;border-top:1px solid rgba(0,0,0,.3);padding-top:5px}
+  aside.side{width:154px;flex:none;display:flex;flex-direction:column;gap:9px;font-size:9.6px;line-height:1.38;color:#2b241d}
+  .box{border:1px solid rgba(0,0,0,.4);padding:6px 7px}
+  .box h5,.box h4{font-size:9px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid rgba(0,0,0,.3);padding-bottom:3px;margin-bottom:4px;font-weight:600}
+  .side ul{list-style:none}
+  .side li{padding-left:8px;position:relative;margin-bottom:3px;text-align:left}
+  .side li:before{content:"·";position:absolute;left:1px;top:-1px}
+  table.wx{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:8.6px}
+  table.wx td{padding:1px 0;border-bottom:1px dotted rgba(0,0,0,.25)}
+  table.wx td:last-child{text-align:right}
+  .ad{text-align:center;background:rgba(0,0,0,.045)}
+  .ad h5{border:none;font-family:"UnifrakturMaguntia",serif;font-size:15px;letter-spacing:0;text-transform:none}
+  .ad p{font-size:9.6px;margin-top:3px}
+  .ad em{display:block;margin-top:2px;font-size:9.4px}
+  .tiny{font-family:ui-monospace,Menlo,monospace;font-size:7.6px;letter-spacing:.1em;text-transform:uppercase;margin-top:5px;color:#3f352c}
+  .colophon{position:absolute;left:22px;right:22px;bottom:14px;display:flex;justify-content:space-between;border-top:1.5px solid currentColor;padding-top:4px;font-size:7.8px;letter-spacing:.2em;text-transform:uppercase;color:#3a2f27}
+
+  .wash{transition-property:color,text-shadow;transition-timing-function:linear}
+  .wash.on{color:var(--paper);text-shadow:none}
+  .pencilnote{
+    position:absolute;z-index:6;left:34px;bottom:104px;font-family:"Caveat",cursive;font-size:22px;
+    color:#5d5a52;transform:rotate(-3.4deg);opacity:0;transition:opacity 9s linear;text-shadow:.4px .4px 0 rgba(255,255,255,.25)
+  }
+  .pencilnote.on{opacity:.8}
+  .stamp{
+    position:absolute;z-index:6;right:30px;bottom:170px;width:196px;padding:9px 10px;text-align:center;
+    border:2.5px solid rgba(126,44,36,.72);color:rgba(126,44,36,.82);transform:rotate(-7deg) scale(.86);opacity:0;
+    font-family:ui-monospace,Menlo,monospace;font-size:9px;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;
+    transition:opacity 6s ease,transform 6s cubic-bezier(.2,.7,.2,1);mix-blend-mode:multiply
+  }
+  .stamp.on{opacity:1;transform:rotate(-7deg) scale(1)}
+
+  /* bloom items (foxing, mould, lichen, tears…) */
+  .bloom{opacity:0;transform-box:fill-box;transform-origin:center;transition-property:opacity,transform;transition-timing-function:cubic-bezier(.25,.6,.25,1);transition-duration:8s}
+  .bloom.on{opacity:var(--o,1);transform:scale(var(--sc,1))}
+
+  /* debris + motes */
+  .debris{position:absolute;left:-46px;right:-70px;top:0;bottom:-38px;z-index:1;pointer-events:none}
+  .mote{position:absolute;border-radius:50%;background:#cbbfa9;opacity:.1;animation:drift linear infinite}
+  @keyframes drift{
+    0%{transform:translate(0,0);opacity:0}
+    20%{opacity:.16}
+    80%{opacity:.12}
+    100%{transform:translate(-42px,-160px);opacity:0}
+  }
+
+  /* ---------- panel ---------- */
+  .p-head{padding:13px 15px 11px;border-bottom:1px solid var(--line)}
+  .acc{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.2em;color:var(--ochre)}
+  .p-head h3{font-size:17px;font-weight:500;margin-top:4px}
+  .yr{padding:12px 15px;display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line)}
+  .big{font-family:ui-monospace,Menlo,monospace;font-size:36px;line-height:1;color:#f0e8da;font-variant-numeric:tabular-nums}
+  .yr .lbl{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);line-height:1.6;padding-bottom:3px}
+  .chart{padding:12px 15px;border-bottom:1px solid var(--line)}
+  .metrics{padding:10px 15px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
+  .mrow{display:grid;grid-template-columns:88px 1fr 46px;align-items:center;gap:8px}
+  .mrow span.n{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#a29a8e}
+  .bar{height:4px;background:#2a2621;position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--ochre);transition:width .35s linear,background-color .8s linear}
+  .mrow b{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;text-align:right;color:#e6ded0;font-weight:400;font-variant-numeric:tabular-nums}
+  .logwrap{flex:1;min-height:0;padding:11px 15px;display:flex;flex-direction:column}
+  ul.log{list-style:none;margin-top:8px;overflow:hidden;flex:1}
+  ul.log li{
+    display:grid;grid-template-columns:34px 1fr;gap:8px;padding:5px 0 6px;border-bottom:1px solid #23201d;
+    opacity:0;transform:translateY(5px);transition:opacity .9s ease,transform .9s ease;font-size:12.4px;line-height:1.3;color:#7e776c
+  }
+  ul.log li.on{opacity:1;transform:none}
+  ul.log li.cur{color:#ded5c6}
+  ul.log li time{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:var(--ochre);letter-spacing:.02em;padding-top:2px}
+  ul.log li .tg{display:block;font-family:ui-monospace,Menlo,monospace;font-size:8.4px;letter-spacing:.16em;text-transform:uppercase;color:#6f6a5e;margin-top:3px}
+  .controls{border-top:1px solid var(--line);padding:9px 15px;display:flex;align-items:center;gap:8px}
+  button{
+    background:#241f1b;color:var(--txt);border:1px solid #3a342e;font-family:ui-monospace,Menlo,monospace;
+    font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;cursor:pointer
+  }
+  button:hover{background:#2f2823;border-color:#4c443b}
+  .speeds{display:flex;gap:4px;margin-left:auto}
+  .speeds button.act{background:var(--ochre);border-color:var(--ochre);color:#1a1509}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="mark">The Longwood Sentinel</div>
+  <div class="tag">Weir Foot · Shropshire · 28 April 1928</div>
+  <div class="sep"></div>
+  <div class="tag">Aging clock: <b id="clock">00:00 / 03:20</b></div>
+</div>
+
+<main>
+  <!-- ============ middle column: wall text ============ -->
+  <section class="wallcol">
+    <div class="kicker">Single sheet · letterpress on wood pulp</div>
+    <h1 class="disp">A newspaper<br><em>growing old in front of you</em></h1>
+    <p class="lede">Eight hundred copies were pulled that morning; seven hundred and forty-one went to the village. This is one of them, and there is no second copy anywhere. Nothing here is a filter laid over a static page — the paper browns from within, the cheap inks go grey first, creases become tears, damp brings mould, then lichen, and the edges let go a fragment at a time.</p>
+
+    <div class="statebox">
+      <h4>Present condition of this sheet</h4>
+      <p id="state"></p>
+    </div>
+
+    <div class="legend">
+      <div class="lg"><i class="chip" style="background:#b39268"></i>Tide-line — one afternoon in a flooded cellar, 1947</div>
+      <div class="lg"><i class="chip" style="background:#8e5a2c"></i>Foxing — iron reaching the surface as rust stars</div>
+      <div class="lg"><i class="chip" style="background:#6d7f5c"></i>Lichen — acids that eat what acidity began</div>
+      <div class="lg"><i class="chip" style="background:var(--stage);border:1px solid #4a4239"></i>Edge loss — fibres you can no longer put back</div>
+    </div>
+
+    <p class="footnote">You have been here <span id="elapsed2">0:00</span> · the sheet has lived about <span id="yrs2">0</span> years<br>Ninety-five years of storage, compressed to three minutes twenty.</p>
+  </section>
+
+  <!-- ============ left column: the sheet ============ -->
+  <section class="sheetcol" id="sheetcol">
+    <div class="debris" id="debris"></div>
+    <div class="sheet" id="sheet">
+      <div class="content" id="content">
+        <div class="mast-row"><span>Vol. XII · No. 4</span><span>Longwood &amp; Weir Foot</span><span>Price Twopence</span></div>
+        <h1 class="title">The Longwood Sentinel</h1>
+        <div class="dateline"><span>Saturday, April the Twenty-Eighth, 1928</span><span>Printed at the Sentinel office, Weir Foot</span></div>
+
+        <div class="body">
+          <article>
+            <h2 class="head">New footbridge at Weir Foot opened to traffic on Tuesday last</h2>
+            <p class="subhead">Subscribed by nineteen householders and a gift from the mill; the old stepping-stones remain for those of a steadier leg.</p>
+            <p><span class="dropcap">O</span>n Tuesday afternoon the new footbridge over the Weir was opened, to the considerable surprise of the schoolchildren, who had been told it would not be finished before harvest. Mr Hollow set the last rail in place at four o'clock and was thanked by the chairman in three sentences of unusual length.</p>
+            <p>The bridge carries the tow-path clear of the flood-water for the first time since 1891, when the water stood a foot high on the church step. It is built of oak from the mill yard, with iron pins and no nails above the deck.</p>
+            <h3 class="sub2">Village well closed for the summer</h3>
+            <p>The Well Close pump will remain shut until Michaelmas. The surveyor reports sand in the barrel and a crack running from the lip downward, <span data-wash style="transition-duration:14s">and puts the mending at eleven pounds or thereabouts.</span></p>
+            <p>Parishioners are asked to draw instead from the standpipe by the chapel, for which no charge is intended. The Choral Society resumes on Thursday; the anthem will be the part-song written for the coronation and thought too long ever since.</p>
+          </article>
+
+          <aside class="side">
+            <div class="box">
+              <h5>Notices</h5>
+              <ul>
+                <li>Lost, one grey cat answering to Bonnet. Very fond of the baker's step.</li>
+                <li><span data-wash style="transition-duration:11s">Wanted: a boy for the paper route, fourteen hours weekly.</span></li>
+                <li>The auction of the Weir House effects, 14th May.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <h5>Weather in April</h5>
+              <table class="wx">
+                <tr><td>Mon</td><td>rain .28</td></tr>
+                <tr><td>Tue</td><td>fine</td></tr>
+                <tr><td>Wed</td><td>rain 1.04</td></tr>
+                <tr><td><span data-wash style="transition-duration:9s">Thu</span></td><td>.61 hail</td></tr>
+                <tr><td>Fri</td><td>frost</td></tr>
+              </table>
+            </div>
+            <div class="box ad">
+              <h5>Hollow &amp; Son</h5>
+              <p>Joinery since 1867.<br>Sashes, doors, gates,<br>and anything that opens.</p>
+              <em>“Work measured twice.”</em>
+              <div class="tiny">Weir Foot · next to the mill</div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="colophon"><span>Established 1867</span><span>Sentinel Press</span></div>
+      </div>
+
+      <!-- texture layers -->
+      <svg class="layer grain" style="--grainO:.16">
+        <filter id="gf" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="11"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <rect width="100%" height="100%" filter="url(#gf)" opacity="var(--grainO)"/>
+      </svg>
+      <svg class="layer fiber">
+        <filter id="ff" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.022 0.035" numOctaves="4" seed="5"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <rect width="100%" height="100%" filter="url(#ff)" opacity="var(--fiberO)"/>
+      </svg>
+      <div class="layer acid"></div>
+      <div class="layer veil"></div>
+
+      <!-- damage overlay -->
+      <svg class="ov" id="ov" viewBox="0 0 560 740">
+        <defs>
+          <filter id="bS"><feGaussianBlur stdDeviation="3"/></filter>
+          <filter id="bM"><feGaussianBlur stdDeviation="8"/></filter>
+          <filter id="rough" x="-25%" y="-60%" width="150%" height="220%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.14 0.4" numOctaves="3" seed="9"/>
+            <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <filter id="mossf" x="-30%" y="-30%" width="160%" height="160%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.09 0.13" numOctaves="4" seed="3"/>
+            <feDisplacementMap in="SourceGraphic" scale="13" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <linearGradient id="tideg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7d5c34" stop-opacity="0"/>
+            <stop offset="42%" stop-color="#8a6339" stop-opacity=".34"/>
+            <stop offset="70%" stop-color="#6f4f2b" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#5c4326" stop-opacity=".05"/>
+          </linearGradient>
+        </defs>
+
+        <!-- flood tide-line -->
+        <g id="tide" class="bloom" data-at=".17" data-dur="9" style="--o:1;--sc:1">
+          <rect x="-6" y="430" width="572" height="180" fill="url(#tideg)"/>
+          <path d="M-6 470 q60 -9 118 2 t130 -4 t134 6 t190 -8" fill="none" stroke="#6b4a26" stroke-opacity=".3" stroke-width="2.5" filter="url(#bS)"/>
+        </g>
+
+        <!-- creases (appear with handling) -->
+        <g id="creases">
+          <g class="bloom" data-at=".10" data-dur="14" style="--o:1;--sc:1">
+            <rect x="186" y="0" width="1.6" height="740" fill="#5e4a30" opacity=".22"/>
+            <rect x="188" y="0" width="1.4" height="740" fill="#fffaf0" opacity=".22"/>
+          </g>
+          <g class="bloom" data-at=".66" data-dur="10" style="--o:1;--sc:1">
+            <rect x="372" y="0" width="1.6" height="740" fill="#5e4a30" opacity=".28"/>
+            <rect x="374" y="0" width="1.4" height="740" fill="#fffaf0" opacity=".26"/>
+          </g>
+        </g>
+
+        <!-- grime / handling smudges -->
+        <g id="grime">
+          <ellipse class="bloom" data-at=".50" data-dur="16" style="--o:.30;--sc:1.2" cx="470" cy="180" rx="62" ry="34" fill="#5a4530" filter="url(#bM)"/>
+          <ellipse class="bloom" data-at=".62" data-dur="16" style="--o:.34;--sc:1.1" cx="96" cy="300" rx="70" ry="48" fill="#4f3d29" filter="url(#bM)"/>
+          <ellipse class="bloom" data-at=".74" data-dur="18" style="--o:.32;--sc:1.25" cx="410" cy="612" rx="90" ry="52" fill="#4a3b28" filter="url(#bM)"/>
+        </g>
+
+        <!-- foxing (generated) -->
+        <g id="fox"></g>
+
+        <!-- tears along the folds and eaten-through holes -->
+        <g id="tears">
+          <path class="bloom" data-at=".65" data-dur="24" style="--o:1;--sc:1.15" d="M-4 372 q40 -7 96 -2 t128 5 q40 2 62 -5 l0 3 q-40 5 -84 3 t-120 -3 t-82 4 z" fill="var(--void)" filter="url(#rough)"/>
+          <path class="bloom" data-at=".70" data-dur="26" style="--o:1;--sc:1.2" d="M196 512 l3 -34 q6 -18 -2 -30 l6 -30 -7 -22 8 -18 4 20 -6 22 8 30 -5 30 3 34 z" fill="var(--void)" filter="url(#rough)"/>
+          <ellipse class="bloom" data-at=".80" data-dur="30" style="--o:1;--sc:1.4" cx="128" cy="646" rx="21" ry="15" fill="var(--void)" filter="url(#rough)"/>
+          <ellipse class="bloom" data-at=".88" data-dur="30" style="--o:1;--sc:1.5" cx="60" cy="704" rx="29" ry="20" fill="var(--void)" filter="url(#rough)"/>
+          <ellipse class="bloom" data-at=".92" data-dur="34" style="--o:1;--sc:1.6" cx="503" cy="710" rx="46" ry="30" fill="var(--void)" filter="url(#rough)"/>
+        </g>
+
+        <!-- mould haloes -->
+        <g id="mould">
+          <ellipse class="bloom" data-at=".70" data-dur="26" style="--o:.4;--sc:1.3" cx="28" cy="596" rx="64" ry="86" fill="#7c8a90" filter="url(#bM)"/>
+          <ellipse class="bloom" data-at=".76" data-dur="26" style="--o:.34;--sc:1.35" cx="196" cy="706" rx="86" ry="52" fill="#8a9aa0" filter="url(#bM)"/>
+          <ellipse class="bloom" data-at=".81" data-dur="28" style="--o:.3;--sc:1.4" cx="378" cy="690" rx="70" ry="44" fill="#7f8e95" filter="url(#bM)"/>
+        </g>
+
+        <!-- lichen crust + moss tufts (generated) -->
+        <g id="lichen"></g>
+      </svg>
+
+      <div class="pencilnote" id="pn">found under the floorboards at Weir Foot — M.H., 1968</div>
+      <div class="stamp" id="stamp">Digitised 600 dpi · no further copies · end of record</div>
+    </div>
+  </section>
+
+  <!-- ============ right column: conservation panel ============ -->
+  <aside class="panel">
+    <div class="p-head">
+      <div class="acc">ACCESSION LS / XII / 4</div>
+      <h3>Conservation record</h3>
+    </div>
+
+    <div class="yr">
+      <div class="big" id="year">1928</div>
+      <div class="lbl">Year of this sheet<br><span id="elapsed">0:00</span> since you arrived</div>
+    </div>
+
+    <div class="chart">
+      <svg viewBox="0 0 320 96" width="100%" height="96">
+        <line x1="8" y1="84" x2="312" y2="84" stroke="#332e29" stroke-width="1"/>
+        <line x1="8" y1="14" x2="312" y2="14" stroke="#2a2620" stroke-width="1" stroke-dasharray="2 4"/>
+        <path id="curveGhost" fill="none" stroke="#3b352e" stroke-width="1.2"/>
+        <path id="curveNow" fill="none" stroke="#c9a45c" stroke-width="2"/>
+        <circle id="head" r="3" cx="8" cy="14" fill="#f0dcae"/>
+        <text x="8" y="94" font-family="ui-monospace,monospace" font-size="8" fill="#6d665d">1928</text>
+        <text x="286" y="94" font-family="ui-monospace,monospace" font-size="8" fill="#6d665d">today</text>
+        <text x="8" y="10" font-family="ui-monospace,monospace" font-size="8" fill="#6d665d">CONDITION 100</text>
+      </svg>
+    </div>
+
+    <div class="metrics">
+      <div class="mrow"><span class="n">Condition</span><span class="bar"><i id="b-cond"></i></span><b id="v-cond">100</b></div>
+      <div class="mrow"><span class="n">Legible text</span><span class="bar"><i id="b-leg"></i></span><b id="v-leg">100%</b></div>
+      <div class="mrow"><span class="n">Paper remaining</span><span class="bar"><i id="b-are"></i></span><b id="v-are">100%</b></div>
+      <div class="mrow"><span class="n">Growth cover</span><span class="bar"><i id="b-mou" style="background:var(--sage)"></i></span><b id="v-mou">0%</b></div>
+    </div>
+
+    <div class="logwrap">
+      <h4>Record of damage — written as it happens</h4>
+      <ul class="log" id="log"></ul>
+    </div>
+
+    <div class="controls">
+      <button id="restart">Restart</button>
+      <button id="pause">Pause</button>
+      <div class="speeds" id="speeds">
+        <button data-s="1" class="act">1×</button>
+        <button data-s="2">2×</button>
+        <button data-s="5">5×</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * time model: 95 years of storage across TOTAL seconds
+ * ------------------------------------------------------------------ */
+var TOTAL = 200;              // 3 min 20 s at 1x
+var YEARS = 95;               // 1928 -> 2023
+
+/* deterministic pseudo-random */
+var seed = 20280428;
+function rnd(){ seed = (seed*1664525 + 1013904223) % 4294967296; return seed/4294967296; }
+
+/* keyframe interpolation */
+function keys(arr,x){
+  if(x<=arr[0][0]) return arr[0][1];
+  for(var i=1;i<arr.length;i++){
+    if(x<=arr[i][0]){
+      var a=arr[i-1],b=arr[i];
+      var u=(x-a[0])/(b[0]-a[0]);
+      return a[1]+(b[1]-a[1])*u;
+    }
+  }
+  return arr[arr.length-1][1];
+}
+function smooth(a,b,x){ var t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }
+
+/* colour ramp for acidified paper */
+var PAPER=[ [0,42,47,89],[.25,44,52,80],[.5,43,46,71],[.72,40,34,63],[1,38,26,55] ];
+var INKC =[ [0,33,26,21],[.5,60,52,44],[.78,96,87,74],[1,116,106,92] ];
+
+function ramp(ramp,x){ return 'hsl('+keys([[ramp[0][0],ramp[0][1]],[ramp[1][0],ramp[1][1]],[ramp[2][0],ramp[2][1]],[ramp[3][0],ramp[3][1]]].length?[[ramp[0][0],ramp[0][1]]]:[],x); }
+/* (kept simple below instead of using ramp()) */
+function colorRamp(list,x){
+  var h,s,l;
+  if(x<=list[0][0]){h=list[0][1];s=list[0][2];l=list[0][3];}
+  else{
+    for(var i=1;i<list.length;i++){
+      if(x<=list[i][0]){
+        var a=list[i-1],b=list[i],u=(x-a[0])/(b[0]-a[0]);
+        h=a[1]+(b[1]-a[1])*u; s=a[2]+(b[2]-a[2])*u; l=a[3]+(b[3]-a[3])*u; break;
+      }
+    }
+  }
+  return {h:h,s:s,l:l};
+}
+
+/* ------------------------------------------------------------------ *
+ * narrative data
+ * ------------------------------------------------------------------ */
+var STAGES=[
+ [0.00,"Fresh from the press: supple, pale cream, still faintly warm-smelling of lamp black. The ink sits on the surface rather than in the sheet — readable at arm's length, and that will not be true for long."],
+ [0.10,"Folded once, twice, then folded differently so it would lie flat in a drawer. Two creases are laid down now; every later opening will run along them."],
+ [0.20,"A cellar flood — one afternoon only. The water brought dirt in and left a tide-line across the lower third. Fibres swelled, dried unevenly, and never flattened again."],
+ [0.32,"Wood-pulp paper is acidic by nature and has been browning from within since about 1900. Conservators call it acid burn. There is no treatment for it; there is only slower decay or removal to archive stock."],
+ [0.45,"Where the damp lingered, foxing blooms: traces of iron in the water reaching the surface as small rust-brown constellations. Each spot has eaten a little of the fibre beneath it."],
+ [0.56,"The letterpress carbon holds its black longest. It is the cheaper aniline inks — notices, weather, small print — that go grey first and then turn into ghosts of themselves."],
+ [0.68,"Sixty years of being picked up along old creases. Tears have opened at the spine; handling alone now removes fibres that cannot be put back."],
+ [0.79,"Damp has returned to the shelf. Mould first, in soft blue-grey haloes, then lichen — whose acids consume exactly what acidity began."],
+ [0.89,"Loss is structural: rodent nibbling at the lower gutter, and fragments already lying on the shelf beneath the sheet. It can no longer be unbound, interleaved or handled bare-handed."],
+ [0.96,"Stopped here and photographed at 600 dpi before anything else happened to it. The record ends; the paper does not. It will carry on after you close this tab."]
+];
+
+var LOG=[
+ [0.01,"1928","printed","Pulled on the Sentinel hand press, Weir Foot. Edition of 800."],
+ [0.07,"1934","stored","Folded into a deal box in the church cellar. No interleaving."],
+ [0.15,"1947","water","Cellar floods for one afternoon. Tide-line and silt across lower third."],
+ [0.26,"1961","chemical","Bulk acidification detected — sheet begins to brown from within."],
+ [0.38,"1973","foxing","Foxing across columns two and three; fibre thinning beneath spots."],
+ [0.49,"1985","oxidation","Notice inks oxidise. Headlines lose density; small print goes ghost."],
+ [0.57,"1991","marks","Inscribed in pencil, lower left: found under the floorboards — M.H."],
+ [0.65,"1996","mechanical","Re-handled along old creases. Tears open at spine and fore-edge."],
+ [0.75,"2008","biological","Damp returns to storage. Mould colonises gutter, then lichen follows."],
+ [0.86,"2017","loss","Rodent nibbling; fragments recorded loose on the shelf beneath."],
+ [0.94,"2023","accession","Last legible copy photographed at 600 dpi. No further copies printed."],
+ [1.00,"today","end of record","Roughly three-fifths of the sheet survives; almost none of it can be read."]
+];
+
+var COND=[[0,100],[.07,99],[.15,86],[.26,78],[.38,70],[.49,58],[.57,56],[.65,42],[.75,34],[.86,22],[.94,10],[1,6]];
+var LEG =[[0,100],[.30,97],[.50,80],[.65,62],[.78,38],[.90,17],[1,11]];
+var ARE =[[0,100],[.60,99],[.72,88],[.85,74],[.93,64],[1,58]];
+var MOU =[[0,0],[.68,0],[.78,12],[.88,28],[1,41]];
+
+/* ------------------------------------------------------------------ *
+ * build the DOM furniture (foxing, lichen, moss, debris, motes)
+ * ------------------------------------------------------------------ */
+var SVGNS="http://www.w3.org/2000/svg";
+function el(name,attrs,parent){
+  var n=document.createElementNS(SVGNS,name);
+  for(var k in attrs) n.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+
+/* foxing spots — clustered toward the middle/right columns */
+var foxtex=document.getElementById('fox');
+for(var i=0;i<64;i++){
+  var cx = 20 + rnd()*520, cy = 30 + rnd()*690;
+  if(rnd()<.45){ cx = 180+rnd()*320; }               // clustering along the text block
+  var r = .8 + rnd()*3.4;
+  var c=el('circle',{cx:cx.toFixed(1),cy:cy.toFixed(1),r:r.toFixed(2),fill:'#7a451c',opacity:'1'},foxtex);
+  c.setAttribute('class','bloom');
+  c.style.setProperty('--o',(0.16+rnd()*0.38).toFixed(2));
+  c.style.setProperty('--sc','1.9');
+  c.dataset.at=(0.34+rnd()*0.42).toFixed(3);
+  c.dataset.dur=(7+rnd()*12).toFixed(1);
+}
+
+/* lichen crusts + moss tufts along the damp lower gutter and folds */
+var lich=document.getElementById('lichen');
+function patch(cx,cy,count,spread,hue,delayBase,fuzzy){
+  for(var j=0;j<count;j++){
+    var a=rnd()*Math.PI*2, d=Math.pow(rnd(),.6)*spread;
+    var x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d*.75;
+    var r=(fuzzy? 3+rnd()*8 : 1.6+rnd()*4.2);
+    var g=fuzzy?'g':null;
+    var node = fuzzy ? el('circle',{cx:0,cy:0,r:r.toFixed(2),fill:hue,filter:'url(#mossf)'},lich)
+                     : el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:r.toFixed(2),fill:hue},lich);
+    if(fuzzy){
+      node.setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')');
+      var wrap=document.createElementNS(SVGNS,'g');
+    }
+    node.setAttribute('class','bloom');
+    node.style.setProperty('--o',(fuzzy? .55+rnd()*.35 : .28+rnd()*.4).toFixed(2));
+    node.style.setProperty('--sc', fuzzy? '1.6' : '2.1');
+    var at = (delayBase + rnd()*0.14);
+    node.dataset.at=at.toFixed(3);
+    node.dataset.dur=(8+rnd()*16).toFixed(1);
+  }
+}
+patch(30,596,16,72,'#cfd6bb',0.78,false);      // pale lichen crust on the damp halo
+patch(24,650,10,58,'#e2e3cf',0.83,false);
+patch(200,700,14,90,'#d5dbc0',0.80,false);
+patch(380,690,10,64,'#cfd6bb',0.85,false);
+patch(26,660,12,60,'#5b7346',0.86,true);       // moss tufts (fuzzy)
+patch(84,712,12,70,'#4e6a3c',0.90,true);
+patch(198,716,10,74,'#5d7748',0.92,true);
+patch(374,700,7,48,'#4f6b3f',0.95,true);
+
+/* lichen fronds — small strokes that draw themselves in late */
+for(var f=0;f<9;f++){
+  var fx=12+rnd()*80, fy=580+rnd()*150, len=14+rnd()*26, dir=-1.9+rnd()*3.8;
+  var ex=fx+Math.cos(dir)*len, ey=fy+Math.sin(dir)*len*.7;
+  var p=el('path',{d:'M'+fx.toFixed(1)+' '+fy.toFixed(1)+' Q'+((fx+ex)/2+rnd()*8-4).toFixed(1)+' '+((fy+ey)/2-5).toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1),
+    fill:'none',stroke:'#6d8a53','stroke-width':(0.9+rnd()).toFixed(2),'stroke-linecap':'round'},lich);
+  p.setAttribute('class','bloom');
+  p.style.setProperty('--o','.7');
+  p.style.setProperty('--sc','1.35');
+  p.dataset.at=(0.86+f*0.012).toFixed(3);
+  p.dataset.dur='14';
+}
+
+/* fragments that have already fallen onto the shelf */
+var debris=document.getElementById('debris');
+for(var d=0;d<96;d++){
+  var s=document.createElement('i');
+  var u=rnd(), v=Math.pow(rnd(),.7);
+  var x = (u<.62 ? .45+u*1.1 : rnd()*1.12);            // biased to the losing edges
+  var y = (.58 + v*.50);
+  s.style.cssText='position:absolute;border-radius:1px;'+
+    'left:'+(x*560-30).toFixed(0)+'px;top:'+(y*740+6).toFixed(0)+'px;'+
+    'width:'+(1+rnd()*2.6).toFixed(1)+'px;height:'+(1+rnd()*2).toFixed(1)+'px;'+
+    'background:hsl('+(38+rnd()*14).toFixed(0)+','+(18+rnd()*24).toFixed(0)+'%,'+(52+rnd()*22).toFixed(0)+'%);';
+  s.className='bloom';
+  s.style.setProperty('--o',(0.5+rnd()*0.5).toFixed(2));
+  s.style.setProperty('--sc','1');
+  s.dataset.at=(0.66+rnd()*0.32).toFixed(3);
+  s.dataset.dur=(4+rnd()*10).toFixed(1);
+  debris.appendChild(s);
+}
+
+/* drifting motes */
+for(var m=0;m<18;m++){
+  var mo=document.createElement('div');
+  mo.className='mote';
+  var sz=(1.2+rnd()*2.4).toFixed(1);
+  mo.style.cssText='left:'+(rnd()*620-30).toFixed(0)+'px;top:'+(80+rnd()*740).toFixed(0)+'px;width:'+sz+'px;height:'+sz+'px;'+
+    'animation-duration:'+(14+rnd()*20).toFixed(1)+'s;animation-delay:-'+(rnd()*20).toFixed(1)+'s';
+  debris.appendChild(mo);
+}
+
+/* ------------------------------------------------------------------ *
+ * ragged silhouette (real clipping — loss, not a shadow)
+ * ------------------------------------------------------------------ */
+var sheet=document.getElementById('sheet');
+function sn(x,a,b,c){ return .5+.34*Math.sin(x*0.9+a)+.26*Math.sin(x*2.1+b)+.18*Math.sin(x*4.7+c); }
+function clipFor(t){
+  if(t<0.40) return "";
+  var pts=[], step=22;
+  function depth(side,i,x,y,base,start,end,wcorner,biteW){
+    var n=sn(i,1.3,4.1,2.7);
+    var g=smooth(start,end,t);
+    var w=1+wcorner*0.85;
+    var bite = biteW>0 ? (n>0.62? smooth(0.78,0.97,t)*biteW*(n-0.6)/0.38 : 0) : 0;
+    var amt = g*w*base*(0.35+0.9*n)+bite;
+    if(side===0) return [x,y+amt];
+    if(side===1) return [x-amt,y];
+    if(side===2) return [x,y-amt];
+    return [x+amt,y];
+  }
+  var W=560,H=740;
+  /* top edge, left->right */
+  for(var x=0;x<=W;x+=step){ pts.push(depth(0,x,Math.min(x,W),0,1.2,.34,.92,x>W*.75?1:0,0)); }
+  /* right edge (fore-edge) top->bottom : heavy loss */
+  for(var y=step;y<=H;y+=step){ pts.push(depth(1,W,Math.min(W,560),y,26,.44,1.0,(y/H)*1.9,34)); }
+  /* bottom edge right->left */
+  for(var x2=W;x2>=0;x2-=step){ pts.push(depth(2,x2,x2,H,15,.58,1.0,x2<W*.5?.9:0,26)); }
+  /* left edge (gutter) bottom->top : light loss */
+  for(var y2=H-step;y2>=0;y2-=step){ pts.push(depth(3,0,0,y2,7,.74,1.0,(y2/H)*1.1,16)); }
+  var d="polygon(";
+  for(var i2=0;i2<pts.length;i2++){ d+=pts[i2][0].toFixed(1)+"px "+pts[i2][1].toFixed(1)+"px"+(i2<pts.length-1?",":""); }
+  return d+")";
+}
+
+/* ------------------------------------------------------------------ *
+ * panel construction
+ * ------------------------------------------------------------------ */
+var logEl=document.getElementById('log'), stateEl=document.getElementById('state');
+LOG.forEach(function(e){
+  var li=document.createElement('li');
+  li.innerHTML='<time>'+e[1]+'</time><div>'+e[3]+'<span class="tg">'+e[2]+'</span></div>';
+  logEl.appendChild(li);
+});
+var logItems=[].slice.call(logEl.children);
+
+/* chart geometry */
+var CW=304, CX0=8, CY1=84, CY0=14;
+function condPath(upto){
+  var d="", n=Math.max(2,Math.round(upto*76));
+  for(var i=0;i<=n;i++){
+    var t=i/76, v=keys(COND,t);
+    if(t>upto+1e-9) break;
+    var x=CX0+t*CW, y=CY1-(v/100)*(CY1-CY0);
+    d+=(i===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);
+  }
+  return d||("M"+CX0+" "+CY1);
+}
+document.getElementById('curveGhost').setAttribute('d',condPath(1));
+var curveNow=document.getElementById('curveNow'), headDot=document.getElementById('head');
+
+/* metric handles */
+var M={ cond:{b:bId('b-cond'),v:bId('v-cond')}, leg:{b:bId('b-leg'),v:bId('v-leg')},
+        are:{b:bId('b-are'),v:bId('v-are')}, mou:{b:bId('b-mou'),v:bId('v-mou')} };
+function bId(x){ return document.getElementById(x); }
+
+var root=document.documentElement.style;
+var elClock=document.getElementById('clock'), elYear=document.getElementById('year'),
+    elElap=document.getElementById('elapsed'), elElap2=document.getElementById('elapsed2'),
+    elYrs2=document.getElementById('yrs2');
+
+/* ------------------------------------------------------------------ *
+ * the engine
+ * ------------------------------------------------------------------ */
+var prog=0, speed=1, running=true, lastNow=performance.now();
+var evIdx=0, stIdx=-1, lastClip=0, lastUI=0;
+
+function fmt(sec){
+  var s=Math.max(0,Math.floor(sec)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+}
+
+function setStage(i){
+  if(i===stIdx) return;
+  stIdx=i;
+  stateEl.style.opacity=0;
+  setTimeout(function(){ stateEl.textContent=STAGES[i][1]; stateEl.style.opacity=1; },380);
+}
+
+function apply(t,now){
+  /* --- paper chemistry --- */
+  var pc=colorRamp(PAPER,t), ic=colorRamp(INKC,t);
+  root.setProperty('--paper','hsl('+pc.h.toFixed(1)+','+pc.s.toFixed(1)+'%,'+pc.l.toFixed(1)+'%)');
+  root.setProperty('--ink','rgb('+(ic.h|0)+','+(ic.s|0)+','+(ic.l|0)+')');
+  var edgeA=(0.06+0.5*smooth(0,1,t)).toFixed(3);
+  root.setProperty('--acidO',edgeA);
+  root.setProperty('--edgeC','hsla('+Math.max(24,pc.h-8).toFixed(0)+',42%,'+(pc.l-26)+'px,1)'.replace('px','')+')');
+  /* build a readable rgba for the edge instead */
+  root.setProperty('--edgeC','hsla('+Math.max(22,pc.h-10).toFixed(0)+',45%,'+Math.max(8,pc.l-30)+'%,1)'.replace('%','').replace(')','%)') );
+  /* simpler + safe: */
+  root.setProperty('--edgeC','hsla('+Math.max(22,pc.h-10).toFixed(0)+',46%,'+Math.max(8,pc.l-30)+'%,0.5)');
+  root.setProperty('--grainO',(0.14+0.16*smooth(.3,1,t)).toFixed(3));
+  root.setProperty('--fiberO',(0.04+0.20*smooth(.2,.9,t)).toFixed(3));
+  root.setProperty('--veilO',(0.30*smooth(.45,1,t)).toFixed(3));
+  root.setProperty('--bleed',(0.62*smooth(.5,1,t)).toFixed(3)+'px');
+
+  /* --- ragged loss --- */
+  if(now-lastClip>240 && t>=0.40){ lastClip=now; sheet.style.clipPath=clipFor(t); }
+  else if(t<0.40 && sheet.style.clipPath!==""){ sheet.style.clipPath=""; }
+
+  /* --- bleached-out passages (ink that simply leaves) --- */
+  document.querySelectorAll('[data-wash]').forEach(function(sp){
+    var at = sp.dataset.washAt ? parseFloat(sp.dataset.washAt) : null;
+  });
+}
+
+/* wash thresholds assigned once, spread through the run */
+var washes=[].slice.call(document.querySelectorAll('.wash'));
+washes.forEach(function(sp,i){
+  sp.classList.add('wash');
+  if(!sp.style.transitionDuration) sp.style.transitionDuration=(8+i*1.5)+'s';
+});
+
+function tick(now){
+  var dt=(now-lastNow)/1000; lastNow=now;
+  if(running && prog<1) prog=Math.min(1,prog+dt*speed/TOTAL);
+  var t=prog;
+
+  /* bloom triggers (CSS transitions do the actual growing) */
+  document.querySelectorAll('.bloom').forEach(function(b){
+    var at=parseFloat(b.dataset.at||'0');
+    if(t>=at && !b.classList.contains('on')){
+      if(!b.style.transitionDuration) b.style.transitionDuration=(b.dataset.dur||8)+'s';
+      b.classList.add('on');
+    }
+  });
+
+  /* bleaching of cheap inks */
+  washes.forEach(function(sp,i){
+    var at=0.52+i*0.10;
+    if(t>=at) sp.classList.add('on');
+  });
+
+  /* pencil inscription then its smudging away */
+  var pn=document.getElementById('pn');
+  if(t>=0.57 && t<0.86){ if(!pn.classList.contains('on')){ pn.style.transitionDuration='12s'; pn.classList.add('on'); } }
+  else if(t>=0.86 && pn.classList.contains('on')){ pn.classList.remove('on'); pn.style.transitionDuration='16s'; }
+
+  /* accession stamp */
+  var st=document.getElementById('stamp');
+  if(t>=0.945) st.classList.add('on'); else if(st.classList.contains('on')&&t<0.945) st.classList.remove('on');
+
+  apply(t,now);
+
+  /* narrative stages + log entries */
+  var si=0; for(var i=0;i<STAGES.length;i++){ if(t>=STAGES[i][0]) si=i; } setStage(si);
+  while(evIdx<LOG.length && t>=LOG[evIdx][0]){
+    var li=logItems[evIdx];
+    logItems.forEach(function(x){ x.classList.remove('cur'); });
+    li.classList.add('on','cur'); evIdx++;
+  }
+
+  /* panel numbers (throttled) */
+  if(now-lastUI>90){
+    lastUI=now;
+    var yr = t>=0.995 ? 'today' : String(1928+Math.round(t*YEARS));
+    elYear.textContent=yr; elYrs2.textContent=(t>=0.995?YEARS:Math.round(t*YEARS));
+    var secs=t*TOTAL, shown=Math.min(secs,TOTAL);
+    elElap.textContent=fmt(shown); elElap2.textContent=fmt(shown);
+    elClock.textContent=fmt(shown)+" / "+fmt(TOTAL/speed===TOTAL?TOTAL:Math.min(TOTAL,totalForSpeed()));
+
+    var c=keys(COND,t), lg=keys(LEG,t), ar=keys(ARE,t), mo=keys(MOU,t);
+    setM(M.cond,Math.round

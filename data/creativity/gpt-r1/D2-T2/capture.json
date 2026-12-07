@@ -1,0 +1,19 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D2-T2",
+  "notes": [
+    "clicked \"Start the wheel    object-action action\" for /Start the wheel/",
+    "clicked \"Kiln\nPeek inside the firebox     object\" for /Peek inside the firebox/",
+    "clicked \"Open the door    object-action action\" for /Open the door/",
+    "clicked \"Window\nChange the time of day     object\" for /Change the time of day/",
+    "clicked \"Switch to evening    object-action action\" for /Switch to evening/"
+  ],
+  "pageErrors": [],
+  "seconds": 28
+}

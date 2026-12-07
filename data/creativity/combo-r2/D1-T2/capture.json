@@ -1,0 +1,16 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D1-T2",
+  "notes": [
+    "clicked \"Draw a cloud across the moon   moon-control scene-control\" for /moon-control/",
+    "clicked \"Snuff the lantern   lantern-control scene-control\" for /lantern-control/"
+  ],
+  "pageErrors": [],
+  "seconds": 90
+}

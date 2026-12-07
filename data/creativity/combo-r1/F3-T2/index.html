@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cape Verity Light — Conservation Record 014</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --cut: "Cinzel", Georgia, serif;
+    --stencil: "Special Elite", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #0b0e11; }
+  body { user-select: none; }
+  #scene, #camera { position: absolute; width: 1440px; height: 900px; }
+  #scene { left: 50%; top: 50%; overflow: hidden; transform: translate(-50%, -50%) scale(var(--fit, 1)); transform-origin: center; }
+  #camera { inset: 0; }
+  canvas { display: block; pointer-events: none; }
+  .screen { position: absolute; inset: 0; width: 1440px; height: 900px; pointer-events: none; }
+  #wall { background: #6b6862; }
+  #cool {
+    position: absolute; inset: 0; pointer-events: none; opacity: var(--cold, 0);
+    background: linear-gradient(152deg, #566d7e12 6%, #566d7e40 58%, #2e4558a3 100%);
+    mix-blend-mode: color;
+  }
+  #tablet, #plaque { position: absolute; left: 340px; top: 140px; width: 760px; height: 460px; }
+  #tablet {
+    overflow: hidden; isolation: isolate; background: #555650;
+    box-shadow: inset 0 0 6px 3px #151916, 0 1px 1px #b8b4a344;
+  }
+  #tablet canvas, #tablet svg, #plaque canvas { position: absolute; inset: 0; }
+  #sheltered {
+    mask-image: linear-gradient(to bottom, #000 calc(var(--wash, -80px) - 32px), transparent calc(var(--wash, -80px) + 32px));
+  }
+  #tablet::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 2px 5px 10px #191b18c9, inset 0 0 0 1px #363a37, inset -2px -2px 5px #292b26b0;
+    background: linear-gradient(175deg, #30363435, transparent 18%, transparent 82%, #34373946);
+  }
+  .tablet-type {
+    position: absolute; inset: 0; color: #292b25; font-family: var(--cut); font-weight: 700;
+    text-align: center; text-shadow: 0 1px #e0dac28c, 0 -1px #171c16a1;
+    mask-image: linear-gradient(to bottom, #000 calc(var(--cutoff, -70px) - 15px), transparent calc(var(--cutoff, -70px) + 15px));
+  }
+  .tablet-type p { position: absolute; margin: 0; width: 100%; }
+  .prelude { top: 56px; font-size: 11.5px; letter-spacing: 1.55px; }
+  .anno { top: 79px; font-size: 44px; letter-spacing: 4.4px; line-height: 1.18; }
+  .tablet-divider { top: 140px; font-size: 13px; letter-spacing: 5px; }
+  .dedication { top: 169px; font-size: 12px; letter-spacing: 1.35px; }
+  .names {
+    position: absolute; left: 82px; right: 60px; top: 218px; display: grid; grid-template-columns: 257px auto;
+    row-gap: 7px; text-align: left; font-size: 11.5px; line-height: 15px; letter-spacing: 1.1px;
+  }
+  #hand {
+    position: absolute; left: 79px; top: 371px; color: #272923; font: 700 20px var(--cut);
+    letter-spacing: 1.55px; transform: rotate(-1.5deg);
+    text-shadow: .5px 1.15px #e9ddbcac, -.5px -.7px #191d17;
+    clip-path: inset(0 var(--scratch, 100%) -6px 0);
+  }
+  #hand span { display: inline-block; white-space: pre; }
+  #initials { display: block; text-align: right; padding: 4px 10px 0 0; font-size: 11px; }
+  #tallies { opacity: var(--tallies, 0); }
+  #wallWear { z-index: 2; }
+  #plaque {
+    z-index: 3; isolation: isolate; border-radius: 5px; background: #8a6a3c;
+    box-shadow: 0 var(--shadow-drop, 11px) var(--shadow-blur, 21px) rgb(9 12 13 / var(--shadow-strength, .35)),
+      1px 2px 3px #10120ebd, inset 0 0 0 1px #d1af7570;
+    transform-origin: 50% 50%; cursor: none; touch-action: none;
+  }
+  #plaque:focus { outline: none; }
+  #plaque:focus-visible { outline: 1px solid #c7d3d8; outline-offset: 5px; }
+  #bronze { border-radius: inherit; }
+  .rim, .groove, .field-rim { position: absolute; pointer-events: none; }
+  .rim {
+    inset: 2px; border-radius: 4px; border: 1px solid #9c7d4e;
+    border-top-color: #e3be82b5; border-left-color: #bd9864; border-bottom-color: #533c22;
+    box-shadow: inset 0 1px 1px #f9d79939, inset 0 -2px 3px #4029168f;
+  }
+  .groove {
+    inset: 19px; border-radius: 3px; border: 2px solid #4e3a24;
+    border-top-color: #372819; border-left-color: #4b3420;
+    box-shadow: 0 1px 0 #cda77091, 1px 0 0 #cda77061, inset 0 1px 1px #dfbc834b;
+  }
+  .field-rim {
+    inset: 32px; border: 1px solid #9c7a496e; border-top-color: #090c0b; border-left-color: #131410;
+    box-shadow: inset 0 2px 5px #080b0ac9, inset 0 -1px 3px #12140db5;
+  }
+  .inscription {
+    position: absolute; inset: 0; text-align: center; font-family: var(--cut); pointer-events: none;
+  }
+  .inscription p, .inscription h1 { position: absolute; width: 100%; margin: 0; }
+  .inscription h1 {
+    top: 74px; line-height: 1.14; font-size: 54px; font-weight: 700; letter-spacing: 4.2px;
+    color: #c5a16a; background: linear-gradient(180deg,#a47e49 4%,#e0bc82 32%,#bc975e 57%,#9c7847 88%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 #f5d29865) drop-shadow(0 2px 1px #070806);
+  }
+  .subhead {
+    top: 146px; font-size: 12.5px; letter-spacing: 2.45px; font-weight: 700; color: #ba985f;
+    text-shadow: 0 1px #090a07, 0 -1px #d3ac693d;
+  }
+  .history {
+    color: #b59a70; font-size: 12.5px; line-height: 21px; font-weight: 600; letter-spacing: 1.11px;
+    text-shadow: 0 1px 1px #070907, 0 -1px #d0ab6934;
+  }
+  .history.first { top: 188px; }
+  .history.second { top: 241px; }
+  .divider {
+    position: absolute; left: 104px; right: 104px; top: 300px; height: 2px;
+    background: linear-gradient(90deg, transparent, #080b09 13%, #080b09 87%, transparent);
+    box-shadow: 0 1px 0 #a889533d;
+  }
+  .etchings {
+    position: absolute; left: 50px; right: 50px; top: 319px;
+    font-size: 9.6px; line-height: 19px; font-weight: 600; letter-spacing: 1.22px;
+    color: #aa9064; text-shadow: 0 -1px #0e100d, 0 1px rgb(214 180 119 / var(--bevel, .34));
+  }
+  .etch { white-space: pre; }
+  .foundry {
+    position: absolute; left: 101px; right: 101px; bottom: 48px; display: flex; justify-content: space-between;
+    color: #8e7956; font-size: 8.8px; font-weight: 600; letter-spacing: 1.35px; text-shadow: 0 1px #070906;
+  }
+  .bolt {
+    position: absolute; width: 34px; height: 34px; transform: translate(-50%, -50%);
+    left: var(--x); top: var(--y); pointer-events: none;
+    filter: drop-shadow(1px 3px 2px #070907c9);
+  }
+  .bolt svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #enamel, #iron { position: absolute; z-index: 4; pointer-events: none; }
+  #enamel {
+    left: 96px; top: 250px; width: 300px; height: 104px; transform: rotate(-1.5deg);
+    filter: drop-shadow(1px 5px 5px #101315b2);
+  }
+  #iron {
+    left: 1180px; top: 250px; width: 200px; height: 260px; transform: rotate(2deg);
+    filter: drop-shadow(3px 6px 5px #101315b5);
+  }
+  #atmosphere { z-index: 5; }
+  #grain { z-index: 6; mix-blend-mode: soft-light; }
+  #shade {
+    z-index: 6;
+    background:
+      linear-gradient(0deg, #0b0e11d1 0%, #0b0e1159 9%, transparent 23%),
+      radial-gradient(ellipse at 49% 39%, transparent 35%, #0b0e1122 66%, #0b0e1173 100%);
+  }
+  .chrome {
+    position: absolute; z-index: 8; margin: 0; color: rgb(151 160 168 / .55);
+    font: 400 12px/17px var(--stencil); letter-spacing: .15em;
+    text-shadow: 0 1px 2px #0b0e11; white-space: nowrap;
+  }
+  #location { top: 86px; left: 96px; letter-spacing: .22em; }
+  #record { left: 96px; top: 846px; font-variant-numeric: tabular-nums; }
+  #controls { top: 846px; right: 96px; display: flex; align-items: center; gap: 26px; }
+  #controls button {
+    padding: 0 0 3px; border: 0; border-bottom: 1px solid transparent; background: transparent;
+    font: inherit; letter-spacing: inherit; color: inherit; text-shadow: inherit; cursor: pointer;
+  }
+  #controls button:hover, #controls button:focus-visible { color: #d4dde0; border-bottom-color: #8fa3ae85; outline: none; }
+  #controls .separator { width: 1px; height: 10px; background: #97a0a83d; align-self: flex-start; margin-top: 2px; }
+  #chamois {
+    display: none; position: absolute; z-index: 9; width: 36px; height: 36px; margin: -18px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 38% 33%, #e0d0a746, #c6a26632 42%, #b5905d00 74%);
+    box-shadow: inset 0 0 0 1px #ebd5a779, 0 0 6px #18151276;
+  }
+  #chamois.pressed { background-color: #d7bc8263; }
+  #opening { z-index: 10; background: #0b0e11; }
+</style>
+</head>
+<body>
+<main id="scene" aria-label="Cape Verity Light conservation record">
+  <div id="camera">
+    <canvas id="wall" class="screen" width="1440" height="900"></canvas>
+    <div id="cool"></div>
+
+    <section id="tablet" aria-label="Original granite dedication" aria-hidden="true">
+      <canvas id="wetStone" width="760" height="460"></canvas>
+      <canvas id="sheltered" width="760" height="460"></canvas>
+      <svg width="760" height="460" viewBox="0 0 760 460" aria-hidden="true">
+        <defs>
+          <radialGradient id="bore">
+            <stop offset=".29" stop-color="#141615"/>
+            <stop offset=".55" stop-color="#252722"/>
+            <stop offset=".65" stop-color="#4b3022"/>
+            <stop offset=".76" stop-color="#8c4a22" stop-opacity=".75"/>
+            <stop offset="1" stop-color="#742e16" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="stoneRust" x2="0" y2="1">
+            <stop stop-color="#793e25" stop-opacity=".75"/>
+            <stop offset="1" stop-color="#793e25" stop-opacity="0"/>
+          </linearGradient>
+          <g id="socket">
+            <path d="M-8 1Q-5 15-6 30L-3 48-1 32 1 56 4 24 6 3Z" fill="url(#stoneRust)" opacity=".67"/>
+            <circle r="16" fill="url(#bore)"/>
+            <path d="M-7 4Q0 11 7 3" fill="none" stroke="#c0ab886d" stroke-width="1"/>
+            <circle cx="2" cy="-1" r="4" fill="#151817" opacity=".72"/>
+          </g>
+        </defs>
+        <use href="#socket" x="38" y="38"/>
+        <use href="#socket" x="722" y="38"/>
+        <use href="#socket" x="38" y="422"/>
+        <use href="#socket" x="722" y="422"/>
+        <g fill="#41433b" stroke="#c3baa366" stroke-width="1">
+          <circle cx="53" cy="51" r="2.7"/><circle cx="703" cy="46" r="2.2"/>
+          <circle cx="50" cy="404" r="3"/><circle cx="710" cy="410" r="2.5"/>
+          <circle cx="58" cy="407" r="1.1"/><circle cx="699" cy="53" r="1.2"/>
+        </g>
+        <g id="tallies" transform="translate(630 355)" fill="none" stroke-linecap="round"></g>
+      </svg>
+      <div class="tablet-type">
+        <p class="prelude">ERECTED BY PUBLIC SUBSCRIPTION IN THE TWENTY-FOURTH YEAR OF QUEEN VICTORIA</p>
+        <p class="anno">ANNO DOMINI 1861</p>
+        <p class="tablet-divider">— ◆ —</p>
+        <p class="dedication">TO THE GLORY OF GOD AND FOR THE SAFETY OF ALL WHO PASS THESE WATERS</p>
+        <div class="names">
+          <span>THOMAS MARLOW, FIRST KEEPER</span><span>MARGARET BONE</span>
+          <span>JOANNA MARLOW</span><span>JEMIMA TULLOCH</span>
+          <span>ALEXANDER DOUGLAS</span><span>WILLIAM SANDISON</span>
+          <span>ELIAS FENWICK</span><span>ISABELLA SANDISON, KEEPER 1869–1874</span>
+          <span>ROBERT STORRAR</span><span>ANDREW LEASK</span>
+        </div>
+      </div>
+      <div id="hand" aria-label="I HAVE NOT MISSED A NIGHT. T.M."><div id="scratchLine"></div><small id="initials">T.M.</small></div>
+    </section>
+
+    <canvas id="wallWear" class="screen" width="1440" height="900"></canvas>
+
+    <section id="plaque" tabindex="0" aria-label="Bronze commemorative plaque">
+      <canvas id="bronze" width="760" height="460"></canvas>
+      <div class="rim"></div><div class="groove"></div><div class="field-rim"></div>
+      <div class="inscription">
+        <h1>CAPE VERITY LIGHT</h1>
+        <p class="subhead">GRANITE TOWER · FIRST LIT 1861 · AUTOMATED 1974</p>
+        <p class="history first">THIS STATION WAS ESTABLISHED IN THE YEAR 1861 AND VACATED<br>ON THE 30TH DAY OF APRIL 1974.</p>
+        <p class="history second">THE LIGHT IS NOW TENDED BY MACHINERY WITHOUT HUMAN HAND.<br>THE KEEPERS' HOUSES ARE LEASED TO THE VERITY LIGHT TRUST.</p>
+        <div class="divider"></div>
+        <div class="etchings">
+          <div class="etch">VERITY LIGHT TRUST · REGISTERED SCOTTISH CHARITY SC040218</div>
+          <div class="etch">OPEN TO VISITORS APRIL TO SEPTEMBER · LECTURES THURSDAY 3PM · ADMISSION £6</div>
+          <div class="etch">ENQUIRIES 01857 553 118 · RECORDS@VERITYLIGHT.ORG</div>
+        </div>
+        <div class="foundry"><span>CAST BY H. &amp; J. BRANNIGAN, GLASGOW</span><span>No. 47 OF 60</span></div>
+      </div>
+      <canvas id="looseWear" width="760" height="460"></canvas>
+      <canvas id="fixedWear" width="760" height="460"></canvas>
+      <div class="bolt top-bolt" style="--x:38px;--y:38px"></div>
+      <div class="bolt top-bolt" style="--x:722px;--y:38px"></div>
+      <div class="bolt" style="--x:38px;--y:422px"></div>
+      <div class="bolt" style="--x:722px;--y:422px"></div>
+    </section>
+
+    <svg id="enamel" viewBox="0 0 300 104" role="img" aria-label="Cape Verity Light. Open to visitors April–September.">
+      <defs>
+        <linearGradient id="enamelFace" x2=".35" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#32363a"/><stop offset=".39" stop-color="#171b1e"/>
+          <stop offset="1" stop-color="#101215"/>
+        </linearGradient>
+        <filter id="enamelGrain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".63" numOctaves="3" seed="14"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <radialGradient id="enamelScrew" cx=".34" cy=".27">
+          <stop stop-color="#b4ae94"/><stop offset=".61" stop-color="#5c584b"/><stop offset="1" stop-color="#242627"/>
+        </radialGradient>
+      </defs>
+      <rect x="1" y="1" width="298" height="102" rx="7" fill="#4a3b33" stroke="#191b1c" stroke-width="2"/>
+      <rect x="3" y="3" width="294" height="97" rx="5" fill="url(#enamelFace)" stroke="#a1a7a348" stroke-width="1"/>
+      <rect x="9" y="10" width="282" height="84" rx="3" fill="none" stroke="#edeae0" stroke-opacity=".55" stroke-width=".8"/>
+      <path d="M118 61H182" stroke="#edeae0" stroke-opacity=".42" stroke-width=".75"/>
+      <g fill="#edeae0" text-anchor="middle" font-family="Cinzel, Georgia, serif">
+        <text id="enamelTitle" x="150" y="47" font-size="19" font-weight="700" letter-spacing="1.6">CAPE VERITY LIGHT</text>
+        <text id="enamelHours" x="150" y="78" font-size="8.9" font-weight="700" letter-spacing="1.05">OPEN TO VISITORS APRIL–SEPTEMBER</text>
+      </g>
+      <g opacity=".12" style="mix-blend-mode:soft-light"><rect x="3" y="3" width="294" height="97" rx="5" filter="url(#enamelGrain)"/></g>
+      <g id="enamelChips" aria-hidden="true"></g>
+      <g fill="url(#enamelScrew)" stroke="#151514" stroke-width=".7">
+        <circle cx="17" cy="52" r="4.3"/><circle cx="283" cy="52" r="4.3"/>
+        <path d="M15 54l4-4m262 2 4 1" fill="none" stroke="#242323" stroke-width="1.2"/>
+      </g>
+    </svg>
+
+    <svg id="iron" viewBox="0 0 200 260" role="img" aria-label="Danger. Loose masonry above. Keep to the inner path. Verity Light Trust.">
+      <defs>
+        <linearGradient id="ironFace" x1="0" x2=".9" y1="0" y2="1">
+          <stop stop-color="#36383a"/><stop offset=".48" stop-color="#2a2c2c"/><stop offset="1" stop-color="#1d2224"/>
+        </linearGradient>
+        <radialGradient id="ironOxide">
+          <stop stop-color="#271d17"/><stop offset=".41" stop-color="#8c4a22"/>
+          <stop offset=".65" stop-color="#754027" stop-opacity=".84"/><stop offset="1" stop-color="#593624" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="ironGrain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="4" seed="41"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <mask id="ironHoles" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="260">
+          <rect width="200" height="260" fill="white"/>
+          <path id="holeI" fill="black" d="M-5-9 -2-11 3-9 5-6 4-2 6 1 4 5 4 9 0 11-4 8-6 4-5 1-6-5Z" visibility="hidden"/>
+          <path id="holeN" fill="black" d="M-6-9 -2-11 4-10 7-6 6-1 8 3 5 8 2 10-3 9-6 6-8 1-7-4Z" visibility="hidden"/>
+        </mask>
+        <clipPath id="ironEdge"><rect x="1" y="1" width="198" height="258" rx="3"/></clipPath>
+      </defs>
+      <g mask="url(#ironHoles)">
+        <rect x="1" y="1" width="198" height="258" rx="3" fill="url(#ironFace)" stroke="#141718" stroke-width="2"/>
+        <g clip-path="url(#ironEdge)">
+          <ellipse cx="16" cy="253" rx="65" ry="45" fill="url(#ironOxide)" opacity=".62"/>
+          <ellipse cx="191" cy="11" rx="37" ry="50" fill="url(#ironOxide)" opacity=".56"/>
+          <ellipse cx="183" cy="259" rx="61" ry="32" fill="url(#ironOxide)" opacity=".74"/>
+          <rect x="2" y="2" width="196" height="256" filter="url(#ironGrain)" opacity=".29" style="mix-blend-mode:soft-light"/>
+        </g>
+        <rect x="8" y="8" width="184" height="244" rx="2" fill="none" stroke="#bfad92" stroke-opacity=".3"/>
+        <path d="M27 97H173M27 198H173" stroke="#beaa8c" stroke-opacity=".42" stroke-width=".8"/>
+        <g fill="#131719" stroke="#aaa18b" stroke-opacity=".39" stroke-width=".65">
+          <circle cx="14" cy="15" r="3.2"/><circle cx="186" cy="15" r="3.2"/>
+          <circle cx="14" cy="245" r="3.2"/><circle cx="186" cy="245" r="3.2"/>
+        </g>
+        <g text-anchor="middle" font-family="'Special Elite', 'Courier New', monospace" fill="#d5cbb6">
+          <text x="101" y="58" font-size="27" letter-spacing="3.1" fill="#e5d9c0">DANGER</text>
+          <text x="100" y="81" font-size="10" letter-spacing="1.2">LOOSE MASONRY ABOVE</text>
+          <text x="100" y="133" font-size="13.5" letter-spacing="1.4">KEEP TO THE</text>
+          <text id="ironInner" x="100" y="156" font-size="15" letter-spacing="1.45">INNER PATH</text>
+          <text x="100" y="224" font-size="9.5" letter-spacing="1.35" opacity=".73">VERITY LIGHT TRUST</text>
+        </g>
+        <ellipse id="oxideI" rx="12" ry="17" fill="url(#ironOxide)" opacity="0"/>
+        <ellipse id="oxideN" rx="15" ry="17" fill="url(#ironOxide)" opacity="0"/>
+      </g>
+    </svg>
+    <canvas id="atmosphere" class="screen" width="1440" height="900"></canvas>
+    <canvas id="grain" class="screen" width="1440" height="900"></canvas>
+    <div id="shade" class="screen"></div>
+  </div>
+
+  <p id="location" class="chrome">CAPE VERITY LIGHT — NORTH FACE, FOOT OF TOWER · GRANITE, BRONZE, ENAMEL, WROUGHT IRON</p>
+  <p id="record" class="chrome">CONSERVATION RECORD 014 · EXPOSURE 00:00 · WEATHERING INDEX 0 / 100</p>
+  <div id="controls" class="chrome">
+    <button id="sound" type="button" aria-pressed="false">SOUND OFF</button>
+    <span class="separator" aria-hidden="true"></span>
+    <button id="restart" type="button">BEGIN AGAIN</button>
+  </div>
+  <div id="chamois" aria-hidden="true"></div>
+  <div id="opening" class="screen"></div>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="boltMetal" x1=".12" x2=".85" y1="0" y2="1">
+      <stop stop-color="#e0bb7e"/><stop offset=".26" stop-color="#a38658"/>
+      <stop offset=".64" stop-color="#6f5a3b"/><stop offset="1" stop-color="#352c21"/>
+    </linearGradient>
+    <radialGradient id="boltFace" cx=".33" cy=".24" r=".85">
+      <stop stop-color="#ae956c"/><stop offset=".51" stop-color="#8c744e"/><stop offset="1" stop-color="#514430"/>
+    </radialGradient>
+    <g id="hexBolt">
+      <circle cx="17" cy="17" r="15" fill="#3a2f23" stroke="#987c4f" stroke-width="1.2"/>
+      <circle cx="17" cy="17" r="12.7" fill="#211d17"/>
+      <path d="M10 4 24 4 31 17 24 30 10 30 3 17Z" fill="url(#boltMetal)" stroke="#332b21" stroke-width=".8"/>
+      <path d="M11.4 7 22.6 7 28.3 17 22.6 27 11.4 27 5.7 17Z" fill="url(#boltFace)" stroke="#503e2a" stroke-width=".8"/>
+      <path d="M6 17 11.5 7.1 22.6 7.1" fill="none" stroke="#e1bf84" stroke-opacity=".64" stroke-width=".8"/>
+      <path d="M14 12l1.8-.5m5.3 4.9 1.4 1.1m-9.3 4.8 1.2.5m6-1.9.8-.6m-3-7 .7-.3m-8.5 4.2.5.9" stroke="#493b28" stroke-opacity=".64" stroke-width=".85" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+(() => {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  const W = 1440, H = 900, PW = 760, PH = 460, PX = 340, PY = 140;
+  const END = 272, SHEAR = 238, LAND = 238.9;
+  const TAU = Math.PI * 2;
+  const svgNS = "http://www.w3.org/2000/svg";
+  const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
+  const range = (n, start, end) => clamp((n - start) / (end - start));
+  const smooth = n => n * n * (3 - 2 * n);
+  const ease = (n, start, end) => smooth(range(n, start, end));
+  const mix = (a, b, n) => a + (b - a) * n;
+
+  function random(seed) {
+    return () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+
+  function noiseGrid(seed, step, width, height) {
+    const rng = random(seed);
+    const columns = Math.ceil(width / step) + 3;
+    const rows = Math.ceil(height / step) + 3;
+    const values = Float32Array.from({length: columns * rows}, rng);
+    return (x, y) => {
+      const a = x / step, b = y / step;
+      const ix = Math.floor(a), iy = Math.floor(b);
+      const s = smooth(a - ix), t = smooth(b - iy), i = iy * columns + ix;
+      return mix(mix(values[i], values[i + 1], s), mix(values[i + columns], values[i + columns + 1], s), t);
+    };
+  }
+
+  function imageCanvas(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+
+  function paintPixels(canvas, sample) {
+    const ctx = canvas.getContext("2d");
+    const {width, height} = canvas;
+    const image = ctx.createImageData(width, height);
+    for (let y = 0, i = 0; y < height; y++) {
+      for (let x = 0; x < width; x++, i += 4) sample(image.data, i, x, y);
+    }
+    ctx.putImageData(image, 0, 0);
+    return ctx;
+  }
+
+  function radial(ctx, x, y, rx, ry, color, alpha) {
+    if (rx <= 0 || ry <= 0 || alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    fill.addColorStop(0, `rgba(${color},${alpha})`);
+    fill.addColorStop(.44, `rgba(${color},${alpha * .61})`);
+    fill.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = fill;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  const scene = byId("scene");
+  const camera = byId("camera");
+  const plaque = byId("plaque");
+  const tablet = byId("tablet");
+  const disc = byId("chamois");
+  const wallWear = byId("wallWear").getContext("2d");
+  const looseWear = byId("looseWear").getContext("2d");
+  const fixedWear = byId("fixedWear").getContext("2d");
+  const air = byId("atmosphere").getContext("2d");
+  const topBolts = [...document.querySelectorAll(".top-bolt")];
+  const foundry = document.querySelector(".foundry");
+  const etched = [...document.querySelectorAll(".etch")].map(line => {
+    const text = line.textContent;
+    line.setAttribute("aria-label", text);
+    line.replaceChildren();
+    return [...text].map(character => {
+      const span = document.createElement("span");
+      span.textContent = character;
+      span.setAttribute("aria-hidden", "true");
+      line.append(span);
+      return span;
+    });
+  });
+  document.querySelectorAll(".bolt").forEach(bolt => {
+    bolt.innerHTML = '<svg viewBox="0 0 34 34" aria-hidden="true"><use href="#hexBolt"/></svg>';
+  });
+
+  const scratchRng = random(2221);
+  const scratchLine = byId("scratchLine");
+  for (const character of "I HAVE NOT MISSED A NIGHT") {
+    const glyph = document.createElement("span");
+    glyph.textContent = character;
+    glyph.style.transform = `translateY(${(scratchRng() * 4 - 2).toFixed(2)}px) rotate(${(scratchRng() * 3 - 1.5).toFixed(2)}deg)`;
+    scratchLine.append(glyph);
+  }
+
+  const tallyRng = random(1861);
+  const tallies = byId("tallies");
+  for (let row = 0; row < 9; row++) {
+    const y = row * 8.3;
+    let d = "";
+    for (let bar = 0; bar < 4; bar++) {
+      const x = bar * 5.2 + tallyRng() * 1.5;
+      d += `M${x} ${y + tallyRng() * 1.8}l${-.4 + tallyRng() * 1.7} ${5 + tallyRng() * 1.5}`;
+    }
+    if (row < 8) d += `M-2 ${y + 6.6}l22 -5.3`;
+    for (const highlight of [true, false]) {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("stroke", highlight ? "#d8ccb299" : "#34382f");
+      path.setAttribute("stroke-width", highlight ? "1.35" : ".95");
+      if (highlight) path.setAttribute("transform", "translate(0 .8)");
+      tallies.append(path);
+    }
+  }
+
+  function paintWall() {
+    const broad = noiseGrid(201, 185, W, H);
+    const rock = noiseGrid(909, 52, W, H);
+    const mineral = noiseGrid(33, 13, W, H);
+    const pits = noiseGrid(118, 3.2, W, H);
+    const streaks = noiseGrid(714, 17, W, H);
+    const rng = random(1414);
+    const courses = Array.from({length: 10}, (_, row) => {
+      const joints = [];
+      let x = row % 2 ? -108 - rng() * 55 : -236 - rng() * 60;
+      while (x < W + 100) {
+        joints.push({x, tone: (rng() - .52) * 17});
+        x += 218 + rng() * 174;
+      }
+      return joints;
+    });
+
+    const ctx = paintPixels(byId("wall"), (data, i, x, y) => {
+      const row = Math.floor((y + 84) / 108);
+      const line = (y + 84) % 108;
+      const joints = courses[row];
+      const fine = pits(x, y) - .5;
+      const grit = (rng() - .5) * 15;
+      const broken = (mineral(x, y) - .5) * 3.7 + fine * 1.7;
+      let joint = Infinity, block = 0;
+      for (const stone of joints) {
+        const offset = x - stone.x + broken * .64 + Math.sin(y * .056 + stone.x) * .95;
+        if (Math.abs(offset) < Math.abs(joint)) joint = offset;
+        if (offset >= 0) block = stone.tone;
+      }
+      const horizontal = (line < 54 ? line : line - 108) + broken * .63;
+      const mortarDistance = Math.min(Math.abs(horizontal), Math.abs(joint));
+      const clouds = (broad(x, y) - .5) * 28 + (rock(x, y) - .5) * 23;
+      const surface = (mineral(x, y) - .5) * 16 + fine * 22 + grit;
+      const upperLight = 17 * Math.exp(-((x - 265) ** 2 / 500000 + (y - 132) ** 2 / 330000));
+      const damp = Math.max(0, (streaks(x, y * .22) - .48) * 34) * (.48 + .52 * Math.exp(-line / 48));
+      let tone = 84 + block + clouds + surface + upperLight - y * .018 - damp;
+      if (mortarDistance < 1.6) {
+        tone = 47 + surface * .54 + clouds * .27;
+      } else {
+        const horizontalEdge = horizontal > 0
+          ? 11 * Math.exp(-((horizontal - 2.8) / 1.6) ** 2)
+          : -15 * Math.exp(-((horizontal + 3.2) / 2.6) ** 2);
+        const verticalEdge = joint > 0
+          ? 8 * Math.exp(-((joint - 2.4) / 1.25) ** 2)
+          : -9 * Math.exp(-((joint + 2.6) / 2.4) ** 2);
+        tone += horizontalEdge + verticalEdge;
+      }
+      const cool = damp * .16;
+      data[i] = tone + 4 - cool;
+      data[i + 1] = tone + 2;
+      data[i + 2] = tone - 1 + cool;
+      data[i + 3] = 255;
+    });
+
+    const detail = random(4144);
+    for (let n = 0; n < 29000; n++) {
+      const x = detail() * W, y = detail() * H;
+      const light = detail() > .5;
+      const radius = Math.pow(detail(), 5) * 2.15 + .2;
+      ctx.fillStyle = light ? `rgba(206,198,175,${detail() * .19})` : `rgba(18,23,25,${detail() * .36})`;
+      ctx.fillRect(x, y, radius * (1 + detail()), Math.max(.35, radius * .7));
+    }
+    for (let n = 0; n < 126; n++) {
+      const x = detail() * W, y = (Math.floor(detail() * 9) * 108 + 24);
+      const length = 3 + detail() * 24;
+      ctx.strokeStyle = detail() > .45 ? "#b8b09a2a" : "#23272860";
+      ctx.lineWidth = .5 + detail();
+      ctx.beginPath();
+      ctx.moveTo(x, y + detail() * 4 - 2);
+      ctx.lineTo(x + length * .45, y + detail() * 3 - 1);
+      ctx.lineTo(x + length, y + detail() * 5 - 2);
+      ctx.stroke();
+    }
+  }
+
+  function paintStone(id, dry) {
+    const coarse = noiseGrid(1721, 64, PW, PH);
+    const medium = noiseGrid(721, 17, PW, PH);
+    const small = noiseGrid(234, 3.8, PW, PH);
+    const rng = random(740);
+    paintPixels(byId(id), (data, i, x, y) => {
+      const edge = Math.min(x, PW - x, y, PH - y);
+      const grain = (rng() - .5) * 18 + (small(x, y) - .5) * 23;
+      const cloud = (coarse(x, y) - .5) * 27 + (medium(x, y) - .5) * 16;
+      const run = Math.max(0, medium(x, y * .16) - .48) * (dry ? 16 : 30);
+      const rind = Math.max(0, 23 - edge) * 1.27 * (.63 + medium(x, y));
+      const pale = dry ? 138 + 9 * (1 - y / PH) : 79 + 4 * (1 - y / PH);
+      const tone = pale + grain + cloud - run - rind;
+      data[i] = tone + (dry ? 5 : 0);
+      data[i + 1] = tone + (dry ? 1 : 1);
+      data[i + 2] = tone - (dry ? 9 : 1);
+      data[i + 3] = 255;
+    });
+  }
+
+  function paintBronze() {
+    const broad = noiseGrid(6161, 87, PW, PH);
+    const grains = noiseGrid(883, 6, PW, PH);
+    const rough = noiseGrid(418, 24, PW, PH);
+    const rng = random(1947);
+    const ctx = paintPixels(byId("bronze"), (data, i, x, y) => {
+      const distance = Math.min(x, y, PW - 1 - x, PH - 1 - y);
+      const cast = (broad(x, y) - .5) * 26 + (grains(x, y) - .5) * 13 + (rng() - .5) * 12;
+      const reflect = Math.exp(-((x - 89) ** 2 / 210000 + (y - 43) ** 2 / 105000));
+      if (distance < 33) {
+        let tone = 124 + 42 * reflect + cast - y * .028;
+        tone -= Math.max(0, rough(x, y) - .41) * 39;
+        tone += 13 * Math.exp(-((distance - 8) / 5) ** 2);
+        if (distance > 21) tone -= 13;
+        data[i] = tone + 9;
+        data[i + 1] = tone - 17;
+        data[i + 2] = tone - 54;
+      } else {
+        const wax = 24 + 9 * reflect + cast * .39 + (rough(x, y) - .5) * 7;
+        const panel = y > 305 ? 5 + 3 * reflect : 0;
+        data[i] = wax + 1 + panel * 1.35;
+        data[i + 1] = wax + 2 + panel * .64;
+        data[i + 2] = wax + panel * .04;
+      }
+      data[i + 3] = 255;
+    });
+    const bead = (x, y) => {
+      ctx.fillStyle = "#3a2b1f";
+      ctx.beginPath();
+      ctx.arc(x, y + .45, 1.22, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#bb9963";
+      ctx.beginPath();
+      ctx.arc(x - .15, y - .15, .77, 0, TAU);
+      ctx.fill();
+    };
+    for (let x = 26; x < PW - 24; x += 4.8) {
+      bead(x, 26.5);
+      bead(x, PH - 26.5);
+    }
+    for (let y = 31; y < PH - 29; y += 4.8) {
+      bead(26.5, y);
+      bead(PW - 26.5, y);
+    }
+    for (let n = 0; n < 4700; n++) {
+      const x = rng() * PW, y = rng() * PH;
+      const edge = Math.min(x, y, PW - x, PH - y);
+      const size = .25 + Math.pow(rng(), 4) * 1.6;
+      ctx.fillStyle = rng() < .63 ? "#060c0a45" : edge < 32 ? "#e5c99147" : "#94815d2a";
+      ctx.fillRect(x, y, size * 1.2, size);
+    }
+  }
+
+  function deposit(seed, colors, crust) {
+    const size = 128;
+    const canvas = imageCanvas(size, size);
+    const fine = noiseGrid(seed, 4.1, size, size);
+    const body = noiseGrid(seed + 98, 17, size, size);
+    const rng = random(seed + 1);
+    paintPixels(canvas, (data, i, x, y) => {
+      const dx = (x - 64) / 62, dy = (y - 64) / 62;
+      const distance = Math.hypot(dx, dy);
+      const a = body(x, y), b = fine(x, y);
+      const speck = rng();
+      const margin = 1 - distance + (a - .52) * .63 + (b - .5) * .24;
+      const density = smooth(clamp(margin * (crust ? 4.9 : 2.65)));
+      const pigment = clamp(a * .53 + b * .3 + speck * .17);
+      const c = pigment > .62 ? colors[2] : pigment > .38 ? colors[1] : colors[0];
+      data[i] = c[0];
+      data[i + 1] = c[1];
+      data[i + 2] = c[2];
+      data[i + 3] = density * (speck < (crust ? .16 : .3) ? 55 : 170 + speck * 85) * clamp((1.11 - distance) * 7);
+    });
+    return canvas;
+  }
+
+  function makeSalt() {
+    const canvas = imageCanvas(PW, PH);
+    const ctx = canvas.getContext("2d");
+    const rng = random(4012);
+    const clouds = noiseGrid(671, 38, PW, PH);
+    for (let n = 0; n < 33000; n++) {
+      const x = rng() * PW, y = rng() * PH;
+      const edge = Math.min(x, y, PW - x, PH - y);
+      const load = clouds(x, y) + .34 * Math.exp(-edge / 24);
+      if (rng() > load) continue;
+      const size = .35 + Math.pow(rng(), 6) * 2;
+      ctx.fillStyle = `rgba(217,225,213,${.15 + rng() * .76})`;
+      ctx.fillRect(x, y, size * 1.2, size);
+    }
+    const blooms = deposit(4988, [[134,161,156], [170,185,178], [211,218,199]], false);
+    for (let n = 0; n < 29; n++) {
+      const x = rng() * PW, y = rng() * PH;
+      const w = 25 + rng() * 72;
+      ctx.globalAlpha = .12 + rng() * .26;
+      ctx.drawImage(blooms, x - w / 2, y - 16, w, 32);
+    }
+    return canvas;
+  }
+
+  function makeFog(seed) {
+    const canvas = imageCanvas(600, 120);
+    const rolling = noiseGrid(seed, 57, 600, 120);
+    const small = noiseGrid(seed + 18, 16, 600, 120);
+    paintPixels(canvas, (data, i, x, y) => {
+      const n = rolling(x, y);
+      const center = 60 + (n - .5) * 39;
+      const envelope = Math.exp(-((y - center) / (13 + n * 13)) ** 2);
+      const fade = smooth(clamp(Math.min(x / 102, (599 - x) / 108)));
+      const alpha = (.18 + n * .61 + small(x, y) * .17) * envelope * fade;
+      data[i] = mix(86, 177, n);
+      data[i + 1] = mix(109, 195, n);
+      data[i + 2] = mix(126, 205, n);
+      data[i + 3] = alpha * 138;
+    });
+    return canvas;
+  }
+
+  paintWall();
+  paintStone("wetStone", false);
+  paintStone("sheltered", true);
+  paintBronze();
+  const grainRng = random(6009);
+  paintPixels(byId("grain"), (data, i) => {
+    const n = grainRng();
+    data[i] = data[i + 1] = data[i + 2] = n < .5 ? 4 : 249;
+    data[i + 3] = 9 + Math.abs(n - .5) * 29;
+  });
+
+  const salt = makeSalt();
+  const copper = Array.from({length: 4}, (_, i) => deposit(148 + i * 41, [[42,64,49], [76,133,120], [127,177,163]], true));
+  const rust = deposit(3103, [[67,37,29], [140,74,34], [185,104,47]], true);
+  const haze = [makeFog(666), makeFog(339)];
+  const lichens = [
+    {x: 282, y: 133, r: 32, start: 10, length: 147, stretch: .48},
+    {x: 1112, y: 240, r: 36, start: 15, length: 155, stretch: .49},
+    {x: 177, y: 456, r: 45, start: 21, length: 154, stretch: .48},
+    {x: 1204, y: 564, r: 32, start: 26, length: 139, stretch: .55},
+    {x: 208, y: 10, r: 19, start: 31, length: 92, stretch: .43, ledge: true},
+    {x: 593, y: 12, r: 25, start: 42, length: 132, stretch: .48, ledge: true}
+  ].map((item, i) => ({
+    ...item,
+    crust: deposit(600 + i * 53, [[63,75,46], [126,140,82], [163,174,107]], true)
+  }));
+
+  const boltPositions = [[38,38], [722,38], [38,422], [722,422]];
+  const rng = random(7726);
+  const drips = [];
+  for (let i = 0, t = 88; i < 44; i++) {
+    drips.push({t, x: PX + 37 + rng() * 686, size: .65 + rng() * .75});
+    t += 7.4 + (rng() - .5) * 2.25;
+  }
+  const rain = Array.from({length: 110}, () => ({
+    x: rng() * (W + 130), y: rng() * (H + 148), speed: 570 + rng() * 430,
+    length: 10 + rng() * 23, light: .075 + rng() * .24
+  }));
+  const dust = Array.from({length: 25}, () => ({
+    x: 338 + rng() * 795, y: 807 + rng() * 100, vx: (rng() - .45) * 250,
+    vy: 22 + rng() * 95, r: 8 + rng() * 29
+  }));
+
+  const crackSeeds = Array.from({length: 14}, (_, i) => {
+    const x = 82 + rng() * 586, y = 81 + rng() * 204;
+    const direction = rng() < .5 ? -1 : 1;
+    return {
+      time: 35 + i * 6.91,
+      points: [[x,y], [x + direction * 12,y + 3], [x + direction * 24,y - 2],
+        [x + direction * 34,y + 6], [x + direction * (39 + rng() * 14),y + 8 + rng() * 13]]
+    };
+  });
+  const fracture = [
+    {from: 170, to: 219, path: [[38,422],[61,406],[74,390],[92,382],[96,356],[119,336],[126,323],[149,311],[151,287],[172,265],[179,241],[207,222]]},
+    {from: 187, to: 225, path: [[96,356],[112,365],[125,359],[138,363],[153,354],[174,355]]},
+    {from: 197, to: 229, path: [[149,311],[169,321],[183,311],[203,315],[225,303],[240,304],[263,293]]},
+    {from: 211, to: 232, path: [[172,265],[198,244],[215,234],[232,217],[235,200],[260,183],[267,163],[288,150],[293,130],[320,116],[330,103]]}
+  ];
+  const flakes = Array.from({length: 14}, (_, i) => ({
+    x: 108 + rng() * 523,
+    y: [111, 130, 148, 195, 207, 250, 270][i % 7] + rng() * 6,
+    a: rng() * TAU, size: 2.2 + rng() * 3.8, start: 158 + rng() * 34,
+    off: i < 9 ? 185 + i * 3.7 : Infinity, vx: (rng() - .5) * 45
+  })).map(flake => ({...flake, start: Math.min(flake.start, flake.off - 7)}));
+
+  const enamelGroup = byId("enamelChips");
+  const ironHoles = [byId("holeI"), byId("holeN")];
+  const ironOxides = [byId("oxideI"), byId("oxideN")];
+  let enamelPieces = [];
+
+  function makeArtifactWear() {
+    enamelGroup.replaceChildren();
+    const generator = random(1253);
+    const title = byId("enamelTitle");
+    const hours = byId("enamelHours");
+    const cuts = [[title,2], [title,5], [title,9], [title,13], [title,15],
+      [hours,6], [hours,8], [hours,9], [hours,13], [hours,14], [hours,15]];
+    enamelPieces = cuts.map(([text, char], i) => {
+      const rect = text.getExtentOfChar(char);
+      const x = rect.x + rect.width / 2;
+      const y = text === title ? 41 : 75;
+      const sx = rect.width * (text === title ? .42 : .71);
+      const sy = text === title ? 4 + generator() * 4.5 : 4.5;
+      const path = document.createElementNS(svgNS, "path");
+      const d = `M${-sx} ${sy * -.5} ${-sx * .56} ${-sy} ${sx * .3} ${-sy * .93} ${sx} ${-sy * .56} ${sx * .85} ${sy * .2} ${sx * .49} ${sy} ${-sx * .42} ${sy * .8} ${-sx * 1.1} ${sy * .18}Z`;
+      path.setAttribute("d", d);
+      path.setAttribute("fill", i % 3 === 0 ? "#514137" : "#4a3b33");
+      path.setAttribute("stroke", "#b1a490");
+      path.setAttribute("stroke-opacity", ".39");
+      path.setAttribute("stroke-width", ".56");
+      path.setAttribute("opacity", "0");
+      enamelGroup.append(path);
+      return {path, x, y, start: 96 + i * 6.9, end: 129 + i * 6.05, angle: generator() * 38 - 19};
+    });
+    const endOfLine = document.createElementNS(svgNS, "path");
+    const from = hours.getExtentOfChar(16).x - .4;
+    const to = hours.getEndPositionOfChar(hours.getNumberOfChars() - 1).x + 4;
+    endOfLine.setAttribute("d", `M0-3 6-5 ${to - from - 7}-5.5 ${to - from}-3 ${to - from - 4} 4 68 3.6 38 4.4 8 3.2 0 4Z`);
+    endOfLine.setAttribute("fill", "#4a3b33");
+    endOfLine.setAttribute("stroke", "#95816b");
+    endOfLine.setAttribute("stroke-opacity", ".48");
+    endOfLine.setAttribute("stroke-width", ".65");
+    endOfLine.setAttribute("opacity", "0");
+    enamelGroup.insertBefore(endOfLine, enamelGroup.firstChild);
+    enamelPieces.push({path: endOfLine, x: from, y: 74.7, start: 153, end: 190, angle: 0});
+
+    for (let i = 0; i < 2; i++) {
+      const rect = byId("ironInner").getExtentOfChar(i);
+      const x = rect.x + rect.width * .45, y = 151;
+      ironHoles[i].setAttribute("transform", `translate(${x} ${y})`);
+      ironOxides[i].setAttribute("cx", x);
+      ironOxides[i].setAttribute("cy", y);
+    }
+  }
+  makeArtifactWear();
+  if (document.fonts) document.fonts.ready.then(makeArtifactWear);
+
+  function drawDeposit(ctx, sprite, x, y, rx, ry, alpha) {
+    if (alpha <= 0 || rx <= 0 || ry <= 0) return;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(sprite, x - rx, y - ry, rx * 2, ry * 2);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLichen(ctx, t, ledge) {
+    for (const growth of lichens) {
+      if (Boolean(growth.ledge) !== ledge) continue;
+      const age = Math.pow(ease(t, growth.start, growth.start + growth.length), .73);
+      const radius = growth.r * age;
+      drawDeposit(ctx, growth.crust, growth.x, growth.y, radius, radius * growth.stretch, .94);
+      drawDeposit(ctx, growth.crust, growth.x + radius * .84, growth.y - radius * .14, radius * .34, radius * .14, .84);
+      drawDeposit(ctx, growth.crust, growth.x - radius * .82, growth.y + radius * .12, radius * .28, radius * .15, .79);
+    }
+  }
+
+  function runnel(ctx, x, y, length, color, alpha, bend) {
+    if (length < .15 || alpha <= 0) return;
+    const stain = ctx.createLinearGradient(x, y, x, y + length);
+    stain.addColorStop(0, `rgba(${color},${alpha})`);
+    stain.addColorStop(.67, `rgba(${color},${alpha * .44})`);
+    stain.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = stain;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y);
+    ctx.bezierCurveTo(x - 4, y + length * .25, x + bend - 2, y + length * .64, x + bend, y + length);
+    ctx.bezierCurveTo(x + bend + 1.4, y + length * .65, x + 5.5, y + length * .32, x + 3, y);
+    ctx.fill();
+    ctx.fillRect(x + 6, y + 2, 1.15, length * .71);
+    ctx.fillRect(x - 6.1, y + 5, .85, length * .49);
+  }
+
+  function dripTime(i) {
+    if (i < drips.length) return drips[i].t;
+    return drips[drips.length - 1].t + (i - drips.length + 1) * 7.4;
+  }
+
+  function drawWallWear(t, life) {
+    wallWear.clearRect(0, 0, W, H);
+    const rainWet = ease(t, 155, 239);
+    radial(wallWear, 790, 668, 780, 240, "24,37,46", rainWet * .32);
+    const rustAge = ease(t, 53, 200);
+    for (let side = 0; side < 2; side++) {
+      const x = PX + boltPositions[side + 2][0];
+      runnel(wallWear, x, 574, rustAge * (154 + side * 24), "122,60,30", .78, 2 - side * 3);
+      runnel(wallWear, x - 3, 595, rustAge * 101, "183,100,49", .44, -2);
+      drawDeposit(wallWear, rust, x + 1, 601 + rustAge * 18, 18 * rustAge, 32 * rustAge, rustAge * .64);
+    }
+    for (const drop of drips) {
+      if (drop.t > t || drop.t >= END) break;
+      const aged = ease(t, drop.t, drop.t + 2);
+      const y = 628 + drop.size * 7;
+      radial(wallWear, drop.x, y, 14 * drop.size, 43 * drop.size, "34,40,43", aged * .30);
+      radial(wallWear, drop.x, y + 14, 5 * drop.size, 32 * drop.size, "35,33,27", aged * .12);
+    }
+    const i = Math.max(0, Math.floor((life - 88) / 7.4));
+    for (let j = Math.max(0, i - 2); j < i + 4; j++) {
+      const elapsed = life - dripTime(j);
+      if (elapsed < 0 || elapsed > 3.65) continue;
+      const drop = drips[j % drips.length];
+      radial(wallWear, drop.x, 642, drop.size * 14, drop.size * 24, "20,26,29",
+        ease(elapsed, .22, .56) * (1 - ease(elapsed, .65, 3.65)) * .62);
+    }
+    drawLichen(wallWear, t, false);
+  }
+
+  function trace(ctx, points, progress, color, width, lift = 0) {
+    if (progress <= 0) return;
+    const until = progress * (points.length - 1);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1] + lift);
+    for (let n = 1; n < points.length; n++) {
+      const amount = clamp(until - n + 1);
+      if (amount <= 0) break;
+      ctx.lineTo(mix(points[n - 1][0], points[n][0], amount), mix(points[n - 1][1], points[n][1], amount) + lift);
+    }
+    ctx.stroke();
+  }
+
+  let performanceStart = performance.now();
+  let scale = 1, cameraX = 0, cameraY = 0;
+  let previousTime = 0, lastTypeStep = -1, lastRecordSecond = -1;
+  let platePose = {x: 0, y: 0, angle: 0};
+  let clean = [];
+  let impulses = [];
+  let fallingFragments = [];
+  let pointer = {id: null, x: 0, y: 0, over: false, last: null, disturbed: false};
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function drawPlaqueWear(t, life) {
+    looseWear.clearRect(0, 0, PW, PH);
+    fixedWear.clearRect(0, 0, PW, PH);
+    const saltAge = ease(t, 8, 48);
+    looseWear.globalAlpha = saltAge * .12;
+    looseWear.fillStyle = "#acb7ad";
+    looseWear.fillRect(0, 0, PW, PH);
+    looseWear.globalAlpha = saltAge * .50;
+    looseWear.drawImage(salt, 0, 0);
+    looseWear.globalAlpha = 1;
+    drawLichen(looseWear, t, true);
+
+    const verdigris = ease(t, 42, 170);
+    for (let n = 0; n < boltPositions.length; n++) {
+      const [x,y] = boltPositions[n];
+      const radius = verdigris * (43 + n * 1.5);
+      drawDeposit(fixedWear, copper[n], x + (n % 2 === 0 ? 3 : -3), y + 4, radius, radius * 1.05, verdigris * .87);
+      drawDeposit(looseWear, copper[n], x + (n % 2 === 0 ? 12 : -12), y + 6, radius * 1.24, radius * 1.21, verdigris * .43);
+      const length = ease(t, 50, 200) * (n < 2 ? 121 + n * 33 : 32);
+      runnel(fixedWear, x + 3, y + 10, length, "76,133,120", verdigris * .71, 4 - n * 2);
+      runnel(fixedWear, x - 2, y + 13, length * .85, "127,177,163", verdigris * .32, n - 2);
+      drawDeposit(looseWear, rust, x - 6, y + 18, radius * .68, radius * .96, ease(t, 73, 220) * .63);
+      if (n < 2 && t >= 232) {
+        const slack = ease(t, 232, 234);
+        fixedWear.strokeStyle = `rgba(15,18,15,${slack * .84})`;
+        fixedWear.lineWidth = 3.3;
+        fixedWear.beginPath();
+        fixedWear.ellipse(x, y + 1.4, 17.9, 17.3, .12, 0, TAU);
+        fixedWear.stroke();
+        if (t >= SHEAR) {
+          radial(fixedWear, x, y, 12, 12, "5,9,8", .94);
+          fixedWear.fillStyle = "#101512";
+          fixedWear.beginPath();
+          fixedWear.arc(x, y, 5.4, 0, TAU);
+          fixedWear.fill();
+        }
+      }
+    }
+
+    const foundryRust = ease(t, 159, 192);
+    for (let j = 0; j < 7; j++) {
+      const x = j < 5 ? 104 + j * 51 : 595 + (j - 5) * 52;
+      drawDeposit(looseWear, rust, x, 405 + Math.sin(j * 3) * 7, foundryRust * 48, foundryRust * (14 + j % 3 * 4), foundryRust * .67);
+    }
+
+    clean = clean.filter(stamp => life < stamp.until);
+    for (const stamp of clean) {
+      const closure = stamp.released === null ? 0 : ease(life, stamp.released + 2, stamp.released + 9);
+      const radius = (1 - closure) * 23;
+      looseWear.globalCompositeOperation = "destination-out";
+      radial(looseWear, stamp.x, stamp.y, radius, radius, "0,0,0", .96);
+      looseWear.globalCompositeOperation = "source-over";
+      radial(looseWear, stamp.x, stamp.y, radius * .86, radius * .86, "218,185,123", (1 - closure) * .065);
+    }
+
+    for (const crack of crackSeeds) {
+      const growth = ease(t, crack.time, crack.time + 4.8);
+      trace(fixedWear, crack.points, growth, "#a196784d", .65, .8);
+      trace(fixedWear, crack.points, growth, "#090e0de3", .87);
+    }
+    for (const branch of fracture) {
+      const growth = range(t, branch.from, branch.to);
+      trace(fixedWear, branch.path, growth, "#9b876a98", .95, 1.05);
+      trace(fixedWear, branch.path, growth, "#090d0cf5", 1.35);
+    }
+    for (const flake of flakes) {
+      const growth = ease(t, flake.start, flake.start + 15);
+      if (growth <= 0) continue;
+      chip(fixedWear, flake.x, flake.y, flake.a, flake.size * growth, "#c6a266a1", 1);
+      if (t < flake.off) {
+        const curl = growth * 2.5;
+        radial(fixedWear, flake.x + curl, flake.y + curl, flake.size * 1.6, flake.size * 1.25, "5,9,8", .72);
+        chip(fixedWear, flake.x - curl * .63, flake.y - curl, flake.a + growth * .55, flake.size * growth, "#262a27", .98);
+      }
+    }
+  }
+
+  function chip(ctx, x, y, a, size, fill, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = "#cfab6d72";
+    ctx.lineWidth = .6;
+    ctx.beginPath();
+    ctx.moveTo(-size, size * .23);
+    ctx.quadraticCurveTo(-size * .1, -size * .57, size * .73, -size * .47);
+    ctx.lineTo(size, size * .02);
+    ctx.lineTo(size * .35, size * .36);
+    ctx.lineTo(-size * .6, size * .49);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlyingBolt(x, y, a, alpha) {
+    air.save();
+    air.translate(x, y);
+    air.rotate(a);
+    air.globalAlpha = alpha;
+    const metal = air.createLinearGradient(-11, -11, 11, 11);
+    metal.addColorStop(0, "#c7a773");
+    metal.addColorStop(.45, "#8a6a3c");
+    metal.addColorStop(1, "#342720");
+    air.fillStyle = metal;
+    air.strokeStyle = "#29251b";
+    air.lineWidth = 1.6;
+    air.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const theta = TAU * i / 6;
+      air.lineTo(Math.cos(theta) * 13, Math.sin(theta) * 13);
+    }
+    air.closePath();
+    air.fill();
+    air.stroke();
+    air.strokeStyle = "#b4a17b8c";
+    air.strokeRect(-5, -5, 10, 10);
+    air.restore();
+  }
+
+  function drawGull(t) {
+    const progress = range(t, 118, 122);
+    if (progress <= 0 || progress >= 1) return;
+    air.save();
+    air.translate(mix(1470, -26, progress), 65 + Math.sin(progress * Math.PI) * 28);
+    air.scale(.85, .85);
+    air.rotate(-.12);
+    air.globalAlpha = Math.min(1, progress * 14, (1 - progress) * 15) * .85;
+    air.fillStyle = "#101619";
+    const wing = Math.sin((t - 118) * 4.4) * 3;
+    air.beginPath();
+    air.moveTo(-12, 1);
+    air.quadraticCurveTo(-6, -4 - wing, -1, -1);
+    air.quadraticCurveTo(5, -6 - wing, 12, -4 - wing);
+    air.quadraticCurveTo(6, -1 - wing, 3, 1);
+    air.lineTo(5, 3.3);
+    air.quadraticCurveTo(0, 2, -3, 1.7);
+    air.quadraticCurveTo(-8, -.8 - wing, -12, 1);
+    air.fill();
+    air.restore();
+  }
+
+  function drawAtmosphere(t, life) {
+    air.clearRect(0, 0, W, H);
+    const gust = clamp(life - 232, 0, 5);
+    const fogTime = (life + gust) * (reducedMotion.matches ? .45 : 1);
+    air.globalAlpha = (.19 + ease(t, 0, 8) * .45) * (1 + ease(t, 232, 233) * (1 - ease(t, 235, 237)) * .3);
+    air.drawImage(haze[0], -445 + (fogTime * 12) % 2070, 484 + Math.sin(life * .041) * 12, 1660, 214);
+    air.drawImage(haze[0], -2515 + (fogTime * 12) % 2070, 484 + Math.sin(life * .041) * 12, 1660, 214);
+    air.globalAlpha *= .73;
+    air.drawImage(haze[1], -1000 + (2200 - (fogTime * 8) % 2200), 633, 1700, 171);
+    air.drawImage(haze[1], -1000 - (fogTime * 8) % 2200, 633, 1700, 171);
+    air.globalAlpha = 1;
+
+    drawGull(t);
+
+    const dripIndex = Math.max(0, Math.floor((life - 88) / 7.4));
+    for (let j = Math.max(0, dripIndex - 2); j < dripIndex + 4; j++) {
+      const dt = life - dripTime(j);
+      if (dt < 0 || dt > .48) continue;
+      const drop = drips[j % drips.length];
+      const y = 598 + Math.pow(dt / .48, 1.85) * 43;
+      air.fillStyle = "rgba(181,200,207,.52)";
+      air.beginPath();
+      air.ellipse(drop.x - dt * 3, y, .95 * drop.size, (2 + dt * 8) * drop.size, -.13, 0, TAU);
+      air.fill();
+      radial(air, drop.x, y - 1.7, 2.2, 3.7, "194,218,227", .39);
+    }
+
+    const rainAlpha = ease(t, 150, 175) * (1 - ease(t, 246, 248));
+    if (rainAlpha > 0) {
+      air.lineWidth = .76;
+      for (const drop of rain) {
+        const y = (drop.y + life * drop.speed) % (H + 148) - 74;
+        const x = (drop.x + (H + 148) * .213 - (y + 74) * .213) % (W + 130) - 65;
+        air.strokeStyle = `rgba(184,205,215,${rainAlpha * drop.light})`;
+        air.beginPath();
+        air.moveTo(x, y);
+        air.lineTo(x - .213 * drop.length, y + drop.length);
+        air.stroke();
+      }
+    }
+
+    for (const flake of flakes) {
+      const elapsed = life - flake.off;
+      if (elapsed < 0 || elapsed > 3.6) continue;
+      chip(air, PX + flake.x + flake.vx * elapsed, PY + flake.y + 29 * elapsed + 63 * elapsed ** 2,
+        flake.a + elapsed * 2.6, flake.size, "#57432e", 1 - ease(elapsed, 2.8, 3.6));
+    }
+
+    if (life >= SHEAR && life < SHEAR + 1.66 && !reducedMotion.matches) {
+      const age = life - SHEAR;
+      for (let side = 0; side < 2; side++) {
+        const bounce = age < 1.04 ? 178 + 638 * (age / 1.04) ** 2 : 816 - 51 * Math.sin(Math.PI * range(age, 1.04, 1.48));
+        const y = age > 1.48 ? 816 + (age - 1.48) * 510 : bounce;
+        drawFlyingBolt(PX + boltPositions[side][0] + (side === 0 ? -37 : 50) * age, y,
+          age * (side === 0 ? -10 : 13), 1 - ease(age, 1.49, 1.66));
+      }
+    }
+
+    const impact = life - LAND;
+    if (impact >= 0 && impact < .7) {
+      const poof = Math.sin(Math.PI * range(impact, 0, .7));
+      for (const particle of dust) {
+        radial(air, particle.x + particle.vx * impact, particle.y - particle.vy * impact,
+          particle.r * (1 + impact), particle.r * .48, "160,149,128", poof * .095);
+      }
+    }
+
+    fallingFragments = fallingFragments.filter(flake => life - flake.t < 2);
+    for (const flake of fallingFragments) {
+      const age = life - flake.t;
+      chip(air, flake.x + flake.vx * age, flake.y + 18 * age + 205 * age ** 2,
+        flake.angle + age * 5, flake.size, "#785035", 1 - ease(age, 1.25, 2));
+    }
+  }
+
+  const indexPoints = [[0,0],[48,18],[88,37],[134,62],[170,74],[205,84],[232,91],[238,94],[268,99],[272,100]];
+  function indexAt(t) {
+    if (t >= END) return 100;
+    const next = indexPoints.findIndex(point => point[0] > t);
+    const [t0, i0] = indexPoints[next - 1], [t1, i1] = indexPoints[next];
+    return Math.min(99, Math.floor(mix(i0, i1, range(t, t0, t1)) + .00001));
+  }
+
+  function updateType(t) {
+    const step = Math.floor(t * 15);
+    if (step === lastTypeStep) return;
+    lastTypeStep = step;
+    document.querySelector(".etchings").style.setProperty("--bevel", .34 * (1 - ease(t, 45, 90)));
+    for (let row = 0; row < etched.length; row++) {
+      const line = etched[row];
+      for (let i = 0; i < line.length; i++) {
+        const across = i / line.length;
+        const phone = row === 2 && i < 25;
+        const starts = 58 + across * 38 + (i * 17 % 9) * 1.2;
+        const last = phone ? 124 : 137 + across * 33;
+        const strength = 1 - ease(t, starts, last) * (.88 + (i * 7 % 5) * .022);
+        line[i].style.opacity = strength.toFixed(3);
+      }
+    }
+    foundry.style.opacity = 1 - ease(t, 167, 192);
+    enamelPieces.forEach(({path, x, y, start, end, angle}) => {
+      const growth = ease(t, start, end);
+      path.setAttribute("transform", `translate(${x} ${y}) rotate(${angle}) scale(${Math.max(.001, growth)} ${Math.max(.001, Math.sqrt(growth))})`);
+      path.setAttribute("opacity", growth > 0 ? "1" : "0");
+    });
+    for (let i = 0; i < 2; i++) {
+      const hole = i === 0 ? 205 : 238;
+      ironHoles[i].setAttribute("visibility", t >= hole ? "visible" : "hidden");
+      ironOxides[i].setAttribute("opacity", .96 * ease(t, hole - 12, hole));
+    }
+  }
+
+  function record(t) {
+    const seconds = Math.floor(t);
+    if (lastRecordSecond === seconds) return;
+    lastRecordSecond = seconds;
+    const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const remainder = String(seconds % 60).padStart(2, "0");
+    byId("record").textContent = `CONSERVATION RECORD 014 · EXPOSURE ${minutes}:${remainder} · WEATHERING INDEX ${indexAt(seconds)} / 100${seconds === END ? " · RECORD CLOSED" : ""}`;
+  }
+
+  function setPose(life) {
+    const reduced = reducedMotion.matches;
+    const after = life - LAND;
+    const travel = range(life, SHEAR, LAND);
+    const moved = reduced ? (life >= SHEAR + .15 ? 1 : 0) : travel;
+    let opacity = 1;
+    if (reduced && life >= SHEAR && life < SHEAR + .3) {
+      opacity = Math.abs(life - (SHEAR + .15)) / .15;
+    }
+    let angle = -14 * (reduced ? moved : Math.pow(moved, 1.06));
+    if (after >= 0 && !reduced) {
+      angle += Math.sin(after * TAU * 1.25) * Math.exp(-after * 2.65) * 2.2;
+      angle += Math.sin(after * 1.53) * ease(after, .65, 1.7) * .3;
+    }
+    impulses = impulses.filter(impulse => life - impulse.t < 2);
+    let added = 0;
+    for (const impulse of impulses) {
+      const elapsed = life - impulse.t;
+      added += impulse.force * Math.sin(elapsed * 13) * Math.exp(-elapsed * 2.1);
+    }
+    if (!reduced) angle += clamp(added, -.6, .6);
+    platePose = {x: 20 * moved, y: 570 * Math.pow(moved, 1.77), angle};
+    plaque.style.transform = `translate(${platePose.x}px,${platePose.y}px) rotate(${angle}deg)`;
+    plaque.style.opacity = opacity;
+    plaque.style.setProperty("--shadow-strength", mix(.35, .50, moved));
+    plaque.style.setProperty("--shadow-drop", `${11 + moved * 8}px`);
+    plaque.style.setProperty("--shadow-blur", `${21 + moved * 13}px`);
+
+    const wind = life >= 232 && life < 237 ? Math.sin(Math.PI * range(life, 232, 237)) * 2 : 0;
+    const strike = after >= 0 && after < .25 ? (1 - after / .25) * 3 : 0;
+    cameraX = reduced ? 0 : wind * Math.sin(life * 39) + strike * Math.cos(life * 84);
+    cameraY = reduced ? 0 : wind * .66 * Math.cos(life * 43) + strike * Math.sin(life * 76);
+    camera.style.transform = `translate(${cameraX}px,${cameraY}px)`;
+  }
+
+  function toScene(x, y) {
+    const rect = scene.getBoundingClientRect();
+    return {x: (x - rect.left) / scale, y: (y - rect.top) / scale};
+  }
+
+  function toPlaque(point) {
+    const x = point.x - PX - PW / 2 - cameraX - platePose.x;
+    const y = point.y - PY - PH / 2 - cameraY - platePose.y;
+    const a = platePose.angle * Math.PI / 180;
+    const c = Math.cos(a), s = Math.sin(a);
+    return {x: PW / 2 + x * c + y * s, y: PH / 2 - x * s + y * c};
+  }
+
+  function inside(point) {
+    return point.x >= 0 && point.x <= PW && point.y >= 0 && point.y <= PH;
+  }
+
+  function updatePointer() {
+    if (!pointer.over) {
+      disc.style.display = "none";
+      return;
+    }
+    const place = toScene(pointer.x, pointer.y);
+    const local = toPlaque(place);
+    const hit = document.elementFromPoint(pointer.x, pointer.y);
+    const held = pointer.id !== null;
+    const visible = inside(local) && (held || (hit && plaque.contains(hit)));
+    disc.style.display = visible ? "block" : "none";
+    disc.style.left = `${place.x}px`;
+    disc.style.top = `${place.y}px`;
+  }
+
+  function stamp(point) {
+    const start = pointer.last || point;
+    const distance = Math.hypot(point.x - start.x, point.y - start.y);
+    const steps = Math.max(1, Math.ceil(distance / 8));
+    for (let i = 1; i <= steps; i++) {
+      const p = {x: mix(start.x, point.x, i / steps), y: mix(start.y, point.y, i / steps)};
+      if (inside(p)) clean.push({...p, released: null, until: Infinity});
+    }
+    pointer.last = point;
+  }
+
+  let interactionCount = 0;
+  function disturb(x, y) {
+    const life = (performance.now() - performanceStart) / 1000;
+    const randomFragment = random(2373 + interactionCount++);
+    impulses.push({t: life, force: x < 740 ? .8 : -.8});
+    for (let i = 0; i < 2; i++) {
+      fallingFragments.push({t: life, x: x + (randomFragment() - .5) * 15, y: y - randomFragment() * 7,
+        size: 2.1 + randomFragment() * 3, angle: randomFragment() * TAU, vx: (randomFragment() - .5) * 69});
+    }
+  }
+
+  scene.addEventListener("pointermove", event => {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.over = true;
+    if (pointer.id === event.pointerId) {
+      const place = toScene(pointer.x, pointer.y);
+      const local = toPlaque(place);
+      stamp(local);
+      if ((performance.now() - performanceStart) / 1000 >= SHEAR && !pointer.disturbed && inside(local)) {
+        disturb(place.x, place.y);
+        pointer.disturbed = true;
+      }
+    }
+    updatePointer();
+  });
+  scene.addEventListener("pointerleave", () => {
+    pointer.over = false;
+    updatePointer();
+  });
+
+  plaque.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointer.id !== null) return;
+    const place = toScene(event.clientX, event.clientY);
+    pointer.id = event.pointerId;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.over = true;
+    pointer.last = null;
+    pointer.disturbed = false;
+    plaque.setPointerCapture(event.pointerId);
+    disc.classList.add("pressed");
+    stamp(toPlaque(place));
+    if ((performance.now() - performanceStart) / 1000 >= SHEAR) {
+      disturb(place.x, place.y);
+      pointer.disturbed = true;
+    }
+    updatePointer();
+  });
+
+  function release(event) {
+    if (event.pointerId !== pointer.id) return;
+    const now = (performance.now() - performanceStart) / 1000;
+    for (const stamp of clean) {
+      if (stamp.released !== null) continue;
+      stamp.released = now;
+      stamp.until = now + 9;
+    }
+    const held = pointer.id;
+    pointer.id = null;
+    pointer.last = null;
+    disc.classList.remove("pressed");
+    if (plaque.hasPointerCapture(held)) plaque.releasePointerCapture(held);
+    updatePointer();
+  }
+  plaque.addEventListener("pointerup", release);
+  plaque.addEventListener("pointercancel", release);
+  plaque.addEventListener("lostpointercapture", release);
+  plaque.addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && (performance.now() - performanceStart) / 1000 >= SHEAR) {
+      event.preventDefault();
+      disturb(PX + PW * .53, 785);
+    }
+  });
+
+  let audio = null;
+  let soundOn = false;
+  const soundButton = byId("sound");
+
+  function createAudio() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return null;
+    const ctx = new Audio();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    const noise = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
+    const samples = noise.getChannelData(0);
+    const rng = random(1359);
+    let low = 0;
+    for (let i = 0; i < samples.length; i++) {
+      low = .975 * low + .025 * (rng() * 2 - 1);
+      samples[i] = low * 4.8;
+    }
+    const wind = ctx.createBufferSource();
+    wind.buffer = noise;
+    wind.loop = true;
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 63;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = 410;
+    const breath = ctx.createGain();
+    breath.gain.value = .17;
+    wind.connect(highpass).connect(lowpass).connect(breath).connect(master);
+    wind.start();
+    return {ctx, master, breath};
+  }
+
+  soundButton.addEventListener("click", async () => {
+    if (!audio) audio = createAudio();
+    if (!audio) return;
+    soundOn = !soundOn;
+    soundButton.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+    soundButton.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn && audio.ctx.state !== "running") {
+      try {
+        await audio.ctx.resume();
+      } catch {
+        soundOn = false;
+        soundButton.textContent = "SOUND OFF";
+        soundButton.setAttribute("aria-pressed", "false");
+      }
+    }
+    audio.master.gain.setTargetAtTime(soundOn ? .56 : 0, audio.ctx.currentTime, .1);
+  });
+
+  function tone(frequency, finalFrequency, length, volume, kind) {
+    if (!soundOn || !audio || audio.ctx.state !== "running") return;
+    const {ctx, master} = audio;
+    const time = ctx.currentTime;
+    const oscillator = ctx.createOscillator(), volumeNode = ctx.createGain();
+    oscillator.type = kind;
+    oscillator.frequency.setValueAtTime(frequency, time);
+    oscillator.frequency.exponentialRampToValueAtTime(finalFrequency, time + length * .8);
+    volumeNode.gain.setValueAtTime(.0001, time);
+    volumeNode.gain.linearRampToValueAtTime(volume, time + .009);
+    volumeNode.gain.exponentialRampToValueAtTime(.0001, time + length);
+    oscillator.connect(volumeNode).connect(master);
+    oscillator.start(time);
+    oscillator.stop(time + length + .015);
+  }
+
+  function audioEvents(life) {
+    if (!soundOn || !audio) return;
+    const swell = ease(life, 232, 233.6) * (1 - ease(life, 235, 237.5));
+    const gust = .145 + .032 * Math.sin(life * .48) + .021 * Math.sin(life * .19) + swell * .19;
+    audio.breath.gain.setTargetAtTime(gust, audio.ctx.currentTime, .15);
+    if (previousTime < SHEAR && life >= SHEAR && life - SHEAR < .5) {
+      tone(126, 112, 1.78, .24, "sine");
+      tone(289, 260, 1.18, .069, "triangle");
+      tone(614, 592, .52, .036, "sine");
+    }
+    const i = Math.max(0, Math.floor((life - 88) / 7.4));
+    for (let j = Math.max(0, i - 2); j < i + 4; j++) {
+      const strike = dripTime(j) + .46;
+      if (previousTime < strike && life >= strike && life - strike < .2) {
+        tone(900 + drips[j % drips.length].size * 140, 339, .13, .088, "sine");
+      }
+    }
+  }
+
+  byId("restart").addEventListener("click", () => {
+    if (pointer.id !== null) release({pointerId: pointer.id});
+    performanceStart = performance.now();
+    previousTime = 0;
+    lastTypeStep = lastRecordSecond = -1;
+    clean = [];
+    impulses = [];
+    fallingFragments = [];
+    interactionCount = 0;
+    byId("opening").style.opacity = 1;
+  });
+
+  function fit() {
+    scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    scene.style.setProperty("--fit", scale);
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  function frame(now) {
+    const life = Math.max(0, (now - performanceStart) / 1000);
+    const t = Math.min(life, END);
+    setPose(life);
+    byId("opening").style.opacity = 1 - ease(t, 0, 1.2);
+    byId("cool").style.setProperty("--cold", .08 + ease(t, 8, 93) * .67 + ease(t, 150, 231) * .25);
+    for (const bolt of topBolts) bolt.style.visibility = t >= SHEAR ? "hidden" : "visible";
+    tablet.setAttribute("aria-hidden", t < SHEAR ? "true" : "false");
+    tablet.style.setProperty("--wash", `${mix(-45, 512, range(t, 241, 267))}px`);
+    tablet.style.setProperty("--cutoff", `${mix(-23, 396, range(t, 243, 267.5))}px`);
+    tablet.style.setProperty("--scratch", `${100 * (1 - ease(t, 262, 267.4))}%`);
+    tablet.style.setProperty("--tallies", ease(t, 268.5, 271));
+    updateType(t);
+    drawWallWear(t, life);
+    drawPlaqueWear(t, life);
+    drawAtmosphere(t, life);
+    record(t);
+    updatePointer();
+    audioEvents(life);
+    previousTime = life;
+    requestAnimationFrame(frame);
+  }
+
+  performanceStart = performance.now();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

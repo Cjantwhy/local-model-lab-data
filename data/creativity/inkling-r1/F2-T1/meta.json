@@ -1,0 +1,27 @@
+{
+  "extract_status": "ok",
+  "finish_reason": "stop",
+  "finished_at": "2026-12-06 23:03:35",
+  "html_bytes": 39787,
+  "id": "F2-T1",
+  "max_tokens": 32768,
+  "model": "inkling-2-mini-oq4e-mtp",
+  "reasoning_chars": 40106,
+  "reasoning_effort": "medium",
+  "runner": "lmstudio",
+  "sampling": {
+    "min_p": 0,
+    "repeat_penalty": 1.0,
+    "temperature": 1.0,
+    "top_p": 1.0
+  },
+  "seconds_thinking": 137.7,
+  "seconds_to_first_token": 0.4,
+  "seconds_total": 291.9,
+  "tokens_per_second": 99.5,
+  "usage": {
+    "completion_tokens": 28990,
+    "prompt_tokens": 673,
+    "reasoning_tokens": 1178
+  }
+}

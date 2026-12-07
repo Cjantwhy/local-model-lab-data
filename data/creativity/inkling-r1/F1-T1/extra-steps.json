@@ -1,0 +1,1 @@
+[{"do":"scroll","y":1000},{"do":"wait","ms":800},{"do":"hover","x":317,"y":430},{"do":"wait","ms":1200},{"do":"shot","name":"book-hover"},{"do":"scroll","y":0},{"do":"wait","ms":500},{"do":"hover","x":720,"y":850},{"do":"wait","ms":1500},{"do":"shot","name":"mouse-low-heavy-rain"}]

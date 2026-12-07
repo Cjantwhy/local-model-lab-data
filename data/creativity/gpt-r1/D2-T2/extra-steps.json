@@ -1,0 +1,8 @@
+[
+ {"do": "click", "x": 1354, "y": 749}, {"do": "wait", "ms": 2000},
+ {"do": "clickText", "text": "Start the wheel"}, {"do": "wait", "ms": 1500}, {"do": "shot", "name": "wheel"},
+ {"do": "clickText", "text": "Peek inside the firebox"}, {"do": "wait", "ms": 1000},
+ {"do": "clickText", "text": "Open the door"}, {"do": "wait", "ms": 2500}, {"do": "shot", "name": "kiln-open"},
+ {"do": "clickText", "text": "Change the time of day"}, {"do": "wait", "ms": 1000},
+ {"do": "clickText", "text": "Switch to evening"}, {"do": "wait", "ms": 3500}, {"do": "shot", "name": "evening"}
+]

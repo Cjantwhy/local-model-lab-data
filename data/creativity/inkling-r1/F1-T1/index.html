@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Under the Eaves — a basement bookshop in the old town</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --serif:'Fraunces',Georgia,serif;
+    --sans:'Inter',system-ui,sans-serif;
+    --hand:'Caveat',cursive;
+  }
+  body{
+    --bg:#1b2430;
+    --bg-soft:#222e3d;
+    --card:#212c3a;
+    --card-2:#27343f;
+    --text:#efe9dd;
+    --muted:#a9a493;
+    --accent:#e8a85a;
+    --accent-soft:rgba(232,168,90,.16);
+    --line:rgba(239,233,221,.13);
+    --line-strong:rgba(239,233,221,.3);
+    --shadow:rgba(0,0,0,.5);
+  }
+  body[data-weather="clear"]{
+    --bg:#f2ead9;
+    --bg-soft:#e9dec6;
+    --card:#fbf5e8;
+    --card-2:#f5ecd8;
+    --text:#2c2618;
+    --muted:#6f6248;
+    --accent:#b2661f;
+    --accent-soft:rgba(178,102,31,.13);
+    --line:rgba(58,44,24,.16);
+    --line-strong:rgba(58,44,24,.34);
+    --shadow:rgba(120,90,40,.28);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+    transition:background-color .9s ease,color .9s ease;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent); color:#1b2430; }
+
+  /* ---------- weather atmosphere ---------- */
+  #rain{ position:fixed; inset:0; width:100vw; height:100vh; z-index:60; pointer-events:none; display:block; }
+  .sun-glow{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(120% 70% at 50% -12%, rgba(255,214,148,.6), rgba(255,190,120,.18) 45%, transparent 70%);
+    opacity:0; transition:opacity 1.4s ease;
+  }
+  body[data-weather="clear"] .sun-glow{ opacity:1; }
+  .vignette{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(120% 100% at 50% 40%, transparent 55%, rgba(0,0,0,.35));
+    transition:opacity 1.2s ease;
+  }
+  body[data-weather="clear"] .vignette{ opacity:.25; }
+
+  .wrap{ position:relative; z-index:1; }
+
+  /* ---------- shared ---------- */
+  .eyebrow{
+    font-size:.68rem; font-weight:600; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:1.2rem;
+    transition:color .8s;
+  }
+  h1,h2,h3{ font-family:var(--serif); font-weight:600; line-height:1.06; letter-spacing:-.015em; }
+  h2{ font-size:clamp(2rem,4.4vw,3rem); margin-bottom:.9rem; }
+  .serif-i{ font-family:var(--serif); font-style:italic; }
+  .section{ padding:110px 6vw; position:relative; }
+  .card-frame{
+    background:var(--card); border:1px solid var(--line); border-radius:22px;
+    transition:background-color .8s,border-color .8s,box-shadow .8s;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:110px 6vw 80px; position:relative;
+  }
+  .hero .eyebrow{ color:var(--muted); letter-spacing:.3em; }
+  .h1-row{ display:flex; align-items:center; justify-content:center; gap:26px; flex-wrap:wrap; }
+  .hero h1{
+    font-size:clamp(3.2rem,9vw,6.4rem); font-weight:700;
+    text-shadow:0 4px 40px rgba(0,0,0,.35);
+    transition:color .8s;
+  }
+  .come-back{
+    font-family:var(--hand); font-size:clamp(1.5rem,2.4vw,1.9rem); font-weight:600;
+    color:var(--accent); text-align:left; line-height:1.15; max-width:230px;
+    border-left:3px solid var(--accent); padding-left:16px;
+    opacity:0; transform:translateY(14px) rotate(-2deg); filter:blur(3px);
+    transition:opacity .7s ease,transform .7s cubic-bezier(.2,1.4,.4,1),filter .7s,color .8s,border-color .8s;
+  }
+  body[data-weather="clear"] .come-back{ opacity:1; transform:translateY(0) rotate(-2deg); filter:blur(0); }
+  .tagline{
+    margin-top:1.6rem; font-family:var(--serif); font-style:italic;
+    font-size:clamp(1.05rem,1.8vw,1.35rem); color:var(--text); opacity:.85;
+    transition:color .8s;
+  }
+
+  /* ---------- open card ---------- */
+  .open-card{
+    margin-top:2.4rem; display:inline-flex; align-items:center; gap:1.4rem; flex-wrap:wrap; justify-content:center;
+    padding:.95rem 1.6rem; border-radius:18px;
+    background:var(--card); border:1px solid var(--line); box-shadow:0 18px 50px -18px var(--shadow);
+    backdrop-filter:blur(6px);
+    transition:background-color .8s,border-color .8s,box-shadow .8s;
+  }
+  .status{ display:flex; align-items:center; gap:.65rem; }
+  .dot{ width:11px; height:11px; border-radius:50%; background:#7bc98f; box-shadow:0 0 0 0 rgba(123,201,143,.6); animation:pulse 1.9s infinite; transition:background-color .6s; }
+  .status.closed .dot{ background:var(--muted); animation:none; box-shadow:none; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(123,201,143,.55)} 100%{box-shadow:0 0 0 12px rgba(123,201,143,0)} }
+  .status-text{ font-weight:600; font-size:.98rem; letter-spacing:.02em; }
+  .toggle-wrap{ display:flex; align-items:center; gap:.6rem; }
+  .t-label{ font-size:.68rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); transition:color .5s; }
+  .t-label.active{ color:var(--accent); }
+  .toggle{
+    width:74px; height:38px; border-radius:999px; border:1px solid var(--line-strong);
+    background:var(--bg-soft); position:relative; cursor:pointer; padding:0;
+    transition:background-color .8s,border-color .8s;
+  }
+  .toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .knob{
+    position:absolute; top:3px; left:3px; width:30px; height:30px; border-radius:50%;
+    background:var(--accent); display:flex; align-items:center; justify-content:center;
+    transition:transform .55s cubic-bezier(.5,1.7,.4,1),background-color .8s;
+  }
+  body[data-weather="rain"] .knob{ transform:translateX(36px); }
+  .knob svg{ position:absolute; width:17px; height:17px; stroke:#1b2430; fill:#1b2430; transition:opacity .4s; }
+  .knob .i-cloud{ opacity:1; } .knob .i-sun{ opacity:0; }
+  body[data-weather="clear"] .knob .i-cloud{ opacity:0; }
+  body[data-weather="clear"] .knob .i-sun{ opacity:1; }
+
+  .scroll-hint{ margin-top:3.2rem; font-size:.65rem; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); opacity:.8; transition:color .8s; }
+  .scroll-hint .chev{ display:block; margin:.6rem auto 0; animation:bob 2.2s ease-in-out infinite; color:var(--accent); }
+  @keyframes bob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)} }
+
+  /* ---------- picks ---------- */
+  .picks-head{ max-width:640px; margin-bottom:3rem; }
+  .picks-head p{ color:var(--muted); line-height:1.7; transition:color .8s; }
+  .books{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; max-width:1180px; margin:0 auto; }
+  .book-card{
+    background:var(--card); border:1px solid var(--line); border-radius:22px;
+    padding:20px 20px 26px; display:flex; flex-direction:column;
+    transition:transform .45s cubic-bezier(.2,1,.3,1), box-shadow .45s, background-color .8s, border-color .8s;
+    box-shadow:0 10px 34px -18px var(--shadow);
+  }
+  .book-card:hover{ transform:translateY(-8px); border-color:var(--line-strong); box-shadow:0 30px 60px -22px var(--shadow); }
+
+  .book{ position:relative; height:255px; perspective:1150px; margin-bottom:20px; }
+  .book-inner{ position:absolute; inset:0; transform-style:preserve-3d; }
+  .interior{
+    position:absolute; inset:0 3px 0 0; border-radius:5px 14px 14px 5px;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 10px, rgba(120,90,40,.09) 10px 11px),
+      linear-gradient(105deg,#f7efdd 0%,#efe3c8 60%,#e7d8b8 100%);
+    box-shadow:inset 0 0 24px rgba(90,60,20,.28);
+    overflow:hidden; display:flex; align-items:center; justify-content:center;
+  }
+  .interior .orn{ width:34px; height:34px; opacity:.85; }
+  .interior .pgnum{ position:absolute; bottom:10px; left:0; right:0; text-align:center; font-family:var(--serif); font-style:italic; font-size:.72rem; color:#8a7248; letter-spacing:.15em; }
+  .interior .caption{ position:absolute; top:9px; left:0; right:0; text-align:center; font-size:.55rem; letter-spacing:.34em; text-transform:uppercase; color:#8a7248; }
+  .spine{
+    position:absolute; left:0; top:0; bottom:0; width:13px; z-index:5; border-radius:5px 0 0 5px;
+    background:linear-gradient(90deg,#05070c,#171e2a 65%,#05070c); pointer-events:none;
+  }
+  .cover{
+    position:absolute; inset:0; z-index:3; overflow:hidden; border-radius:5px 14px 14px 5px;
+    transform-origin:0 50%; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    transition:transform .8s cubic-bezier(.55,.06,.3,1);
+    box-shadow:8px 12px 26px rgba(5,8,14,.5);
+  }
+  .cover svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .book-card:hover .cover{ transform:rotateY(-157deg); }
+  .book-card:hover .interior{ filter:brightness(1.04); }
+
+  .bk-title{ font-family:var(--serif); font-size:1.45rem; font-weight:600; letter-spacing:-.01em; }
+  .bk-author{ margin-top:.35rem; font-size:.64rem; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); transition:color .8s; }
+  .bk-blurb{ margin-top:.8rem; font-size:.92rem; line-height:1.65; color:var(--muted); transition:color .8s; }
+
+  /* ---------- find us ---------- */
+  .find-grid{ display:grid; grid-template-columns:1.12fr .88fr; gap:34px; align-items:stretch; max-width:1180px; margin:0 auto; }
+  .map-card{ padding:18px; display:flex; flex-direction:column; }
+  .map-card svg{ width:100%; height:auto; display:block; }
+  .map-note{ margin-top:12px; display:flex; justify-content:space-between; gap:1rem; font-family:var(--hand); font-size:1.35rem; color:var(--accent); transition:color .8s; }
+
+  #map .street{ fill:none; stroke:var(--line-strong); stroke-width:2; opacity:.55; }
+  #map .blockline{ fill:none; stroke:var(--line); stroke-width:1.5; }
+  #map text{ font-family:var(--hand); fill:var(--muted); transition:fill .8s; }
+  #map .lbl-accent{ fill:var(--accent); }
+  #route{ fill:none; stroke:var(--accent); stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; }
+  #routeGlow{ fill:none; stroke:var(--accent); stroke-width:13; stroke-linecap:round; stroke-linejoin:round; opacity:.18; }
+  #pen{ opacity:0; }
+  #stairsRing{ opacity:0; transform-box:fill-box; transform-origin:center; }
+  #stairsRing.on{ animation:ring 1.7s ease-out infinite; }
+  @keyframes ring{ 0%{ opacity:.95; transform:scale(.55);} 100%{ opacity:0; transform:scale(2.6);} }
+
+  .find-info{ padding:14px 6px 14px 8px; display:flex; flex-direction:column; justify-content:center; }
+  .find-addr{ margin-top:1.5rem; font-size:1.06rem; line-height:1.8; color:var(--text); }
+  .find-addr strong{ font-family:var(--serif); font-size:1.35rem; letter-spacing:.01em; color:var(--accent); transition:color .8s; }
+  .find-list{ margin-top:1.7rem; display:flex; flex-direction:column; gap:.85rem; }
+  .find-list li{ list-style:none; display:flex; gap:.8rem; align-items:flex-start; font-size:.93rem; color:var(--muted); line-height:1.6; transition:color .8s; }
+  .find-list .k{ font-family:var(--hand); font-size:1.3rem; color:var(--accent); min-width:118px; line-height:1.3; transition:color .8s; }
+  .weather-note{
+    margin-top:1.9rem; border-left:3px solid var(--accent); padding:.35rem 0 .35rem 1rem;
+    font-family:var(--hand); font-size:1.5rem; line-height:1.35; color:var(--text);
+    transition:color .8s,border-color .8s;
+  }
+
+  /* ---------- footer ---------- */
+  footer{ text-align:center; padding:44px 6vw 54px; border-top:1px solid var(--line); transition:border-color .8s; }
+  footer p{ color:var(--muted); font-size:.82rem; letter-spacing:.06em; transition:color .8s; }
+  footer .f-serif{ font-family:var(--serif); font-style:italic; color:var(--text); transition:color .8s; }
+
+  /* ---------- reveal ---------- */
+  .reveal{ opacity:0; transform:translateY(30px); transition:opacity .85s ease,transform .85s cubic-bezier(.2,1,.3,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .chev,.dot,#stairsRing.on{ animation:none; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:960px){
+    .books{ grid-template-columns:1fr; max-width:430px; }
+    .find-grid{ grid-template-columns:1fr; }
+    .find-info{ padding:0 4px; }
+    .h1-row{ gap:14px; }
+    .come-back{ border-left:none; border-top:3px solid var(--accent); padding:12px 0 0; text-align:center; max-width:300px; }
+  }
+</style>
+</head>
+<body data-weather="rain">
+
+<div class="sun-glow"></div>
+<div class="vignette"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="eyebrow">A basement bookshop &middot; Old town</div>
+    <div class="h1-row">
+      <h1>Under the Eaves</h1>
+      <div class="come-back">Come back<br>another day</div>
+    </div>
+    <p class="tagline">Books kept dry for the days the sky won&rsquo;t cooperate.</p>
+
+    <div class="open-card" id="openCard">
+      <div class="status" id="statusBox">
+        <span class="dot"></span>
+        <span class="status-text" id="statusText">Today: Rain &mdash; Open</span>
+      </div>
+      <div class="toggle-wrap">
+        <span class="t-label" data-for="clear">Clear</span>
+        <button class="toggle" id="weatherToggle" role="switch" aria-checked="true" aria-label="Switch between rainy and clear weather">
+          <span class="knob">
+            <svg class="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 1 1 .8-8.95A6 6 0 0 1 19 11.5 3.75 3.75 0 0 1 18 18H7z" stroke="none"/></svg>
+            <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" stroke="none"/><g stroke="#1b2430" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></g></svg>
+          </span>
+        </button>
+        <span class="t-label active" data-for="rain">Rain</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint">Scroll<span class="chev">&#x25BE;</span></div>
+  </header>
+
+  <!-- PICKS -->
+  <section class="section" id="picks">
+    <div class="picks-head reveal">
+      <div class="eyebrow">This week</div>
+      <h2>Rainy&#8209;day picks</h2>
+      <p>Three patrons, three rainstorms. Chosen by the keeper of the lamps, not the algorithm.</p>
+    </div>
+
+    <div class="books">
+
+      <!-- BOOK 1 : geometry / sun-orb -->
+      <article class="book-card reveal">
+        <div class="book">
+          <div class="book-inner">
+            <div class="interior">
+              <svg class="orn" viewBox="0 0 34 34"><rect x="11" y="11" width="14" height="14" transform="rotate(45 17 17)" fill="none" stroke="#a4713a" stroke-width="2"/><circle cx="17" cy="17" r="2.4" fill="#a4713a"/></svg>
+              <div class="caption">Under the Eaves</div>
+              <div class="pgnum">&mdash; 7 &mdash;</div>
+            </div>
+            <div class="cover">
+              <svg viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+                <defs><clipPath id="m1c"><circle cx="100" cy="112" r="62"/></clipPath></defs>
+                <rect width="200" height="300" fill="#141a24"/>
+                <circle cx="100" cy="112" r="62" fill="#e8a85a"/>
+                <g clip-path="url(#m1c)">
+                  <rect x="0" y="64" width="200" height="6" fill="#141a24"/>
+                  <rect x="0" y="88" width="200" height="9" fill="#141a24"/>
+                  <rect x="0" y="116" width="200" height="6" fill="#141a24"/>
+                  <rect x="0" y="140" width="200" height="10" fill="#141a24"/>
+                  <rect x="0" y="164" width="200" height="5" fill="#141a24"/>
+                </g>
+                <line x1="26" y1="196" x2="174" y2="196" stroke="#e8a85a" stroke-width="1.4" opacity=".7"/>
+                <text x="100" y="228" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="22" letter-spacing="2" fill="#efe9dd">The Amber</text>
+                <text x="100" y="256" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="22" letter-spacing="2" fill="#efe9dd">Meridian</text>
+                <text x="100" y="282" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" letter-spacing="3.5" fill="#8f98a6">ELIAS VANE</text>
+              </svg>
+            </div>
+            <div class="spine"></div>
+          </div>
+        </div>
+        <h3 class="bk-title">The Amber Meridian</h3>
+        <div class="bk-author">Elias Vane</div>
+        <p class="bk-blurb">A cartographer&rsquo;s ledger of a city that only appears on the last day of rain. Best read with a blanket and a low lamp.</p>
+      </article>
+
+      <!-- BOOK 2 : organic waves / folk -->
+      <article class="book-card reveal">
+        <div class="book">
+          <div class="book-inner">
+            <div class="interior">
+              <svg class="orn" viewBox="0 0 34 34"><circle cx="17" cy="17" r="11" fill="none" stroke="#a4713a" stroke-width="2"/><circle cx="17" cy="17" r="2.6" fill="#a4713a"/></svg>
+              <div class="caption">Under the Eaves</div>
+              <div class="pgnum">&mdash; 42 &mdash;</div>
+            </div>
+            <div class="cover">
+              <svg viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+                <rect width="200" height="300" fill="#f0e3c9"/>
+                <circle cx="146" cy="62" r="26" fill="#c25e3a"/>
+                <path d="M8 116 q10 -12 20 0 q10 -12 20 0" fill="none" stroke="#22303a" stroke-width="2.6" stroke-linecap="round"/>
+                <text x="100" y="98" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="24" fill="#22303a">Salt &amp;</text>
+                <text x="100" y="122" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="24" fill="#22303a">Cinder</text>
+                <path d="M0 168 Q 37 150 73 168 T 146 168 T 220 168 V 300 H 0 Z" fill="#41736c"/>
+                <path d="M0 196 Q 40 176 82 196 T 200 196 V 300 H 0 Z" fill="#2f5d5a"/>
+                <path d="M0 228 Q 45 210 90 228 T 200 228 V 300 H 0 Z" fill="#1f443f"/>
+                <text x="100" y="286" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" letter-spacing="3.5" fill="#efe9dd">WREN OKAFOR</text>
+              </svg>
+            </div>
+            <div class="spine"></div>
+          </div>
+        </div>
+        <h3 class="bk-title">Salt &amp; Cinder</h3>
+        <div class="bk-author">Wren Okafor</div>
+        <p class="bk-blurb">Two estranged sisters ferry a boat across a marsh that is slowly, quietly burning. Slow, luminous, unforgettable.</p>
+      </article>
+
+      <!-- BOOK 3 : minimal dotted / paper -->
+      <article class="book-card reveal">
+        <div class="book">
+          <div class="book-inner">
+            <div class="interior">
+              <svg class="orn" viewBox="0 0 34 34"><path d="M17 4 L30 30 L4 30 Z" fill="none" stroke="#a4713a" stroke-width="2" stroke-linejoin="round"/></svg>
+              <div class="caption">Under the Eaves</div>
+              <div class="pgnum">&mdash; 9 &mdash;</div>
+            </div>
+            <div class="cover">
+              <svg viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+                <rect width="200" height="300" fill="#ece4d0"/>
+                <circle cx="100" cy="40" r="4.5" fill="#b0442f"/>
+                <line x1="100" y1="46" x2="100" y2="238" stroke="#b0442f" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.5 11"/>
+                <rect x="84" y="240" width="32" height="38" fill="none" stroke="#b0442f" stroke-width="3"/>
+                <circle cx="109" cy="259" r="2.4" fill="#b0442f"/>
+                <text x="100" y="86" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="21" fill="#26303a">The Ninth</text>
+                <text x="100" y="112" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="21" fill="#26303a">Stair</text>
+                <text x="100" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" letter-spacing="3.5" fill="#7d7258">JUNE OKABE</text>
+              </svg>
+            </div>
+            <div class="spine"></div>
+          </div>
+        </div>
+        <h3 class="bk-title">The Ninth Stair</h3>
+        <div class="bk-author">June Okabe</div>
+        <p class="bk-blurb">A night-shift elevator operator counts the floors of a building that shouldn&rsquo;t exist. Nine steps, then a door that opens.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- FIND US -->
+  <section class="section" id="find" style="padding-top:40px;">
+    <div class="find-grid">
+
+      <div class="map-card card-frame reveal">
+        <svg id="map" viewBox="0 0 640 480" role="img" aria-label="Hand-drawn map showing the walk from the subway exit to the basement stairs">
+          <defs>
+            <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="7" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+            </filter>
+          </defs>
+          <g filter="url(#wobble)">
+            <!-- blocks / streets -->
+            <path class="blockline" d="M30 90 C 200 80, 420 96, 610 88"/>
+            <path class="street" d="M26 150 C 200 144, 410 158, 614 148"/>
+            <path class="street" d="M26 250 C 210 258, 410 240, 614 252"/>
+            <path class="street" d="M26 350 C 200 342, 420 356, 614 344"/>
+            <path class="street" d="M150 44 C 156 160, 142 300, 152 438"/>
+            <path class="street" d="M330 44 C 322 160, 340 300, 326 438"/>
+            <path class="street" d="M496 44 C 504 160, 488 300, 502 438"/>
+            <path class="blockline" d="M30 430 C 220 422, 420 434, 610 426"/>
+
+            <!-- landmarks -->
+            <g class="lbl">
+              <circle cx="330" cy="150" r="9" fill="none" stroke="var(--line-strong)" stroke-width="2"/>
+              <path d="M330 150 L330 144 M330 150 L335 152" stroke="var(--line-strong)" stroke-width="1.6"/>
+              <text x="330" y="128" text-anchor="middle" font-size="20">Clock tower</text>
+            </g>
+            <circle cx="210" cy="350" r="4" fill="var(--line-strong)"/>
+            <text x="210" y="378" text-anchor="middle" font-size="19">old market</text>
+
+            <text x="455" y="240" font-size="20" class="lbl-accent">Bleak Hill Lane</text>
+            <text x="162" y="300" font-size="19" transform="rotate(-90 162 300)" text-anchor="middle" opacity="0"></text>
+            <text x="505" y="215" font-size="19" transform="rotate(-90 505 215)" text-anchor="middle">Copper Row</text>
+
+            <!-- compass -->
+            <g transform="translate(580 66)">
+              <circle r="15" fill="none" stroke="var(--line-strong)" stroke-width="2"/>
+              <path d="M0 8 L0 -8 M-5 -2 L0 -10 L5 -2" fill="none" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="0" y="30" text-anchor="middle" font-size="18">N</text>
+            </g>
+
+            <!-- route (traced by pen) -->
+            <path id="routeGlow" d="M 84 400 L 146 400 Q 154 400 154 392 L 154 258 Q 154 250 162 250 L 488 250 Q 496 250 496 242 L 496 152"/>
+            <path id="route" d="M 84 400 L 146 400 Q 154 400 154 392 L 154 258 Q 154 250 162 250 L 488 250 Q 496 250 496 242 L 496 152"/>
+
+            <!-- subway exit -->
+            <circle cx="84" cy="400" r="13" fill="var(--accent)"/>
+            <text x="84" y="405" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1b2430">M</text>
+            <text x="72" y="436" font-size="22" class="lbl-accent">Subway exit</text>
+
+            <!-- stairs -->
+            <path d="M 496 152 h 13 v 11 h 13 v 11" fill="none" stroke="var(--line-strong)" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle id="stairsRing" cx="496" cy="150" r="11" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+            <circle cx="496" cy="150" r="4.5" fill="var(--accent)"/>
+            <text x="482" y="128" text-anchor="end" font-size="23" class="lbl-accent">Basement stairs</text>
+            <text x="482" y="108" text-anchor="end" font-size="18" opacity=".8">the copper door, behind the alder tree</text>
+
+            <!-- pen dot -->
+            <circle id="pen" cx="84" cy="400" r="5.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="map-note"><span>4-minute walk</span><span>about 200 m, rain or shine&hellip; mostly rain</span></div>
+      </div>
+
+      <div class="find-info reveal">
+        <div class="eyebrow">Get there</div>
+        <h2>Find us</h2>
+        <p class="find-addr"><strong>14 Bleak Hill Lane</strong><br>Under the copper door, basement level.<br>Old town, behind the alder tree.</p>
+        <ul class="find-list">
+          <li><span class="k">From the subway</span><span>Two streets east past the clock tower; look for the crooked copper awning.</span></li>
+          <li><span class="k">Hours</span><span>Open on rainy days only, by lantern light. No rain, no shop.</span></li>
+          <li><span class="k">First visit</span><span>Tap the rain toggle above to see what the day will be like.</span></li>
+        </ul>
+        <div class="weather-note">&ldquo;You will know it&rsquo;s open when the awning shivers.&rdquo;</div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p class="f-serif">Under the Eaves</p>
+    <p>Est. in the old town &middot; Open on rainy days only</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ weather state ============ */
+  let weather = 'rain';
+  const body = document.body;
+  const toggle = document.getElementById('weatherToggle');
+  const statusText = document.getElementById('statusText');
+  const statusBox = document.getElementById('statusBox');
+  const labelClear = document.querySelector('.t-label[data-for="clear"]');
+  const labelRain = document.querySelector('.t-label[data-for="rain"]');
+
+  function applyWeather(){
+    body.dataset.weather = weather;
+    const isRain = weather === 'rain';
+    toggle.setAttribute('aria-checked', String(isRain));
+    statusText.textContent = isRain ? 'Today: Rain — Open' : 'Today: Clear — Closed';
+    statusBox.classList.toggle('closed', !isRain);
+    labelRain.classList.toggle('active', isRain);
+    labelClear.classList.toggle('active', !isRain);
+  }
+  toggle.addEventListener('click', function(){
+    weather = weather === 'rain' ? 'clear' : 'rain';
+    applyWeather();
+  });
+  applyWeather();
+
+  /* ============ rain canvas ============ */
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0;
+  function resize(){
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    W = window.innerWidth; H = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let mouseY = H * 0.75;
+  window.addEventListener('mousemove', function(e){ mouseY = e.clientY; });
+  window.addEventListener('touchmove', function(e){ if(e.touches[0]) mouseY = e.touches[0].clientY; }, {passive:true});
+
+  let intensity = 0, drops = [], last = performance.now();
+
+  function targetIntensity(){
+    if (weather !== 'rain') return 0;
+    if (reduced) return 0.22;
+    const t = Math.min(1, Math.max(0, mouseY / H));
+    return 0.10 + Math.pow(t, 1.35) * 0.95;
+  }
+
+  function spawnDrop(){
+    drops.push({
+      x: Math.random() * (W + 120) - 60,
+      y: -30 - Math.random() * 120,
+      len: 9 + Math.random() * 18,
+      speed: 8 + Math.random() * 9,
+      o: 0.14 + Math.random() * 0.30,
+      w: Math.random() < 0.18 ? 1.6 : 1
+    });
+  }
+
+  function frame(now){
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    const target = targetIntensity();
+    intensity += (target - intensity) * 0.045;
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (intensity > 0.02 && !reduced){
+      const budget = intensity * 26;
+      if (Math.random() < intensity) {
+        const n = 1 + Math.floor(Math.random() * 3 * budget / 2);
+        for (let i = 0; i < Math.min(n, 5); i++) spawnDrop();
+      }
+    }
+
+    const wind = 1.1 * intensity;
+    ctx.lineCap = 'round';
+    const scale = 0.55 + intensity * 0.75;
+    for (let i = drops.length - 1; i >= 0; i--){
+      const d = drops[i];
+      d.y += d.speed * scale * (dt * 60);
+      d.x += wind * (dt * 60) * 0.35;
+      if (d.y - d.len > H + 40 || d.x > W + 80){ drops.splice(i, 1); continue; }
+      const alpha = d.o * Math.min(1, intensity * 1.6);
+      if (alpha <= 0.02){ drops.splice(i, 1); continue; }
+      ctx.strokeStyle = 'rgba(196,214,232,' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = d.w;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - wind * 1.6, d.y - d.len * (0.7 + intensity * 0.8));
+      ctx.stroke();
+    }
+    if (drops.length > 420) drops.splice(0, drops.length - 420);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ============ reveal on scroll ============ */
+  const revealEls = document.querySelectorAll('.reveal');
+  revealEls.forEach(function(el, i){ el.style.transitionDelay = ((i % 3) * 110) + 'ms'; });
+  const revealIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add('in'); revealIO.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  if (reduced) revealEls.forEach(function(el){ el.classList.add('in'); });
+  else revealEls.forEach(function(el){ revealIO.observe(el); });
+
+  /* ============ route draw-on-scroll ============ */
+  const find = document.getElementById('find');
+  const route = document.getElementById('route');
+  const routeGlow = document.getElementById('routeGlow');
+  const pen = document.getElementById('pen');
+  const stairsRing = document.getElementById('stairsRing');
+  let routePlayed = false;
+
+  function playRoute(){
+    const len = route.getTotalLength();
+    [route, routeGlow].forEach(function(p){
+      p.style.transition = 'none';
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
+    });
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        [route, routeGlow].forEach(function(p){
+          p.style.transition = 'stroke-dashoffset 2.4s cubic-bezier(.6,.02,.28,1)';
+          p.style.strokeDashoffset = '0';
+        });
+      });
+    });
+    // traveling pen dot
+    const dur = reduced ? 1 : 2400;
+    const start = performance.now();
+    pen.style.transition = 'none';
+    pen.style.opacity = '1';
+    function penFrame(t){
+      const k = Math.min(1, (t - start) / dur);
+      const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      const pt = route.getPointAtLength(e * len);
+      pen.setAttribute('cx', pt.x);
+      pen.setAttribute('cy', pt.y);
+      if (k < 1) requestAnimationFrame(penFrame);
+      else {
+        pen.style.transition = 'opacity .6s ease';
+        pen.style.opacity = '0';
+        stairsRing.classList.add('on');
+      }
+    }
+    requestAnimationFrame(penFrame);
+  }
+
+  const routeIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && !routePlayed){
+        routePlayed = true;
+        playRoute();
+        routeIO.disconnect();
+      }
+    });
+  }, { threshold: 0.32 });
+  routeIO.observe(find);
+})();
+</script>
+</body>
+</html>

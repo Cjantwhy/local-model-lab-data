@@ -1,0 +1,78 @@
+[
+ {
+  "do": "scroll",
+  "y": 0
+ },
+ {
+  "do": "wait",
+  "ms": 500
+ },
+ {
+  "do": "click",
+  "x": 1314,
+  "y": 828
+ },
+ {
+  "do": "wait",
+  "ms": 2000
+ },
+ {
+  "do": "hover",
+  "x": 720,
+  "y": 120
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "light-rain"
+ },
+ {
+  "do": "hover",
+  "x": 720,
+  "y": 890
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "heavy-rain"
+ },
+ {
+  "do": "scroll",
+  "y": 1000
+ },
+ {
+  "do": "wait",
+  "ms": 600
+ },
+ {
+  "do": "hover",
+  "x": 306,
+  "y": 300
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "book-open"
+ },
+ {
+  "do": "scroll",
+  "y": 1640
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "map-drawn"
+ }
+]

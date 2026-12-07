@@ -1,0 +1,25 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "empty": 60,
+    "trees32": 60,
+    "trees8": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D3-T2",
+  "notes": [
+    "clicked \"Spring     season\" for /spring/",
+    "clicked \"Summer     season\" for /summer/",
+    "clicked \"Autumn     season\" for /autumn|fall/",
+    "clicked \"Winter     season\" for /winter/",
+    "clicked \"Summer     season\" for /summer/",
+    "clicked 32 positions in total (some may miss the ground)",
+    "clicked \"Reset meadow    reset-button reset\" for /Reset meadow/",
+    "clicked \"Clear trees   clear  help primary\" for /Clear trees/",
+    "clicked \"Winter     season\" for /Winter/"
+  ],
+  "pageErrors": [],
+  "seconds": 74
+}

@@ -1,0 +1,18 @@
+{
+  "blank": false,
+  "consoleErrors": [
+    "Error: <circle> attribute cy: Expected length, \"NaN\"."
+  ],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F2-T2",
+  "notes": [
+    "page height 9853px, 17 scroll shots",
+    "no svg data marks found to hover",
+    "clicked \"HARBOUR QUARTER\" for /HARBOUR QUARTER/",
+    "clicked \"NORTHGATE\" for /NORTHGATE/"
+  ],
+  "pageErrors": [],
+  "seconds": 41
+}

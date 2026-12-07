@@ -1,0 +1,36 @@
+{
+  "severity": "fatal",
+  "flags": [
+    "blank(canvas)"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rc": 0,
+      "seconds": 83.9,
+      "output_tokens": 3609,
+      "tool_calls": 0,
+      "changed_lines": 2,
+      "severity_after": "fatal",
+      "flags_after": [
+        "blank(canvas)"
+      ],
+      "accepted": false,
+      "rejected_because": "still fatal after the patch:\n- Blank picture: at 3 s and at 8 s the main <canvas>, with the HTML overlays hidden, is one flat tone (about rgb(0,0,0)); nothing of the scene is visible. No error is thrown, so look for values that end up NaN/Infinity or a render step that produces nothing."
+    },
+    {
+      "round": 2,
+      "rc": 0,
+      "seconds": 72.3,
+      "output_tokens": 3094,
+      "tool_calls": 0,
+      "changed_lines": 6,
+      "severity_after": "ok",
+      "flags_after": [],
+      "accepted": true
+    }
+  ],
+  "fixed": true,
+  "severity_after": "ok",
+  "flags_after": []
+}

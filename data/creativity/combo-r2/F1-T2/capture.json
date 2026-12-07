@@ -1,0 +1,19 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F1-T2",
+  "notes": [
+    "page height 4495px, 6 scroll shots",
+    "clicked \"OPEN TODAY\" for /rain|clear|sun|weather|toggle|open today|switch/",
+    "clicked \"RAIN: HEAVY / LIGHT Light rain    rain-switch\" for /^RAIN:/",
+    "clicked \"1\nEnter the archway beside Marlow & Sons, the bakery that sm\" for /Enter the archway/",
+    "clicked \"CHECK TODAY AGAIN     check-again\" for /CHECK TODAY AGAIN/"
+  ],
+  "pageErrors": [
+    "Failed to execute 'createLinearGradient' on 'CanvasRenderingContext2D': The provided double value is non-finite."
+  ],
+  "seconds": 28
+}

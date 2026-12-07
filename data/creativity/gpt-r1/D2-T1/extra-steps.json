@@ -1,0 +1,27 @@
+[
+ {
+  "do": "clickText",
+  "text": "Reset view"
+ },
+ {
+  "do": "wait",
+  "ms": 2000
+ },
+ {
+  "do": "shot",
+  "name": "reset"
+ },
+ {
+  "do": "click",
+  "x": 955,
+  "y": 300
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "night"
+ }
+]

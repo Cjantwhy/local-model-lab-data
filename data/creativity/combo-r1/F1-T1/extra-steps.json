@@ -1,0 +1,7 @@
+[
+  {"do":"scroll","y":0},{"do":"hover","x":720,"y":850},{"do":"wait","ms":1500},{"do":"shot","name":"downpour"},
+  {"do":"click","x":246,"y":719},{"do":"wait","ms":1800},{"do":"shot","name":"clear"},
+  {"do":"fullPage","name":"clear-full"},
+  {"do":"click","x":166,"y":719},{"do":"wait","ms":1500},
+  {"do":"scroll","y":900},{"do":"wait","ms":800},{"do":"hover","x":307,"y":420},{"do":"wait","ms":1200},{"do":"shot","name":"book-open"}
+]

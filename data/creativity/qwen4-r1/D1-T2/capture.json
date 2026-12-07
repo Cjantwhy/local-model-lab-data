@@ -1,0 +1,19 @@
+{
+  "blank": false,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failedRequests": [
+    "https://cdn.jsdelivr.net/npm/three/addons/controls/OrbitControls.js net::ERR_ABORTED",
+    "https://cdn.jsdelivr.net/npm/three/addons/objects/Reflector.js net::ERR_ABORTED"
+  ],
+  "fps": {
+    "initial": 61
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D1-T2",
+  "notes": [],
+  "pageErrors": [],
+  "seconds": 16
+}

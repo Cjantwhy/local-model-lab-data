@@ -1,0 +1,36 @@
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "load", "ctx": 8192, "load_s": 3.72, "load_config": {"context_length": 8192, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "", "speculative_draft_max_tokens": 3, "speculative_draft_min_tokens": 0, "speculative_draft_min_continue_probability": 0, "offload_kv_cache_to_gpu": true}}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "code-write", "rep": 0, "gen_tokens": 800, "gen_tps": 199.4, "ttft": 0.168}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "code-write", "rep": 1, "gen_tokens": 800, "gen_tps": 201.7, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "code-write", "rep": 2, "gen_tokens": 800, "gen_tps": 202.0, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "code-refactor", "rep": 0, "gen_tokens": 800, "gen_tps": 202.8, "ttft": 0.033}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "code-refactor", "rep": 1, "gen_tokens": 800, "gen_tps": 201.9, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "code-refactor", "rep": 2, "gen_tokens": 800, "gen_tps": 201.8, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "chat", "rep": 0, "gen_tokens": 800, "gen_tps": 201.6, "ttft": 0.025}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "chat", "rep": 1, "gen_tokens": 800, "gen_tps": 201.0, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "chat", "rep": 2, "gen_tokens": 800, "gen_tps": 200.9, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "zh-chat", "rep": 0, "gen_tokens": 800, "gen_tps": 201.2, "ttft": 0.025}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "zh-chat", "rep": 1, "gen_tokens": 800, "gen_tps": 200.8, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "short", "prompt": "zh-chat", "rep": 2, "gen_tokens": 800, "gen_tps": 201.1, "ttft": 0.007}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "long", "ctx": 16384, "prompt_tokens": 9780, "ttft": 1.128, "prefill_tps": 8670, "gen_tokens": 400, "gen_tps": 188.7}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "long", "ctx": 65536, "prompt_tokens": 38027, "ttft": 5.241, "prefill_tps": 7256, "gen_tokens": 400, "gen_tps": 141.2}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "multi", "turn": 0, "prompt_tokens": 11748, "ttft": 1.214, "gen_tps": 187.4}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "multi", "turn": 1, "prompt_tokens": 11769, "ttft": 0.026, "gen_tps": 185.6}
+{"label": "gguf-q8_0", "model": "lfm3-1.7b", "phase": "multi", "turn": 2, "prompt_tokens": 11786, "ttft": 0.024, "gen_tps": 186.4}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "load", "ctx": 8192, "load_s": 4.97, "load_config": {"context_length": 8192, "parallel": 4}}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "code-write", "rep": 0, "gen_tokens": 800, "gen_tps": 233.4, "ttft": 0.22}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "code-write", "rep": 1, "gen_tokens": 800, "gen_tps": 233.8, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "code-write", "rep": 2, "gen_tokens": 800, "gen_tps": 234.0, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "code-refactor", "rep": 0, "gen_tokens": 800, "gen_tps": 233.3, "ttft": 0.07}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "code-refactor", "rep": 1, "gen_tokens": 800, "gen_tps": 233.5, "ttft": 0.03}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "code-refactor", "rep": 2, "gen_tokens": 800, "gen_tps": 232.6, "ttft": 0.03}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "chat", "rep": 0, "gen_tokens": 800, "gen_tps": 234.2, "ttft": 0.04}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "chat", "rep": 1, "gen_tokens": 800, "gen_tps": 234.1, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "chat", "rep": 2, "gen_tokens": 800, "gen_tps": 232.7, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "zh-chat", "rep": 0, "gen_tokens": 800, "gen_tps": 232.6, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "zh-chat", "rep": 1, "gen_tokens": 800, "gen_tps": 233.3, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "short", "prompt": "zh-chat", "rep": 2, "gen_tokens": 800, "gen_tps": 233.2, "ttft": 0.02}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "long", "ctx": 16384, "prompt_tokens": 9779, "ttft": 1.31, "prefill_tps": 7465, "gen_tokens": 400, "gen_tps": 221.5}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "long", "ctx": 65536, "prompt_tokens": 38028, "ttft": 3.51, "prefill_tps": 10834, "gen_tokens": 400, "gen_tps": 189.1}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "multi", "turn": 0, "prompt_tokens": 11750, "ttft": 0.88, "gen_tps": 216.3}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "multi", "turn": 1, "prompt_tokens": 11759, "ttft": 0.23, "gen_tps": 217.0}
+{"label": "mlx-8bit-omlx0.8", "model": "lfm3-1.7b-mlx", "phase": "multi", "turn": 2, "prompt_tokens": 11764, "ttft": 0.13, "gen_tps": 216.4}

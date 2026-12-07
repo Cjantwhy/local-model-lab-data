@@ -1,0 +1,1 @@
+[{"do":"scroll","y":0},{"do":"clickText","text":"Summon the rain"},{"do":"wait","ms":2500},{"do":"shot","name":"rain-summoned"},{"do":"clickText","text":"Enter the shop"},{"do":"wait","ms":1500},{"do":"shot","name":"enter-shop"}]

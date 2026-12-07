@@ -1,0 +1,38 @@
+[
+ {
+  "do": "scroll",
+  "y": 500
+ },
+ {
+  "do": "clickText",
+  "text": "Play the day"
+ },
+ {
+  "do": "wait",
+  "ms": 2500
+ },
+ {
+  "do": "shot",
+  "name": "play-2s"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "play-6s"
+ },
+ {
+  "do": "clickText",
+  "text": "View this hour"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "view-hour"
+ }
+]

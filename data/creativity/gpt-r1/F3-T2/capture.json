@@ -1,0 +1,13 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F3-T2",
+  "notes": [],
+  "pageErrors": [
+    "Unary operator used immediately before exponentiation expression. Parenthesis must be used to disambiguate operator precedence"
+  ],
+  "seconds": 311
+}

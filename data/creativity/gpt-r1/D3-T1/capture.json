@@ -1,0 +1,24 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "empty": 61,
+    "trees32": 61,
+    "trees8": 61
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D3-T1",
+  "notes": [
+    "clicked \"Spring\" for /spring/",
+    "clicked \"Summer\" for /summer/",
+    "clicked \"Autumn\" for /autumn|fall/",
+    "clicked \"Winter\" for /winter/",
+    "clicked \"Summer\" for /summer/",
+    "clicked 32 positions in total (some may miss the ground)"
+  ],
+  "pageErrors": [
+    "Cannot read properties of undefined (reading 'lerp')"
+  ],
+  "seconds": 63
+}

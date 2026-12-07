@@ -1,0 +1,66 @@
+{
+  "id": "F2-T2",
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "phase": "probe",
+      "msg": "Error: <circle> attribute cy: Expected length, \"NaN\"."
+    },
+    {
+      "phase": "probe",
+      "msg": "Error: <circle> attribute cy: Expected length, \"NaN\"."
+    },
+    {
+      "phase": "probe",
+      "msg": "Error: <circle> attribute cy: Expected length, \"NaN\"."
+    }
+  ],
+  "notes": [],
+  "rafTo2s": 256,
+  "rafEarly": 0,
+  "shot3": {
+    "region": "viewport",
+    "flat": 0.895,
+    "topShare": 0.811,
+    "lumStd": 35.9,
+    "lumMean": 239.3,
+    "topColor": "rgb(248,248,240)",
+    "blank": false
+  },
+  "rafLate": 0,
+  "shot8": {
+    "region": "viewport",
+    "flat": 0.895,
+    "topShare": 0.811,
+    "lumStd": 35.9,
+    "lumMean": 239.3,
+    "topColor": "rgb(248,248,240)",
+    "blank": false
+  },
+  "nanLoad": [],
+  "probe": {
+    "ranges": 0,
+    "ariaSliders": 1
+  },
+  "rafAfterProbe": 0,
+  "nanProbe": [
+    "<div aria-valuetext=\"23:00. 91,000 movements per hour, 1,240 megawatts, NaN dB(A).\">",
+    "<circle cy=\"NaN\">",
+    "text: \"DB(A) NaN\""
+  ],
+  "shotProbe": {
+    "region": "viewport",
+    "flat": 0.895,
+    "topShare": 0.811,
+    "lumStd": 35.9,
+    "lumMean": 239.3,
+    "topColor": "rgb(248,248,240)",
+    "blank": false
+  },
+  "seconds": 16,
+  "flags": [
+    "console(probe,probe,probe)",
+    "NaN(probe)"
+  ],
+  "ok": false
+}

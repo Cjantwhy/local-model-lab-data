@@ -1,0 +1,55 @@
+{
+  "id": "F1-T2",
+  "pageErrors": [
+    {
+      "phase": "load",
+      "msg": "Failed to execute 'createLinearGradient' on 'CanvasRenderingContext2D': The provided double value is non-finite."
+    }
+  ],
+  "consoleErrors": [],
+  "notes": [],
+  "rafTo2s": 120,
+  "rafEarly": 0,
+  "shot3": {
+    "region": "viewport",
+    "flat": 0.69,
+    "topShare": 0.126,
+    "lumStd": 62.6,
+    "lumMean": 60.4,
+    "topColor": "rgb(8,16,24)",
+    "blank": false
+  },
+  "rafLate": 0,
+  "shot8": {
+    "region": "viewport",
+    "flat": 0.69,
+    "topShare": 0.126,
+    "lumStd": 62.6,
+    "lumMean": 60.4,
+    "topColor": "rgb(8,16,24)",
+    "blank": false
+  },
+  "nanLoad": [],
+  "probe": {
+    "ranges": 0,
+    "ariaSliders": 0
+  },
+  "rafAfterProbe": 0,
+  "nanProbe": [],
+  "shotProbe": {
+    "region": "viewport",
+    "flat": 0.688,
+    "topShare": 0.126,
+    "lumStd": 62.7,
+    "lumMean": 60.8,
+    "topColor": "rgb(8,16,24)",
+    "blank": false
+  },
+  "seconds": 16,
+  "tries": 1,
+  "flags": [
+    "pageerror(load)",
+    "loopStopped"
+  ],
+  "ok": false
+}

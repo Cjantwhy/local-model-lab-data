@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Meadowlark Letter — An Artifact</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2e2a21;
+    --paper:#f6eed8;
+    --desk1:#151009;
+    --desk2:#241a10;
+    --amber:#e8c07a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Special Elite', monospace;
+    background:
+      radial-gradient(1200px 700px at 50% 18%, #3a2a18 0%, var(--desk2) 42%, var(--desk1) 100%);
+    color:#e9dfc8;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  /* ---- ambient lamp flicker overlay ---- */
+  .lamp{
+    position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(900px 520px at 50% 8%, rgba(255,196,110,.20), rgba(255,196,110,0) 65%);
+    animation:flick 4.2s infinite;
+  }
+  @keyframes flick{
+    0%,100%{opacity:.85} 18%{opacity:1} 22%{opacity:.78} 47%{opacity:.95} 63%{opacity:.82} 74%{opacity:1}
+  }
+  /* ---- dust canvas ---- */
+  #dust{position:fixed;inset:0;pointer-events:none;z-index:4;}
+
+  /* ---- layout ---- */
+  header{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:20px 34px 10px;
+    border-bottom:1px solid rgba(232,192,122,.14);
+    z-index:5;
+  }
+  .brand{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#c8b088;}
+  .brand b{color:#f0d9a8;font-weight:400;}
+  .clockbox{display:flex;gap:26px;font-size:12px;letter-spacing:.12em;color:#b39a6e;text-transform:uppercase;}
+  .clockbox span b{color:#ecdcb8;font-weight:400;}
+
+  main{
+    flex:1;display:grid;grid-template-columns:1fr 300px;gap:26px;
+    padding:18px 34px 26px;min-height:0;z-index:5;
+  }
+  .stage{
+    display:flex;align-items:center;justify-content:center;min-height:0;
+    position:relative;
+  }
+
+  /* ---- the card ---- */
+  .card{
+    position:relative;
+    width:min(640px, 100%);
+    background:linear-gradient(168deg,#f8f1de 0%,#f1e5c9 46%,#e9d6ae 100%);
+    border-radius:4px;
+    box-shadow:0 30px 60px -18px rgba(0,0,0,.75), 0 8px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7);
+    transform:rotate(-0.7deg);
+    padding:40px 46px 34px;
+    max-height:100%;
+    overflow:hidden;
+    perspective:1400px;
+    animation:settle 1.2s cubic-bezier(.2,.8,.2,1) both;
+    transition:none;
+  }
+  @keyframes settle{from{opacity:0;transform:rotate(-2.4deg) translateY(26px) scale(.97);}to{opacity:1;transform:rotate(-0.7deg) translateY(0) scale(1);}}
+
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:6;mix-blend-mode:multiply;opacity:.5;}
+
+  /* edge vignette + staining */
+  .edged{position:absolute;inset:0;pointer-events:none;z-index:6;box-shadow:inset 0 0 90px rgba(70,45,18,.0);}
+
+  /* crease */
+  .crease{
+    position:absolute;left:-8%;top:58%;width:116%;height:26px;z-index:5;pointer-events:none;
+    background:linear-gradient(180deg, rgba(60,40,15,0) 0%, rgba(60,40,15,.55) 46%, rgba(255,250,235,.5) 54%, rgba(60,40,15,0) 100%);
+    transform:rotate(-3.4deg);
+    opacity:0;filter:blur(1px);
+  }
+
+  /* foxing spots */
+  .spot{position:absolute;border-radius:50%;pointer-events:none;z-index:5;
+    background:radial-gradient(circle, rgba(122,82,36,.75) 0%, rgba(122,82,36,.38) 45%, rgba(122,82,36,0) 72%);
+    opacity:0;filter:blur(.4px);
+  }
+
+  /* coffee ring */
+  .ring{position:absolute;width:150px;height:150px;right:-38px;bottom:80px;z-index:4;pointer-events:none;
+    border:6px solid rgba(96,60,22,.0);border-radius:50%;opacity:0;transform:rotate(14deg);filter:blur(1.6px);}
+
+  /* moss */
+  .moss{position:absolute;pointer-events:none;z-index:7;opacity:0;transform-origin:center;}
+
+  /* corner peel */
+  .peel{
+    position:absolute;right:-2px;bottom:-2px;width:120px;height:120px;z-index:8;
+    clip-path:polygon(100% 0,100% 100%,0 100%);
+    transform-origin:top right;
+    background:linear-gradient(215deg,#efe3c2 0%,#d9c391 60%,#b89a63 100%);
+    box-shadow:-6px -6px 14px rgba(40,26,8,.45);
+    transform:rotateY(0deg);
+    transition:transform .4s ease-out;
+  }
+  .peel-shadow{
+    position:absolute;right:0;bottom:0;width:120px;height:120px;z-index:3;
+    clip-path:polygon(100% 0,100% 100%,0 100%);
+    background:rgba(43,27,9,.55);opacity:0;pointer-events:none;
+  }
+
+  /* letter content */
+  .letter{position:relative;z-index:2;color:var(--ink);transition:color 1s;}
+  .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;}
+  .stamp{width:66px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));transition:opacity .4s;}
+  .postmark{text-align:right;font-size:11px;letter-spacing:.14em;line-height:1.7;opacity:.95;}
+  .postmark .ring-sm{
+    display:inline-block;border:2.2px solid rgba(48,84,120,.85);border-radius:50%;
+    padding:6px 7px;transform:rotate(-9deg);color:rgba(48,84,120,.9);font-size:9px;letter-spacing:.18em;
+    line-height:1.5;text-align:center;
+  }
+  .addr{font-size:11.5px;letter-spacing:.06em;text-align:right;color:#54462e;transition:opacity .4s;}
+  .addr b{font-weight:400;color:#3d3categorized;}
+  .addr-name{font-family:'Caveat',cursive;font-size:26px;color:#33291b;letter-spacing:0;display:block;line-height:1.1;}
+
+  .rule{height:2px;background:linear-gradient(90deg,transparent,rgba(60,48,30,.55),transparent);margin:12px 0 14px;}
+
+  .salutation{font-family:'Caveat',cursive;font-weight:600;font-size:34px;margin-bottom:2px;}
+  .body{font-family:'Caveat',cursive;font-size:22.5px;line-height:1.5;color:#38301f;}
+  .body + .body{margin-top:10px;}
+
+  figure.photo{
+    margin:16px auto 4px;width:72%;transform:rotate(-1.6deg);
+    background:#fff;padding:10px 10px 26px;
+    box-shadow:0 6px 16px rgba(40,25,8,.35);
+    transition:opacity .4s;
+  }
+  figure.photo svg{display:block;width:100%;height:auto;border-radius:2px;}
+  figcaption{font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#6a5638;padding-top:6px;}
+
+  .closing{font-family:'Caveat',cursive;font-size:22px;margin-top:10px;color:#3a3223;}
+  .signature{font-family:'Caveat',cursive;font-weight:700;font-size:42px;color:#2f281c;line-height:1;margin-top:2px;}
+  .sig-note{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#7a6743;margin-top:4px;}
+
+  .finalnote{
+    position:relative;z-index:2;text-align:center;font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+    color:#8a3b22;opacity:0;margin-top:12px;
+  }
+
+  /* ---- side panel ---- */
+  aside{
+    border:1px solid rgba(232,192,122,.16);
+    border-radius:10px;
+    background:linear-gradient(180deg, rgba(30,22,13,.85), rgba(22,16,10,.9));
+    padding:18px 18px 14px;
+    display:flex;flex-direction:column;min-height:0;
+    box-shadow:inset 0 1px 0 rgba(255,220,160,.08);
+  }
+  .panel-title{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#c8a76b;margin-bottom:12px;}
+  .stat{display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.1em;color:#a8905e;padding:7px 0;border-bottom:1px dashed rgba(200,167,107,.18);}
+  .stat b{color:#eedcae;font-weight:400;}
+  .condition{height:7px;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden;margin:12px 0 4px;border:1px solid rgba(200,167,107,.25);}
+  .condition i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7d9a4e,#d8a24e,#b0502e);transition:width .3s;}
+  .cond-label{font-size:9.5px;letter-spacing:.22em;color:#8d744a;text-transform:uppercase;margin-bottom:12px;}
+  .log-head{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#c8a76b;margin:4px 0 8px;border-top:1px solid rgba(232,192,122,.14);padding-top:12px;}
+  .log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#5a4526 transparent;}
+  .log-item{font-size:11px;line-height:1.55;color:#b6a077;border-left:2px solid rgba(200,167,107,.35);padding-left:9px;animation:login .6s ease both;}
+  .log-item:last-child{color:#ecd9ac;border-left-color:#d8a24e;}
+  @keyframes login{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:none;}}
+  .foot{margin-top:10px;font-size:9.5px;letter-spacing:.16em;color:#6f5c3a;text-transform:uppercase;}
+
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-thumb{background:#5a4526;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="lamp"></div>
+<canvas id="dust"></canvas>
+
+<header>
+  <div class="brand">The <b>Meadowlark Letter</b> &nbsp;·&nbsp; an artifact</div>
+  <div class="clockbox">
+    <span>elapsed <b id="clock">00:00</b></span>
+    <span>estimated age <b id="days">Day 0</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="card" id="card">
+      <svg class="grain" width="100%" height="100%">
+        <filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/></filter>
+        <rect width="100%" height="100%" filter="url(#gr)" opacity="0.55"/>
+      </svg>
+      <div class="edged" id="edged"></div>
+      <div class="crease" id="crease"></div>
+      <div class="ring" id="ring"></div>
+      <div class="peel-shadow" id="peelShadow"></div>
+
+      <!-- foxing spots injected by JS -->
+
+      <div class="letter" id="letter">
+        <div class="toprow">
+          <svg class="stamp" id="stamp" viewBox="0 0 60 78">
+            <defs><filter id="perfo"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></defs>
+            <rect x="3" y="3" width="54" height="72" rx="2" fill="#c8543a" filter="url(#perfo)"/>
+            <rect x="8" y="8" width="44" height="62" fill="none" stroke="#f7ead0" stroke-width="1.6" stroke-dasharray="3 3"/>
+            <path d="M18 46 L30 30 L42 46 Z" fill="#f7ead0"/>
+            <rect x="21" y="44" width="18" height="12" fill="#f7ead0"/>
+            <text x="30" y="20" text-anchor="middle" font-family="Georgia" font-size="10" fill="#f7ead0">1962</text>
+            <text x="30" y="68" text-anchor="middle" font-family="Georgia" font-size="6" fill="#f7ead0" letter-spacing="1">GREETINGS</text>
+          </svg>
+          <div class="postmark" id="postmark">
+            <span class="ring-sm">MEADOWLARK<br>LANE · 1962</span>
+            <div class="addr" style="margin-top:8px;">
+              <span class="addr-name">Wren, my dearest</span>
+              the house at the end of<br>the lane — keep the kettle on
+            </div>
+          </div>
+        </div>
+
+        <div class="rule"></div>
+
+        <p class="salutation" id="line1">Dear Wren,</p>
+        <p class="body" id="line2">The orchard has outlived three owners, and it outlasts us too. The tree by the gate leans a little more every winter, but it refuses to fall. I have kept its seedlings in the drawer — forty years of patience, held in paper.</p>
+        <p class="body" id="line3">When you are older, come to the house on the far hill. I will tell you about the frost that set the peaches blushing, and about the year the whole field smelled of honey.</p>
+
+        <figure class="photo" id="photo">
+          <svg viewBox="0 0 240 150" id="photoSvg">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f4c879"/><stop offset="1" stop-color="#e8926b"/>
+              </linearGradient>
+              <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7a8a4a"/><stop offset="1" stop-color="#4e5f2e"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="150" fill="url(#sky)"/>
+            <circle cx="188" cy="34" r="17" fill="#f9e3a1"/>
+            <path d="M0 96 Q60 62 130 92 T240 84 V150 H0 Z" fill="url(#hill)"/>
+            <path d="M0 120 Q80 96 160 118 T240 112 V150 H0 Z" fill="#3d4c26"/>
+            <g>
+              <rect x="34" y="80" width="5" height="26" fill="#4a3220"/>
+              <circle cx="36" cy="74" r="16" fill="#5d7034"/>
+              <circle cx="26" cy="82" r="10" fill="#6d8040"/>
+              <rect x="96" y="88" width="4" height="22" fill="#4a3220"/>
+              <circle cx="98" cy="82" r="13" fill="#54682c"/>
+            </g>
+            <g>
+              <rect x="146" y="92" width="34" height="22" fill="#d8c9a4"/>
+              <path d="M143 92 L163 74 L184 92 Z" fill="#8a4630"/>
+              <rect x="158" y="102" width="9" height="12" fill="#4a3220"/>
+            </g>
+            <path d="M10 128 L60 118 M70 126 L108 119 M206 124 L236 119" stroke="#2e3a1c" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="36" cy="142" r="3.4" fill="#c86b38"/><circle cx="52" cy="144" r="3.4" fill="#c86b38"/><circle cx="200" cy="140" r="3.4" fill="#c86b38"/>
+          </svg>
+          <figcaption>The orchard, spring 1962</figcaption>
+        </figure>
+
+        <p class="closing" id="line4">Until we meet again,</p>
+        <p class="signature" id="sig">Grandmother Ruth</p>
+        <p class="sig-note">— Meadowlark Lane · keep it dry</p>
+      </div>
+
+      <div class="finalnote" id="finalNote">Read it while it is still legible</div>
+
+      <div class="peel" id="peel"></div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="panel-title">Aging ledger</div>
+    <div class="stat"><span>State</span><b id="state">Freshly posted</b></div>
+    <div class="stat"><span>Days since writing</span><b id="days2">Day 0</b></div>
+    <div class="cond-label" style="margin-top:12px;">Condition</div>
+    <div class="condition"><i id="condBar"></i></div>
+    <div class="log-head">Observations</div>
+    <div class="log" id="log"></div>
+    <div class="foot">Conservation never ends.</div>
+  </aside>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const DURATION = 165000; // ~2m45s full age
+  const card = document.getElementById('card');
+  const letter = document.getElementById('letter');
+  const crease = document.getElementById('crease');
+  const edged = document.getElementById('edged');
+  const ring = document.getElementById('ring');
+  const peel = document.getElementById('peel');
+  const peelShadow = document.getElementById('peelShadow');
+  const stamp = document.getElementById('stamp');
+  const postmark = document.getElementById('postmark');
+  const photo = document.getElementById('photo');
+  const finalNote = document.getElementById('finalNote');
+  const logEl = document.getElementById('log');
+  const clock = document.getElementById('clock');
+  const days = document.getElementById('days');
+  const days2 = document.getElementById('days2');
+  const state = document.getElementById('state');
+  const condBar = document.getElementById('condBar');
+
+  // ---------- build foxing spots ----------
+  const spotDefs = [
+    [6,18,10],[17,74,14],[33,8,8],[47,84,12],[58,31,9],[72,64,15],[82,22,10],
+    [90,80,8],[25,46,7],[64,90,9],[12,38,6],[77,40,7],[40,62,6],[88,48,6]
+  ];
+  const spots = spotDefs.map((s,i)=>{
+    const d = document.createElement('div');
+    d.className = 'spot';
+    const sz = s[2]*2;
+    d.style.cssText = `left:${s[0]}%;top:${s[1]}%;width:${sz}px;height:${sz*0.8}px;`;
+    card.appendChild(d);
+    return {el:d, th:0.16 + i*0.055};
+  });
+
+  // ---------- build moss clusters ----------
+  const mossDefs = [
+    {x:'-30px', y:'-24px', scale:1.0, th:0.30},
+    {x:'auto', y:'-30px', right:'52px', scale:0.8, th:0.42},
+    {x:'calc(100% - 42px)', y:'58%', scale:0.9, th:0.50},
+    {x:'-34px', y:'66%', scale:1.15, th:0.36},
+    {x:'18%', y:'calc(100% - 34px)', scale:1.0, th:0.46},
+    {x:'calc(100% - 60px)', y:'calc(100% - 30px)', scale:0.75, th:0.62},
+  ];
+  const mossEls = mossDefs.map(m=>{
+    const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('class','moss');
+    s.setAttribute('viewBox','0 0 90 90');
+    s.setAttribute('width', 90*m.scale);
+    s.setAttribute('height', 90*m.scale);
+    s.style.left = m.x === 'auto' ? 'auto' : m.x;
+    if(m.right) s.style.right = m.right;
+    s.style.top = m.y;
+    s.innerHTML = `
+      <g fill="#465c2a"><ellipse cx="30" cy="45" rx="26" ry="18"/><circle cx="52" cy="60" r="14"/><circle cx="20" cy="62" r="10"/><circle cx="60" cy="30" r="9"/></g>
+      <g fill="#2f421d" opacity=".8"><circle cx="34" cy="50" r="8"/><circle cx="56" cy="55" r="6"/><circle cx="22" cy="34" r="6"/></g>
+      <g fill="#6f8a44" opacity=".75"><circle cx="28" cy="40" r="4"/><circle cx="50" cy="44" r="3.4"/><circle cx="38" cy="66" r="3"/></g>`;
+    card.appendChild(s);
+    return {el:s, th:m.th};
+  });
+
+  // ---------- dust canvas ----------
+  const cv = document.getElementById('dust');
+  const ctx = cv.getContext('2d');
+  let W, H, motes = [];
+  function resize(){
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+    motes = Array.from({length:46},()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      r:0.6+Math.random()*1.9,
+      vx:(Math.random()-.5)*0.16, vy:-(0.05+Math.random()*0.18),
+      a:0.15+Math.random()*0.5
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // ---------- log ----------
+  const events = [
+    {th:0.00, text:'Freshly posted. Everything is legible, everything is new.'},
+    {th:0.10, text:'Fibres begin to fray. Faint yellowing at the margins.'},
+    {th:0.25, text:'Foxing spots bloom — tiny brown freckles of time.'},
+    {th:0.40, text:'Ink is fading. The photograph collapses into sepia.'},
+    {th:0.55, text:'Moss colonises the damp crease. The corner begins to lift.'},
+    {th:0.75, text:'Ink is half-forgotten. Paper goes brittle and dark.'},
+    {th:1.00, text:'The letter is nearly gone. Read it while you can.'}
+  ];
+  let fired = new Set();
+
+  const stateNames = [
+    [0.0,'Freshly posted'],[0.12,'Fading'],[0.3,'Foxed'],[0.5,'Mossing'],[0.7,'Peeling'],[0.9,'Brittle'],[1.0,'End of life']
+  ];
+  function stateName(t){
+    let s = stateNames[0][1];
+    for(const [th,name] of stateNames) if(t>=th) s = name;
+    return s;
+  }
+
+  const lerp = (a,b,t)=>a+(b-a)*t;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+
+  // color helpers
+  function hexLerp(h1,h2,t){
+    const a = parseInt(h1.slice(1),16), b = parseInt(h2.slice(1),16);
+    const r = lerp((a>>16)&255,(b>>16)&255,t)|0;
+    const g = lerp((a>>8)&255,(b>>8)&255,t)|0;
+    const bl = lerp(a&255,b&255,t)|0;
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  const start = performance.now();
+
+  function render(now){
+    const raw = (now - start)/DURATION;
+    const t = clamp01(raw);
+    const ease = t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; // smooth
+
+    // paper tone
+    const p1 = hexLerp('#f8f1de','#c9a86f',ease);
+    const p2 = hexLerp('#e9d6ae','#a07a48',ease);
+    card.style.background = `linear-gradient(168deg, ${p1} 0%, ${hexLerp('#f1e5c9','#b89058',ease)} 46%, ${p2} 100%)`;
+
+    // ink
+    letter.style.opacity = (1 - 0.62*ease).toFixed(3);
+    letter.style.color = hexLerp('#2e2a21','#6b5636',ease*0.8);
+    letter.style.filter = `blur(${(ease*0.35).toFixed(2)}px)`;
+
+    // edge vignette
+    edged.style.boxShadow = `inset 0 0 ${80+60*ease}px rgba(70,45,18,${(0.12+0.42*ease).toFixed(3)})`;
+
+    // crease
+    crease.style.opacity = clamp01((ease-0.28)/0.35).toFixed(3);
+
+    // stain ring
+    ring.style.opacity = (clamp01((ease-0.55)/0.3)*0.8).toFixed(3);
+    ring.style.borderColor = `rgba(96,60,22,${(clamp01((ease-0.55)/0.3)*0.75).toFixed(3)})`;
+
+    // foxing
+    for(const s of spots){
+      const o = clamp01((ease - s.th)/0.22)*0.9;
+      s.el.style.opacity = o.toFixed(3);
+      s.el.style.transform = `scale(${lerp(0.4,1,o)})`;
+    }
+
+    // moss
+    for(const m of mossEls){
+      const o = clamp01((ease - m.th)/0.18);
+      m.el.style.opacity = o.toFixed(3);
+      m.el.style.transform = `scale(${lerp(0.15,1,o)}) rotate(${lerp(-14,0,o)}deg)`;
+    }
+
+    // corner peel
+    const peelT = clamp01((ease-0.60)/0.30);
+    peel.style.transform = `rotateY(${lerp(0,72,peelT)}deg) rotateX(${lerp(0,8,peelT)}deg)`;
+    peelShadow.style.opacity = (peelT*0.55).toFixed(3);
+
+    // stamp & postmark & photo
+    stamp.style.opacity = (1 - 0.72*ease).toFixed(3);
+    stamp.style.filter = `grayscale(${(ease*0.8).toFixed(2)}) sepia(${(ease*0.4).toFixed(2)})`;
+    postmark.style.opacity = (1 - 0.8*clamp01((ease-0.18)/0.5)).toFixed(3);
+    photo.style.opacity = (1 - 0.62*clamp01((ease-0.3)/0.55)).toFixed(3);
+    photo.style.filter = `sepia(${(ease*0.9).toFixed(2)}) saturate(${(1-ease*0.75).toFixed(2)}) brightness(${(1-ease*0.18).toFixed(2)})`;
+    photo.style.transform = `rotate(${-1.6 - ease*2.5}deg)`;
+
+    // shadow
+    card.style.boxShadow = `0 ${30-10*ease}px ${60-18*ease}px -18px rgba(0,0,0,${0.75-0.15*ease}), 0 8px 22px rgba(0,0,0,${0.5-0.2*ease}), inset 0 1px 0 rgba(255,255,255,${0.7-0.4*ease})`;
+
+    // final note
+    finalNote.style.opacity = clamp01((ease-0.82)/0.15).toFixed(3);
+
+    // clock & days
+    const sec = Math.floor((now-start)/1000);
+    const mm = String(Math.floor(sec/60)).padStart(2,'0'), ss = String(sec%60).padStart(2,'0');
+    clock.textContent = `${mm}:${ss}`;
+    const day = Math.floor(ease*28);
+    days.textContent = `Day ${day}`;
+    days2.textContent = `Day ${day}`;
+    state.textContent = stateName(ease);
+    condBar.style.width = `${(100-ease*88).toFixed(1)}%`;
+
+    // log
+    for(const ev of events){
+      if(t >= ev.th && !fired.has(ev.th)){
+        fired.add(ev.th);
+        const li = document.createElement('div');
+        li.className = 'log-item';
+        li.textContent = ev.text;
+        logEl.appendChild(li);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    // dust
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#e8d9b0';
+    for(const m of motes){
+      m.x += m.vx + Math.sin(now/1400 + m.y*0.01)*0.12;
+      m.y += m.vy;
+      if(m.y < -6){ m.y = H+6; m.x = Math.random()*W; }
+      if(m.x < -6) m.x = W+6; if(m.x > W+6) m.x = -6;
+      const alpha = m.a * (0.25 + 0.75*ease) * (0.6 + 0.4*Math.sin(now/700 + m.x));
+      ctx.globalAlpha = Math.max(0, alpha * (0.35 + 0.65*Math.min(1, (t+0.08)*3)));
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

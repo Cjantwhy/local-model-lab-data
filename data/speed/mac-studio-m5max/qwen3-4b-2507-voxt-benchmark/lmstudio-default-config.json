@@ -1,0 +1,16 @@
+{
+  "preset": "",
+  "operation": {
+    "fields": [
+      { "key": "llm.prediction.temperature", "value": 0.1 },
+      { "key": "llm.prediction.topPSampling", "value": { "checked": true, "value": 0.9 } },
+      { "key": "llm.prediction.repeatPenalty", "value": { "checked": true, "value": 1.0 } },
+      { "key": "llm.prediction.maxPredictedTokens", "value": { "checked": true, "value": 2048 } }
+    ]
+  },
+  "load": {
+    "fields": [
+      { "key": "llm.load.contextLength", "value": 4096 }
+    ]
+  }
+}

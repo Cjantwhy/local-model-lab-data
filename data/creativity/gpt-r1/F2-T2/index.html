@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f4eb">
+<title>24 Hours in a City · The Lanmere Ledger</title>
+<meta name="description" content="Follow a summer weekday in fictional Lanmere through hourly readings of foot traffic, electricity use and street noise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f4eb;
+    --ink: #252a23;
+    --muted: #615d51;
+    --rule: #d4cdbd;
+    --accent: #9c412b;
+    --panel: #202d2a;
+    --panel-ink: #f6efe0;
+    --panel-muted: #c3c9ba;
+    --foot: #f2a48b;
+    --power: #a1d3bf;
+    --noise: #eed089;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "DM Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --width: 1248px;
+    --story-offset: 434px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+  }
+  .wrap { width: min(var(--width), calc(100% - 96px)); margin-inline: auto; }
+  .masthead {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 30px/1 var(--serif);
+    letter-spacing: -.025em;
+    white-space: nowrap;
+  }
+  .wordmark svg { width: 24px; height: 24px; color: var(--accent); }
+  .utility {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font: 500 11px/1.3 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+  .utility:hover { color: var(--accent); }
+  .utility svg { width: 13px; height: 13px; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 36%);
+    align-items: center;
+    gap: 26px;
+    padding: 43px 0 37px;
+  }
+  .kicker, .metadata, .chapter-time, .method-kicker {
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .kicker { display: flex; align-items: center; gap: 11px; color: var(--accent); margin: 0; }
+  .kicker::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1 {
+    margin: 10px 0 13px;
+    font: 400 clamp(64px, 8.2vw, 118px)/.94 var(--serif);
+    letter-spacing: -.036em;
+  }
+  h1 em { font-weight: 400; }
+  .dek {
+    max-width: 520px;
+    color: #48483d;
+    font-size: clamp(17px, 1.48vw, 21px);
+    line-height: 1.45;
+    letter-spacing: -.016em;
+  }
+  .metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 13px;
+    margin-top: 23px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: .09em;
+  }
+  .metadata span + span::before { content: "·"; color: var(--accent); margin-right: 13px; }
+  .city-art { align-self: end; }
+  .city-art canvas { display: block; width: 100%; height: auto; }
+  .city-art figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 4px 2px 0;
+    color: var(--muted);
+    font: 400 10px/1.4 var(--mono);
+    letter-spacing: .025em;
+  }
+  .city-art figcaption::before { content: ""; width: 20px; height: 1px; background: var(--rule); }
+
+  .sticky-figure {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 13px 0 9px;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+  }
+  .figure-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-bottom: 12px;
+  }
+  .figure-heading h2, .methods h2 {
+    font: 400 39px/.98 var(--serif);
+    letter-spacing: -.02em;
+  }
+  .legend {
+    display: flex;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: #48473e;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .legend li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .legend i { display: inline-block; width: 17px; border-top: 2px solid; }
+  .legend .foot i { color: #b5533c; }
+  .legend .power i { color: #3c7866; }
+  .legend .noise i { color: #88661a; border-top-style: dashed; }
+  .chart-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 226px;
+    min-height: 284px;
+    border: 1px solid #33423a;
+    background: var(--panel);
+    color: var(--panel-ink);
+    border-radius: 3px;
+  }
+  .plot-column { min-width: 0; padding: 17px 13px 12px 19px; }
+  .plot-caption {
+    margin: 0 0 3px 2px;
+    color: var(--panel-muted);
+    font: 400 10px/1.4 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .plot {
+    display: block;
+    width: 100%;
+    height: 235px;
+    overflow: visible;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .plot:focus-visible { outline-color: #eed089; outline-offset: 1px; }
+  .axis-label { fill: #b9c4b7; font: 10px var(--mono); }
+  .grid-line { stroke: #4d5c51; stroke-width: 1; stroke-dasharray: 2 4; }
+  .grid-base { stroke: #58665a; }
+  .time-grid { stroke: #3b4a41; stroke-width: 1; }
+  .series { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .readout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 1px solid #4b584e;
+    padding: 16px 21px 17px;
+  }
+  .readout-label {
+    color: var(--panel-muted);
+    font: 400 10px/1.3 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .readout time {
+    display: block;
+    margin: 4px 0 14px;
+    font: 400 51px/.95 var(--serif);
+    letter-spacing: -.01em;
+  }
+  .readout dl { display: grid; gap: 9px; margin: 0; }
+  .reading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #4b584e;
+    padding-top: 8px;
+  }
+  .reading dt { display: flex; align-items: center; gap: 7px; color: #e4e7da; font-size: 11px; white-space: nowrap; }
+  .reading dt::before { content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--series); }
+  .reading dd { margin: 0; color: var(--series); white-space: nowrap; font: 500 13px/1.1 var(--mono); }
+  .reading small { color: var(--panel-muted); font: 400 9px/1 var(--mono); }
+  .chart-note {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin: 9px 0 13px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .chart-note span:last-child { text-align: right; }
+  .chapter-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .chapter-nav a {
+    display: block;
+    border-top: 2px solid var(--rule);
+    color: #555347;
+    padding: 7px 0 2px;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  .chapter-nav a:hover, .chapter-nav a[aria-current="step"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chapter-nav time {
+    display: block;
+    margin-bottom: 2px;
+    font: 500 10px/1.25 var(--mono);
+    letter-spacing: .06em;
+  }
+  .chapter-nav span { font-size: 12px; font-weight: 600; }
+
+  .steps { width: min(900px, 100%); margin: 0 auto; padding-top: 13px; }
+  .step {
+    display: grid;
+    grid-template-columns: minmax(140px, .31fr) minmax(0, 1fr);
+    gap: 34px;
+    align-content: center;
+    min-height: clamp(330px, 51vh, 490px);
+    border-top: 1px solid var(--rule);
+    padding: 41px 0 49px;
+    scroll-margin-top: var(--story-offset);
+  }
+  .step:first-child { border-top: 0; }
+  .step-aside time { display: block; color: var(--accent); font: 400 clamp(63px, 7vw, 104px)/.9 var(--serif); letter-spacing: -.035em; }
+  .step-aside p { margin: 9px 0 0 3px; color: var(--muted); }
+  .step h3 { max-width: 650px; margin-bottom: 12px; font: 400 clamp(38px, 4.1vw, 61px)/.99 var(--serif); letter-spacing: -.022em; text-wrap: balance; }
+  .step .body-copy { max-width: 540px; color: #454438; font-size: 17px; line-height: 1.7; }
+  .step strong { color: var(--ink); }
+  .methods { border-top: 1px solid var(--rule); padding: 40px 0 59px; scroll-margin-top: 24px; }
+  .method-inner { width: min(900px, 100%); margin-inline: auto; }
+  .method-kicker { color: var(--accent); margin-bottom: 7px; }
+  .methods h2 { margin-bottom: 16px; }
+  .methods p:not(.method-kicker) { max-width: 700px; color: #48473c; margin-bottom: 13px; }
+  .methods details { border-block: 1px solid var(--rule); margin-top: 24px; }
+  .methods summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 13px 0;
+    font-weight: 700;
+    list-style: none;
+  }
+  .methods summary::-webkit-details-marker { display: none; }
+  .methods summary::after { content: "+"; color: var(--accent); font: 22px/1 var(--mono); }
+  .methods details[open] summary::after { content: "−"; }
+  .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font: 400 12px/1.4 var(--mono); white-space: nowrap; }
+  caption { text-align: left; color: var(--muted); padding-bottom: 9px; }
+  th, td { border-bottom: 1px solid #e2dccd; padding: 8px 11px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  thead th { font-weight: 600; background: #eee9dc; }
+  tbody th { font-weight: 400; }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 65px;
+    border-top: 1px solid var(--rule);
+  }
+  .footer .wordmark { font-size: 23px; }
+
+  @media (max-width: 1100px) {
+    .wrap { width: calc(100% - 64px); }
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(255px, 35%); }
+    h1 { font-size: clamp(57px, 8.3vw, 106px); }
+  }
+  @media (max-width: 760px) {
+    .wrap { width: calc(100% - 36px); }
+    .masthead { height: 56px; }
+    .wordmark { font-size: 25px; gap: 7px; }
+    .wordmark svg { width: 19px; height: 19px; }
+    .utility { font-size: 9px; gap: 5px; }
+    .hero { grid-template-columns: 1fr; padding: 33px 0 26px; gap: 14px; }
+    h1 { font-size: clamp(56px, 11.8vw, 88px); }
+    .metadata { margin-top: 16px; }
+    .city-art { width: min(100%, 350px); justify-self: end; }
+    .figure-heading { flex-wrap: wrap; margin-bottom: 9px; }
+    .figure-heading h2 { font-size: 33px; }
+    .legend { gap: 8px 14px; font-size: 11px; }
+    .chart-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .plot-column { padding: 9px 8px 0; }
+    .plot-caption { font-size: 8px; }
+    .plot { height: 176px; }
+    .axis-label { font-size: 8px; }
+    .readout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-content: normal; gap: 8px 13px; border-left: 0; border-top: 1px solid #4b584e; padding: 8px 10px; }
+    .readout-label { font-size: 8px; }
+    .readout time { font-size: 34px; margin: 2px 0 0; }
+    .readout dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .reading { display: block; border-top: 0; border-left: 1px solid #4b584e; padding: 0 0 0 6px; }
+    .reading dt { gap: 4px; font-size: 9px; }
+    .reading dt::before { width: 4px; height: 4px; }
+    .reading dd { margin-top: 4px; font-size: 11px; }
+    .reading small { font-size: 8px; }
+    .chart-note { margin: 6px 0 8px; font-size: 10px; }
+    .chart-note span:last-child { display: none; }
+    .chapter-nav { gap: 5px; }
+    .chapter-nav a { padding-top: 5px; }
+    .chapter-nav span { font-size: 10px; }
+    .chapter-nav time { font-size: 9px; }
+    .step { grid-template-columns: 1fr; gap: 13px; align-content: start; min-height: 320px; padding: 26px 0 34px; }
+    .step-aside { display: flex; align-items: baseline; gap: 11px; }
+    .step-aside time { font-size: 49px; }
+    .step-aside p { margin: 0; font-size: 9px; }
+    .step .body-copy { font-size: 15px; }
+    .methods { padding-top: 29px; }
+  }
+  @media (max-height: 660px) {
+    .sticky-figure { position: relative; }
+    .step { scroll-margin-top: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body id="top">
+<header class="masthead wrap">
+  <div class="wordmark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+      <path d="M2 21h20M4 21V11h4v10m1 0V7l3-4 3 4v14m1 0V10h4v11M11 10h2m-2 3h2m-2 3h2"/>
+    </svg>
+    The Lanmere Ledger
+  </div>
+  <a class="utility" href="#methods">Data &amp; methods
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg>
+  </a>
+</header>
+
+<main class="wrap">
+  <article aria-labelledby="title">
+    <header class="hero">
+      <div>
+        <p class="kicker">The city in data</p>
+        <h1 id="title">24 Hours <em>in a City</em></h1>
+        <p class="dek">The streets, the power grid and the sounds of Lanmere rise and fall on three different clocks.</p>
+        <p class="metadata"><span>One summer weekday</span><span>Simulated data</span></p>
+      </div>
+      <figure class="city-art">
+        <canvas id="waterfront" width="960" height="500" role="img" aria-label="An ink-style illustration of Lanmere’s waterfront, with a clock tower, a ferry and a low sun."></canvas>
+        <figcaption>The Lanmere waterfront</figcaption>
+      </figure>
+    </header>
+
+    <section class="scrolly" aria-labelledby="rhythm">
+      <div class="sticky-figure" id="sticky-figure">
+        <div class="figure-heading">
+          <h2 id="rhythm">The daily rhythm</h2>
+          <ul class="legend" aria-label="Chart legend">
+            <li class="foot"><i aria-hidden="true"></i>Foot traffic</li>
+            <li class="power"><i aria-hidden="true"></i>Electricity</li>
+            <li class="noise"><i aria-hidden="true"></i>Noise</li>
+          </ul>
+        </div>
+        <figure aria-label="Hourly trends in foot traffic, electricity use and noise">
+          <div class="chart-card">
+            <div class="plot-column">
+              <p class="plot-caption">Each measure’s daily range</p>
+              <svg id="plot" class="plot" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="slider"
+                aria-label="Inspect an hour of readings" aria-describedby="chart-help"
+                aria-valuemin="0" aria-valuemax="23" aria-valuenow="3"></svg>
+            </div>
+            <div class="readout">
+              <div>
+                <p class="readout-label">Local time</p>
+                <time id="read-time" datetime="03:00">03:00</time>
+              </div>
+              <dl>
+                <div class="reading" style="--series:var(--foot)"><dt>Foot traffic</dt><dd><span id="read-foot">220</span> <small>/ hr</small></dd></div>
+                <div class="reading" style="--series:var(--power)"><dt>Electricity</dt><dd><span id="read-power">268</span> <small>MW</small></dd></div>
+                <div class="reading" style="--series:var(--noise)"><dt>Noise</dt><dd><span id="read-noise">42</span> <small>dBA</small></dd></div>
+              </dl>
+            </div>
+          </div>
+          <figcaption class="chart-note" id="chart-help">
+            <span>Each line runs from its own daily low to its own daily high.</span>
+            <span>Hover or use the arrow keys to inspect an hour.</span>
+          </figcaption>
+        </figure>
+        <nav class="chapter-nav" aria-label="Chapters">
+          <a href="#small-hours" aria-current="step"><time datetime="03:00">03:00</time><span>Small hours</span></a>
+          <a href="#morning"><time datetime="08:00">08:00</time><span>Morning rush</span></a>
+          <a href="#midday"><time datetime="13:00">13:00</time><span>Midday</span></a>
+          <a href="#evening"><time datetime="19:00">19:00</time><span>Evening peak</span></a>
+          <a href="#late-night"><time datetime="21:00">21:00</time><span>After dark</span></a>
+        </nav>
+      </div>
+
+      <div class="steps">
+        <section class="step" id="small-hours" data-hour="3" data-start="0" data-end="5" aria-labelledby="small-hours-title">
+          <div class="step-aside"><time datetime="03:00">03:00</time><p class="chapter-time">Small hours</p></div>
+          <div>
+            <h3 id="small-hours-title">The streets fall quiet</h3>
+            <p class="body-copy">Only <strong>220 people</strong> pass the city’s 12 counting points in the quietest hour. The curbside monitors settle at 42 dBA, the lowest reading of the day. Electricity demand still sits at 268 megawatts as streetlights, refrigeration and other overnight loads keep drawing power.</p>
+          </div>
+        </section>
+        <section class="step" id="morning" data-hour="8" data-start="6" data-end="10" aria-labelledby="morning-title">
+          <div class="step-aside"><time datetime="08:00">08:00</time><p class="chapter-time">Morning rush</p></div>
+          <div>
+            <h3 id="morning-title">The busiest hour arrives early</h3>
+            <p class="body-copy">At eight, the crossings register <strong>6,720 trips</strong> in an hour, roughly 30 times the overnight low. Street noise also reaches its daily high of 68 dBA. The grid is drawing 431 megawatts and will keep climbing long after the morning crowds disperse.</p>
+          </div>
+        </section>
+        <section class="step" id="midday" data-hour="13" data-start="11" data-end="15" aria-labelledby="midday-title">
+          <div class="step-aside"><time datetime="13:00">13:00</time><p class="chapter-time">Midday</p></div>
+          <div>
+            <h3 id="midday-title">Lunch brings a second wave</h3>
+            <p class="body-copy">Foot traffic rises to <strong>5,920 crossings</strong> after a midmorning lull. At the same time, electricity use passes 500 megawatts. In this summer-day model, cooling demand grows through the afternoon, even as the sidewalks thin out again after lunch.</p>
+          </div>
+        </section>
+        <section class="step" id="evening" data-hour="19" data-start="17" data-end="20" aria-labelledby="evening-title">
+          <div class="step-aside"><time datetime="19:00">19:00</time><p class="chapter-time">Evening peak</p></div>
+          <div>
+            <h3 id="evening-title">The grid works hardest after the rush</h3>
+            <p class="body-copy">When electricity demand hits its daily high of <strong>612 megawatts</strong>, there are 41% fewer crossings than at the morning peak. In the model, people come home and start cooking while buildings are still being cooled. The city’s busiest hour for electricity is already well into the evening.</p>
+          </div>
+        </section>
+        <section class="step" id="late-night" data-hour="21" data-start="20" data-end="24" aria-labelledby="late-title">
+          <div class="step-aside"><time datetime="21:00">21:00</time><p class="chapter-time">After dark</p></div>
+          <div>
+            <h3 id="late-title">The streets empty and get louder</h3>
+            <p class="body-copy">Between eight and nine in the evening, pedestrian counts fall 14% while noise rises <strong>four decibels</strong>. The model includes a round of late buses and street cleaning, enough to lift the hourly reading to 64 dBA. By 23:00, it has dropped to 51 dBA as Lanmere winds down.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="methods" id="methods" aria-labelledby="methods-title">
+      <div class="method-inner">
+        <p class="method-kicker">About the data</p>
+        <h2 id="methods-title">How we measured the day</h2>
+        <p>Lanmere is fictional. The 24 hourly readings describe a simulated summer weekday. Each time marks the start of an hour in local time.</p>
+        <p><strong>Foot traffic</strong> counts pedestrian crossings at 12 locations, so a person can be counted more than once. <strong>Electricity</strong> is the citywide average load over the hour, in megawatts. <strong>Noise</strong> is the median of 12 curbside monitors’ hourly equivalent sound levels, in A-weighted decibels.</p>
+        <p>The chart scales each series from its own minimum to its maximum so the timing of changes can be compared. The 24:00 endpoint repeats the midnight values to close the day.</p>
+        <details>
+          <summary>View all 24 hourly readings</summary>
+          <div class="table-wrap">
+            <table>
+              <caption>Simulated readings for a summer weekday in Lanmere</caption>
+              <thead><tr><th scope="col">Local time</th><th scope="col">Crossings / hour</th><th scope="col">Electricity (MW)</th><th scope="col">Noise (dBA)</th></tr></thead>
+              <tbody id="data-rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer class="footer wrap">
+  <span class="wordmark">The Lanmere Ledger</span>
+  <a class="utility" href="#top">Back to top
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 14V3m-4 4 4-4 4 4"/></svg>
+  </a>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  // A single simulated summer weekday. Each array is ordered from 00:00 to 23:00.
+  const foot = [
+    740, 460, 280, 220, 320, 680, 1550, 3900, 6720, 5620, 4380, 4780,
+    5480, 5920, 5180, 4960, 5580, 6380, 5010, 3980, 2860, 2470, 1620, 980
+  ];
+  const power = [
+    310, 292, 276, 268, 266, 280, 324, 378, 431, 454, 468, 475,
+    489, 503, 516, 525, 539, 560, 587, 612, 584, 533, 459, 369
+  ];
+  const noise = [
+    48, 45, 43, 42, 43, 48, 55, 63, 68, 65, 63, 65,
+    68, 67, 66, 65, 67, 66, 64, 62, 60, 64, 56, 51
+  ];
+  const series = [
+    { values: foot, color: "var(--foot)", selector: "#read-foot" },
+    { values: power, color: "var(--power)", selector: "#read-power" },
+    { values: noise, color: "var(--noise)", selector: "#read-noise", dash: "5 4" }
+  ];
+  series.forEach(item => {
+    item.low = Math.min(...item.values);
+    item.high = Math.max(...item.values);
+    item.readout = document.querySelector(item.selector);
+  });
+
+  const format = new Intl.NumberFormat("en-US");
+  const clock = hour => `${String(hour).padStart(2, "0")}:00`;
+  const plot = document.querySelector("#plot");
+  const time = document.querySelector("#read-time");
+  const sticky = document.querySelector("#sticky-figure");
+  const chapters = [...document.querySelectorAll(".step")];
+  const chapterLinks = [...document.querySelectorAll(".chapter-nav a")];
+  const ns = "http://www.w3.org/2000/svg";
+  let activeChapter = 0;
+  let selectedHour = 3;
+  let geometry;
+  let cursor;
+  let dots;
+  let band;
+  let queued = false;
+
+  const svgElement = (name, attributes, label) => {
+    const node = document.createElementNS(ns, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (label !== undefined) node.textContent = label;
+    return node;
+  };
+  const updateBand = () => {
+    if (!band) return;
+    const {start, end} = chapters[activeChapter].dataset;
+    band.setAttribute("x", geometry.x(Number(start)));
+    band.setAttribute("width", geometry.x(Number(end)) - geometry.x(Number(start)));
+  };
+  const updateHour = hour => {
+    selectedHour = Math.max(0, Math.min(23, hour));
+    const label = clock(selectedHour);
+    time.textContent = label;
+    time.dateTime = label;
+    plot.setAttribute("aria-valuenow", selectedHour);
+    plot.setAttribute("aria-valuetext", `${label}, ${format.format(foot[selectedHour])} crossings per hour, ${power[selectedHour]} megawatts, ${noise[selectedHour]} dBA`);
+    series.forEach(item => {
+      item.readout.textContent = format.format(item.values[selectedHour]);
+    });
+    if (!geometry) return;
+    const position = geometry.x(selectedHour);
+    cursor.setAttribute("transform", `translate(${position} 0)`);
+    dots.forEach((dot, index) => dot.setAttribute("cy", geometry.y(series[index], selectedHour)));
+  };
+
+  function drawChart() {
+    const {width, height} = plot.getBoundingClientRect();
+    if (!width || !height) return;
+    const compact = width < 500;
+    const left = compact ? 32 : 45;
+    const right = width - (compact ? 18 : 26);
+    const upper = 13;
+    const lower = height - 29;
+    const x = hour => left + (right - left) * hour / 24;
+    const y = (item, hour) => {
+      const share = (item.values[hour % 24] - item.low) / (item.high - item.low);
+      return lower - (lower - upper) * share;
+    };
+    geometry = {x, y, left, right};
+    plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const contents = svgElement("g", {"aria-hidden": "true"});
+
+    band = svgElement("rect", {
+      x: left, y: upper, width: 0, height: lower - upper, fill: "#e5dfbb", opacity: ".07"
+    });
+    contents.append(band);
+    updateBand();
+
+    const tickInterval = compact ? 6 : 4;
+    for (let hour = 0; hour <= 24; hour += tickInterval) {
+      const position = x(hour);
+      contents.append(
+        svgElement("line", { x1: position, x2: position, y1: upper, y2: lower + 4, class: "time-grid" }),
+        svgElement("text", { x: position, y: lower + 19, "text-anchor": "middle", class: "axis-label" }, clock(hour))
+      );
+    }
+    [
+      {value: upper, label: "HIGH"},
+      {value: (upper + lower) / 2, label: "MID"},
+      {value: lower, label: "LOW"}
+    ].forEach(({value, label}) => {
+      contents.append(
+        svgElement("line", { x1: left, x2: right, y1: value, y2: value, class: label === "LOW" ? "grid-base" : "grid-line" }),
+        svgElement("text", { x: left - 9, y: value + 3, "text-anchor": "end", class: "axis-label" }, label)
+      );
+    });
+
+    series.forEach(item => {
+      const points = Array.from({length: 25}, (_, hour) => `${x(hour)},${y(item, hour)}`).join(" ");
+      const attributes = { points, stroke: item.color, class: "series" };
+      if (item.dash) attributes["stroke-dasharray"] = item.dash;
+      contents.append(svgElement("polyline", attributes));
+    });
+    cursor = svgElement("g", {});
+    cursor.append(svgElement("line", {
+      x1: 0, x2: 0, y1: upper - 2, y2: lower + 4, stroke: "#f1e8d3", "stroke-width": 1, opacity: ".78"
+    }));
+    dots = series.map(item => svgElement("circle", {
+      cx: 0, cy: 0, r: 4.4, fill: item.color, stroke: "#202d2a", "stroke-width": 1.5
+    }));
+    cursor.append(...dots);
+    contents.append(cursor);
+    plot.replaceChildren(contents);
+    updateHour(selectedHour);
+  }
+
+  function setChapter(index) {
+    if (index === activeChapter) return;
+    activeChapter = index;
+    chapterLinks.forEach((link, linkIndex) => {
+      if (linkIndex === index) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    });
+    updateBand();
+    updateHour(Number(chapters[index].dataset.hour));
+  }
+
+  function followScroll() {
+    let next = 0;
+    const threshold = Math.max(window.innerHeight * .72, sticky.offsetHeight + 40);
+    chapters.forEach((chapter, index) => {
+      if (chapter.getBoundingClientRect().top <= threshold) next = index;
+    });
+    setChapter(next);
+    queued = false;
+  }
+
+  function inspectPointer(event) {
+    if (!geometry) return;
+    const position = event.clientX - plot.getBoundingClientRect().left;
+    const hour = Math.round(24 * (position - geometry.left) / (geometry.right - geometry.left));
+    updateHour(hour);
+  }
+
+  plot.addEventListener("pointermove", event => {
+    if (event.pointerType === "mouse") inspectPointer(event);
+  });
+  plot.addEventListener("pointerleave", () => {
+    if (document.activeElement !== plot) updateHour(Number(chapters[activeChapter].dataset.hour));
+  });
+  plot.addEventListener("click", inspectPointer);
+  plot.addEventListener("keydown", event => {
+    const nextHour = {
+      ArrowLeft: selectedHour - 1,
+      ArrowDown: selectedHour - 1,
+      ArrowRight: selectedHour + 1,
+      ArrowUp: selectedHour + 1,
+      Home: 0,
+      End: 23
+    }[event.key];
+    if (nextHour === undefined) return;
+    event.preventDefault();
+    updateHour(nextHour);
+  });
+  window.addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(followScroll);
+  }, {passive: true});
+
+  const resize = () => {
+    document.documentElement.style.setProperty("--story-offset", `${sticky.offsetHeight + 20}px`);
+    drawChart();
+    followScroll();
+  };
+  new ResizeObserver(resize).observe(sticky);
+  resize();
+
+  document.querySelector("#data-rows").innerHTML = foot.map((count, hour) =>
+    `<tr><th scope="row">${clock(hour)}</th><td>${format.format(count)}</td><td>${power[hour]}</td><td>${noise[hour]}</td></tr>`
+  ).join("");
+
+  function illustrateWaterfront() {
+    const canvas = document.querySelector("#waterfront");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(2, 2);
+
+    const ink = "#754839";
+    const deep = "#653c31";
+    const haze = "#ac7760";
+    const pale = "#f1e5d3";
+    const sun = "#b86247";
+    let seed = 761;
+    function random() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    function polygon(points, fill, stroke, lineWidth = .8) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+    function line(points, color = ink, lineWidth = .7) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(327, 82, 59, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#e8c1a9";
+    ctx.fillRect(265, 21, 125, 123);
+    for (let y = 24; y < 146; y += 2.5) {
+      ctx.globalAlpha = .21 + y / 530;
+      line([[265, y], [387, y]], sun, .55);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(327, 82, 59, 0, Math.PI * 2);
+    ctx.strokeStyle = "#bb795e";
+    ctx.lineWidth = .65;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.globalAlpha = .66;
+    const ridge = [[12,151],[41,143],[57,144],[81,132],[100,136],[123,121],[147,129],[171,124],[192,132],[215,129],[237,141],[258,136],[282,147],[306,140],[330,150],[366,139],[383,144],[400,134],[422,141],[445,133],[468,148]];
+    polygon([...ridge, [468,186], [12,186]], "#efe3d1", null);
+    line(ridge, haze, .75);
+    line(ridge.map(([x, y], i) => [x, y + 5 + (i % 4)]), haze, .55);
+    for (let i = 0; i < 74; i++) {
+      const x = 9 + random() * 454;
+      const y = 146 + random() * 19;
+      line([[x, y], [x + 4 + random() * 20, y]], haze, .33);
+    }
+    [
+      [[35,96],[65,96],[82,94],[107,94]],
+      [[81,102],[111,102],[122,100],[142,100]],
+      [[393,90],[412,90],[424,88],[446,88]],
+      [[19,119],[45,119],[59,117],[79,117]],
+      [[397,103],[433,103],[448,101],[467,101]]
+    ].forEach(points => line(points, haze, .62));
+    ctx.restore();
+
+    function building(x, base, width, height, roof, depth, distant = false) {
+      const top = base - height;
+      const edge = x + width;
+      const tilt = Math.max(3, depth * .49);
+      const tone = distant ? haze : ink;
+      const front = distant ? "#efe2d2" : pale;
+      const side = distant ? "#e4ccb6" : "#dfbfaa";
+
+      polygon([[edge, top], [edge + depth, top - tilt], [edge + depth, base - tilt], [edge, base]], side, tone);
+      for (let offset = 4; offset < depth; offset += 3) {
+        line([[edge + offset, top - offset * .45 + 3], [edge + offset, base - offset * .45 - 2]], tone, .33);
+      }
+      for (let y = top + 12; y < base - 3; y += 8) {
+        line([[edge + 2, y], [edge + depth - 1, y - tilt + 1]], tone, .43);
+      }
+      polygon([[x, top], [edge, top], [edge, base], [x, base]], front, tone);
+      if (roof === "gable") {
+        const peak = x + width * .52;
+        const roofTop = top - Math.min(15, width * .4);
+        polygon([[peak, roofTop], [peak + depth, roofTop - tilt], [edge + depth + 1, top - tilt], [edge + 1, top]], side, tone);
+        polygon([[x - 2, top], [peak, roofTop], [edge + 2, top]], "#e9ceba", tone);
+        for (let i = 0; i < depth; i += 2.5) {
+          line([[peak + i, roofTop - i * .47 + 1], [edge + i, top - i * .47]], tone, .39);
+        }
+        line([[peak - 2, top - 3], [peak - 2, top - 6], [peak + 2, top - 6], [peak + 2, top - 3]], tone, .58);
+      } else {
+        polygon([[x - 1, top], [x + depth, top - tilt], [edge + depth + 1, top - tilt], [edge + 1, top]], side, tone);
+        line([[x - 1, top + 3], [edge + 1, top + 3], [edge + depth + 1, top - tilt + 3]], tone, .65);
+        if (roof === "step") {
+          polygon([[x + width * .22, top - 1], [x + width * .22, top - 6], [x + width * .7, top - 6], [x + width * .7, top - 1]], front, tone, .63);
+        }
+      }
+      const columns = Math.max(1, Math.floor(width / 9));
+      const windowWidth = roof === "glass" ? 4 : 2.7;
+      for (let row = top + 10; row < base - 6; row += roof === "glass" ? 6 : 9) {
+        for (let col = 0; col < columns; col++) {
+          const px = x + (col + 1) * width / (columns + 1) - windowWidth / 2;
+          ctx.fillStyle = random() > .22 ? tone : "#bc8c74";
+          ctx.globalAlpha = distant ? .54 : .84;
+          ctx.fillRect(px, row, windowWidth, roof === "glass" ? 2.2 : 4.2);
+          ctx.globalAlpha = 1;
+          if (roof !== "glass") line([[px - 1, row + 5], [px + windowWidth + 1, row + 5]], tone, .37);
+        }
+      }
+      line([[x + 1, base - 4], [edge - 1, base - 4]], tone, .5);
+    }
+
+    [
+      [14,187,17,19,"flat",5], [34,188,19,27,"gable",7], [55,188,22,25,"step",5],
+      [80,190,21,44,"step",7], [108,187,23,65,"glass",9], [136,189,30,54,"step",8],
+      [171,193,25,35,"flat",7], [192,191,20,51,"gable",6], [221,191,24,54,"flat",8],
+      [250,190,18,34,"gable",5], [269,191,22,45,"flat",8], [297,193,24,63,"glass",8],
+      [327,192,24,53,"glass",8], [354,192,20,30,"gable",6], [380,191,20,40,"step",7],
+      [412,186,22,35,"glass",8], [444,187,19,23,"flat",5]
+    ].forEach(args => building(...args, true));
+
+    building(82, 199, 29, 76, "glass", 11);
+    building(118, 202, 22, 54, "step", 10);
+    building(213, 199, 33, 56, "glass", 11);
+    building(315, 198, 20, 55, "step", 9);
+
+    building(267, 201, 22, 90, "flat", 9);
+    polygon([[264, 111], [278, 81], [292, 111]], "#e5c2aa", deep);
+    polygon([[278, 81], [286, 77], [300, 107], [292, 111]], "#c9997f", deep);
+    line([[278, 81], [278, 70]], deep, .85);
+    line([[275, 74], [281, 74]], deep, .7);
+    for (let offset = 3; offset < 25; offset += 3) {
+      line([[278 - offset * .46, 83 + offset], [278 + offset * .46, 83 + offset]], ink, .36);
+    }
+    polygon([[269,115],[287,115],[287,137],[269,137]], pale, deep, .7);
+    ctx.beginPath();
+    ctx.arc(278, 125, 5.8, 0, Math.PI * 2);
+    ctx.strokeStyle = deep;
+    ctx.lineWidth = .9;
+    ctx.stroke();
+    line([[278, 121], [278, 125], [281, 126]], deep, .85);
+
+    [
+      [24,195,24,24,"gable",8], [50,198,26,33,"gable",9],
+      [80,201,24,38,"step",8], [108,203,26,34,"gable",8],
+      [138,206,33,57,"gable",12], [175,207,24,38,"step",8],
+      [200,207,22,33,"gable",9], [225,207,28,42,"step",9],
+      [255,207,25,27,"gable",9], [289,205,29,43,"gable",9],
+      [320,204,30,47,"step",10], [353,202,20,34,"gable",9],
+      [375,200,29,45,"gable",9], [410,197,24,29,"flat",8],
+      [436,194,19,21,"gable",7]
+    ].forEach(args => building(...args));
+
+    for (const [x, y, height] of [[14,193,11],[19,193,9],[75,198,10],[135,203,12],[252,207,11],[285,206,12],[344,203,10],[405,198,11],[459,193,9]]) {
+      line([[x, y], [x, y - height]], ink, .7);
+      for (let i = 0; i < 6; i++) {
+        const offset = i * 1.2;
+        line([[x - 3.6 + i * .36, y - 3 - offset], [x + 3.6 - i * .36, y - 4 - offset]], haze, .55);
+      }
+    }
+
+    const bank = [[9,194],[44,197],[77,201],[112,204],[155,208],[192,210],[232,211],[274,210],[320,207],[365,204],[407,201],[452,196],[472,195]];
+    polygon([...bank, ...bank.map(([x, y]) => [x, y + 4]).reverse()], "#debfaa", ink, .7);
+    line(bank.map(([x, y]) => [x, y + 7]), haze, .64);
+
+    for (let i = 0; i < 155; i++) {
+      const x = 10 + random() * 458;
+      const shore = 196 + 15 * Math.sin((x / 480) * Math.PI);
+      const y = shore + 8 + random() * (244 - shore - 8);
+      const length = 2 + random() * (5 + (y - shore) * .74);
+      ctx.globalAlpha = .23 + random() * .42;
+      line([[x, y], [Math.min(x + length, 475), y]], i % 3 ? haze : ink, .35 + random() * .23);
+    }
+    ctx.globalAlpha = 1;
+
+    polygon([[91,219],[141,219],[135,225],[102,225]], deep, deep, .7);
+    polygon([[103,219],[106,214],[127,214],[133,219]], pale, deep, .72);
+    polygon([[111,214],[113,210],[122,210],[124,214]], "#e6c1aa", deep, .63);
+    for (let x = 109; x < 130; x += 4) line([[x,216],[x + 1.5,216]], ink, .9);
+    line([[118,210],[118,205],[122,205]], ink, .62);
+    line([[78,227],[101,227],[108,229],[132,229],[145,226],[159,226]], haze, .65);
+    line([[66,230],[95,230],[102,232],[139,232],[147,230],[171,230]], haze, .45);
+
+    [[195,78,6],[207,72,5],[219,79,3.5]].forEach(([x,y,w]) => {
+      ctx.beginPath();
+      ctx.moveTo(x - w, y);
+      ctx.quadraticCurveTo(x - w * .35, y - 2, x, y + 1.5);
+      ctx.quadraticCurveTo(x + w * .35, y - 2, x + w, y);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = .7;
+      ctx.stroke();
+    });
+  }
+
+  illustrateWaterfront();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+[{"do":"hover","x":760,"y":560},{"do":"wait","ms":800},{"do":"shot","name":"hover-ring"},{"do":"key","key":"4"},{"do":"wait","ms":3500},{"do":"shot","name":"winter-scars"},{"do":"key","key":"c"},{"do":"wait","ms":500},{"do":"shot","name":"clearing"},{"do":"wait","ms":3000},{"do":"shot","name":"cleared"},{"do":"wait","ms":11000},{"do":"shot","name":"idle-empty"}]

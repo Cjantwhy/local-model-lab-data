@@ -1,0 +1,17 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D2-T3",
+  "notes": [
+    "clicked \"LAMP    btnLamp btn active\" for /btnLamp/",
+    "clicked \"LAMP    btnLamp btn\" for /btnLamp/",
+    "clicked \"SPIN    btnSpin btn active\" for /btnSpin/"
+  ],
+  "pageErrors": [],
+  "seconds": 21
+}

@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Age of This Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=Courier+Prime:wght@400&family=Playfair+Display:ital,wght@0,500;1,400&family=Spectral:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --p: 0;
+    --wall: #241f1a;
+    --paper: #fdfbf6;
+    --ink: #14110f;
+    --edge: rgba(120,86,40,.05);
+    --edge-soft: rgba(120,86,40,.03);
+    --rule: rgba(20,17,15,.55);
+    --rule-faint: rgba(20,17,15,.28);
+    --ghost: rgba(200,69,47,0);
+    --ghost-offset: 0px;
+    --stamp: #c8452f;
+    --stamp-opacity: 1;
+    --pencil: rgba(58,90,122,0);
+    --grain: .03;
+    --fibre: 0;
+    --crack: 0;
+    --swatch: #7a9a6e;
+    --underline: 300px;
+    --underline-opacity: 1;
+    --tracking: 0em;
+    --shadow: 0 8px 12px rgba(0,0,0,.5);
+    --mono: "Courier Prime", "Courier New", monospace;
+    --serif: "Spectral", Georgia, serif;
+    --hand: "Caveat", cursive;
+    --display: "Playfair Display", Georgia, serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    background: radial-gradient(120% 90% at 50% 40%, var(--wall), #000 130%);
+    color: var(--ink);
+    font: 400 15.5px/1.62 var(--serif);
+  }
+
+  .filters { position: absolute; width: 0; height: 0; }
+
+  .wall-grain {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .05;
+    pointer-events: none;
+  }
+
+  .frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1320px;
+    height: 792px;
+    margin: -396px 0 0 -660px;
+    transform: scale(var(--scale, 1));
+    isolation: isolate;
+  }
+
+  .wall-writing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform: rotate(.45deg);
+    color: #e9d6a8;
+    opacity: .55;
+    font: 400 30px var(--hand);
+    pointer-events: none;
+  }
+
+  .sheet, .fragment, .face {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sheet {
+    z-index: 2;
+    transform: rotate(-.25deg);
+    filter: drop-shadow(var(--shadow));
+    pointer-events: none;
+  }
+
+  .face {
+    background: var(--paper);
+    isolation: isolate;
+  }
+
+  .main-face { pointer-events: auto; }
+  .fragment { pointer-events: none; }
+
+  .surface, .grain, .fibres, .foxing, .rings, .cracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .surface {
+    background:
+      radial-gradient(ellipse at 37% 27%, rgba(255,255,255,.14), transparent 72%),
+      linear-gradient(105deg, rgba(120,86,40,.018), transparent 31%, rgba(120,86,40,.022));
+    box-shadow:
+      inset 0 0 38px var(--edge-soft),
+      inset 0 -30px 70px var(--edge),
+      inset 0 0 1px rgba(83,60,37,.3);
+  }
+
+  .grain { opacity: var(--grain); mix-blend-mode: multiply; }
+
+  .fibres {
+    opacity: var(--fibre);
+    mix-blend-mode: multiply;
+    background:
+      repeating-linear-gradient(17deg, transparent 0 12px, rgba(142,105,65,.25) 13px, transparent 14px 22px),
+      repeating-linear-gradient(107deg, transparent 0 18px, rgba(142,105,65,.16) 19px, transparent 20px 32px);
+  }
+
+  .foxing i, .rings i {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+  }
+
+  .foxing i { background: #a97c4f; opacity: 0; }
+
+  .rings i {
+    background:
+      radial-gradient(ellipse at 51% 49%, transparent 56%, rgba(107,74,34,.16) 61%, rgba(107,74,34,.32) 65%, transparent 71%),
+      radial-gradient(ellipse, rgba(107,74,34,.07) 0 61%, transparent 69%);
+    mix-blend-mode: multiply;
+  }
+
+  .cracks {
+    fill: none;
+    stroke: rgba(138,107,69,.35);
+    stroke-width: .8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cracks polyline {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, (var(--crack) - var(--delay, 0)) * 1.45, 1));
+  }
+
+  .masthead, .rule, h1, .underlining, .deck, .column, .rail, .deck-note,
+  .colophon, .footer {
+    position: absolute;
+    margin: 0;
+  }
+
+  .masthead {
+    left: 56px;
+    right: 56px;
+    top: 52px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 11px;
+    line-height: 22px;
+  }
+
+  .institute { letter-spacing: .22em; }
+  .specimen { font-family: var(--mono); }
+
+  .rule { left: 56px; right: 56px; height: 1px; background: var(--rule); }
+  .rule-a { top: 84px; }
+  .rule-b { top: 712px; }
+
+  h1 {
+    top: 106px;
+    left: 53px;
+    font: 500 74px/1 var(--display);
+    letter-spacing: var(--tracking);
+    text-shadow: var(--ghost-offset) .15px var(--ghost);
+  }
+
+  h1 em { display: block; font-weight: 400; }
+
+  .underlining {
+    top: 269px;
+    left: 56px;
+    width: var(--underline);
+    height: 3px;
+    background: #c8452f;
+    opacity: var(--underline-opacity);
+  }
+
+  .deck {
+    top: 310px;
+    left: 56px;
+    width: 660px;
+    font-size: 19px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .column {
+    top: 391px;
+    width: 470px;
+    text-align: justify;
+    hyphens: auto;
+    text-shadow: var(--ghost-offset) .15px var(--ghost);
+  }
+
+  .column-a { left: 56px; }
+  .column-b { left: 582px; }
+  .column p { margin: 0 0 18px; }
+
+  .rail {
+    left: 1080px;
+    top: 392px;
+    width: 184px;
+    height: 284px;
+    border-left: 1px solid var(--rule-faint);
+  }
+
+  .pencil {
+    margin: 0;
+    color: var(--pencil);
+    font: 400 22px/1 var(--hand);
+  }
+
+  .rail-note {
+    position: absolute;
+    left: 24px;
+    top: 4px;
+    width: 160px;
+    transform: rotate(-1.5deg);
+  }
+
+  .deck-note {
+    left: 740px;
+    top: 332px;
+    transform: rotate(-2deg);
+  }
+
+  .stamp-anchor {
+    position: absolute;
+    left: 37px;
+    top: 82px;
+    width: 132px;
+    height: 132px;
+  }
+
+  .stamp {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--stamp);
+    opacity: var(--stamp-opacity);
+    transform: rotate(-11deg);
+    mix-blend-mode: multiply;
+    font-family: var(--mono);
+    letter-spacing: 1px;
+  }
+
+  .dust {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .dust i {
+    position: absolute;
+    border-radius: 50%;
+    background: #997345;
+    opacity: 0;
+    filter: blur(.8px);
+  }
+
+  .accession {
+    position: absolute;
+    top: 231px;
+    left: 30px;
+    margin: 0;
+    width: 138px;
+    padding: 7px 10px 6px;
+    background: rgba(125,92,53,.075);
+    border: 1px solid rgba(125,92,53,.18);
+    font: 400 11px/1.45 var(--mono);
+    letter-spacing: .05em;
+  }
+
+  .colophon {
+    left: 56px;
+    top: 687px;
+    min-height: 17px;
+    font: 400 11px/17px var(--mono);
+    letter-spacing: .045em;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 1px;
+    height: .86em;
+    margin-left: 2px;
+    vertical-align: -.08em;
+    background: currentColor;
+  }
+
+  .caret[hidden] { display: none; }
+
+  .footer {
+    top: 728px;
+    left: 56px;
+    right: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+    font: 400 13px/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status, .footer-actions { display: flex; align-items: center; }
+  .status { gap: 16px; white-space: nowrap; }
+
+  .condition {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    letter-spacing: .075em;
+  }
+
+  .swatch { width: 8px; height: 8px; background: var(--swatch); }
+  .restore-count { font-size: 11px; letter-spacing: .055em; }
+
+  .footer-actions { position: relative; gap: 26px; }
+  .torn-corner .main-face .footer-actions { transform: translateX(-160px); }
+
+  button {
+    display: block;
+    appearance: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule-faint);
+    padding: 4px 0 2px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: .055em;
+    cursor: pointer;
+  }
+
+  button:hover, button[aria-pressed="true"] {
+    border-bottom-color: var(--stamp);
+    color: var(--stamp);
+  }
+
+  button:focus-visible { outline: 1px dashed var(--stamp); outline-offset: 4px; }
+
+  button:disabled, button[aria-disabled="true"] {
+    cursor: default;
+    border-bottom-color: transparent;
+    color: inherit;
+    opacity: .58;
+  }
+
+  button[aria-disabled="true"] { text-decoration: line-through; }
+
+  .refusal {
+    position: absolute;
+    top: 26px;
+    right: 0;
+    margin: 0;
+    color: #566671;
+    font: 400 18px/1 var(--hand);
+    white-space: nowrap;
+    transform: rotate(-1.5deg);
+  }
+
+  .lamp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--lamp-size, 640px);
+    height: var(--lamp-size, 640px);
+    opacity: 0;
+    background: radial-gradient(circle, rgba(255,236,200,var(--lamp-strength,.26)), transparent 69%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<svg class="filters" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="wall-noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" seed="29" stitchTiles="stitch"/>
+    </filter>
+    <filter id="paper-noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75 .66" numOctaves="3" seed="8" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .33  0 0 0 0 .23  0 0 0 0 .13  .40 .40 .40 0 -.19"/>
+    </filter>
+    <filter id="stamp-ink" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="3" seed="74" result="flecks"/>
+      <feColorMatrix in="flecks" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 0 0 -2.15" result="mask"/>
+      <feComposite in="SourceGraphic" in2="mask" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<svg class="wall-grain" aria-hidden="true">
+  <rect width="100%" height="100%" filter="url(#wall-noise)"/>
+</svg>
+
+<main class="frame">
+  <svg class="wall-writing" viewBox="0 0 1320 792" aria-hidden="true">
+    <text fill="currentColor" text-anchor="end" transform="rotate(-1 1250 754)"><tspan x="1305" y="736" textLength="84">you were</tspan><tspan x="1307" y="759" textLength="122">here for every</tspan><tspan x="1301" y="782" textLength="111">minute of it.</tspan></text>
+  </svg>
+
+  <div class="sheet">
+    <article class="face main-face" aria-label="The Age of This Page">
+      <div class="surface" aria-hidden="true"></div>
+      <svg class="grain" aria-hidden="true">
+        <rect width="100%" height="100%" filter="url(#paper-noise)"/>
+      </svg>
+      <div class="fibres" aria-hidden="true"></div>
+      <div class="foxing" aria-hidden="true"></div>
+      <div class="rings" aria-hidden="true"></div>
+
+      <header class="masthead">
+        <span class="institute">THE INSTITUTE FOR ELAPSED TIME</span>
+        <span class="specimen">SPECIMEN No. 1 · PAPER, INK, ATTENTION</span>
+      </header>
+
+      <div class="rule rule-a" aria-hidden="true"></div>
+      <h1>This page is getting older <em>while you read it.</em></h1>
+      <div class="underlining" aria-hidden="true"></div>
+      <p class="deck">This sheet began to age the moment you opened it. Its paper, ink, and edges bear a record of the time you spend here.</p>
+      <p class="pencil deck-note">seen this before, 1974.</p>
+
+      <section class="column column-a" aria-label="First column">
+        <p>Paper was never meant to be permanent. The first mills beat rags into pulp and called it a surface for the future, and the future arrived quietly, with acid in the sizing and sunlight in the window.</p>
+        <p>A page does not age all at once. It yellows where the light reached first. It fades along the fold. It remembers the fingerprint of every hand that turned it — and keeps them, faintly, forever.</p>
+      </section>
+
+      <section class="column column-b" aria-label="Second column">
+        <p>Look at this sheet as a portrait of attention. Every minute you spend here is subtracted from its life and added to yours; we consider that a fair trade, and we have never found a better one.</p>
+        <p>Ink is only soot suspended in something that was once alive. Given enough hours it will let go of the fibre and drift into the room you are sitting in. By the end there will be less page than weather.</p>
+      </section>
+
+      <aside class="rail" aria-label="Archival marks">
+        <p class="pencil rail-note">fibre turns brittle around year four.</p>
+        <div class="stamp-anchor">
+          <svg class="stamp" viewBox="0 0 132 132" role="img" aria-label="Accepted for decay, archive 1974">
+            <g filter="url(#stamp-ink)" stroke="currentColor" fill="none">
+              <circle cx="66" cy="66" r="64" stroke-width="2"/>
+              <circle cx="66" cy="66" r="59" stroke-width="1"/>
+              <path d="M39 34h54M33 82h66" stroke-width="1"/>
+              <circle cx="21" cy="65" r="1.25" fill="currentColor"/>
+              <circle cx="111" cy="65" r="1.25" fill="currentColor"/>
+            </g>
+            <g fill="currentColor" text-anchor="middle" filter="url(#stamp-ink)">
+              <text x="66" y="55" font-size="14" textLength="82">ACCEPTED</text>
+              <text x="66" y="73" font-size="15" textLength="80">FOR DECAY</text>
+              <text x="66" y="100" font-size="9.5" textLength="80">ARCHIVE 1974</text>
+            </g>
+          </svg>
+          <div class="dust" aria-hidden="true"></div>
+        </div>
+        <p class="accession">ACC. 1974/118<br>DO NOT FOLD</p>
+      </aside>
+
+      <svg class="cracks" viewBox="0 0 1320 792" aria-hidden="true">
+        <polyline pathLength="1" points="1,184 24,191 35,186 45,197 64,198 72,207 91,204 103,218 117,221 126,232"/>
+        <polyline pathLength="1" style="--delay:.08" points="420,0 426,17 418,25 431,36 429,47 445,56 442,72 456,89 461,113"/>
+        <polyline pathLength="1" style="--delay:.17" points="0,473 16,461 20,470 39,464 48,480 62,478 76,494 93,491 102,507 122,514 138,530"/>
+        <polyline pathLength="1" style="--delay:.24" points="1320,298 1299,308 1283,304 1271,319 1251,313 1242,328 1225,331 1211,344 1188,341 1178,359 1156,366"/>
+        <polyline pathLength="1" style="--delay:.14" points="342,792 351,778 346,763 361,752 363,732 383,725 380,710 395,702 402,684 420,674"/>
+        <polyline pathLength="1" style="--delay:.30" points="1320,640 1301,650 1284,649 1272,659 1255,656 1243,669 1226,669 1211,686 1188,693 1170,719 1158,717 1141,731 1135,755"/>
+        <polyline pathLength="1" style="--delay:.28" points="992,792 987,776 996,767 982,755 987,742 969,732 972,715 953,707 948,690 926,680 916,661"/>
+      </svg>
+
+      <div class="colophon"><span class="colophon-text"></span><span class="caret" hidden aria-hidden="true"></span></div>
+      <div class="rule rule-b" aria-hidden="true"></div>
+
+      <footer class="footer">
+        <div class="status">
+          <span>AGE OF THIS PAGE — <span class="clock">00:00</span><span class="kept" hidden> · YOU KEPT IT</span></span>
+          <span class="condition"><span class="swatch" aria-hidden="true"></span><span class="stage" role="status">FRESH</span></span>
+          <span class="restore-count" hidden></span>
+        </div>
+        <div class="footer-actions">
+          <button class="restore" type="button" title="appearance only">RESTORE</button>
+          <button class="hurry" type="button" aria-pressed="false">HURRY IT ALONG</button>
+          <p class="refusal" hidden>the fibre will not take it again.</p>
+        </div>
+      </footer>
+
+      <div class="lamp" aria-hidden="true"></div>
+    </article>
+  </div>
+  <span class="reveal-announcement" role="status" hidden></span>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const width = 1320;
+  const height = 792;
+  const lifetime = 240;
+  const colophon = "AGED FROM THE MOMENT THIS TAB OPENED · CLOSE IT AND YOU TAKE THE YEARS WITH YOU.";
+  const root = document.documentElement;
+  const frame = document.querySelector(".frame");
+  const sheet = frame.querySelector(".sheet");
+  const face = sheet.querySelector(".main-face");
+  const lamp = face.querySelector(".lamp");
+  const stamp = face.querySelector(".stamp");
+  const stampAnchor = face.querySelector(".stamp-anchor");
+  const clock = face.querySelector(".clock");
+  const kept = face.querySelector(".kept");
+  const stage = face.querySelector(".stage");
+  const restore = face.querySelector(".restore");
+  const hurry = face.querySelector(".hurry");
+  const count = face.querySelector(".restore-count");
+  const refusal = face.querySelector(".refusal");
+  const colophonText = face.querySelector(".colophon-text");
+  const caret = face.querySelector(".caret");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const palette = {
+    paper: [[0,"#fdfbf6"], [.25,"#faf3e4"], [.5,"#f1e5cb"], [.75,"#e7d6b2"], [1,"#dec89e"]],
+    ink: [[0,"#14110f"], [.5,"#33291f"], [1,"#584839"]],
+    edge: [[0,.05], [.25,.14], [.5,.28], [.75,.46], [1,.62]],
+    ghost: [[0,0], [.25,.08], [.5,.22], [.75,.36], [1,.50]],
+    stamp: [[0,"#c8452f"], [1,"#a9705e"]],
+    pencil: [[0,"#3a5a7a"], [1,"#6f7c86"]],
+    wall: [[0,"#241f1a"], [1,"#0e0c0b"]],
+    swatch: [[0,"#7a9a6e"], [.5,"#c08a3e"], [1,"#b2452f"]]
+  };
+
+  const stages = [
+    [0,"FRESH"], [.15,"YELLOWING"], [.35,"SUN-FADED"],
+    [.60,"BRITTLE"], [.85,"FRAGMENTING"], [1,"COMPLETE"]
+  ];
+
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const segment = (value, start, end) => clamp((value - start) / (end - start));
+  const smooth = t => t * t * (3 - 2 * t);
+  const rgb = hex => [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16));
+  const rgba = (channels, alpha = 1) =>
+    `rgba(${channels.map(Math.round).join(",")},${alpha.toFixed(4)})`;
+
+  for (const stops of Object.values(palette)) {
+    for (const stop of stops) {
+      if (typeof stop[1] === "string") stop[1] = rgb(stop[1]);
+    }
+  }
+
+  function sample(stops, p) {
+    for (let i = 1; i < stops.length; i++) {
+      const [end, b] = stops[i];
+      if (p <= end) {
+        const [start, a] = stops[i - 1];
+        const t = segment(p, start, end);
+        return Array.isArray(a) ? a.map((channel, j) => mix(channel, b[j], t)) : mix(a, b, t);
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+
+  let seed = 74118;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  const foxing = face.querySelector(".foxing");
+  const spots = Array.from({ length: 40 }, () => {
+    const dot = document.createElement("i");
+    const diameter = mix(3, 18, random());
+    Object.assign(dot.style, {
+      left: `${mix(12, 1301, random())}px`,
+      top: `${mix(10, 774, random())}px`,
+      width: `${diameter}px`,
+      height: `${diameter * mix(.72, 1.12, random())}px`
+    });
+    foxing.append(dot);
+    return { dot, threshold: mix(.15, .80, random()), fade: -1 };
+  });
+
+  const dustLayer = face.querySelector(".dust");
+  const motes = Array.from({ length: 6 }, (_, index) => {
+    const dot = document.createElement("i");
+    const size = mix(2, 4, random());
+    Object.assign(dot.style, {
+      width: `${size}px`,
+      height: `${size}px`,
+      left: `${25 + index * 14 + random() * 7}px`,
+      top: `${mix(18, 59, random())}px`
+    });
+    dustLayer.append(dot);
+    return { dot, drift: mix(-10, 10, random()) };
+  });
+
+  const notches = Array.from({ length: 14 }, (_, index) => ({
+    y: 27 + index * 55 + mix(-10, 10, random()),
+    breadth: mix(4, 10, random()),
+    depth: mix(6, 26, random()),
+    tilt: mix(-4, 4, random())
+  }));
+
+  const corner = [
+    [1320,652], [1299,663], [1286,676], [1269,682], [1252,699], [1233,706],
+    [1210,727], [1189,737], [1171,753], [1151,763], [1139,780], [1120,792]
+  ];
+  const bite = [
+    [0,486], [11,474], [14,458], [27,447], [23,435], [34,418],
+    [27,402], [13,398], [11,383], [0,372]
+  ];
+  const chip = [
+    [380,0], [396,13], [410,16], [422,35], [448,39],
+    [468,60], [483,42], [505,34], [514,14], [530,0]
+  ];
+
+  const pieces = [
+    { cut: corner, pivot: [1253,745], travel: [-218,39], tilt: 18, rest: -4 },
+    { cut: bite, pivot: [16,429], travel: [-42,300], tilt: -16, rest: 5 },
+    { cut: chip, pivot: [455,25], travel: [96,771], tilt: 17, rest: 4 }
+  ];
+
+  const polygon = points => `polygon(${points.map(([x, y]) => `${x}px ${y}px`).join(",")})`;
+
+  function rightEdge(min, max, erosion) {
+    return notches
+      .filter(({ y, breadth }) => y - breadth > min && y + breadth < max)
+      .flatMap(({ y, breadth, depth, tilt }) => [
+        [width, y - breadth], [width - depth * erosion, y + tilt], [width, y + breadth]
+      ]);
+  }
+
+  let previousOutline = "";
+
+  function updateOutline(erosion) {
+    const [cornerPiece, bitePiece, chipPiece] = pieces;
+    const signature = [erosion, !!cornerPiece.element, !!bitePiece.element, !!chipPiece.element].join("/");
+    if (signature === previousOutline) return;
+    previousOutline = signature;
+
+    const outline = [[0,0]];
+    if (chipPiece.element) outline.push(...chip);
+    outline.push([width,0], ...rightEdge(0, cornerPiece.element ? 652 : height, erosion));
+
+    if (cornerPiece.element) {
+      outline.push(...corner);
+    } else {
+      outline.push([width,height]);
+    }
+
+    outline.push([0,height]);
+    if (bitePiece.element) outline.push(...bite);
+    face.style.clipPath = polygon(outline);
+  }
+
+  let scale = 1;
+  function fit() {
+    scale = Math.min(innerWidth / 1440, innerHeight / 900);
+    frame.style.setProperty("--scale", scale);
+  }
+  addEventListener("resize", fit);
+  fit();
+
+  let elapsed = 0;
+  let lastTime = 0;
+  let completedAt = null;
+  let rushing = false;
+  let restored = 0;
+  let washing = null;
+  let stampAt = -Infinity;
+  let pointer = null;
+  let lampOn = false;
+  let lampOpacity = 0;
+  let lightX = 660;
+  let lightY = 396;
+
+  addEventListener("pointermove", event => {
+    pointer = { x: event.clientX, y: event.clientY };
+  }, { passive: true });
+
+  face.addEventListener("pointerenter", event => {
+    pointer = { x: event.clientX, y: event.clientY };
+    lampOn = true;
+  });
+
+  face.addEventListener("pointerleave", () => { lampOn = false; });
+  document.documentElement.addEventListener("pointerleave", () => {
+    pointer = null;
+    lampOn = false;
+  });
+
+  stampAnchor.addEventListener("pointerenter", () => {
+    if (!motion.matches) stampAt = performance.now();
+  });
+
+  function advance(now) {
+    const before = lastTime;
+    const dt = Math.max(0, now - before);
+    lastTime = now;
+    const rate = rushing && completedAt === null ? 6 : 1;
+    if (completedAt === null && elapsed + dt * rate / 1000 >= lifetime) {
+      completedAt = before + (lifetime - elapsed) * 1000 / rate;
+      elapsed = lifetime + (now - completedAt) / 1000;
+    } else {
+      elapsed += dt * rate / 1000;
+    }
+    return dt;
+  }
+
+  function washAt(now) {
+    if (!washing) return 0;
+    const playback = motion.matches ? 1 : smooth(segment(now, washing.start, washing.start + 4000));
+    const ageSince = Math.min(elapsed, lifetime) - washing.age;
+    const laterAging = 1 - smooth(segment(ageSince, 24, 106));
+    return mix(washing.from, .92, playback) * laterAging;
+  }
+
+  const ringMarks = [
+    { x: 688, y: 576, size: 132, angle: -17 },
+    { x: 966, y: 303, size: 103, angle: 28 },
+    { x: 285, y: 504, size: 147, angle: -29 }
+  ];
+
+  restore.addEventListener("click", () => {
+    if (restored === ringMarks.length) return;
+    const now = performance.now();
+    advance(now);
+    washing = { start: now, age: Math.min(elapsed, lifetime), from: washAt(now) };
+
+    const mark = ringMarks[restored++];
+    const ring = document.createElement("i");
+    Object.assign(ring.style, {
+      left: `${mark.x}px`,
+      top: `${mark.y}px`,
+      width: `${mark.size}px`,
+      height: `${mark.size * .91}px`,
+      transform: `rotate(${mark.angle}deg)`
+    });
+    face.querySelector(".rings").append(ring);
+
+    count.hidden = false;
+    count.textContent = `RESTORED ×${restored}`;
+
+    if (restored === ringMarks.length) {
+      restore.setAttribute("aria-disabled", "true");
+      restore.title = "the fibre will not take it again";
+      refusal.hidden = false;
+    }
+  });
+
+  hurry.addEventListener("click", () => {
+    advance(performance.now());
+    if (completedAt !== null) return;
+    rushing = true;
+    hurry.setAttribute("aria-pressed", "true");
+  });
+
+  function updateSurface(p, apparent, wash) {
+    const paper = sample(palette.paper, apparent);
+    const ink = sample(palette.ink, apparent);
+    const edge = sample(palette.edge, apparent);
+    const fade = 1 - segment(apparent, .30, .90);
+    const edgeTint = [120,86,40].map((channel, index) =>
+      mix(channel, [198,161,107][index], apparent * .42)
+    );
+    const properties = {
+      "--p": p.toFixed(5),
+      "--wall": rgba(sample(palette.wall, p)),
+      "--paper": rgba(paper),
+      "--ink": rgba(ink),
+      "--edge": rgba(edgeTint, edge),
+      "--edge-soft": rgba(edgeTint, edge * .61),
+      "--rule": rgba(ink, mix(.55, .19, apparent)),
+      "--rule-faint": rgba(ink, mix(.28, .15, apparent)),
+      "--ghost": rgba([200,69,47], sample(palette.ghost, apparent)),
+      "--ghost-offset": `${(apparent * 1.15).toFixed(3)}px`,
+      "--stamp": rgba(sample(palette.stamp, apparent)),
+      "--stamp-opacity": mix(1, .55, apparent),
+      "--pencil": rgba(sample(palette.pencil, apparent), .72 * smooth(segment(apparent, .04, .96))),
+      "--grain": Math.max(.03, mix(.03, .26, p) * (1 - .4 * wash)),
+      "--fibre": .18 * segment(apparent, .20, .70),
+      "--crack": segment(apparent, .45, .85),
+      "--swatch": rgba(sample(palette.swatch, p)),
+      "--underline": `${300 * fade}px`,
+      "--underline-opacity": fade,
+      "--tracking": `${.014 * apparent}em`,
+      "--lamp-size": `${mix(640, 785, segment(p, .5, 1))}px`,
+      "--lamp-strength": mix(.26, .55, segment(p, .5, 1)),
+      "--shadow": `0 ${mix(8,22,p)}px ${mix(12,32,p)}px rgba(0,0,0,${mix(.5,.72,p)})`
+    };
+
+    for (const [name, value] of Object.entries(properties)) root.style.setProperty(name, value);
+
+    for (const spot of spots) {
+      const visible = segment(apparent, spot.threshold, spot.threshold + 3 / lifetime);
+      if (spot.fade === visible) continue;
+      spot.fade = visible;
+      spot.dot.style.opacity = visible * mix(.10, .28, visible);
+      spot.dot.style.filter = visible > 0 ? `blur(${mix(6, 1, visible)}px)` : "none";
+    }
+  }
+
+  function updateReadout(p, now) {
+    const seconds = Math.floor(elapsed);
+    const minutesText = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const secondsText = String(seconds % 60).padStart(2, "0");
+    const time = `${minutesText}:${secondsText}`;
+    if (clock.textContent !== time) clock.textContent = time;
+
+    const word = stages.reduce((current, [at, name]) => p >= at ? name : current, "FRESH");
+    if (stage.textContent !== word) stage.textContent = word;
+
+    if (p === 1 && kept.hidden) {
+      kept.hidden = false;
+      hurry.textContent = "TOO LATE";
+      hurry.disabled = true;
+      hurry.removeAttribute("aria-pressed");
+    }
+
+    const length = Math.floor(colophon.length * segment(p, .28, .36));
+    if (colophonText.textContent.length !== length) colophonText.textContent = colophon.slice(0, length);
+    caret.hidden = motion.matches || p < .28 || p >= .36 || Math.floor(now / 350) % 2 !== 0;
+  }
+
+  function updateLamp(angle, lift, dt) {
+    if (pointer) {
+      const x = (pointer.x - innerWidth / 2) / scale;
+      const y = (pointer.y - innerHeight / 2) / scale - lift;
+      const radians = angle * Math.PI / 180;
+      const targetX = width / 2 + x * Math.cos(radians) + y * Math.sin(radians);
+      const targetY = height / 2 - x * Math.sin(radians) + y * Math.cos(radians);
+      const follow = motion.matches ? 1 : 1 - Math.pow(.88, dt / (1000 / 60));
+      lightX = mix(lightX, targetX, follow);
+      lightY = mix(lightY, targetY, follow);
+    }
+
+    lampOpacity = motion.matches ? Number(lampOn) : clamp(lampOpacity + (lampOn ? 1 : -1) * dt / 400);
+    lamp.style.opacity = lampOpacity;
+    lamp.style.transform = `translate3d(${lightX}px,${lightY}px,0) translate(-50%,-50%)`;
+  }
+
+  function updateStamp(now) {
+    const age = motion.matches ? Infinity : now - stampAt;
+    const wobble = segment(age, 0, 500);
+    stamp.style.transform = `rotate(${-11 + 2 * Math.sin(wobble * Math.PI * 4) * Math.sin(wobble * Math.PI)}deg)`;
+
+    const puff = segment(age, 0, 1200);
+    for (const { dot, drift } of motes) {
+      dot.style.opacity = .44 * Math.min(puff * 11, 1) * (1 - puff);
+      dot.style.transform = `translate(${drift * puff}px,${-20 * puff}px)`;
+    }
+  }
+
+  function fallCurve(position) {
+    let low = 0;
+    let high = 1;
+    let t = position;
+    for (let i = 0; i < 13; i++) {
+      const u = 1 - t;
+      const x = 3 * u * u * t * .3 + 3 * u * t * t * .6 + t * t * t;
+      if (x < position) low = t;
+      else high = t;
+      t = (low + high) / 2;
+    }
+    const u = 1 - t;
+    return 3 * u * u * t * .05 + 3 * u * t * t + t * t * t;
+  }
+
+  function detach(piece, index, angle, lift) {
+    const fragment = document.createElement("div");
+    fragment.className = "fragment";
+    fragment.setAttribute("aria-hidden", "true");
+    fragment.inert = true;
+
+    const fragmentFace = face.cloneNode(true);
+    fragmentFace.classList.remove("main-face");
+    fragmentFace.querySelector(".lamp").remove();
+    fragmentFace.style.clipPath = polygon(index === 0
+      ? [corner[0], ...rightEdge(652, height, 1), [width,height], ...corner.slice(1).reverse()]
+      : piece.cut);
+    fragment.append(fragmentFace);
+    frame.append(fragment);
+    piece.element = fragment;
+    piece.angle = angle;
+    piece.lift = lift;
+    if (index === 0) frame.classList.add("torn-corner");
+  }
+
+  function updatePieces(now, angle, lift) {
+    if (completedAt === null) return;
+
+    for (let index = 0; index < pieces.length; index++) {
+      const piece = pieces[index];
+      const local = now - completedAt - index * 700;
+      if (local < 0 && !motion.matches) continue;
+      if (!piece.element) detach(piece, index, angle, lift);
+      if (piece.landed) continue;
+
+      const progress = motion.matches ? 1 : segment(local, 0, 1200);
+      const rising = progress < .20;
+      const rise = smooth(segment(progress, 0, .20));
+      const fall = progress === 1 ? 1 : fallCurve(segment(progress, .20, 1));
+      const x = piece.travel[0] * (rising ? .08 * rise : mix(.08, 1, fall));
+      const y = rising ? -13 * rise : mix(-13, piece.travel[1], fall);
+      const tilt = rising ? piece.tilt * rise : mix(piece.tilt, piece.rest, fall);
+      const [cx, cy] = [piece.pivot[0] - width / 2, piece.pivot[1] - height / 2];
+
+      piece.element.style.transform =
+        `translate3d(${x}px,${y + piece.lift}px,0) rotate(${piece.angle}deg) ` +
+        `translate(${cx}px,${cy}px) rotate(${tilt}deg) translate(${-cx}px,${-cy}px)`;
+      piece.element.style.zIndex = progress === 1 ? "1" : "3";
+      piece.element.style.filter = `drop-shadow(0 ${mix(2, 15, Math.sin(progress * Math.PI))}px ${mix(2, 12, Math.sin(progress * Math.PI))}px rgba(0,0,0,.56))`;
+      piece.landed = progress === 1;
+    }
+  }
+
+  function tick(now) {
+    const dt = advance(now);
+    const raw = clamp(elapsed / lifetime);
+    const p = motion.matches && completedAt === null
+      ? Math.floor(elapsed / 30) * 30 / lifetime
+      : raw;
+    const wash = washAt(now);
+    const apparent = p * (1 - wash);
+    updateSurface(p, apparent, wash);
+    updateReadout(p, now);
+    updateStamp(now);
+
+    const tremble = mix(.1, 1, p);
+    const phase = now / 1000;
+    const parallax = pointer ? clamp((pointer.x - innerWidth / 2) / (width * scale / 2), -1, 1) * .2 : 0;
+    const angle = mix(-.25, .45, p) + (motion.matches ? 0 : parallax + Math.sin(phase * 1.31) * .07 * tremble);
+    const lift = motion.matches ? 0 : Math.sin(phase * 1.73) * 1.25 * tremble;
+    sheet.style.transform = `translateY(${lift}px) rotate(${angle}deg)`;
+
+    updateLamp(angle, lift, dt);
+    updatePieces(now, angle, lift);
+    updateOutline(Math.floor(segment(p, .88, 1) * 10) / 10);
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

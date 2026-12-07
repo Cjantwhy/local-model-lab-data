@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ada's Balcony Garden</title>
+<style>
+  /* ============ 1990s base look ============ */
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body{
+    background-color:#0e7d7d;
+    background-image: radial-gradient(#0b6a6a 1.5px, transparent 1.5px),
+                      radial-gradient(rgba(255,255,255,.18) 1px, transparent 1px);
+    background-size: 26px 26px, 52px 52px;
+    font-family:"Times New Roman", Georgia, serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  #page{
+    width:820px; margin:18px auto 40px; position:relative; z-index:1;
+    background:#fffbe9; border:6px ridge #d9c9f5; padding:10px 14px 20px;
+    transform-origin:50% 20%;
+  }
+  .panel{
+    background-color:#ffffff;
+    background-image: linear-gradient(rgba(213,178,94,var(--agedy,0)), rgba(213,178,94,var(--agedy,0)));
+    border:3px outset #cfc6ee;
+    padding:10px 14px; margin-bottom:12px; position:relative;
+    filter: sepia(calc(var(--aged,0)*.85)) saturate(calc(1 - var(--aged,0)*.72))
+            brightness(calc(1 - var(--aged,0)*.30)) blur(calc(var(--aged,0)*.45px));
+    transition: filter 1.6s ease;
+  }
+  .panel.wiped{ filter:none !important; }
+
+  /* header */
+  #titlebar{
+    background-image: linear-gradient(90deg,#3b2bbf,#a12bd6 55%,#e0399f);
+    border:4px ridge #cfd8ff; text-align:center; padding:12px 8px 10px; color:#fff;
+  }
+  #titlebar h1{
+    margin:0; font-family:"Comic Sans MS","Chalkboard SE",cursive;
+    font-size:34px; letter-spacing:1px; text-shadow:2px 2px 0 #2a1c78, -1px -1px 0 #ff9be0;
+  }
+  #titlebar .sub{ font-family:"Courier New",monospace; font-size:13px; color:#ffe9a8; margin-top:4px;}
+  #newBadge{
+    position:absolute; top:-12px; right:-6px; background:#ff2f2f; color:#fff;
+    font-family:"Comic Sans MS",cursive; font-weight:bold; font-size:13px;
+    padding:3px 8px; border:2px solid #ffd400; transform:rotate(8deg);
+  }
+
+  /* layout columns */
+  #cols{ display:flex; gap:12px; align-items:flex-start;}
+  main{ flex:1 1 auto; min-width:0;}
+  aside{ width:236px; flex:0 0 236px;}
+
+  h2.sec{
+    font-family:"Comic Sans MS","Chalkboard SE",cursive; color:#b4146b; margin:2px 0 8px;
+    font-size:19px; border-bottom:2px dashed #7ac24a; padding-bottom:3px;
+  }
+  a{ color:#d1117e; text-decoration:underline;}
+  .chw{ display:inline-block; white-space:nowrap;}
+  .ch{ transition:none; }
+
+  /* blooming list */
+  #blooms ul{ margin:4px 0; padding-left:2px; list-style:none;}
+  #blooms li{ margin:5px 0; font-size:15px;}
+  #blooms li::before{ content:""; display:inline-block; width:11px; height:11px; margin-right:8px;
+    border:2px outset #fff; vertical-align:-1px; background:var(--sq,#7ac24a);}
+
+  /* guestbook */
+  .entry{
+    border:2px inset #d9d2ef; padding:6px 10px; margin:8px 0; font-size:14.5px; background:#fbfaf4;
+  }
+  .entry b{ color:#1b6bb0;}
+  .entry .meta{ font-family:"Courier New",monospace; font-size:12px; color:#6a6a5a;}
+  #signBtn{
+    font-family:"Comic Sans MS",cursive; font-size:14px; background:#ffd9ef; border:3px outset #ff9ed2;
+    padding:4px 14px; cursor:pointer; color:#8c0f56;
+  }
+
+  /* counter */
+  #counterBox .lcd{
+    display:flex; justify-content:center; gap:3px; background:#0a0a0a; border:2px inset #555; padding:6px 8px; margin-top:6px;
+  }
+  #counterBox .dgt{
+    font-family:"Courier New",monospace; font-weight:bold; font-size:20px; color:#39ff5e; background:#12331a;
+    padding:1px 4px; border:1px solid #1f6b32; text-shadow:0 0 5px #39ff5e;
+  }
+  #counterBox p{ font-family:"Courier New",monospace; font-size:12px; margin:4px 0 0; text-align:center;}
+  .badgebox{
+    font-family:"Courier New",monospace; font-size:11.5px; text-align:center; line-height:1.5; color:#333;
+  }
+  .rainbow{ height:8px; border:1px solid #999; margin:8px 0 4px;
+    background:linear-gradient(90deg,#e33,#fa3,#ee4,#6c5,#4bd,#75d); }
+  aside .panel h2.sec{ font-size:16px;}
+
+  /* garden svg frame */
+  #gardenSvgWrap{ border:3px inset #b7d9ea; background:#dff1ff; line-height:0;}
+  #caption{ font-family:"Courier New",monospace; font-size:12px; color:#5a5a48; text-align:center; margin-top:6px; line-height:1.3;}
+
+  /* ============ overlays ============ */
+  #rubble{ position:fixed; inset:0; pointer-events:none; z-index:2;}
+  .faller{ position:fixed; line-height:1; will-change:transform,top,left;}
+  #vines{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:4;}
+  #paper{ position:fixed; inset:0; pointer-events:none; z-index:6; opacity:0; mix-blend-mode:multiply;}
+  #scan{ position:fixed; inset:0; pointer-events:none; z-index:7; opacity:0;
+    background:repeating-linear-gradient(to bottom, rgba(30,20,5,.14) 0 1px, transparent 1px 3px);}
+  #vig{ position:fixed; inset:0; pointer-events:none; z-index:8; opacity:0;
+    background:radial-gradient(ellipse at center, transparent 45%, rgba(20,12,2,.75) 100%);}
+
+  /* final message + hud */
+  #finalMsg{
+    position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    pointer-events:none; opacity:0; text-align:center; padding:0 120px;
+  }
+  #finalMsg .sprout{ margin-bottom:14px;}
+  #finalMsg p{
+    font-family:"Times New Roman",serif; font-style:italic; color:#d8ecc9; font-size:15px; line-height:1.9;
+    letter-spacing:.6px; text-shadow:0 0 8px rgba(120,200,110,.45); margin:0; max-width:640px;
+  }
+  #hud{
+    position:fixed; right:14px; bottom:12px; z-index:21; background:#000; border:3px ridge #79c079;
+    color:#4dff6a; font-family:"Courier New",monospace; padding:8px 12px; font-size:15px; text-shadow:0 0 6px rgba(70,255,100,.7);
+  }
+  #hud small{ display:block; color:#2fbf4c; font-size:10.5px; margin-top:3px;}
+</style>
+</head>
+<body>
+
+<div id="page">
+  <header class="panel" id="titlebar">
+    <h1>&#9733; Ada's Balcony Garden &#9733;</h1>
+    <div class="sub">~ est. June 1998 ~ best of friends &amp; ferns ~</div>
+    <span id="newBadge">NEW!</span>
+  </header>
+
+  <div id="cols">
+    <main>
+      <section class="panel" data-ageable>
+        <h2 class="sec">Hello, welcome to my corner of the internet!</h2>
+        <p style="margin:4px 0; font-size:15.5px;">
+          Hi! My name is Ada and I live on the fourth floor with eleven pots, one determined
+          tabby cat named Pothos, and a balcony that catches the very best evening light in
+          the whole building. I keep this little homepage as my digital windowsill &mdash; a place to
+          record what is growing, blooming, and (honestly) occasionally dying. Please look around!
+        </p>
+      </section>
+
+      <section class="panel" data-ageable id="gardenPanel">
+        <h2 class="sec">My Balcony</h2>
+        <div id="gardenSvgWrap">
+        <svg viewBox="0 0 560 190" width="100%" height="190" aria-label="Drawing of a balcony garden">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#aee3ff"/><stop offset="1" stop-color="#ffe6ad"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="560" height="190" fill="url(#sky)"/>
+          <circle cx="482" cy="38" r="22" fill="#ffd23e" stroke="#f5a623" stroke-width="3"/>
+          <!-- railing -->
+          <rect x="0" y="120" width="560" height="7" fill="#8b93a3"/>
+          <g stroke="#9aa2b2" stroke-width="4">
+            <line x1="20" y1="127" x2="20" y2="178"/><line x1="60" y1="127" x2="60" y2="178"/>
+            <line x1="100" y1="127" x2="100" y2="178"/><line x1="140" y1="127" x2="140" y2="178"/>
+            <line x1="360" y1="127" x2="360" y2="178"/><line x1="400" y1="127" x2="400" y2="178"/>
+            <line x1="500" y1="127" x2="500" y2="178"/><line x1="540" y1="127" x2="540" y2="178"/>
+          </g>
+          <rect x="0" y="176" width="560" height="14" fill="#b7a58c"/>
+          <!-- pot 1 : big leafy plant -->
+          <path d="M52 130 L108 130 L100 176 L60 176 Z" fill="#c96f3f" stroke="#9c4f28" stroke-width="2"/>
+          <rect x="48" y="126" width="64" height="9" fill="#b55e31"/>
+          <g stroke="#2f7a2f" stroke-width="2.5" fill="none">
+            <path d="M80 126 C 78 100, 60 92, 48 78"/><path d="M80 126 C 82 96, 100 90, 112 74"/>
+            <path d="M80 126 C 80 98, 78 84, 80 62"/>
+          </g>
+          <ellipse cx="45" cy="74" rx="16" ry="10" fill="#3f9a3f" transform="rotate(-28 45 74)"/>
+          <ellipse cx="115" cy="70" rx="16" ry="10" fill="#4fae4f" transform="rotate(24 115 70)"/>
+          <ellipse cx="80" cy="56" rx="13" ry="9" fill="#5cbb5c"/>
+          <!-- pot 2 : sunflower -->
+          <path d="M240 132 L292 132 L285 176 L247 176 Z" fill="#cf7a45" stroke="#9c4f28" stroke-width="2"/>
+          <rect x="236" y="128" width="60" height="9" fill="#b55e31"/>
+          <path d="M266 128 C 265 100, 266 84, 266 66" stroke="#3d7c33" stroke-width="4" fill="none"/>
+          <ellipse cx="252" cy="102" rx="13" ry="6" fill="#4f9a3f" transform="rotate(-22 252 102)"/>
+          <g>
+            <g fill="#ffcf3e" stroke="#e8a91d">
+              <ellipse cx="266" cy="44" rx="7" ry="14"/><ellipse cx="266" cy="88" rx="7" ry="14"/>
+              <ellipse cx="244" cy="66" rx="14" ry="7"/><ellipse cx="288" cy="66" rx="14" ry="7"/>
+              <ellipse cx="250" cy="50" rx="12" ry="7" transform="rotate(45 250 50)"/>
+              <ellipse cx="282" cy="82" rx="12" ry="7" transform="rotate(45 282 82)"/>
+              <ellipse cx="282" cy="50" rx="12" ry="7" transform="rotate(-45 282 50)"/>
+              <ellipse cx="250" cy="82" rx="12" ry="7" transform="rotate(-45 250 82)"/>
+            </g>
+            <circle cx="266" cy="66" r="13" fill="#7a4a1f" stroke="#5c3616" stroke-width="2"/>
+          </g>
+          <!-- pot 3 : trailing ivy + flowers -->
+          <path d="M428 134 L474 134 L468 174 L434 174 Z" fill="#c96f3f" stroke="#9c4f28" stroke-width="2"/>
+          <rect x="424" y="130" width="54" height="9" fill="#b55e31"/>
+          <path d="M450 130 C 440 108, 424 106, 414 96 M450 130 C 456 106, 470 104, 478 92" stroke="#3d7c33" stroke-width="2.5" fill="none"/>
+          <g fill="#4fae4f">
+            <ellipse cx="414" cy="94" rx="9" ry="6" transform="rotate(-20 414 94)"/>
+            <ellipse cx="438" cy="108" rx="9" ry="6"/><ellipse cx="478" cy="90" rx="9" ry="6" transform="rotate(18 478 90)"/>
+          </g>
+          <circle cx="424" cy="102" r="5" fill="#ef7fc0"/><circle cx="470" cy="100" r="5" fill="#f2a0cf"/>
+          <!-- vine over railing -->
+          <path d="M300 176 C 305 140, 330 138, 336 112 M336 112 c -8 -4, -6 -14, 2 -14" stroke="#4f8a35" stroke-width="2.5" fill="none"/>
+          <circle cx="330" cy="126" r="4.5" fill="#e86fae"/><circle cx="341" cy="114" r="4.5" fill="#f0d264"/>
+          <!-- lavender pot -->
+          <path d="M508 140 L544 140 L539 174 L513 174 Z" fill="#b55e31"/>
+          <g stroke="#7a6bbf" stroke-width="2">
+            <line x1="518" y1="140" x2="516" y2="112"/><line x1="526" y1="140" x2="526" y2="106"/><line x1="534" y1="140" x2="537" y2="112"/>
+          </g>
+          <g fill="#9a8ad8">
+            <circle cx="516" cy="110" r="3.5"/><circle cx="515" cy="117" r="3"/><circle cx="526" cy="104" r="3.5"/>
+            <circle cx="526" cy="111" r="3"/><circle cx="537" cy="110" r="3.5"/><circle cx="538" cy="117" r="3"/>
+          </g>
+        </svg>
+        </div>
+        <div id="caption">( my balcony, photographed... in my imagination -- june 1998 )</div>
+      </section>
+
+      <section class="panel" data-ageable id="blooms">
+        <h2 class="sec">Blooming This Month &mdash; June!</h2>
+        <ul style="font-size:15px;">
+          <li style="--sq:#9a8ad8;"><b>Lavender</b> ('Hidcote') &mdash; bees think it is the end of all good ideas</li>
+          <li style="--sq:#ffcf3e;"><b>Sunflower</b> 'Autumn Beauty' &mdash; now taller than my rent money</li>
+          <li style="--sq:#ef7fc0;"><b>Sweet Peas</b> ('Cupani') &mdash; scent fills the whole hallway when open</li>
+          <li style="--sq:#4fae4f;"><b>Mint</b> &mdash; has escaped pot #3 and must be policed daily</li>
+        </ul>
+      </section>
+
+      <section class="panel" data-ageable id="guestbookPanel">
+        <h2 class="sec">Sign My Guestbook! <span style="font-size:12px;color:#888;">(no rings required)</span></h2>
+        <div class="entry"><b>RainGurl_207</b> <span class="meta">&mdash; 06/14/98, from Portland OR</span><br>
+          Your sunflower is enormous!! teach me your ways. I keep killing mine &amp; blaming the cat.</div>
+        <div class="entry"><b>Dial_Up_Dan</b> <span class="meta">&mdash; 06/15/98, from a landline somewhere in Ohio</span><br>
+          First personal page I've seen all week. Bookmarked you between my anime sites. The mint chaos is real, trust me.</div>
+        <div class="entry"><b>Pothos (the cat)</b> <span class="meta">&mdash; 06/17/98, from the fourth floor</span><br>
+          meow. the balcony is mine. ada pays rent in chin scratches.</div>
+        <p style="margin:8px 0 2px;"><button id="signBtn">Sign my guestbook!!</button>
+          <span id="signNote" style="font-family:'Courier New',monospace; font-size:12px; color:#666;"></span></p>
+      </section>
+    </main>
+
+    <aside>
+      <div class="panel" id="counterBox" data-ageable>
+        <h2 class="sec" style="font-size:15px;">Visitors</h2>
+        <div class="lcd" id="hits"></div>
+        <p>thank you for stopping by!</p>
+      </div>
+      <div class="panel badgebox" data-ageable>
+        <div class="rainbow"></div>
+        Best viewed at 800&times;600<br>in Netscape Navigator 4.0
+        <div class="rainbow"></div>
+      </div>
+      <div class="panel badgebox" data-ageable>
+        &#9668; <a href="#">prev</a> | <a href="#">random</a> | <a href="#">next</a> &#9658;<br>
+        Member of the<br><b style="color:#1b6bb0;">Urban Balcony WebRing</b>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="rubble"></div>
+<svg id="vines" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="paper"></div>
+<div id="scan"></div>
+<div id="vig"></div>
+
+<div id="finalMsg">
+  <svg class="sprout" width="46" height="52" viewBox="0 0 46 52">
+    <path d="M23 50 C 23 38, 23 30, 23 20" stroke="#7cb95a" stroke-width="3" fill="none"/>
+    <path d="M23 26 C 14 24, 8 16, 9 7 C 18 9, 23 16, 23 26 Z" fill="#6fae4a"/>
+    <path d="M23 20 C 32 18, 38 10, 37 2 C 28 4, 23 11, 23 20 Z" fill="#8cc465"/>
+  </svg>
+  <p>Long after the letters fall and the walls lean away, something green still keeps<br>
+     the balcony&rsquo;s promise &mdash; patient as soil, certain that June will come again.</p>
+</div>
+
+<div id="hud">This page is <span id="ageYears">0</span> years old.<small>(one real second = one year)</small></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- helpers & state ---------------- */
+const startT = performance.now();
+let W = innerWidth, H = innerHeight;
+const svgNS = "http://www.w3.org/2000/svg";
+function s(a,b,t){ const x=Math.min(1,Math.max(0,(t-a)/(b-a))); return x*x*(3-2*x); }
+function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0;
+  let x=Math.imul(seed^seed>>>15,1|seed); x=x+Math.imul(x^x>>>7,61|x)^x;
+  return ((x^x>>>14)>>>0)/4294967296; }; }
+const R = mulberry(1998);
+
+/* ---------------- paper / noise texture (generated in code) ---------------- */
+(function makePaper(){
+  const c=document.createElement('canvas'); c.width=c.height=140;
+  const g=c.getContext('2d'); const img=g.createImageData(140,140);
+  for(let i=0;i<img.data.length;i+=4){
+    const v=196+Math.floor(R()*58);
+    img.data[i]=v; img.data[i+1]=v-6; img.data[i+2]=v-30; img.data[i+3]=60+R()*40;
+  }
+  g.putImageData(img,0,0);
+  const p=document.getElementById('paper');
+  p.style.backgroundImage="url("+c.toDataURL()+")";
+  p.style.backgroundColor="#d9b871";
+})();
+
+/* ---------------- hit counter ---------------- */
+let hits=1387; const hitsEl=document.getElementById('hits');
+function renderHits(){
+  const str=String(hits).padStart(6,'0');
+  hitsEl.innerHTML=''; for(const d of str){ const sp=document.createElement('span'); sp.className='dgt'; sp.textContent=d; hitsEl.appendChild(sp);}
+}
+renderHits();
+let nextHit = startT/1000 + 3;
+
+/* guestbook button */
+document.getElementById('signBtn').addEventListener('click', function(){
+  document.getElementById('signNote').textContent=" thanks, friend! (auto-signer says hi)";
+});
+
+/* ---------------- split text into droppable characters ---------------- */
+const drops=[];
+function splitText(root){
+  const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(const n of nodes){
+    if(!n.nodeValue || !n.nodeValue.trim()) continue;
+    const frag=document.createDocumentFragment();
+    for(const w of n.nodeValue.split(/(\s+)/)){
+      if(/^\s*$/.test(w)){ frag.appendChild(document.createTextNode(w)); continue; }
+      const ws=document.createElement('span'); ws.className='chw';
+      for(const chx of w){ const cs=document.createElement('span'); cs.className='ch'; cs.textContent=chx; drops.push(cs); ws.appendChild(cs);}
+      frag.appendChild(ws);
+    }
+    n.parentNode.replaceChild(frag,n);
+  }
+}
+document.querySelectorAll('#guestbookPanel, #blooms li, main > section:first-of-type p').forEach(splitText);
+
+/* ---------------- falling characters ---------------- */
+const rubble=document.getElementById('rubble');
+let fallCount=0; const MAXFALL=430;
+function dropChar(){
+  if(fallCount>=MAXFALL) return;
+  for(let tries=0;tries<25;tries++){
+    const d=drops[(Math.random()*drops.length)|0];
+    if(!d || d.dataset.gone) continue;
+    d.dataset.gone="1"; d.style.visibility="hidden"; fallCount++;
+    const cs=getComputedStyle(d), r=d.getBoundingClientRect();
+    if(r.width<1) return;
+    const f=document.createElement('span'); f.className='faller'; f.textContent=d.textContent;
+    f.style.fontFamily=cs.fontFamily; f.style.fontSize=cs.fontSize; f.style.color=cs.color;
+    f.style.left=r.left+"px"; f.style.top=r.top+"px";
+    const dur=(1.0+Math.random()*0.9).toFixed(2);
+    f.style.transition=`top ${dur}s cubic-bezier(.5,.04,.86,.4), left ${dur}s ease-out, transform ${dur}s ease-in`;
+    rubble.appendChild(f);
+    const drift=(Math.random()-.5)*70, rot=(Math.random()-.5)*260;
+    const landY=H - 8 - Math.random()*Math.min(90, 8+fallCount*0.14);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      f.style.top=landY+"px"; f.style.left=(r.left+drift)+"px"; f.style.transform=`rotate(${rot}deg)`;
+    }));
+    return;
+  }
+}
+
+/* ---------------- ruin transforms per element ---------------- */
+const ageables=[...document.querySelectorAll('[data-ageable]')];
+ageables.push(document.getElementById('page'));
+const ruins=ageables.map((el,i)=>{
+  const r1=R(),r2=R(),r3=R(),r4=R();
+  const big=(i===0); // the whole page wrapper
+  return { el, rot:(r1-.5)*(big?3:11), dx:(r2-.5)*(big?8:70), dy:(r3-.5)*(big?10:60)+ (big?6:r4*22) };
+});
+let lastRuin=-1;
+
+/* ---------------- vines (SVG, grown from corners + panel edges) ---------------- */
+const vinesSvg=document.getElementById('vines');
+const vineList=[];   // {paths:[{p,L}], leaves:[{el,t}], t0, t1}
+function decorate(pts,o){
+  const gEl=document.createElementNS(svgNS,'g');
+  let d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L");
+  const under=document.createElementNS(svgNS,'path');
+  under.setAttribute('d',d); under.setAttribute('fill','none');
+  under.setAttribute('stroke','#35592a'); under.setAttribute('stroke-width','4');
+  under.setAttribute('stroke-linecap','round'); under.setAttribute('opacity','.85');
+  const over=document.createElementNS(svgNS,'path');
+  over.setAttribute('d',d); over.setAttribute('fill','none');
+  over.setAttribute('stroke','#6fa04a'); over.setAttribute('stroke-width','1.7');
+  over.setAttribute('stroke-linecap','round');
+  gEl.appendChild(under); gEl.appendChild(over); vinesSvg.appendChild(gEl);
+  const L=under.getTotalLength();
+  for(const pth of [under,over]) pth.style.strokeDasharray=L;
+  const leaves=[]; const greens=['#4f8a35','#679f43','#7fb254']; let side=1;
+  for(let i=2;i<pts.length-1;i+=2){
+    if(R()>0.82) continue;
+    const ang=Math.atan2(pts[i+1][1]-pts[i-1][1], pts[i+1][0]-pts[i-1][0]);
+    const perp=ang+Math.PI/2*side; side=-side;
+    const lx=pts[i][0]+Math.cos(perp)*7, ly=pts[i][1]+Math.sin(perp)*7;
+    const leaf=document.createElementNS(svgNS,'ellipse');
+    leaf.setAttribute('cx',lx.toFixed(1)); leaf.setAttribute('cy',ly.toFixed(1));
+    leaf.setAttribute('rx',(6+R()*3).toFixed(1)); leaf.setAttribute('ry','3.8');
+    leaf.setAttribute('fill',greens[(R()*3)|0]);
+    leaf.setAttribute('transform',`rotate(${(ang*57.3+(side>0?-42:42)).toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})`);
+    leaf.style.opacity=0; gEl.appendChild(leaf);
+    leaves.push({el:leaf,t:i/(pts.length-1)});
+    if(R()<0.28){
+      const fl=document.createElementNS(svgNS,'circle');
+      fl.setAttribute('cx',lx.toFixed(1)); fl.setAttribute('cy',(ly-4).toFixed(1));
+      fl.setAttribute('r','3.2'); fl.setAttribute('fill', R()<.5?'#e07ac0':'#f2d15c');
+      fl.style.opacity=0; gEl.appendChild(fl); leaves.push({el:fl,t:i/(pts.length-1)+0.02});
+    }
+  }
+  vineList.push({paths:[{p:under,L},{p:over,L}],leaves,t0:o.t0,t1:o.t1,last:-1});
+}
+function buildVines(){
+  vinesSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const step=24, m=-30;
+  function wander(x,y,ang,len,t0){
+    const ph=R()*6.28, turn=(R()-.5)*0.10; let a=ang,px=x,py=y; const pts=[[x,y]];
+    for(let i=1;i<=len/step;i++){
+      a+=(R()-.5)*0.42 + Math.sin(i*0.5+ph)*0.10 + turn;
+      px+=Math.cos(a)*step; py+=Math.sin(a)*step;
+      if(px<m)px=m; if(py<m)py=m; if(px>W-m)px=W-m; if(py>H-m)py=H-m;
+      pts.push([px,py]);
+    }
+    return pts;
+  }
+  const corners=[[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]];
+  let k=0;
+  for(const [cx,cy,sx,sy] of corners){
+    // diagonal inward vine (main)
+    decorate(wander(cx+sx*4,cy+sy*4, Math.atan2(sy,sx)+(R()-.5)*.5, 380+R()*260, 0), {t0:66+k*1.4}); k++;
+    // along horizontal edge
+    decorate(wander(cx+(sx>0?70:W-70), cy+sy*3, sx>0?0.15:Math.PI-0.15, 320+R()*220, 0), {t0:74+k*1.4}); k++;
+    // along vertical edge
+    decorate(wander(cx+sx*3, cy+(sy>0?60:H-60), sy>0?Math.PI/2:-Math.PI/2, 240+R()*160, 0), {t0:78+k*1.4}); k++;
+  }
+  // vines creeping along edges of two big panels
+  for(const elId of ['titlebar','guestbookPanel']){
+    const el=document.getElementById(elId); if(!el) continue;
+    const r=el.getBoundingClientRect(); const pts=[]; let side=R()<.5?0:1;
+    for(let x=r.left+8;x<=r.right-8;x+=22){
+      const yy = (side===0? r.top-3 : r.bottom+3) + Math.sin(x*0.09+R()*6)*7 + (R()-.5)*4;
+      pts.push([x,yy]);
+    }
+    decorate(pts,{t0:82});
+  }
+}
+
+/* per-frame vine growth */
+function updateVines(t){
+  for(const v of vineList){
+    const g=s(v.t0, v.t0+ (v.t1!==undefined? v.t1 : 96-v.t0), t);
+    if(Math.abs(g-v.last)<0.002 && !(g>0&&g<1)) continue;
+    // clamp: main vines finish by ~94s ; keep slight creep afterwards via longer window below
+    const prog=Math.min(1, g* (v.t0<75?1:1));
+    for(const ps of v.paths) ps.p.style.strokeDashoffset = (ps.L*(1-prog)).toFixed(1);
+    for(const lf of v.leaves){
+      lf.el.style.opacity = Math.max(0, Math.min(1,(prog-lf.t)/0.05)).toFixed(2);
+    }
+    v.last=g;
+  }
+}
+
+/* ---------------- mouse wipe (briefly restore freshness) ---------------- */
+let mx=-999, my=-999, rects=[], rectTick=0;
+addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; });
+function refreshRects(){
+  rects=ageables.map(el=>({el, r: el===document.getElementById('page') ? el.getBoundingClientRect() : el.getBoundingClientRect(), until:el._wipeUntil||0}));
+}
+let wipeClock=performance.now();
+function updateWipe(now){
+  if(rectTick-- <=0 || !rects.length){ refreshRects(); rectTick=14; }
+  for(const item of rects){
+    const r=item.r, cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const d=Math.hypot(mx-cx,my-cy);
+    if(d < Math.max(150, Math.min(r.width,r.height)*0.62) ) item.el._wipeUntil = now+3600;
+    const on = item.el.classList.contains('wiped');
+    if(now < (item.el._wipeUntil||0)){ if(!on){ item.el.classList.add('wiped'); } }
+    else if(on && now > (item.el._wipeUntil||0)+10){ item.el.classList.remove('wiped'); } // 1.6s transition = re-aging
+  }
+}
+
+/* ---------------- main loop ---------------- */
+const rootStyle=document.documentElement.style;
+const paperEl=document.getElementById('paper'), scanEl=document.getElementById('scan'), vigEl=document.getElementById('vig');
+const newBadge=document.getElementById('newBadge'), pageEl=document.getElementById('page');
+const finalMsg=document.getElementById('finalMsg'), yearsEl=document.getElementById('ageYears');
+let nextDrop=startT/1000+200, lastSecShown=-1;
+
+buildVinesSafe();
+function buildVinesSafe(){
+  if(document.readyState==='complete') buildVines();
+  else addEventListener('load', buildVines);
+}
+
+addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; });
+
+function frame(now){
+  const t=(now-startT)/1000;
+  wipeClock=now;
+
+  /* stage 1 — fading & yellowing (done by ~48s) */
+  const age=s(6,48,t);
+  rootStyle.setProperty('--aged',(age*0.95).toFixed(3));
+  rootStyle.setProperty('--agedy',(age*0.55).toFixed(3));
+  paperEl.style.opacity=(age*0.62).toFixed(3);
+  const flicker = t>145 ? (0.96+0.04*Math.sin(t*23)) : 1;
+  scanEl.style.opacity=((age*0.30 + s(140,180,t)*0.25)*flicker).toFixed(3);
+  vigEl.style.opacity=(s(140,186,t)*0.85).toFixed(3);
+
+  /* blinking NEW badge dies with the page */
+  const blink=Math.max(0,(1-age*1.15))*(0.45+0.55*Math.abs(Math.sin(t*3.2)));
+  newBadge.style.opacity=blink.toFixed(2);
+
+  /* vines grow ~66s..~96s, leaves trail off until ~125 */
+  if(vineList.length) updateVines(t);
+  pageEl.style.filter = vineList.length? '' : '';
+  const vd=s(148,185,t);
+  vinesSvg.style.filter=`brightness(${(1-0.35*vd).toFixed(2)}) sepia(${(vd*0.3).toFixed(2)})`;
+
+  /* stage: characters fall loose (from ~126s) */
+  if(t>126){
+    while(now/1000>=nextDrop && fallCount<MAXFALL){
+      dropChar();
+      const interval=0.65-0.6*s(126,174,t);
+      nextDrop += Math.max(0.035, interval*(0.5+Math.random()));
+    }
+  }
+
+  /* stage: ruin — layout tilts & slips (~158s..180s) */
+  const r=s(158,180,t);
+  if(Math.abs(r-lastRuin)>0.0008){
+    for(const ru of ruins){ ru.el.style.transform=`translate(${(ru.dx*r).toFixed(1)}px, ${(ru.dy*r).toFixed(1)}px) rotate(${(ru.rot*r).toFixed(2)}deg)`; }
+    lastRuin=r;
+  }
+
+  /* final whisper */
+  finalMsg.style.opacity=s(176,190,t).toFixed(3);
+
+  /* hit counter (occasional visits even at 3am) */
+  if(t>=nextHit){ hits++; renderHits(); nextHit = t + 4 + Math.random()*6; }
+
+  /* age clock: 1 real second = 1 year */
+  const yrs=Math.floor(t);
+  if(yrs!==lastSecShown){ lastSecShown=yrs; yearsEl.textContent=String(yrs)+(yrs===1?"":""); 
+    yearsEl.nextSibling && null; document.getElementById('hud').firstChild.nodeValue="This page is "; }
+
+  updateWipe(now/1000*1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

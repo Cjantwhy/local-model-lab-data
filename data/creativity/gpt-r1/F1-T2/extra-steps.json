@@ -1,0 +1,14 @@
+[
+ {
+  "do": "clickText",
+  "text": "Walking directions"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "directions"
+ }
+]

@@ -1,0 +1,15 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 61
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D2-T1",
+  "notes": [],
+  "pageErrors": [
+    "Unexpected token '.'"
+  ],
+  "seconds": 14
+}

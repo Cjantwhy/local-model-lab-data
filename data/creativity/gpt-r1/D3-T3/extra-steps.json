@@ -1,0 +1,39 @@
+[
+ {
+  "do": "clickText",
+  "text": "Reset grove"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "click",
+  "x": 560,
+  "y": 600
+ },
+ {
+  "do": "wait",
+  "ms": 350
+ },
+ {
+  "do": "shot",
+  "name": "grow-035s"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "shot",
+  "name": "grow-075s"
+ },
+ {
+  "do": "wait",
+  "ms": 2000
+ },
+ {
+  "do": "shot",
+  "name": "grow-done"
+ }
+]

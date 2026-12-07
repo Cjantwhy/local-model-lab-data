@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ada's Balcony Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pixel: "Silkscreen", "Courier New", monospace;
+    --serif: "Gelasio", Georgia, serif;
+    --tile-a: #eaf6e3;
+    --tile-b: #dcf0d4;
+    --paper: #fff;
+    --light: #bfe8c6;
+    --dark: #5f8a67;
+    --ink: #17352a;
+    --leaf: #1f7a3d;
+    --teal: #2fb6c4;
+    --gold: #ffb703;
+    --pink: #ff5d8f;
+    --violet: #7a6bd6;
+    --olive: #6f7a3f;
+    --rule: #b8cfae;
+    --clay: #c1663a;
+    --sky: #bfeaf5;
+    --horizon: #f6e7c8;
+    --ground: #6e9360;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--tile-b); color: var(--ink); font: 15px/1.45 var(--serif); }
+  button, input, textarea { font: inherit; color: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px dotted #145c42;
+    outline-offset: 3px;
+  }
+  button { cursor: pointer; }
+  button .glyph, a .glyph { pointer-events: none; }
+  svg { display: block; }
+  figure, p, h1, h2 { margin: 0; }
+
+  #world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    isolation: isolate;
+  }
+  .surface, .layout, .layer { position: absolute; inset: 0; }
+  .tile {
+    background-color: var(--tile-a);
+    background-image: conic-gradient(
+      var(--tile-a) 25%, var(--tile-b) 0 50%,
+      var(--tile-a) 0 75%, var(--tile-b) 0
+    );
+    background-size: 20px 20px;
+  }
+  .surface::after {
+    content: "";
+    position: absolute;
+    inset: 760px 0 0;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 20%, transparent));
+    pointer-events: none;
+  }
+  .layout { z-index: 1; }
+  #aged-layout {
+    filter: sepia(var(--sepia, 0)) saturate(var(--saturation, 1)) contrast(var(--contrast, 1));
+  }
+
+  .bevel {
+    background: var(--paper);
+    border: 2px solid;
+    border-color: var(--light) var(--dark) var(--dark) var(--light);
+  }
+  .panel, .title-bar, .ticker, .badges, .links, .hint, .counter {
+    position: absolute;
+    transform: translate(var(--shiftx, 0px), var(--drop, 0px)) rotate(var(--tilt, 0deg));
+  }
+  .panel { overflow: hidden; }
+  .title-bar {
+    left: 300px;
+    top: 39px;
+    width: 840px;
+    height: 58px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    padding: 0 13px;
+    color: #fffbea;
+    background:
+      repeating-linear-gradient(0deg, #ffffff0a 0 1px, transparent 1px 4px),
+      linear-gradient(100deg, color-mix(in srgb, var(--leaf) 58%, #073c32), var(--leaf) 66%, #248f65);
+    box-shadow: inset 0 0 0 1px #ffffff30;
+  }
+  .title-bar .emblem { width: 36px; height: 36px; flex: none; }
+  h1 {
+    font: 26px/1 var(--pixel);
+    letter-spacing: 2px;
+    text-shadow: 2px 2px #124736;
+  }
+  .new {
+    margin-left: auto;
+    padding: 5px 8px 4px;
+    border: 1px solid;
+    border-color: #fff4a4 #9e6418 #9e6418 #fff4a4;
+    background: var(--gold);
+    color: #493513;
+    font: 10px/1 var(--pixel);
+    transform: rotate(-5deg);
+  }
+  .ticker {
+    left: 300px;
+    top: 105px;
+    width: 840px;
+    height: 21px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--paper) 67%, var(--teal));
+    font: 10px/17px var(--pixel);
+    color: #214e46;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    transform: translateX(var(--marquee, 0%));
+  }
+  .ticker-track > span { padding-right: 30px; white-space: nowrap; }
+
+  .strip {
+    height: 26px;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    font: 13px/1 var(--pixel);
+    letter-spacing: .25px;
+    border-bottom: 1px solid #28482f40;
+  }
+  .strip > span { display: block; }
+  .about { left: 300px; top: 140px; width: 296px; height: 216px; }
+  .about .strip { background: var(--leaf); color: #fff; }
+  .about-copy { padding: 8px 10px 6px; font-size: 13px; line-height: 16px; }
+  .about-copy p + p { margin-top: 5px; }
+  .portrait { float: left; width: 96px; margin: 0 9px 2px 0; }
+  .portrait svg { width: 96px; height: 96px; }
+  figcaption { font: italic 12px/1.25 var(--serif); }
+  .portrait figcaption { margin-top: 3px; text-align: center; font-size: 10.5px; line-height: 11px; }
+
+  .balcony { left: 300px; top: 372px; width: 296px; height: 240px; padding: 8px; }
+  .balcony-art {
+    width: 100%;
+    height: 198px;
+    border: 1px solid var(--dark);
+    background: var(--horizon);
+    transform: rotate(var(--scene-tip, 0deg));
+    transform-origin: 38% 75%;
+    filter: saturate(var(--plant-saturation, 1));
+  }
+  .balcony figcaption { text-align: center; margin-top: 6px; }
+
+  .counter {
+    left: 300px;
+    top: 628px;
+    width: 296px;
+    height: 76px;
+    padding: 4px 0;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+  }
+  .counter-label { font: 10px/1.15 var(--pixel); }
+  .counter-note { font: 11px/1.25 var(--serif); }
+  .digits { display: flex; gap: 2px; }
+  .digit {
+    width: 22px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    padding-bottom: 2px;
+    border: 1px solid;
+    border-color: #080d07 #3d4c36 #3d4c36 #080d07;
+    background: linear-gradient(transparent 48%, #57764d50 49% 52%, transparent 53%), #0d0f0c;
+    color: #6cf05a;
+    font: 20px/1 var(--pixel);
+    text-shadow: 0 0 5px #6cf0577a;
+  }
+  .hint {
+    left: 300px;
+    top: 706px;
+    width: 296px;
+    color: #52634b;
+    text-align: center;
+    font: 8px/1 var(--pixel);
+    opacity: var(--hint-opacity, 0);
+    pointer-events: none;
+  }
+
+  .badges { left: 300px; top: 716px; height: 31px; display: flex; gap: 4px; }
+  .badge {
+    width: 88px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #283929;
+    box-shadow: inset 1px 1px #ffffffae, inset -1px -1px #0006;
+    font: 8px/1 var(--pixel);
+    transform: translate(var(--bx, 0px), var(--by, 0px)) rotate(var(--br, 0deg));
+  }
+  .badge.html { background: linear-gradient(#fff5ad, #e5a129); color: #3d3012; }
+  .badge.frames { background: linear-gradient(#f8fff6 49%, #cfdfd4 50%); color: #244436; }
+  .badge.web { background: repeating-linear-gradient(135deg, #315a36 0 3px, #3e6d41 3px 6px); color: #f7f8c8; }
+  .badge.blink { background: #ff2e88; color: #fff; }
+  .badge.blink > span { opacity: var(--blink, 1); }
+
+  .bloom { left: 620px; top: 140px; width: 520px; height: 316px; }
+  .bloom .strip { background: var(--gold); color: #432e15; }
+  .bloom-note { height: 22px; padding: 3px 12px 0; font: italic 13px/17px var(--serif); }
+  .plant-list { list-style: none; margin: 0; padding: 0 12px; }
+  .plant-row {
+    height: 38px;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .plant-row:last-child { border-bottom: 0; }
+  .plant-row svg { width: 20px; height: 20px; }
+  .plant-name { font-weight: 700; }
+  .status {
+    padding: 3px 7px;
+    border: 1px solid color-mix(in srgb, var(--accent) 58%, var(--paper));
+    border-radius: 9px;
+    color: color-mix(in srgb, var(--accent) 46%, #231c15);
+    background: color-mix(in srgb, var(--accent) 19%, var(--paper));
+    font: 10px/1 var(--pixel);
+    white-space: nowrap;
+  }
+
+  .guest { left: 620px; top: 472px; width: 520px; height: 234px; }
+  .guest .strip { background: var(--pink); color: #481c2f; }
+  .guest-body { padding: 7px 9px 4px; }
+  .entries { display: grid; grid-template-rows: repeat(3, 43px); gap: 5px; }
+  .entry {
+    overflow: hidden;
+    padding: 4px 7px;
+    border: 1px solid;
+    border-color: var(--light) var(--dark) var(--dark) var(--light);
+    background: color-mix(in srgb, var(--paper) 80%, var(--tile-b));
+    transform: translate(var(--ex, 0px), var(--ey, 0px)) rotate(var(--er, 0deg));
+  }
+  .entry-meta { margin-bottom: 2px; color: #3d644d; font: 10px/1.1 var(--pixel); }
+  .entry-message { font: 13px/15px var(--serif); }
+  .guest-actions { display: flex; gap: 6px; align-items: center; margin-top: 7px; }
+  .button {
+    display: inline-block;
+    padding: 4px 8px 3px;
+    border: 2px solid;
+    border-color: var(--light) var(--dark) var(--dark) var(--light);
+    color: var(--ink);
+    background: linear-gradient(var(--paper), var(--tile-b));
+    text-decoration: none;
+    font: 10px/1 var(--pixel);
+  }
+  .button:active { border-color: var(--dark) var(--light) var(--light) var(--dark); }
+  .guest-note { margin-top: 4px; font: italic 12px/1.25 var(--serif); }
+  .links { left: 620px; top: 720px; width: 520px; text-align: center; }
+  .links nav { font: 10px/1.45 var(--pixel); }
+  .links a { color: #185a4e; text-underline-offset: 2px; }
+  .links p { margin-top: 4px; font: 11px/1.3 var(--serif); }
+
+  .glyph, .word { display: inline-block; }
+  .glyph.released { visibility: hidden; }
+  .layer { pointer-events: none; }
+  #scraps { z-index: 2; }
+  #pile { z-index: 3; }
+  #vines, #dust, #vignette { z-index: 4; }
+  #stains { z-index: 5; overflow: visible; mix-blend-mode: multiply; }
+  #grain, #scanlines { z-index: 6; }
+  #vignette {
+    background: radial-gradient(ellipse at 50% 38%, transparent 39%, #89623427 70%, #5d4229 118%);
+    opacity: 0;
+  }
+  #stains, #grain, #scanlines { opacity: 0; }
+  #grain { mix-blend-mode: multiply; }
+  #scanlines {
+    background: repeating-linear-gradient(0deg, #5c4a2a 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+
+  #restore {
+    z-index: 7;
+    overflow: hidden;
+    visibility: hidden;
+    mask-mode: alpha;
+    mask-composite: add;
+    mask-repeat: no-repeat;
+  }
+  #restore .counter { cursor: inherit; }
+  #pointer-effects { z-index: 8; }
+  #trail {
+    position: absolute;
+    left: -45px;
+    top: -45px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3de9b1 0%, #3de9b148 55%, transparent 72%);
+    opacity: 0;
+    mix-blend-mode: overlay;
+  }
+  .wipe-ring {
+    position: absolute;
+    left: -100px;
+    top: -100px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 1px solid #8bd9b4;
+    animation: ring 700ms ease-out both;
+  }
+  @keyframes ring {
+    from { opacity: .7; transform: translate(var(--x), var(--y)) scale(.4); }
+    to { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.6); }
+  }
+
+  .falling {
+    position: absolute;
+    display: inline-block;
+    transform-origin: 50% 65%;
+    animation: fall var(--duration) cubic-bezier(.3, .05, .6, 1) both;
+  }
+  @keyframes fall {
+    0% { transform: translate(0, 0) rotate(var(--start-rot)); opacity: 1; }
+    88% { transform: translate(var(--over-x), var(--over-y)) rotate(var(--over-rot)); }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: var(--rest-opacity); }
+  }
+
+  #last {
+    position: absolute;
+    z-index: 9;
+    left: 370px;
+    top: 365px;
+    width: 700px;
+    height: 120px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  #last::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse, #f4ebd7 0%, #f4ebd7f0 35%, #f4ebd700 72%);
+    opacity: var(--glow, 0);
+  }
+  #last p {
+    position: relative;
+    color: #6b5f4a;
+    text-align: center;
+    font: italic 18px/1.4 var(--serif);
+    opacity: var(--last-opacity, 0);
+    letter-spacing: var(--last-spacing, 6px);
+  }
+  #age {
+    position: absolute;
+    z-index: 10;
+    right: 24px;
+    bottom: 20px;
+    padding: 8px 10px 7px;
+    background: color-mix(in srgb, var(--paper) 80%, #e6d8a7);
+    color: var(--ink);
+    font: 11px/1.12 var(--pixel);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  #sign-dialog {
+    width: 360px;
+    padding: 0;
+    color: var(--ink);
+  }
+  #sign-dialog::backdrop { background: #223f3480; }
+  #sign-dialog .strip { background: var(--pink); justify-content: space-between; }
+  #sign-dialog form { padding: 13px; display: grid; gap: 8px; }
+  #sign-dialog label { display: grid; gap: 3px; }
+  #sign-dialog input, #sign-dialog textarea { width: 100%; padding: 4px 6px; background: var(--paper); }
+  #sign-dialog textarea { resize: vertical; min-height: 65px; }
+  #sign-dialog form .button { justify-self: start; }
+  .close { padding: 0 4px; border: 0; background: transparent; font: 18px/1 var(--serif); }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="aged" class="surface tile"></div>
+  <svg id="scraps" class="layer" width="1440" height="900" aria-hidden="true">
+    <g id="paper-bits" fill="var(--paper)" stroke="var(--dark)" stroke-width=".65"></g>
+    <g id="soil" fill="#54412b"></g>
+    <g id="loose-pot" opacity="0">
+      <path d="M-13-6H13L9 13H-9Z" fill="var(--clay)" stroke="#79553b"/>
+      <path d="M-15-8H15V-3H-15Z" fill="var(--clay)" stroke="#79553b"/>
+      <path d="M-7-2L-5 9" stroke="#e0b18a" fill="none"/>
+    </g>
+  </svg>
+  <div id="pile" class="layer" aria-hidden="true"></div>
+  <canvas id="vines" class="layer" width="1440" height="900" aria-hidden="true"></canvas>
+  <canvas id="dust" class="layer" width="1440" height="900" aria-hidden="true"></canvas>
+  <div id="vignette" class="layer" aria-hidden="true"></div>
+  <svg id="stains" class="layer" width="1440" height="900" aria-hidden="true">
+    <g fill="none" stroke="#9d662c">
+      <ellipse cx="1050" cy="632" rx="59" ry="56" stroke-width="3" stroke-dasharray="119 5 39 9 72 15 37 55" transform="rotate(-17 1050 632)"/>
+      <ellipse cx="1050" cy="632" rx="55" ry="52" stroke-width="1" stroke-dasharray="83 47 20 66 71 49" transform="rotate(-36 1050 632)"/>
+      <ellipse cx="1131" cy="705" rx="42" ry="40" stroke-width="2.5" stroke-dasharray="42 12 75 9 28 21" transform="rotate(13 1131 705)"/>
+      <path d="M1093 722q21 35 57 13m-150-93q2 20 20 33" stroke-width="1.6"/>
+    </g>
+    <circle cx="1003" cy="696" r="2" fill="#9d662c"/>
+    <circle cx="1090" cy="677" r="1.5" fill="#9d662c"/>
+  </svg>
+  <svg id="grain" class="layer" width="1440" height="900" aria-hidden="true">
+    <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch" seed="27"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="1440" height="900" filter="url(#paper-grain)"/>
+  </svg>
+  <div id="scanlines" class="layer" aria-hidden="true"></div>
+  <div id="restore" class="layer surface tile" aria-hidden="true" inert></div>
+  <div id="pointer-effects" class="layer" aria-hidden="true"><div id="trail"></div></div>
+  <div id="last" aria-hidden="true"><p>Nothing on this balcony was meant to last. It grew anyway.</p></div>
+  <div id="age" class="bevel" aria-live="off">This page is 0 years old</div>
+
+  <dialog id="sign-dialog" class="bevel">
+    <h2 class="strip">SIGN MY GUESTBOOK <button class="close" type="button" aria-label="Close">×</button></h2>
+    <form>
+      <label>Name <input name="visitor" maxlength="24" required></label>
+      <label>Message <textarea name="message" rows="2" maxlength="125" required></textarea></label>
+      <button class="button" type="submit">SIGN!</button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const W = 1440;
+  const H = 900;
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const world = $("world");
+  const restore = $("restore");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const palette = {
+    "tile-a": ["#eaf6e3", "#e7dbbe"], "tile-b": ["#dcf0d4", "#dccfa9"],
+    paper: ["#ffffff", "#f2ead3"], light: ["#bfe8c6", "#d9cba9"],
+    dark: ["#5f8a67", "#9c8d70"], ink: ["#17352a", "#7a6a4e"],
+    leaf: ["#1f7a3d", "#7d8f5c"], teal: ["#2fb6c4", "#8bb0ae"],
+    gold: ["#ffb703", "#cdb478"], pink: ["#ff5d8f", "#c99aa1"],
+    violet: ["#7a6bd6", "#9b93b8"], olive: ["#6f7a3f", "#888555"],
+    rule: ["#b8cfae", "#b6aa82"], clay: ["#c1663a", "#a77b5d"],
+    sky: ["#bfeaf5", "#c2c9b9"], horizon: ["#f6e7c8", "#e4d3ae"],
+    ground: ["#6e9360", "#785b3d"]
+  };
+  const plants = [
+    ["Basil, 'Genovese'", "thriving", "leaf", '<path d="M10 18V8m0 6C3 14 2 9 3 6c5 0 7 3 7 8Zm0-3C10 5 13 3 18 3c1 5-3 8-8 8Z" fill="var(--leaf)" stroke="#21553b" stroke-width="1"/>'],
+    ["Marigold, 'Africa First'", "first flower open", "gold", '<path d="M10 2l2 2 3-.5.6 3 2.8 1.6-1.4 2.6 1.3 2.6-2.8 1.4-.8 3-2.8-.4-2 2-2-2-3 .4-.6-3L1.6 13 3 10.5 1.6 8 4.4 6.5 5 3.5 8 4Z" fill="var(--gold)" stroke="#ba731b"/><circle cx="10" cy="10" r="3" fill="#bb661a"/>'],
+    ["Nasturtium", "climbing the railing", "teal", '<path d="M14 18c-2-6 3-5 2-9M6 17c3-3 6-3 8 0" fill="none" stroke="#37654a"/><path d="M10 7C4 1 0 7 3 11c1 2 4 3 7-1 3 4 8 2 8-2 0-4-5-6-8-1Z" fill="var(--teal)" stroke="#327881"/><path d="M10 7v4m0-3-4-2m4 2 4-2" stroke="#e4fff0" stroke-width=".8"/>'],
+    ["Chili pepper, 'Twilight'", "turning red", "pink", '<path d="M13 6q2-5 5-3M14 6Q5 2 5 12q0 4-4 6 12 0 15-8 1-3-2-4Z" fill="var(--pink)" stroke="#a54255" stroke-width="1.1"/><path d="M7 12q1-5 4-5" fill="none" stroke="#ffd5b9"/>'],
+    ["Lemon verbena", "smells like rain", "violet", '<path d="m4 18 10-13m-7 9q-7-2-5-5 6 0 5 5Zm3-4q2-5 7-4 0 4-7 4Z" fill="var(--violet)" stroke="#59663f"/><g fill="var(--violet)"><circle cx="13" cy="4" r="2.5"/><circle cx="17" cy="3" r="2"/><circle cx="17" cy="6" r="2"/></g>'],
+    ["Mint", "taking over. I advise nothing.", "olive", '<path d="M2 17 17 3M9 11l-4-.5.5-2L3 7l2-2-.5-2.5 3 .6L9 1l2.2 3.5L11 8m0 4 1 3 2-.7 1.7 2.2 1.4-2.3 2-.6-.9-2.4 1-2.7-4 .5-2 1.2" fill="var(--olive)" stroke="#4d623a" stroke-linejoin="round"/>']
+  ];
+  const entries = [
+    ["MARNIE_T", "Jun 3", "The nasturtiums have gone entirely too far up my neighbour's railing. Send help, or stakes."],
+    ["webmaster_dave", "Jun 9", "cool page. nice plants. my cousin also has a balcony but much smaller and his are all dead."],
+    ["ANON-4471", "??", "i have read this page before. i will read it again."]
+  ];
+  const tickerText = "★ best viewed in 800×600 ★ please sign my guestbook ★ the tomatoes are talking again ★ do not feed Bricolage after midnight ★";
+
+  function portrait() {
+    return `<svg viewBox="0 0 96 96" role="img" aria-label="Ada in a straw hat, with a watering can and a loaf-shaped cat">
+      <rect x=".5" y=".5" width="95" height="95" rx="1" fill="#f9f0c9" stroke="#78936c"/>
+      <path d="M1 61q20-7 41 0t54-4v38H1Z" fill="#d9eac6"/>
+      <path d="M4 70h87M4 78h87M13 65v21m17-21v21m53-21v21" stroke="#a1bb8e" fill="none"/>
+      <ellipse cx="48" cy="83" rx="40" ry="5" fill="#718a59" opacity=".17"/>
+      <path d="M35 52l-1 25-7 5m11-6 8 6" stroke="#593f36" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M34 49q-6 8-8 22 9 4 19 0l-4-19" fill="#377b60" stroke="#244d40" stroke-width="1.4"/>
+      <path d="m30 53-9 9-6-1m26-7 8 9 8-5" stroke="#623e30" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M29 38q-3 11 7 12 9-1 9-11l-5-9-8 2Z" fill="#f4c096" stroke="#654538" stroke-width="1.15"/>
+      <path d="M29 37q-2 7 0 13m14-15q4 8 2 13" stroke="#6b4630" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M30 33q-1-12 9-13 6 0 7 12" fill="#eead45" stroke="#91612a"/>
+      <path d="M29 30q8 3 16-1l1 4q-8 4-17 1Z" fill="#438667"/>
+      <ellipse cx="37" cy="34" rx="19" ry="4" transform="rotate(-7 37 34)" fill="#f7c665" stroke="#91612a"/>
+      <path d="M35 40h.5m6-1h.5m-6 5q2 2 4-.5" stroke="#613e31" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M51 64q-6-6 0-9 5-2 8 5m8 4 7-8 3 1-7 11" fill="none" stroke="#2a6e71" stroke-width="1.5"/>
+      <path d="M50 62h17l-3 12H52Z" fill="#54bdc5" stroke="#326f68"/>
+      <path d="M60 78q0-8 10-7 6-4 11 1l3-3 2 5q4 8-7 9H64q-6-1-4-5Z" fill="#d78d54" stroke="#79513b"/>
+      <path d="M62 79q-7 2-7-2m14-4 2 3m4-4 2 3m4 4h.5m3-.5h.5" stroke="#79513b" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function balcony(id) {
+    const bars = Array.from({length: 9}, (_, i) => `<path d="M${12 + i * 32} 103v44"/>`).join("");
+    const bulbs = Array.from({length: 7}, (_, i) => {
+      const x = 17 + i * 41;
+      const y = [11, 20, 24, 26, 24, 20, 12][i];
+      const colors = ["#ffe69a", "#fcc1a1", "#fff2a5", "#f4afc1"];
+      return `<path d="M${x} ${y}v4" stroke="#4d6860"/><ellipse cx="${x}" cy="${y + 6}" rx="2.2" ry="3.1" fill="${colors[i % colors.length]}" stroke="#806952" stroke-width=".55"/>`;
+    }).join("");
+    const petals = Array.from({length: 15}, (_, i) => (
+      `<ellipse cx="153" cy="45" rx="2.9" ry="7.8" transform="rotate(${i * 24} 153 60)" fill="${i % 3 === 0 ? "#ffd568" : "var(--gold)"}"/>`
+    )).join("");
+    const seeds = Array.from({length: 26}, (_, i) => {
+      const r = Math.sqrt(i / 26) * 8.5;
+      return `<circle cx="${153 + Math.cos(i * 2.4) * r}" cy="${60 + Math.sin(i * 2.4) * r}" r=".75"/>`;
+    }).join("");
+    return `<svg class="balcony-art" viewBox="0 0 280 192" role="img" aria-label="A sunny balcony with seven string lights, pots, trailing ivy, a sunflower, and a ladybug">
+      <defs>
+        <linearGradient id="${id}-sky" x2="0%" y2="100%">
+          <stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--horizon)"/>
+        </linearGradient>
+        <pattern id="${id}-floor" width="28" height="15" patternUnits="userSpaceOnUse" patternTransform="skewX(17)">
+          <path d="M0 0h28M0 0v15" fill="none" stroke="#966d4b" stroke-opacity=".32"/>
+        </pattern>
+        <path id="${id}-monstera" d="M0 0C-8-2-16-5-20-12l8 2-10-7c-1-3-1-6 1-9l9 6-6-11c5-3 12-1 16 6l3-8c8 2 12 8 11 15l-6 3 7 1C11-6 5-1 0 0Z"/>
+        <path id="${id}-ivy" d="M0 5C-9 0-7-6-2-4l2 2c4-6 10-2 7 2Z"/>
+      </defs>
+      <path d="M0 0h280v192H0Z" fill="url(#${id}-sky)"/>
+      <path d="M17 49q11-6 24-3 7-6 16 0l13 3Zm177 3q9-5 20-4 11-8 23 0 11-3 21 4Z" fill="#fff9e7" opacity=".72"/>
+      <path d="M0 103V81h18v-9h14v22h13V78h23v22h14V89h16v18h14V85h13v-6h15v29h23V92h15v8h11V84h22v13h13V75h21v17h15V82h20v62H0Z" fill="#a4ad99" opacity=".25"/>
+      <path d="M0 7Q140 42 280 7" fill="none" stroke="#4d6860" stroke-width="1.15"/>
+      ${bulbs}
+      <g stroke="var(--teal)" stroke-width="4">${bars}<path d="M0 104h280M0 133h280" stroke-width="5"/></g>
+      <path d="M0 102h280M0 131h280" stroke="#e3fcf4" opacity=".64" fill="none"/>
+      <path d="M0 147H280v45H0Z" fill="#dfc29a"/>
+      <path d="M0 147H280v45H0Z" fill="url(#${id}-floor)"/>
+      <path d="M0 147h280" stroke="#a27955" stroke-width="1.5"/>
+      <g fill="#614d36" opacity=".18">
+        <ellipse cx="95" cy="177" rx="26" ry="5"/><ellipse cx="151" cy="183" rx="27" ry="5"/><ellipse cx="226" cy="174" rx="23" ry="4"/><ellipse cx="35" cy="179" rx="24" ry="4"/>
+      </g>
+      <g style="transform-origin:27px 35px;transform:rotate(var(--s0,0deg))">
+        <path d="M25 35 12 66h30L25 35Z" fill="none" stroke="#846a4b" stroke-width="1"/>
+        <path d="M12 65h30l-6 16H18Z" fill="var(--clay)" stroke="#845138"/>
+        <path d="M11 64h32v5H11Z" fill="#dd9062" stroke="#845138"/>
+        <path d="M24 67q-16 13-5 29t-3 23m17-50q19 12 5 24t3 17M27 65q-2 20 3 29t-1 15" fill="none" stroke="#4a6b3b" stroke-width="1.2"/>
+        <g fill="var(--leaf)" stroke="#46633b" stroke-width=".6">
+          <use href="#${id}-ivy" transform="translate(15 76) rotate(18)"/>
+          <use href="#${id}-ivy" transform="translate(16 86) rotate(-60)"/>
+          <use href="#${id}-ivy" transform="translate(19 98) rotate(10)"/>
+          <use href="#${id}-ivy" transform="translate(16 116) rotate(25)"/>
+          <use href="#${id}-ivy" transform="translate(41 77) rotate(-9)"/>
+          <use href="#${id}-ivy" transform="translate(40 88) rotate(-35)"/>
+          <use href="#${id}-ivy" transform="translate(38 104) rotate(30)"/>
+          <use href="#${id}-ivy" transform="translate(29 98) scale(.72)"/>
+        </g>
+      </g>
+      <g style="transform-origin:96px 151px;transform:rotate(var(--s1,0deg))">
+        <path d="M96 153Q93 106 76 97m20 55q-3-45 8-63m-8 63q5-32 23-36m-23 37q-11-27-32-31" fill="none" stroke="#35623e" stroke-width="1.8"/>
+        <g fill="var(--leaf)" stroke="#305d3f" stroke-width="1">
+          <use href="#${id}-monstera" transform="translate(77 99) rotate(-25) scale(.86)"/>
+          <use href="#${id}-monstera" transform="translate(104 91) rotate(44) scale(.98)"/>
+          <use href="#${id}-monstera" transform="translate(117 116) rotate(77) scale(.88)"/>
+          <use href="#${id}-monstera" transform="translate(69 125) rotate(-56) scale(.72)"/>
+        </g>
+        <path d="m77 97-14-13m41 7 6-20m7 45 22-9m-70 18-17-3" fill="none" stroke="#b2ca70" stroke-width=".8" opacity=".85"/>
+      </g>
+      <g style="transform-origin:151px 157px;transform:rotate(var(--s2,0deg))">
+        <path d="M150 157q-7-46 3-97" fill="none" stroke="#4d743d" stroke-width="3"/>
+        <path d="M147 124q-19-3-22-18 16 0 22 18Zm0 10q7-18 22-18-4 15-22 18Zm1-31q1-15 14-20 2 13-14 20Z" fill="var(--leaf)" stroke="#42643d"/>
+        <g style="transform-origin:153px 59px;transform:rotate(var(--nod,12deg))">
+          ${petals}
+          <circle cx="153" cy="60" r="10.5" fill="#805120" stroke="#ad6c23" stroke-width="1.3"/>
+          <g fill="#daa14d">${seeds}</g>
+        </g>
+      </g>
+      <g class="rolling-plant">
+        <g style="transform-origin:226px 150px;transform:rotate(var(--s3,0deg))">
+          <path d="M224 150q-9-32-23-41m23 43q-6-43 9-55m-7 54q7-32 22-33m-23 32q-14-26-30-21" fill="none" stroke="#45713c" stroke-width="1.5"/>
+          <g fill="var(--leaf)" stroke="#52734b" stroke-width=".8">
+            <path d="M214 132q-19 4-17-7 6-4 17 7Zm7-6q-3-17 6-17 6 9-6 17Zm9 10q6-15 15-11 1 9-15 11Z"/>
+          </g>
+          <g fill="var(--pink)" stroke="#a64d5b" stroke-width=".7">
+            <path d="M200 115c-5 0-7-4-3-6-3-4 2-7 5-4 4-3 7 1 5 4 4 3 0 6-3 5-1 4-4 3-4 1Z"/>
+            <path d="M232 103c-5 0-7-4-3-7-3-4 2-7 5-4 4-3 7 1 5 4 4 3 0 6-3 5-1 4-4 4-4 2Z"/>
+            <path d="M246 121c-5 0-7-4-3-6-3-4 2-7 5-4 4-3 7 1 5 4 4 3 0 6-3 5-1 4-4 3-4 1Z"/>
+            <path d="M194 132c-4 0-5-4-2-5-2-3 1-5 4-3 3-2 6 1 4 3 3 2 1 5-2 4-1 3-3 3-4 1Z"/>
+          </g>
+          <path d="M203 110h.1m31-13h.1m15 19h.1m-53 12h.1" stroke="#ffe6a6" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <path d="M210 149h31l-5 23h-21Z" fill="var(--clay)" stroke="#865035"/>
+        <path d="M208 146h35v6h-35Z" fill="#db875a" stroke="#865035"/>
+        <path d="m217 155 2 13" stroke="#e5a276"/>
+      </g>
+      <g fill="var(--clay)" stroke="#865035" stroke-width="1">
+        <path d="M78 152h35l-6 24H84Z"/><path d="M129 156h43l-7 25h-29Z"/>
+        <path d="M76 149h39v6H76Zm51 4h47v6h-47Z" fill="#db875a"/>
+        <path d="m86 158 2 14m51-11 3 16" stroke="#e4a377"/>
+      </g>
+      <g stroke="#386b69" stroke-width="1.2" fill="var(--teal)">
+        <path d="M24 166q-7-13 4-13 7 0 9 8m7 2 13-10 3 3-12 15" fill="none" stroke-width="2"/>
+        <path d="M21 162h25l-2 16H24Z"/><path d="M21 162h25m-20 3 1 10" stroke="#d7f7e8"/>
+        <path d="m56 151 7 5-3 3-6-6Z"/>
+      </g>
+      <g transform="translate(188 164) rotate(22)">
+        <ellipse cy="1" rx="3.8" ry="2.9" fill="#b74532" stroke="#492c24" stroke-width=".7"/>
+        <circle cx="3.8" cy="1" r="1.4" fill="#492c24"/>
+        <path d="M-3 1h6" stroke="#492c24" stroke-width=".55"/>
+        <circle cx="-1" r=".65" fill="#492c24"/><circle cx="1" cy="2.1" r=".65" fill="#492c24"/>
+      </g>
+    </svg>`;
+  }
+
+  function page(id) {
+    return `<div id="${id}-layout" class="layout">
+      <header class="title-bar bevel" data-piece="title">
+        <svg class="emblem" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M1 1h34v34H1Z" fill="#175240" stroke="#9bd09a"/>
+          <path d="M18 31V13m0 14q-8-1-9-6 8-1 9 6Zm0 1q2-7 8-7-1 6-8 7Z" fill="#77bd68" stroke="#b5db80"/>
+          <path d="M18 5l3 3 5 1v4l2 3-4 3h-4l-2 3-3-3h-5l-2-4 3-3V8l5-1Z" fill="var(--gold)" stroke="#f4d784" stroke-width=".8"/>
+          <circle cx="18" cy="13" r="4" fill="#895022"/>
+        </svg>
+        <h1 data-text="heading">ADA'S BALCONY GARDEN</h1>
+        <span class="new" data-text="heading">NEW!</span>
+      </header>
+      <div class="ticker bevel" data-piece="ticker">
+        <div class="ticker-track">
+          <span data-text="ticker">${tickerText}</span><span data-text="ticker" aria-hidden="true">${tickerText}</span>
+        </div>
+      </div>
+      <section class="panel about bevel" data-piece="about">
+        <h2 class="strip"><span data-text="heading">ABOUT ME</span></h2>
+        <div class="about-copy">
+          <figure class="portrait">${portrait()}<figcaption data-text="caption">(that's me, and Bricolage, who is technically a plant hazard)</figcaption></figure>
+          <p data-text="body">Hi! I'm Ada. I live on the fourth floor of a brick building on Vellum Street and I have forty-one plants up here in the sun. This page is my balcony, more or less — what's flowering, what's dying, and what the cat has knocked over this week.</p>
+          <p data-text="body">I keep a notebook of what I sow and when. This page is the notebook, if the notebook had a hit counter.</p>
+        </div>
+      </section>
+      <figure class="panel balcony bevel" data-piece="balcony">
+        ${balcony(id)}
+        <figcaption data-text="caption">(not to scale · the cat is not included)</figcaption>
+      </figure>
+      <button type="button" class="counter bevel" data-piece="counter" data-action="count">
+        <span class="counter-label" data-text="heading">YOU ARE VISITOR NUMBER</span>
+        <span class="digits" role="img" aria-label="0003917">${Array.from("0003917", n => `<span class="digit" aria-hidden="true">${n}</span>`).join("")}</span>
+        <span class="counter-note" data-text="caption">(since 12 March 1997)</span>
+      </button>
+      <p class="hint" data-text="caption">run your mouse over the page — it remembers being new</p>
+      <div class="badges" data-piece="badges">
+        <div class="badge html"><span data-text="badge">HTML 3.2</span></div>
+        <div class="badge frames"><span data-text="badge">NO FRAMES</span></div>
+        <div class="badge web"><span data-text="badge">GARDENS WEB</span></div>
+        <div class="badge blink"><span data-text="badge">★NEW★</span></div>
+      </div>
+      <section class="panel bloom bevel" data-piece="bloom">
+        <h2 class="strip"><span data-text="heading">BLOOMING THIS MONTH — JUNE</span></h2>
+        <p class="bloom-note" data-text="caption">month four of the balcony, roughly</p>
+        <ul class="plant-list">
+          ${plants.map(([name, status, color, icon]) => `<li class="plant-row">
+            <svg viewBox="0 0 20 20" aria-hidden="true">${icon}</svg>
+            <span class="plant-name" data-text="plant">${name}</span>
+            <span class="status" data-text="plant" style="--accent:var(--${color})">${status}</span>
+          </li>`).join("")}
+        </ul>
+      </section>
+      <section class="panel guest bevel" data-piece="guest">
+        <h2 class="strip"><span data-text="heading">SIGN MY GUESTBOOK</span></h2>
+        <div class="guest-body">
+          <div class="entries"></div>
+          <div class="guest-actions">
+            <button type="button" class="button" data-action="sign" data-text="heading">SIGN!</button>
+            <a class="button" href="mailto:ada@example.invalid" data-text="heading">EMAIL ADA</a>
+          </div>
+          <p class="guest-note" data-text="caption">I read every entry. Really.</p>
+        </div>
+      </section>
+      <footer class="links" data-piece="links">
+        <nav aria-label="Ada's links">
+          <a href="#aged-layout" data-action="home" data-text="link">back to my homepage</a>
+          <span data-text="link"> · </span>
+          <a href="mailto:ada@example.invalid?subject=Plant%20trades" data-text="link">plant trades</a>
+          <span data-text="link"> · </span>
+          <a href="#aged-layout" data-action="cat" data-text="link">see the cat</a>
+        </nav>
+        <p data-text="caption">Site maintained by Ada, with a trowel in the other hand.</p>
+      </footer>
+    </div>`;
+  }
+
+  $("aged").insertAdjacentHTML("beforeend", page("aged"));
+  restore.innerHTML = page("fresh");
+  const oldPage = $("aged-layout");
+  const newPage = $("fresh-layout");
+  const pile = $("pile");
+
+  let scale = 1;
+  function fit() {
+    scale = Math.min(innerWidth / W, innerHeight / H);
+    world.style.setProperty("--scale", scale);
+  }
+  fit();
+  addEventListener("resize", fit);
+
+  const mix = (a, b, f) => a + (b - a) * f;
+  const clamp = n => Math.min(1, Math.max(0, n));
+  function ease(t, start, end) {
+    const x = clamp((t - start) / (end - start));
+    return x * x * (3 - 2 * x);
+  }
+  function hash(value) {
+    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+    return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
+  }
+  let seed = 31997;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  function toRGB(hex) {
+    const value = Number.parseInt(hex.slice(1), 16);
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  }
+  const colorValues = Object.entries(palette).map(([name, [fresh, aged]]) => {
+    restore.style.setProperty(`--${name}`, fresh);
+    return [`--${name}`, toRGB(fresh), toRGB(aged)];
+  });
+
+  let queue = [];
+  let glyphIndex = 0;
+  const releaseRates = {caption: .80, body: .68, plant: .52, heading: .45, badge: .60, ticker: .56, link: .65};
+  function splitText(scope, schedule) {
+    for (const el of scope.querySelectorAll("[data-text]")) {
+      const text = el.textContent;
+      const type = el.dataset.text;
+      el.setAttribute("aria-label", text.trim());
+      const visual = document.createElement("span");
+      visual.setAttribute("aria-hidden", "true");
+      visual.className = "words";
+      for (const part of text.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          visual.append(part);
+          continue;
+        }
+        const word = document.createElement("span");
+        word.className = "word";
+        for (const char of part) {
+          const glyph = document.createElement("span");
+          glyph.className = "glyph";
+          glyph.textContent = char;
+          word.append(glyph);
+          if (!schedule) continue;
+          const index = ++glyphIndex;
+          if (hash(index * 7 + 53) > releaseRates[type]) continue;
+          const first = type === "caption" ? 131.5 : type === "heading" || type === "plant" ? 145 : 135;
+          const at = mix(first, type === "caption" ? 163 : 176.4, hash(index * 13 + 45));
+          queue.push({glyph, type, index, at});
+        }
+        visual.append(word);
+      }
+      el.replaceChildren(visual);
+    }
+  }
+
+  function drawGuestbook() {
+    for (const layout of [oldPage, newPage]) {
+      const list = layout.querySelector(".entries");
+      list.replaceChildren();
+      for (const [name, date, message] of entries.slice(0, 3)) {
+        const card = document.createElement("article");
+        card.className = "entry";
+        const meta = document.createElement("p");
+        meta.className = "entry-meta";
+        meta.dataset.text = "heading";
+        meta.textContent = `${name} · ${date}`;
+        const copy = document.createElement("p");
+        copy.className = "entry-message";
+        copy.dataset.text = "body";
+        copy.textContent = message;
+        card.append(meta, copy);
+        list.append(card);
+      }
+      splitText(list, layout === oldPage);
+    }
+    queue = queue.filter(item => item.glyph.isConnected).sort((a, b) => a.at - b.at);
+  }
+
+  splitText(oldPage, true);
+  splitText(newPage, false);
+  drawGuestbook();
+
+  const agedPieces = Object.fromEntries(Array.from(oldPage.querySelectorAll("[data-piece]"), el => [el.dataset.piece, el]));
+  function worldBounds(element) {
+    const box = element.getBoundingClientRect();
+    const stage = world.getBoundingClientRect();
+    return {x: (box.left - stage.left) / scale, y: (box.top - stage.top) / scale, w: box.width / scale, h: box.height / scale};
+  }
+  function makeSVG(name, attrs, parent) {
+    const item = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
+    parent.append(item);
+    return item;
+  }
+
+  function spline(knots) {
+    const points = [];
+    let length = 0;
+    for (let i = 0; i < knots.length - 1; i++) {
+      const a = knots[Math.max(0, i - 1)];
+      const b = knots[i];
+      const c = knots[i + 1];
+      const d = knots[Math.min(knots.length - 1, i + 2)];
+      const steps = Math.max(4, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 4));
+      for (let j = 0; j < steps; j++) {
+        const u = j / steps;
+        const p = b.map((value, axis) => (
+          .5 * (2 * value + (-a[axis] + c[axis]) * u
+          + (2 * a[axis] - 5 * value + 4 * c[axis] - d[axis]) * u * u
+          + (-a[axis] + 3 * value - 3 * c[axis] + d[axis]) * u * u * u)
+        ));
+        const last = points.at(-1);
+        if (last) length += Math.hypot(p[0] - last.x, p[1] - last.y);
+        points.push({x: p[0], y: p[1], d: length});
+      }
+    }
+    const [x, y] = knots.at(-1);
+    length += Math.hypot(x - points.at(-1).x, y - points.at(-1).y);
+    points.push({x, y, d: length});
+    return {points, length};
+  }
+
+  function sample(path, distance) {
+    const points = path.points;
+    const next = points.findIndex(p => p.d > distance);
+    if (next < 1) {
+      const last = points.at(-1);
+      const before = points.at(-2);
+      return {...last, angle: Math.atan2(last.y - before.y, last.x - before.x)};
+    }
+    const a = points[next - 1];
+    const b = points[next];
+    const f = (distance - a.d) / (b.d - a.d);
+    return {x: mix(a.x, b.x, f), y: mix(a.y, b.y, f), d: distance, angle: Math.atan2(b.y - a.y, b.x - a.x)};
+  }
+
+  function vine(knots, start, end, width, leafy = true) {
+    const path = spline(knots);
+    const leaves = [];
+    if (leafy) {
+      for (let at = 15 + random() * 10; at < path.length - 6; at += 21 + random() * 13) {
+        leaves.push({
+          ...sample(path, at),
+          side: random() < .5 ? -1 : 1,
+          size: (width > 4 ? 11 : 6) + random() * 8,
+          turn: random() * .6,
+          color: ["#688344", "#78964c", "#4f743b", "#9aab62", "#527e44"][Math.floor(random() * 5)]
+        });
+      }
+    }
+    return {...path, leaves, start, end, width};
+  }
+
+  const upper = [[-12, 7], [30, 19], [60, 13], [99, 32], [141, 24], [178, 38], [214, 34], [255, 51], [292, 43], [328, 53], [369, 38], [415, 44], [460, 29], [520, 35]];
+  const lower = [[-10, 900], [29, 871], [72, 878], [115, 856], [157, 875], [196, 864], [245, 879], [284, 865], [330, 888], [389, 876], [439, 894], [505, 885]];
+  const reflect = points => points.map(([x, y]) => [W - x, y]);
+  const stems = [
+    vine(upper, 68, 140, 7),
+    vine(reflect(upper.map(([x, y]) => [x * .89, y + 7 * Math.sin(x / 28)])), 72, 144, 7),
+    vine(lower, 70, 148, 7),
+    vine(reflect(lower.map(([x, y]) => [x * 1.03, y - 5 * Math.sin(x / 30)])), 74, 152, 7)
+  ];
+  const tendrils = [];
+  for (const stem of stems) {
+    for (const fraction of [.18, .36, .55, .78, .9]) {
+      const base = sample(stem, stem.length * fraction);
+      const side = base.y < H / 2 ? 1 : -1;
+      const x = base.x, y = base.y;
+      const s = side * (14 + random() * 17);
+      const dx = x < W / 2 ? 1 : -1;
+      tendrils.push(vine([
+        [x, y], [x + 12 * dx, y + s * .4], [x + 20 * dx, y + s],
+        [x + 36 * dx, y + s * 1.16], [x + 45 * dx, y + s * .77],
+        [x + 37 * dx, y + s * .55], [x + 34 * dx, y + s * .79]
+      ], 137 + fraction * 25, 164 + fraction * 16, 1.45, false));
+    }
+  }
+
+  const edgeElements = [
+    agedPieces.title, agedPieces.about, agedPieces.bloom, agedPieces.balcony,
+    agedPieces.guest, agedPieces.counter, agedPieces.ticker,
+    ...oldPage.querySelectorAll(".entry,.badge"), agedPieces.links
+  ];
+  const edgeVines = edgeElements.map((el, i) => {
+    const {x, y, w, h} = worldBounds(el);
+    const corners = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    const startCorner = Math.floor(random() * 4);
+    const direction = random() < .5 ? 1 : -1;
+    const knots = [];
+    for (let side = 0; side < 4; side++) {
+      const a = corners[(startCorner + side * direction + 4) % 4];
+      const b = corners[(startCorner + (side + 1) * direction + 4) % 4];
+      const divisions = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 58));
+      for (let j = 0; j < divisions; j++) {
+        const jitter = j === 0 ? 5 : i < 6 ? 23 : 10;
+        knots.push([mix(a[0], b[0], j / divisions) + (random() - .5) * jitter,
+                    mix(a[1], b[1], j / divisions) + (random() - .5) * jitter]);
+      }
+    }
+    knots.push([corners[startCorner][0] + 6, corners[startCorner][1] - 5]);
+    return vine(knots, 77 + i * 2.8, 152 + i * 1.55, i < 6 ? 3.4 : 1.8);
+  });
+
+  const mossColors = ["#667b3d", "#7b874b", "#999d58", "#516b36", "#a6a568"];
+  const moss = Array.from({length: 60}, (_, i) => {
+    const corner = i % 4;
+    const nearCorner = i < 44;
+    const edge = corner < 2 ? 0 : H;
+    const x = nearCorner ? (corner % 2 ? W - 13 - random() * 190 : 13 + random() * 190) : 165 + random() * 1110;
+    const y = nearCorner ? edge + (edge === H ? -1 : 1) * random() * 58 : H - 6 - random() * 35;
+    const start = i < 15 ? 69 + random() * 18 : 112 + random() * 45;
+    return {
+      start, end: start + 17 + random() * 10,
+      dots: Array.from({length: 13 + Math.floor(random() * 16)}, () => {
+        const angle = random() * Math.PI * 2;
+        const r = random() * 23;
+        return {x: x + Math.cos(angle) * r, y: y + Math.sin(angle) * r * .59,
+                size: 1.5 + random() * 4.5, color: mossColors[Math.floor(random() * mossColors.length)]};
+      })
+    };
+  });
+
+  const vineCtx = $("vines").getContext("2d");
+  function drawLeaf(ctx, leaf, growth) {
+    const s = leaf.size * growth;
+    ctx.save();
+    ctx.translate(leaf.x, leaf.y);
+    ctx.rotate(leaf.angle + leaf.side * (.82 + leaf.turn));
+    ctx.scale(1, leaf.side);
+    ctx.fillStyle = leaf.color;
+    ctx.strokeStyle = "#344e2a80";
+    ctx.lineWidth = .55;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(s * .05, -s * .48, s * .78, -s * .46, s * 1.35, -s * .11);
+    ctx.bezierCurveTo(s * .81, s * .44, s * .32, s * .38, 0, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#c0c98983";
+    ctx.beginPath();
+    ctx.moveTo(1, 0);
+    ctx.quadraticCurveTo(s * .6, -s * .1, s * 1.23, -s * .11);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawVine(path, t) {
+    const ctx = vineCtx;
+    const distance = path.length * ease(t, path.start, path.end);
+    if (distance < .5) return;
+    const tip = sample(path, distance);
+    const points = path.points.filter(point => point.d < distance);
+    points.push(tip);
+    const ribbon = points.map((p, i) => {
+      const a = points[Math.max(0, i - 1)];
+      const b = points[Math.min(points.length - 1, i + 1)];
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const taper = mix(path.width, path.width > 4 ? 1.4 : .55, Math.pow(p.d / distance, .76)) / 2;
+      return [p.x, p.y, -Math.sin(angle) * taper, Math.cos(angle) * taper];
+    });
+    ctx.save();
+    if (path.width > 4) {
+      ctx.shadowColor = "rgba(40,70,30,.35)";
+      ctx.shadowBlur = 8;
+    }
+    const start = points[0];
+    const gradientEnd = Math.hypot(tip.x - start.x, tip.y - start.y) < 1 ? tip.x + 1 : tip.x;
+    const gradient = ctx.createLinearGradient(start.x, start.y, gradientEnd, tip.y);
+    gradient.addColorStop(0, "#3c5a26");
+    gradient.addColorStop(1, "#7aa04a");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ribbon.forEach(([x, y, nx, ny], i) => i === 0 ? ctx.moveTo(x + nx, y + ny) : ctx.lineTo(x + nx, y + ny));
+    for (let i = ribbon.length - 1; i >= 0; i--) {
+      const [x, y, nx, ny] = ribbon[i];
+      ctx.lineTo(x - nx, y - ny);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    const laggedDistance = path.length * ease(t - .6, path.start, path.end);
+    for (const leaf of path.leaves) {
+      if (leaf.d >= distance) break;
+      const growth = ease(distance, leaf.d, leaf.d + Math.max(1, distance - laggedDistance));
+      drawLeaf(ctx, leaf, growth);
+    }
+  }
+
+  function renderVines(t) {
+    vineCtx.clearRect(0, 0, W, H);
+    for (const cluster of moss) {
+      const growth = ease(t, cluster.start, cluster.end);
+      if (growth <= 0) continue;
+      vineCtx.globalAlpha = growth * .49;
+      for (const dot of cluster.dots) {
+        vineCtx.fillStyle = dot.color;
+        vineCtx.beginPath();
+        vineCtx.arc(dot.x, dot.y, dot.size * growth, 0, Math.PI * 2);
+        vineCtx.fill();
+      }
+    }
+    vineCtx.globalAlpha = 1;
+    for (const path of [...edgeVines, ...stems, ...tendrils]) drawVine(path, t);
+  }
+
+  const dustCtx = $("dust").getContext("2d");
+  const motes = Array.from({length: 60}, () => ({
+    x: random() * W, y: random() * H, vx: 6 + random() * 12, vy: 6 + random() * 10,
+    size: 1 + random() * 1.5, phase: random() * 6.28, alpha: .24 + random() * .46
+  }));
+  function renderDust(t) {
+    dustCtx.clearRect(0, 0, W, H);
+    const strength = ease(t, 70, 105) * (1 - ease(t, 205, 230));
+    if (!strength) return;
+    const elapsed = t - 70;
+    dustCtx.fillStyle = "#fff1c9";
+    for (const mote of motes) {
+      const x = (mote.x + elapsed * mote.vx + 9 * Math.sin(elapsed * .66 + mote.phase) + W) % W;
+      const y = (mote.y + elapsed * mote.vy) % H;
+      dustCtx.globalAlpha = strength * mote.alpha * Math.min(1, x / 20, y / 20, (W - x) / 20, (H - y) / 20);
+      dustCtx.beginPath();
+      dustCtx.arc(x, y, mote.size, 0, Math.PI * 2);
+      dustCtx.fill();
+    }
+  }
+
+  const paperBits = Array.from({length: 24}, (_, i) => {
+    const box = worldBounds([agedPieces.about, agedPieces.balcony, agedPieces.bloom, agedPieces.guest][i % 4]);
+    const x = box.x + box.w * random();
+    const y = box.y + box.h;
+    const w = 5 + random() * 20;
+    const h = 3 + random() * 11;
+    return {
+      x, y, vx: random() * 100 - 50, vy: 20 + random() * 90, rot: random() * 145 - 72,
+      element: makeSVG("path", {d: `M0 0 ${w} ${-h * .3} ${w * .67} ${h} ${w * .19} ${h * .58}Z`, opacity: 0}, $("paper-bits"))
+    };
+  });
+  const soilDots = Array.from({length: 15}, () => ({
+    dx: random() * 53, dy: random() * 25, delay: random() * .42,
+    element: makeSVG("circle", {r: 1.1 + random() * 1.9, opacity: 0}, $("soil"))
+  }));
+  const oldPlant = oldPage.querySelector(".rolling-plant");
+  const last = $("last");
+  const slips = {
+    title: [-60, 11, -4, 155, 179],
+    ticker: [-26, 15, -2.4, 154, 177],
+    about: [-29, 20, -5.5, 158, 179],
+    balcony: [-34, 38, -6.5, 157, 178],
+    counter: [-12, 37, -3, 161, 179],
+    badges: [-12, 29, 0, 158, 180],
+    bloom: [8, 70, 2.5, 153, 178],
+    guest: [38, 24, 6, 156, 179],
+    links: [41, 39, 3.5, 163, 180]
+  };
+  const tornCorners = [
+    [0, 0, 0, 0], [80, 0, 0, 0], [100, 0, 0, 0], [100, 64, 0, 0],
+    [100, 82, -5, -3], [100, 91, -2, -1], [100, 100, -10, -9],
+    [81, 100, -3, -3], [75, 100, -2, -10], [64, 100, -1, 0],
+    [40, 100, 0, -2], [15, 100, 0, 0], [0, 100, 1, -1],
+    [0, 91, 3, -4], [0, 78, 0, -2], [0, 35, 0, 0]
+  ];
+
+  function settle(t) {
+    for (const [name, [x, y, angle, start, end]] of Object.entries(slips)) {
+      const p = ease(t, start, end);
+      const el = agedPieces[name];
+      el.style.setProperty("--shiftx", `${x * p}px`);
+      el.style.setProperty("--drop", `${y * p}px`);
+      el.style.setProperty("--tilt", `${angle * p}deg`);
+      if (["about", "bloom", "guest"].includes(name)) {
+        const tear = ease(t, start + 2, end);
+        el.style.clipPath = `polygon(${tornCorners.map(([u, v, du, dv]) => `${u + du * tear}% ${v + dv * tear}%`).join(",")})`;
+      }
+    }
+    const scatter = ease(t, 157, 180);
+    oldPage.querySelectorAll(".badge").forEach((badge, i) => {
+      badge.style.setProperty("--bx", `${[-19, -4, 8, 28][i] * scatter}px`);
+      badge.style.setProperty("--by", `${[23, -6, 18, -11][i] * scatter}px`);
+      badge.style.setProperty("--br", `${[-11, 6, -4, 16][i] * scatter}deg`);
+    });
+    oldPage.querySelectorAll(".entry").forEach((entry, i) => {
+      entry.style.setProperty("--ex", `${[-4, 8, 23][i] * scatter}px`);
+      entry.style.setProperty("--ey", `${[0, 3, 6][i] * scatter}px`);
+      entry.style.setProperty("--er", `${[-.9, 1.7, 2.8][i] * scatter}deg`);
+    });
+
+    oldPage.style.setProperty("--scene-tip", `${9 * ease(t, 154, 176)}deg`);
+    oldPlant.style.opacity = 1 - ease(t, 159, 165);
+    const roll = ease(t, 159, 176);
+    $("loose-pot").setAttribute("opacity", ease(t, 159, 165));
+    $("loose-pot").setAttribute("transform", `translate(${533 + 82 * roll} ${557 + 112 * roll}) rotate(${122 * roll})`);
+    for (const mote of soilDots) {
+      const p = ease(roll, mote.delay, 1);
+      mote.element.setAttribute("cx", 544 + p * (54 + mote.dx));
+      mote.element.setAttribute("cy", 563 + p * (91 + mote.dy));
+      mote.element.setAttribute("opacity", .57 * p);
+    }
+    paperBits.forEach((bit, i) => {
+      const p = ease(t, 156 + i % 8 * .9, 179);
+      bit.element.setAttribute("opacity", p * .7);
+      bit.element.setAttribute("transform", `translate(${bit.x + bit.vx * p} ${bit.y + bit.vy * p}) rotate(${bit.rot * p})`);
+    });
+  }
+
+  function releaseGlyphs(t) {
+    const released = [];
+    while (queue.length && queue[0].at <= t) released.push(queue.shift());
+    if (!released.length) return;
+    const stage = world.getBoundingClientRect();
+    const ticker = agedPieces.ticker.getBoundingClientRect();
+    const frames = released.flatMap(({glyph, type, index}) => {
+      if (!glyph.isConnected) return [];
+      const rect = glyph.getBoundingClientRect();
+      if (type === "ticker" && (rect.left < ticker.left || rect.right > ticker.right)) {
+        return [{glyph}];
+      }
+      const style = getComputedStyle(glyph);
+      return [{
+        glyph, index, type,
+        left: (rect.left - stage.left) / scale,
+        top: (rect.top - stage.top) / scale,
+        fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight,
+        fontStyle: style.fontStyle, lineHeight: style.lineHeight, color: style.color
+      }];
+    });
+    const falling = document.createDocumentFragment();
+    for (const frame of frames) {
+      const {glyph, index, type, left, top, fontFamily, fontSize, fontWeight, fontStyle, lineHeight, color} = frame;
+      glyph.classList.add("released");
+      if (index === undefined) continue;
+      const dusted = document.createElement("span");
+      dusted.className = "falling";
+      dusted.textContent = glyph.textContent;
+      const dx = mix(-34, 34, hash(index * 23 + 5));
+      const mound = 12 + 91 * Math.exp(-Math.pow((left + dx - 720) / 288, 2));
+      const ty = 881 - mound * Math.pow(hash(index * 17 + 36), 1.65) + mix(-4, 4, hash(index * 3));
+      const turning = mix(-120, 120, hash(index * 31 + 9));
+      const length = mix(2.2, 3.4, hash(index * 47));
+      Object.assign(dusted.style, {
+        left: `${left}px`, top: `${top}px`, fontFamily, fontSize, fontWeight, fontStyle, lineHeight, color
+      });
+      dusted.style.setProperty("--duration", `${Math.min(length, Math.max(.03, 179.95 - t))}s`);
+      dusted.style.setProperty("--start-rot", type === "ticker" ? agedPieces.ticker.style.getPropertyValue("--tilt") || "0deg" : "0deg");
+      dusted.style.setProperty("--dx", `${dx}px`);
+      dusted.style.setProperty("--dy", `${ty - top}px`);
+      dusted.style.setProperty("--rot", `${turning}deg`);
+      dusted.style.setProperty("--over-x", `${dx * 1.075}px`);
+      dusted.style.setProperty("--over-y", `${ty - top + 5}px`);
+      dusted.style.setProperty("--over-rot", `${turning * 1.11}deg`);
+      dusted.style.setProperty("--rest-opacity", mix(.51, .90, hash(index * 53)));
+      falling.append(dusted);
+    }
+    pile.append(falling);
+  }
+
+  const wipes = [];
+  const trail = $("trail");
+  let pointer = null;
+  let trailPoint = null;
+  let lastWipe = null;
+  let maskAt = -Infinity;
+  let visitor = 3917;
+  let currentTime = 0;
+
+  function pointFromEvent(event) {
+    const stage = world.getBoundingClientRect();
+    return {x: (event.clientX - stage.left) / scale, y: (event.clientY - stage.top) / scale, at: performance.now()};
+  }
+  function addWipe(point, clicked = false) {
+    wipes.push({...point, radius: clicked ? 200 : 130});
+    if (wipes.length > 14) wipes.shift();
+    maskAt = -Infinity;
+    if (!clicked) return;
+    const ring = document.createElement("i");
+    ring.className = "wipe-ring";
+    ring.style.setProperty("--x", `${point.x}px`);
+    ring.style.setProperty("--y", `${point.y}px`);
+    $("pointer-effects").append(ring);
+    ring.addEventListener("animationend", () => ring.remove(), {once: true});
+  }
+  function renderWipes(now) {
+    if (now - maskAt >= 50 && (wipes.length || restore.style.visibility === "visible")) {
+      maskAt = now;
+      const layers = [];
+      for (let i = wipes.length - 1; i >= 0; i--) {
+        const wipe = wipes[i];
+        const age = (now - wipe.at) / 1000;
+        if (age >= 3.56) {
+          wipes.splice(i, 1);
+          continue;
+        }
+        const arrival = 1 - Math.pow(1 - clamp(age / .26), 3);
+        const fade = ease(age, 2.06, 3.56);
+        const radius = mix(32, wipe.radius, arrival) * (1 - .55 * fade);
+        const alpha = (1 - fade).toFixed(3);
+        layers.push(`radial-gradient(circle ${radius.toFixed(1)}px at ${wipe.x.toFixed(1)}px ${wipe.y.toFixed(1)}px, rgba(255,255,255,${alpha}) 0 58%, transparent 100%)`);
+      }
+      restore.style.visibility = layers.length ? "visible" : "hidden";
+      restore.style.maskImage = layers.length ? layers.join(", ") : "none";
+    }
+    if (pointer) {
+      if (!trailPoint) trailPoint = {...pointer};
+      trailPoint.x = mix(trailPoint.x, pointer.x, .23);
+      trailPoint.y = mix(trailPoint.y, pointer.y, .23);
+      trail.style.transform = `translate(${trailPoint.x}px,${trailPoint.y}px)`;
+      trail.style.opacity = .12 * (1 - ease(now - pointer.at, 130, 750));
+    }
+  }
+
+  world.addEventListener("pointermove", event => {
+    if (event.target.closest("dialog")) return;
+    pointer = pointFromEvent(event);
+    if (!lastWipe || pointer.at - lastWipe.at >= 90 || Math.hypot(pointer.x - lastWipe.x, pointer.y - lastWipe.y) >= 40) {
+      lastWipe = pointer;
+      addWipe(pointer);
+    }
+  });
+
+  function increaseCounter() {
+    visitor = (visitor + 1) % 10000000;
+    const text = String(visitor).padStart(7, "0");
+    for (const layout of [oldPage, newPage]) {
+      const digits = layout.querySelector(".digits");
+      digits.setAttribute("aria-label", text);
+      Array.from(digits.children).forEach((cell, i) => { cell.textContent = text[i]; });
+    }
+  }
+
+  function remember(el) {
+    const {x, y, w, h} = worldBounds(el);
+    addWipe({x: x + w / 2, y: y + h / 2, at: performance.now()}, true);
+  }
+
+  const dialog = $("sign-dialog");
+  world.addEventListener("click", event => {
+    if (event.target.closest("dialog")) return;
+    const control = event.target.closest("[data-action]");
+    const point = event.detail ? pointFromEvent(event) : null;
+    if (point) addWipe(point, true);
+    const action = control?.dataset.action;
+    const freshCounter = worldBounds(newPage.querySelector(".counter"));
+    const onFreshCounter = point && point.x >= freshCounter.x && point.x <= freshCounter.x + freshCounter.w
+      && point.y >= freshCounter.y && point.y <= freshCounter.y + freshCounter.h;
+    if (action === "count" || (!action && onFreshCounter)) increaseCounter();
+    if (action === "sign") dialog.showModal();
+    if (action === "home" || action === "cat") {
+      event.preventDefault();
+      remember(newPage.querySelector(action === "home" ? ".title-bar" : ".portrait"));
+    }
+  });
+  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  dialog.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = data.get("visitor").trim();
+    const message = data.get("message").trim();
+    if (!name || !message) {
+      form.elements.namedItem(name ? "message" : "visitor").focus();
+      return;
+    }
+    const date = new Date().toLocaleDateString("en-US", {month: "short", day: "numeric"});
+    entries.unshift([name, date, message]);
+    drawGuestbook();
+    if (currentTime >= 153) settle(Math.min(currentTime, 180));
+    form.reset();
+    dialog.close();
+    remember(newPage.querySelector(".guest"));
+  });
+
+  const hint = oldPage.querySelector(".hint");
+  const age = $("age");
+  const grain = $("grain");
+  const scanlines = $("scanlines");
+  const vignette = $("vignette");
+  const stains = $("stains");
+  let ageShown = -1;
+  let lastColor = -1;
+  let lastVines = 0;
+  let lastDust = 0;
+  let lastScene = -1;
+  const opened = performance.now();
+
+  function frame(now) {
+    const t = Math.max(0, (now - opened) / 1000);
+    currentTime = t;
+    const scene = Math.min(t, 180);
+    const second = Math.floor(t);
+    if (second !== ageShown) {
+      ageShown = second;
+      age.textContent = `This page is ${second} years old`;
+    }
+
+    const yellow = ease(scene, 0, 45);
+    if (yellow !== lastColor) {
+      lastColor = yellow;
+      for (const [key, fresh, aged] of colorValues) {
+        const rgb = fresh.map((channel, i) => Math.round(mix(channel, aged[i], yellow)));
+        root.style.setProperty(key, `rgb(${rgb.join(",")})`);
+      }
+      oldPage.style.setProperty("--sepia", .32 * yellow);
+      oldPage.style.setProperty("--saturation", mix(1, .58, yellow));
+      oldPage.style.setProperty("--contrast", mix(1, .90, yellow));
+      grain.style.opacity = .26 * yellow;
+      vignette.style.opacity = .35 * yellow;
+    }
+
+    if (scene !== lastScene) {
+      scanlines.style.opacity = .14 * ease(scene, 22, 45);
+      scanlines.style.backgroundPositionY = `${scene * .375}px`;
+      stains.style.opacity = .22 * ease(scene, 50, 70);
+      hint.style.setProperty("--hint-opacity", ease(scene, 6, 8) * (1 - ease(scene, 31, 34)));
+      age.style.transform = `rotate(${1.35 * ease(scene, 150, 180)}deg)`;
+
+      const blink = .12 + .88 * (.5 + .5 * Math.cos(scene * Math.PI * 2 / 1.4));
+      const marquee = `${-50 * ((scene % 22) / 22)}%`;
+      newPage.style.setProperty("--blink", blink);
+      oldPage.style.setProperty("--blink", mix(blink, 1, ease(scene, 65, 134)));
+      world.style.setProperty("--marquee", marquee);
+
+      const sway = mix(1, .5, ease(scene, 60, 120)) * (1 - ease(scene, 156, 180));
+      [[1.6, 6.2, .5], [2.7, 4.8, 1.9], [2.1, 6.8, 2.5], [2.8, 5.7, 3.3]].forEach(([amp, period, phase], i) => {
+        const turn = amp * Math.sin(scene * 2 * Math.PI / period + phase);
+        oldPage.style.setProperty(`--s${i}`, `${turn * sway}deg`);
+        newPage.style.setProperty(`--s${i}`, `${turn}deg`);
+      });
+      oldPage.style.setProperty("--nod", `${mix(12, -4, ease(scene, 60, 120))}deg`);
+      oldPage.style.setProperty("--plant-saturation", mix(1, .57, ease(scene, 55, 120)));
+
+      if (scene >= 153) settle(scene);
+      last.style.setProperty("--glow", .94 * ease(scene, 171, 180));
+      last.style.setProperty("--last-opacity", ease(scene, 175.5, 180));
+      last.style.setProperty("--last-spacing", `${mix(6, .5, ease(scene, 175.5, 180))}px`);
+      if (scene >= 176 && last.hasAttribute("aria-hidden")) last.removeAttribute("aria-hidden");
+      lastScene = scene;
+    }
+
+    if (scene >= 131.5) releaseGlyphs(scene);
+    if (scene >= 68 && scene > lastVines && (scene - lastVines > .033 || scene === 180)) {
+      renderVines(scene);
+      lastVines = scene;
+    }
+    const dustTime = Math.min(t, 230);
+    if (dustTime >= 70 && dustTime > lastDust && (dustTime - lastDust > .033 || dustTime === 230)) {
+      renderDust(dustTime);
+      lastDust = dustTime;
+    }
+
+    renderWipes(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

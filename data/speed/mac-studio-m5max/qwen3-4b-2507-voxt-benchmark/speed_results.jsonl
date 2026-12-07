@@ -1,0 +1,42 @@
+{"kind": "cold_uncached", "config": "ctx4096_default", "load_s": 4.99, "prompt_tokens": 484, "gen_tokens": 23, "gen_tps": 173.89, "ttft_ms": 630.0, "wall_ms": 784.4}
+{"kind": "prime_fixed_prefix", "config": "ctx4096_default", "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 171.82, "ttft_ms": 110.0, "wall_ms": 263.5}
+{"kind": "warm", "config": "ctx4096_default", "sample": "ultra_short", "rep": 0, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 94.73, "ttft_ms": 60.0, "wall_ms": 73.0}
+{"kind": "warm", "config": "ctx4096_default", "sample": "ultra_short", "rep": 1, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 95.35, "ttft_ms": 60.0, "wall_ms": 72.1}
+{"kind": "warm", "config": "ctx4096_default", "sample": "ultra_short", "rep": 2, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 94.97, "ttft_ms": 60.0, "wall_ms": 71.2}
+{"kind": "warm", "config": "ctx4096_default", "sample": "short", "rep": 0, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 171.71, "ttft_ms": 60.0, "wall_ms": 210.0}
+{"kind": "warm", "config": "ctx4096_default", "sample": "short", "rep": 1, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 172.3, "ttft_ms": 60.0, "wall_ms": 210.0}
+{"kind": "warm", "config": "ctx4096_default", "sample": "short", "rep": 2, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 171.6, "ttft_ms": 60.0, "wall_ms": 211.4}
+{"kind": "warm", "config": "ctx4096_default", "sample": "medium", "rep": 0, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 162.54, "ttft_ms": 60.0, "wall_ms": 146.0}
+{"kind": "warm", "config": "ctx4096_default", "sample": "medium", "rep": 1, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 164.84, "ttft_ms": 60.0, "wall_ms": 144.2}
+{"kind": "warm", "config": "ctx4096_default", "sample": "medium", "rep": 2, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 164.8, "ttft_ms": 60.0, "wall_ms": 144.5}
+{"kind": "warm", "config": "ctx4096_default", "sample": "long", "rep": 0, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 176.29, "ttft_ms": 80.0, "wall_ms": 1040.3}
+{"kind": "warm", "config": "ctx4096_default", "sample": "long", "rep": 1, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 176.55, "ttft_ms": 100.0, "wall_ms": 1059.3}
+{"kind": "warm", "config": "ctx4096_default", "sample": "long", "rep": 2, "prompt_tokens": 607, "gen_tokens": 171, "gen_tps": 176.1, "ttft_ms": 100.0, "wall_ms": 1078.0}
+{"kind": "cold_uncached", "config": "ctx8192_default", "load_s": 3.03, "prompt_tokens": 484, "gen_tokens": 23, "gen_tps": 176.96, "ttft_ms": 100.0, "wall_ms": 251.3}
+{"kind": "prime_fixed_prefix", "config": "ctx8192_default", "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 173.06, "ttft_ms": 60.0, "wall_ms": 210.1}
+{"kind": "warm", "config": "ctx8192_default", "sample": "ultra_short", "rep": 0, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 94.92, "ttft_ms": 60.0, "wall_ms": 72.9}
+{"kind": "warm", "config": "ctx8192_default", "sample": "ultra_short", "rep": 1, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 95.59, "ttft_ms": 60.0, "wall_ms": 71.7}
+{"kind": "warm", "config": "ctx8192_default", "sample": "ultra_short", "rep": 2, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 97.06, "ttft_ms": 60.0, "wall_ms": 70.9}
+{"kind": "warm", "config": "ctx8192_default", "sample": "short", "rep": 0, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 171.81, "ttft_ms": 60.0, "wall_ms": 209.9}
+{"kind": "warm", "config": "ctx8192_default", "sample": "short", "rep": 1, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 170.94, "ttft_ms": 60.0, "wall_ms": 211.7}
+{"kind": "warm", "config": "ctx8192_default", "sample": "short", "rep": 2, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 167.38, "ttft_ms": 60.0, "wall_ms": 216.2}
+{"kind": "warm", "config": "ctx8192_default", "sample": "medium", "rep": 0, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 158.73, "ttft_ms": 60.0, "wall_ms": 149.1}
+{"kind": "warm", "config": "ctx8192_default", "sample": "medium", "rep": 1, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 165.33, "ttft_ms": 60.0, "wall_ms": 144.4}
+{"kind": "warm", "config": "ctx8192_default", "sample": "medium", "rep": 2, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 165.04, "ttft_ms": 60.0, "wall_ms": 145.0}
+{"kind": "warm", "config": "ctx8192_default", "sample": "long", "rep": 0, "prompt_tokens": 607, "gen_tokens": 171, "gen_tps": 177.66, "ttft_ms": 50.0, "wall_ms": 1015.6}
+{"kind": "warm", "config": "ctx8192_default", "sample": "long", "rep": 1, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 177.69, "ttft_ms": 50.0, "wall_ms": 1000.5}
+{"kind": "warm", "config": "ctx8192_default", "sample": "long", "rep": 2, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 178.02, "ttft_ms": 50.0, "wall_ms": 1001.9}
+{"kind": "cold_uncached", "config": "ctx4096_p1", "load_s": 3.03, "prompt_tokens": 484, "gen_tokens": 23, "gen_tps": 176.4, "ttft_ms": 100.0, "wall_ms": 254.3}
+{"kind": "prime_fixed_prefix", "config": "ctx4096_p1", "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 172.96, "ttft_ms": 60.0, "wall_ms": 211.7}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "ultra_short", "rep": 0, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 94.62, "ttft_ms": 60.0, "wall_ms": 72.6}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "ultra_short", "rep": 1, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 95.28, "ttft_ms": 60.0, "wall_ms": 71.0}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "ultra_short", "rep": 2, "prompt_tokens": 437, "gen_tokens": 1, "gen_tps": 96, "ttft_ms": 60.0, "wall_ms": 71.3}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "short", "rep": 0, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 174.83, "ttft_ms": 60.0, "wall_ms": 207.2}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "short", "rep": 1, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 174.61, "ttft_ms": 60.0, "wall_ms": 208.9}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "short", "rep": 2, "prompt_tokens": 459, "gen_tokens": 25, "gen_tps": 171.11, "ttft_ms": 60.0, "wall_ms": 212.4}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "medium", "rep": 0, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 165.64, "ttft_ms": 60.0, "wall_ms": 145.1}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "medium", "rep": 1, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 166.08, "ttft_ms": 60.0, "wall_ms": 144.2}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "medium", "rep": 2, "prompt_tokens": 469, "gen_tokens": 13, "gen_tps": 165.54, "ttft_ms": 60.0, "wall_ms": 144.7}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "long", "rep": 0, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 178.09, "ttft_ms": 50.0, "wall_ms": 997.0}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "long", "rep": 1, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 177.73, "ttft_ms": 50.0, "wall_ms": 1000.7}
+{"kind": "warm", "config": "ctx4096_p1", "sample": "long", "rep": 2, "prompt_tokens": 607, "gen_tokens": 168, "gen_tps": 177.84, "ttft_ms": 50.0, "wall_ms": 1001.0}

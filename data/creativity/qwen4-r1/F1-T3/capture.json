@@ -1,0 +1,16 @@
+{
+  "blank": false,
+  "consoleErrors": [
+    "Error: <svg> attribute height: Expected length, \"auto\"."
+  ],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F1-T3",
+  "notes": [
+    "page height 3624px, 5 scroll shots",
+    "clicked \"Rain Hours\" for /rain|clear|sun|weather|toggle|open today|switch/"
+  ],
+  "pageErrors": [],
+  "seconds": 23
+}

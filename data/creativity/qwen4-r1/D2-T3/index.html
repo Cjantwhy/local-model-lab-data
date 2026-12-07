@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miniature Studio on a Desk</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 50% 35%, #2a3040 0%, #171b26 55%, #0d0f16 100%);
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #e8e6df;
+  }
+  canvas { display: block; }
+  .panel {
+    position: fixed;
+    background: rgba(20, 24, 34, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    user-select: none;
+  }
+  #title-card { top: 24px; left: 24px; max-width: 320px; }
+  #title-card h1 { font-size: 19px; font-weight: 600; letter-spacing: .4px; margin-bottom: 5px; }
+  #title-card h1 span { color: #f0b25a; }
+  #title-card p { font-size: 12.5px; line-height: 1.55; color: #aab0be; }
+  #controls-card { bottom: 24px; left: 24px; display: flex; align-items: center; gap: 16px; padding: 12px 18px; }
+  button#flashBtn {
+    background: linear-gradient(180deg, #f0b25a, #d98f35);
+    color: #241a08; border: none; font-weight: 700; font-size: 13px;
+    padding: 9px 18px; border-radius: 9px; cursor: pointer; letter-spacing: .3px;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  button#flashBtn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  button#flashBtn:active { transform: translateY(1px) scale(.97); }
+  label.toggle { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #c4c9d4; cursor: pointer; }
+  label.toggle input { accent-color: #f0b25a; width: 15px; height: 15px; cursor: pointer; }
+  #hint {
+    bottom: 24px; right: 24px; font-size: 12px; color: #9aa1b0; padding: 10px 16px; letter-spacing: .3px;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="title-card" class="panel">
+  <h1>The <span>Miniature Studio</span></h1>
+  <p>A tiny photography studio built on a desk mat — seamless paper backdrop, softbox key light, tripod camera and one very small cactus under the spotlight.</p>
+</div>
+
+<div id="controls-card" class="panel">
+  <button id="flashBtn">&#128248; Fire Shutter</button>
+  <label class="toggle"><input type="checkbox" id="rotateChk" checked> Auto-rotate</label>
+</div>
+
+<div id="hint" class="panel">Drag to orbit &nbsp;&middot;&nbsp; Scroll to zoom</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x171b26, 34, 80);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(9.5, 6.8, 11.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.7, 2.0, -0.3);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 5;
+controls.maxDistance = 34;
+controls.maxPolarAngle = 1.48;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.55;
+
+/* ---------------- helpers & materials ---------------- */
+const std = (c, r = 0.82, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+function addShadows(mesh, cast = true, receive = true) { mesh.castShadow = cast; mesh.receiveShadow = receive; return mesh; }
+
+function B(w, h, d, mat, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  addShadows(mesh);
+  parent.add(mesh);
+  return mesh;
+}
+function Cyl(rt, rb, h, seg, mat, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  mesh.position.set(x, y, z);
+  addShadows(mesh);
+  parent.add(mesh);
+  return mesh;
+}
+function strut(a, b, r, mat, parent = scene) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+  m.position.copy(a).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  addShadows(m);
+  parent.add(m);
+  return m;
+}
+
+const matDarkWood = std(0x4a3524, 0.7);
+const matMidWood  = std(0x8a6238, 0.68);
+const matBlack    = std(0x1d1f24, 0.55, 0.2);
+const matMetal    = std(0x9aa0a8, 0.35, 0.75);
+
+/* ---------------- lights ---------------- */
+scene.add(new THREE.AmbientLight(0x565f78, 0.5));
+const hemi = new THREE.HemisphereLight(0x7d8db0, 0x3c2d1e, 0.5);
+scene.add(hemi);
+
+const key = new THREE.DirectionalLight(0xfff3e0, 1.7);
+key.position.set(9, 16, 10);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -15; key.shadow.camera.right = 15;
+key.shadow.camera.top = 15;   key.shadow.camera.bottom = -15;
+key.shadow.camera.near = 2;   key.shadow.camera.far = 45;
+key.shadow.bias = -0.0006;
+scene.add(key);
+
+/* ---------------- the desk ---------------- */
+const deskTop = B(48, 1.7, 30, std(0x7a4f2e, 0.62), 0, -0.85, 0);
+deskTop.castShadow = false;
+B(49, 0.5, 31, matDarkWood, 0, -1.75, 0).castShadow = false;
+
+// desk mat under the diorama
+const matMat = B(13.5, 0.1, 9.2, std(0x24332c, 0.9), -0.8, 0.05, -0.1);
+matMat.castShadow = false;
+
+/* ---------------- studio shell ---------------- */
+const YF = 0.26; // interior floor level
+B(9.4, 0.16, 6.3, matMidWood, -1, 0.18, 0).castShadow = false; // studio slab (top at YF)
+
+const wallMatA = std(0x2e6f6a, 0.9);           // back accent wall (teal)
+const wallMatB = std(0xe8dfcd, 0.95);          // side wall (warm white)
+// back wall spans x from -5.7 to 3.4 ; front face at z = -2.85
+B(9.1, 5.4, 0.2, wallMatA, -1.15, 2.7, -2.95);
+// left wall inner face at x = -5.5
+B(0.2, 5.4, 6.3, wallMatB, -5.6, 2.7, 0);
+// baseboards
+B(8.9, 0.28, 0.06, matDarkWood, -1.15, YF + 0.14, -2.81).castShadow = false;
+B(0.06, 0.28, 6.1, matDarkWood, -5.47, YF + 0.14, 0).castShadow = false;
+
+/* --------- seamless paper sweep (custom curved geometry) --------- */
+function makeSweep(r, w, xC, zWallFront, yFloor, mat) {
+  const N = 22, pos = [], idx = [];
+  const yC = yFloor + r, zC = zWallFront + r;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI + (i / N) * Math.PI * 0.5;
+    const y = yC + r * Math.sin(a), z = zC + r * Math.cos(a);
+    pos.push(xC - w / 2, y, z, xC + w / 2, y, z);
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat);
+  addShadows(m, false, true);
+  return m;
+}
+const paperMat = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.96, side: THREE.DoubleSide });
+scene.add(makeSweep(1.15, 4.2, 1.0, -2.85, YF, paperMat));
+// flat upper sheet on the wall + roll tube
+B(4.2, 3.0, 0.03, paperMat, 1.0, YF + 1.15 + 1.5, -2.83).castShadow = false;
+const roll = Cyl(0.26, 0.26, 4.3, 20, paperMat, 1.0, YF + 4.25, -2.6);
+roll.rotation.z = Math.PI / 2;
+B(0.08, 0.9, 0.5, matMetal, -1.15, YF + 4.35, -2.72); // roll bracket
+B(0.08, 0.9, 0.5, matMetal,  3.15, YF + 4.35, -2.72);
+
+/* ---------------- rug ---------------- */
+const rug = Cyl(1.7, 1.7, 0.05, 40, std(0xb0713a, 0.98), 0.9, YF + 0.026, -0.5);
+rug.castShadow = false;
+const rugIn = Cyl(1.35, 1.35, 0.055, 40, std(0x8a5027, 0.98), 0.9, YF + 0.03, -0.5);
+rugIn.castShadow = false;
+
+/* ---------------- the subject: cactus on a drum stool ---------------- */
+Cyl(0.4, 0.36, 0.92, 26, matMidWood, 1.0, YF + 0.46, -1.25);
+const cactus = new THREE.Group();
+cactus.position.set(1.0, YF + 0.92, -1.25);
+scene.add(cactus);
+Cyl(0.3, 0.22, 0.34, 20, std(0xb3592f, 0.85), 0, 0.17, 0, cactus);      // pot
+const soil = Cyl(0.26, 0.26, 0.04, 20, std(0x3a2a1c, 1), 0, 0.35, 0, cactus);
+soil.castShadow = false;
+const greenMat = std(0x4e8c4a, 0.7);
+Cyl(0.16, 0.18, 0.62, 16, greenMat, 0, 0.66, 0, cactus);                 // body
+const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.24, 6, 12), greenMat);
+armL.position.set(-0.24, 0.72, 0); armL.rotation.z = 0.85; addShadows(armL); cactus.add(armL);
+const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.18, 6, 12), greenMat);
+armR.position.set(0.23, 0.62, 0); armR.rotation.z = -0.9; addShadows(armR); cactus.add(armR);
+const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), std(0xe86a8a, 0.6));
+bloom.position.set(0.03, 0.99, 0); addShadows(bloom); cactus.add(bloom);
+
+/* ---------------- camera on tripod (aimed at the cactus) ---------------- */
+const tripBase = new THREE.Vector3(-1.25, YF, 0.95);
+const hubPos   = new THREE.Vector3(tripBase.x, YF + 1.42, tripBase.z);
+for (let k = 0; k < 3; k++) {
+  const a = k * Math.PI * 2 / 3 + 0.5;
+  strut(new THREE.Vector3(hubPos.x, hubPos.y - 0.12, hubPos.z),
+        new THREE.Vector3(tripBase.x + Math.cos(a) * 0.52, YF + 0.02, tripBase.z + Math.sin(a) * 0.52),
+        0.035, matBlack);
+}
+const camHead = new THREE.Group();
+camHead.position.copy(hubPos).y += 0.16;
+scene.add(camHead);
+B(0.34, 0.26, 0.46, matBlack, 0, 0, -0.05, camHead);
+const lens = Cyl(0.1, 0.12, 0.3, 20, std(0x2b2d33, 0.4, 0.4), 0, 0, 0.28, camHead);
+lens.rotation.x = Math.PI / 2;
+const lensGlass = Cyl(0.075, 0.075, 0.02, 20, std(0x33415e, 0.15, 0.8), 0, 0, 0.44, camHead);
+lensGlass.rotation.x = Math.PI / 2; lensGlass.castShadow = false;
+// flash bulb + tally light children
+const flashMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6d8, emissiveIntensity: 0.15, roughness: 0.3 });
+B(0.24, 0.1, 0.07, flashMat, 0, 0.2, -0.02, camHead);
+const tallyMat = new THREE.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0xff2a1e, emissiveIntensity: 0.3 });
+const tally = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), tallyMat);
+tally.position.set(0.12, 0.16, -0.24); camHead.add(tally);
+camHead.lookAt(1.0, YF + 1.0, -1.25);
+
+// flash point-light lives near the lens
+const flashLight = new THREE.PointLight(0xfff3da, 0, 9, 2);
+flashLight.position.set(0, 0.25, 0.4);
+camHead.add(flashLight);
+
+/* ---------------- softbox key light ---------------- */
+Cyl(0.34, 0.4, 0.07, 20, matBlack, 2.65, YF + 0.035, -0.15);           // base disc
+const pole = Cyl(0.045, 0.045, 2.25, 12, matMetal, 2.65, YF + 1.2, -0.15);
+const sbHead = new THREE.Group();
+sbHead.position.set(2.65, YF + 2.4, -0.15);
+scene.add(sbHead);
+B(1.15, 0.9, 0.32, matBlack, 0, 0, -0.18, sbHead);
+const glowMat = new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffe9c4, emissiveIntensity: 1.7, roughness: 0.6 });
+B(1.02, 0.78, 0.03, glowMat, 0, 0, 0.0, sbHead).castShadow = false;
+sbHead.lookAt(1.0, YF + 0.95, -1.25);
+
+const softSpot = new THREE.SpotLight(0xfff1dc, 85, 16, 0.6, 0.65, 1.9);
+softSpot.position.set(0, 0, 0.1);
+softSpot.castShadow = true;
+softSpot.shadow.mapSize.set(1024, 1024);
+softSpot.shadow.bias = -0.002;
+softSpot.shadow.camera.near = 0.4;
+softSpot.shadow.camera.far = 15;
+const spotTarget = new THREE.Object3D();
+spotTarget.position.set(1.0, YF + 0.85, -1.25);
+scene.add(spotTarget);
+softSpot.target = spotTarget;
+sbHead.add(softSpot);
+
+// warm fill inside the room
+const fill = new THREE.PointLight(0xffd9a8, 9, 13, 2);
+fill.position.set(-4.0, YF + 3.6, 1.6);
+scene.add(fill);
+
+/* ---------------- left wall decor: shelf, books, frames ---------------- */
+B(0.55, 0.08, 2.4, matDarkWood, -5.2, 3.05, -0.7); // shelf board (inner face x=-5.5)
+const bookColors = [0xc46a3a, 0x3f6ea5, 0xd8b143, 0x6d8a4e, 0xa8496b];
+let bz = -1.7;
+bookColors.forEach((c, i) => {
+  const h = 0.5 + (i % 3) * 0.07;
+  B(0.32, h, 0.11, std(c, 0.8), -5.24, 3.09 + h / 2, bz);
+  bz += 0.15;
+});
+const tiltBook = B(0.32, 0.52, 0.1, std(0x7a5ba6, 0.8), -5.24, 3.09 + 0.24, bz + 0.16);
+tiltBook.rotation.x = -0.32;
+
+function canvasTexture(draw) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 160;
+  draw(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const art1 = canvasTexture(ctx => {
+  const g = ctx.createLinearGradient(0, 0, 0, 160);
+  g.addColorStop(0, '#f0b25a'); g.addColorStop(0.55, '#d98f35'); g.addColorStop(1, '#7a4f2e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 160);
+  ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.arc(88, 52, 22, 0, Math.PI * 2); ctx.fill();
+});
+const art2 = canvasTexture(ctx => {
+  ctx.fillStyle = '#24333d'; ctx.fillRect(0, 0, 128, 160);
+  ctx.strokeStyle = '#e8dfcd'; ctx.lineWidth = 5;
+  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(64, 190, 40 + i * 26, Math.PI, 2 * Math.PI); ctx.stroke(); }
+});
+function framedArt(tex, w, h, y, z) {
+  B(0.07, h + 0.16, w + 0.16, matDarkWood, -5.43, y, z);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+  p.rotation.y = Math.PI / 2;
+  p.position.set(-5.38, y, z);
+  scene.add(p);
+}
+framedArt(art1, 0.72, 0.92, 4.35, -0.2);
+framedArt(art2, 0.6, 0.75, 4.3, 1.6);
+
+// wall clock on the back wall (left of paper roll)
+const clockBody = Cyl(0.34, 0.34, 0.08, 28, std(0xf2ede2, 0.7), -3.9, 4.5, -2.8);
+clockBody.rotation.x = Math.PI / 2;
+const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 10, 30), matDarkWood);
+rim.position.set(-3.9, 4.5, -2.8); addShadows(rim); scene.add(rim);
+B(0.03, 0.2, 0.02, matBlack, -3.9, 4.57, -2.74).castShadow = false;
+const hourHand = B(0.035, 0.14, 0.02, matBlack, -3.86, 4.47, -2.74);
+hourHand.rotation.z = -1.1;
+
+/* ---------------- corner: floor plant + lamp nook ---------------- */
+Cyl(0.34, 0.26, 0.5, 18, std(0x9a5b34, 0.85), 2.7, YF + 0.25, 2.2);
+for (let i = 0; i < 6; i++) {
+  const a = i * Math.PI / 3;
+  const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.85 + (i % 2) * 0.2, 8), std(0x4a7d46, 0.75));
+  leaf.position.set(2.7 + Math.cos(a) * 0.13, YF + 0.85, 2.2 + Math.sin(a) * 0.13);
+  leaf.rotation.set(Math.sin(a) * 0.42, 0, -Math.cos(a) * 0.42);
+  addShadows(leaf); scene.add(leaf);
+}
+// small side table w/ book stack on the left of back wall
+B(1.5, 0.08, 0.7, matMidWood, -4.3, YF + 0.95, -2.35);
+[[-4.9,-2.6],[-3.7,-2.6],[-4.9,-2.1],[ -3.7,-2.1]].forEach(([lx,lz]) => B(0.07, 0.9, 0.07, matDarkWood, lx, YF + 0.45, lz));
+B(0.5, 0.07, 0.36, std(0x3f6ea5, 0.8), -4.1, YF + 1.03, -2.3);
+B(0.44, 0.07, 0.32, std(0xc46a3a, 0.8), -4.12, YF + 1.1, -2.32).rotation.y = 0.25;
+
+/* ---------------- desk props for scale ---------------- */
+// coffee mug
+Cyl(0.95, 0.85, 1.35, 26, std(0xd8d2c4, 0.6), 7.6, 0.68, -2.6);
+const coffee = Cyl(0.82, 0.82, 0.05, 26, std(0x3a2314, 0.35), 7.6, 1.3, -2.6);
+coffee.castShadow = false;
+const handle = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.12, 10, 24), std(0xd8d2c4, 0.6));
+handle.position.set(8.55, 0.72, -2.6); addShadows(handle); scene.add(handle);
+
+// notebook + pencils, front-left of the mat
+const nb = new THREE.Group(); nb.position.set(-8.6, 0.14, 2.4); nb.rotation.y = 0.5; scene.add(nb);
+B(3.6, 0.2, 2.7, std(0xb8452e, 0.7), 0, 0, 0, nb);
+B(3.3, 0.18, 2.5, std(0xf2ede2, 0.9), 0.08, 0.02, 0, nb);
+function lyingPencil(x, z, rotY, color) {
+  const g = new THREE.Group(); g.position.set(x, 0.13, z); g.rotation.y = rotY; scene.add(g);
+  const body = Cyl(0.09, 0.09, 2.4, 6, std(color, 0.7), 0, 0, 0, g);
+  body.rotation.z = Math.PI / 2;
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 8), std(0xe0c9a0, 0.8));
+  tip.position.x = 1.35; tip.rotation.z = -Math.PI / 2; addShadows(tip); g.add(tip);
+}
+lyingPencil(-7.4, 3.6, 0.35, 0xe9b23a);
+lyingPencil(-8.1, 4.1, 0.15, 0x3f8ea5);
+
+// washi tape roll near the front edge of the mat
+const tape = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.26, 14, 34), std(0xd9c9a8, 0.75));
+tape.rotation.x = -Math.PI / 2; tape.position.set(4.4, 0.36, 3.1); addShadows(tape); scene.add(tape);
+B(0.5, 0.02, 0.9, std(0xd9c9a8, 0.75), 4.4, 0.12, 4.1).castShadow = false;
+
+// sticky note pad tucked left of the studio
+B(1.05, 0.16, 1.05, std(0xf3d64f, 0.9), -7.0, 0.08, -1.4).rotation.y = -0.2;
+
+/* ---------------- dust motes drifting in the light ---------------- */
+const DUST = 140;
+const dustGeo = new THREE.BufferGeometry();
+const dPos = new Float32Array(DUST * 3), dSpeed = [], dPhase = [];
+for (let i = 0; i < DUST; i++) {
+  dPos[i * 3]     = -6 + Math.random() * 11;
+  dPos[i * 3 + 1] = YF + 0.2 + Math.random() * 5.4;
+  dPos[i * 3 + 2] = -3 + Math.random() * 7;
+  dSpeed.push(0.06 + Math.random() * 0.1);
+  dPhase.push(Math.random() * Math.PI * 2);
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  color: 0xffe6c0, size: 0.055, transparent: true, opacity: 0.5,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+}));
+scene.add(dust);
+
+/* ---------------- interaction & animation ---------------- */
+const rotateChk = document.getElementById('rotateChk');
+rotateChk.addEventListener('change', () => { controls.autoRotate = rotateChk.checked; });
+
+let flashAge = 99, nextFlash = 5.5;
+function fireShutter(t) {
+  flashAge = 0;
+  nextFlash = t + 6.5 + Math.random() * 4.5;
+}
+document.getElementById('flashBtn').addEventListener('click', () => fireShutter(clock.getElapsedTime()));
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // scheduled shutter flashes
+  if (t > nextFlash) fireShutter(t);
+  flashAge += dt;
+  const v = Math.max(0, 1 - flashAge / 0.45);
+  const punch = v * v;
+  flashLight.intensity = 260 * punch;
+  flashMat.emissiveIntensity = 0.15 + 30 * punch;
+  renderer.toneMappingExposure = 1.12 + 0.28 * punch;
+
+  // blinking tally light on the mini camera
+  const blink = Math.pow(Math.sin(t * 4.2) * 0.5 + 0.5, 3);
+  tallyMat.emissiveIntensity = 0.25 + 3.2 * blink;
+
+  // gentle flicker of the softbox key light
+  softSpot.intensity = 85 * (1 + 0.05 * Math.sin(t * 11) + 0.035 * Math.sin(t * 17.3));
+  glowMat.emissiveIntensity = 1.7 + 0.12 * Math.sin(t * 11);
+
+  // drifting dust motes
+  const p = dustGeo.attributes.position.array;
+  for (let i = 0; i < DUST; i++) {
+    p[i * 3 + 1] -= dSpeed[i] * dt * 8;
+    p[i * 3] += Math.sin(t * 0.6 + dPhase[i]) * 0.0025;
+    if (p[i * 3 + 1] < YF + 0.1) {
+      p[i * 3 + 1] = 5.9;
+      p[i * 3] = -6 + Math.random() * 11;
+      p[i * 3 + 2] = -3 + Math.random() * 7;
+    }
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+
+  // the tiny cactus breathes (very slowly sways)
+  cactus.rotation.z = Math.sin(t * 0.8) * 0.012;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

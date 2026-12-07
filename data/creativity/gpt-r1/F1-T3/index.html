@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141613">
+  <meta name="description" content="Lower Shelf is a secondhand bookshop beneath the streets of London. The door opens when it rains.">
+  <title>Lower Shelf — Books for rainy days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #141613;
+      --paper: #f1ebdf;
+      --muted: #b5b4a8;
+      --brass: #e0b47f;
+      --line: #383a32;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "DM Sans", sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 15% 38%, #1c1e18 0%, transparent 51%), var(--ink);
+      color: var(--paper);
+      font: 400 16px/1.5 var(--sans);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--brass); outline-offset: 5px; }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+    .wrap { width: calc(100% - 112px); max-width: 1536px; margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--line); }
+    .masthead-inner {
+      min-height: 87px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; justify-self: start; }
+    .brand-mark { width: 39px; height: 42px; color: var(--brass); }
+    .brand-name { display: block; font: 600 26px/.9 var(--serif); letter-spacing: -.025em; }
+    .brand-descriptor {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font: 400 9px/1 var(--mono);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .nav { display: flex; align-items: center; gap: 37px; }
+    .nav button {
+      padding: 8px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: color .18s ease;
+    }
+    .nav button:hover { color: var(--paper); }
+    .weather {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 13px;
+      border: 1px solid #4c4939;
+      border-radius: 2px;
+      background: #23241b;
+      color: #dfc5a2;
+      font: 500 10px/1 var(--mono);
+      letter-spacing: .085em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .18s ease;
+    }
+    .weather:hover { background: #333023; }
+    .weather .icon { width: 15px; height: 15px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+      gap: 60px;
+      align-items: center;
+      padding-top: 34px;
+    }
+    .hero-copy { padding-bottom: 34px; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      color: var(--brass);
+      font: 500 11px/1.4 var(--mono);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 27px; height: 1px; background: currentColor; }
+    h1 {
+      margin: 19px 0 24px;
+      font: 500 clamp(73px, 8.3vw, 133px)/.81 var(--serif);
+      letter-spacing: -.066em;
+    }
+    h1 span, h1 em { display: block; white-space: nowrap; }
+    h1 em { margin-top: .08em; color: var(--brass); font-weight: 500; }
+    .intro { max-width: 350px; margin: 0 0 30px; color: var(--muted); font-size: 16px; line-height: 1.72; }
+    .primary {
+      display: inline-flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      min-height: 50px;
+      padding: 0 16px 0 18px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: var(--brass);
+      color: #1b1a15;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .18s ease;
+    }
+    .primary:hover { background: #f0c99a; }
+    .primary .icon { width: 17px; height: 17px; transition: transform .18s ease; }
+    .primary:hover .icon { transform: translate(2px, 2px); }
+    .scene { min-width: 0; margin: 0; }
+    .picture {
+      position: relative;
+      height: clamp(480px, 40.25vw, 650px);
+      overflow: hidden;
+      border: 1px solid #464137;
+      background: #231f18;
+      isolation: isolate;
+    }
+    .picture > svg { display: block; width: 100%; height: 100%; }
+    .picture::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset: 0;
+      border: 5px solid #13141044;
+      box-shadow: inset 0 0 75px #100e0960;
+    }
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      color: #a3a092;
+      font: 400 10px/1.4 var(--mono);
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+    .caption-line { height: 1px; flex: 1; background: var(--line); }
+
+    .visit {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      margin-top: 31px;
+      margin-bottom: 34px;
+      border-block: 1px solid var(--line);
+    }
+    .visit-item {
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      gap: 14px;
+      align-items: start;
+      min-width: 0;
+      padding: 19px 25px 21px;
+      text-align: left;
+      background: transparent;
+      border: 0;
+    }
+    .visit-item:first-child { padding-left: 0; }
+    .visit-item + .visit-item { border-left: 1px solid var(--line); }
+    button.visit-item { cursor: pointer; transition: background .18s ease; }
+    button.visit-item:hover { background: #ffffff07; }
+    .visit-icon { color: var(--brass); margin-top: 2px; }
+    .visit-label { display: block; color: #c3aa8a; font: 500 9px/1.35 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .visit-title { display: block; margin-top: 4px; font: 600 25px/1.05 var(--serif); }
+    .visit-note { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .visit-arrow { align-self: center; width: 16px; height: 16px; color: #a3947d; }
+    dialog {
+      width: min(510px, calc(100% - 36px));
+      max-height: calc(100% - 36px);
+      padding: 39px;
+      border: 1px solid #6b5940;
+      background: #20221a;
+      color: var(--paper);
+      box-shadow: 0 24px 110px #0009;
+    }
+    dialog::backdrop { background: #0b0d0acc; backdrop-filter: blur(4px); }
+    .close {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      display: grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      padding: 0;
+      background: transparent;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .close .icon { width: 17px; height: 17px; }
+    .close:hover { color: var(--brass); }
+    dialog h2 { margin: 13px 0 11px; font: 600 53px/.94 var(--serif); letter-spacing: -.045em; }
+    dialog p:not(.eyebrow) { color: var(--muted); margin: 0 0 13px; }
+    dialog p:last-child { margin-bottom: 0; }
+    .dialog-address { display: block; margin: 18px 0 10px; color: var(--brass); font: 500 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+
+    @media (min-width: 1600px) {
+      .hero { gap: 75px; }
+    }
+    @media (max-width: 1120px) {
+      .wrap { width: calc(100% - 72px); }
+      .hero { gap: 36px; }
+      h1 { font-size: clamp(65px, 8.5vw, 104px); }
+      .nav { gap: 24px; }
+      .visit-item { padding-inline: 16px; gap: 10px; }
+    }
+    @media (max-width: 790px) {
+      .wrap { width: calc(100% - 44px); }
+      .masthead-inner { min-height: 74px; grid-template-columns: 1fr auto; }
+      .nav { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 42px; }
+      .hero-copy { padding: 0; }
+      h1 { font-size: clamp(68px, 13.5vw, 105px); }
+      .picture { height: auto; aspect-ratio: 1.18; }
+      .visit { grid-template-columns: 1fr; margin-top: 25px; }
+      .visit-item, .visit-item:first-child { padding: 17px 6px; }
+      .visit-item + .visit-item { border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 375px) {
+      .wrap { width: calc(100% - 32px); }
+      .masthead-inner { gap: 10px; }
+      .brand { gap: 6px; }
+      .brand-mark { width: 31px; }
+      .brand-name { font-size: 22px; }
+      .brand-descriptor { font-size: 8px; }
+      .weather { padding-inline: 8px; font-size: 9px; }
+      h1 { font-size: 63px; }
+      figcaption { font-size: 8px; }
+      dialog { padding: 33px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 40 44">
+      <path d="M20 3v3M5 20c1-8 7-13 15-13s14 5 15 13c-3.2-3-6.6-3-10 0-3.3-3-6.7-3-10 0-3.4-3-6.8-3-10 0Z"/>
+      <path d="M20 7c-3.7 3-5 7.3-5 13m5-13c3.7 3 5 7.3 5 13M20 18v9m0 9c-3.6-3-7.2-4-12-3.5v6c4.9-.6 8.5.7 12 3 3.5-2.3 7.1-3.6 12-3v-6c-4.8-.5-8.4.5-12 3.5v5.5M8 26l-1.5 2M31 25l-1.5 2"/>
+    </symbol>
+    <symbol id="rain-icon" viewBox="0 0 24 24">
+      <path d="M12 2.8c2.4 3.6 6.3 7.7 6.3 11.6a6.3 6.3 0 0 1-12.6 0c0-3.9 3.9-8 6.3-11.6Z"/><path d="M9 14.5a3 3 0 0 0 2.5 3"/>
+    </symbol>
+    <symbol id="pin-icon" viewBox="0 0 24 24">
+      <path d="M19.5 10c0 5-7.5 10.9-7.5 10.9S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.4"/>
+    </symbol>
+    <symbol id="book-icon" viewBox="0 0 24 24">
+      <path d="M12 6.5c-3-2.1-6-2.5-9-2V18c3-.5 6-.1 9 2 3-2.1 6-2.5 9-2V4.5c-3-.5-6-.1-9 2Zm0 0V20M6 8.5c1.2 0 2.3.2 3.3.7M6 12c1.2 0 2.3.2 3.3.7M14.7 9.2c1-.5 2.1-.7 3.3-.7m-3.3 4.2c1-.5 2.1-.7 3.3-.7"/>
+    </symbol>
+    <symbol id="diagonal-arrow" viewBox="0 0 24 24">
+      <path d="m5 5 13 13m0-8v8h-8"/>
+    </symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#" aria-label="Lower Shelf home">
+        <svg class="icon brand-mark" aria-hidden="true"><use href="#mark"/></svg>
+        <span><span class="brand-name">Lower Shelf</span><span class="brand-descriptor">Secondhand Books</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <button type="button" data-detail="shop">The Bookshop</button>
+        <button type="button" data-detail="hours">Opening Hours</button>
+        <button type="button" data-detail="visit">Find Us</button>
+      </nav>
+      <button class="weather" type="button" data-detail="hours">
+        <svg class="icon" aria-hidden="true"><use href="#rain-icon"/></svg>
+        Rain-only hours
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow">An underground bookshop</p>
+        <h1 id="headline"><span>Books for</span><em>rainy days.</em></h1>
+        <p class="intro">A secondhand bookshop tucked beneath the streets of London. When it rains, the lights come on.</p>
+        <button class="primary" type="button" data-detail="visit">
+          Find the entrance
+          <svg class="icon" aria-hidden="true"><use href="#diagonal-arrow"/></svg>
+        </button>
+      </div>
+
+      <figure class="scene">
+        <div class="picture">
+          <svg viewBox="0 0 760 640" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="scene-title scene-description" xmlns="http://www.w3.org/2000/svg">
+            <title id="scene-title">The Lower Shelf bookshop in the rain</title>
+            <desc id="scene-description">Wet stone steps lead down from a dark brick lane to an arched bookshop doorway. Amber light spills onto the stairs, and shelves of old books are visible through the open door.</desc>
+            <defs>
+              <linearGradient id="wall-base" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#151b1a"/><stop offset=".53" stop-color="#302b22"/><stop offset="1" stop-color="#292822"/>
+              </linearGradient>
+              <linearGradient id="side-base" x2="1" y2=".35" gradientUnits="objectBoundingBox">
+                <stop stop-color="#111718"/><stop offset="1" stop-color="#35312a"/>
+              </linearGradient>
+              <radialGradient id="wall-light" gradientUnits="userSpaceOnUse" cx="418" cy="292" r="365" gradientTransform="translate(0 28) scale(1 .91)">
+                <stop stop-color="#c48b50" stop-opacity=".35"/><stop offset=".55" stop-color="#9f6a3c" stop-opacity=".12"/><stop offset="1" stop-color="#151713" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="window-glass" x2=".32" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#303a38"/><stop offset=".53" stop-color="#242c29"/><stop offset="1" stop-color="#111918"/>
+              </linearGradient>
+              <linearGradient id="arch-stone" x2=".83" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#40372b"/><stop offset=".35" stop-color="#6d5440"/><stop offset=".69" stop-color="#453a2e"/><stop offset="1" stop-color="#292920"/>
+              </linearGradient>
+              <linearGradient id="reveal" x2="1" y2=".13" gradientUnits="objectBoundingBox">
+                <stop stop-color="#8d5932"/><stop offset=".28" stop-color="#3d271a"/><stop offset=".69" stop-color="#2d2117"/><stop offset="1" stop-color="#9e6637"/>
+              </linearGradient>
+              <linearGradient id="room" x2=".62" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#4c2b1b"/><stop offset=".46" stop-color="#9b5c33"/><stop offset=".75" stop-color="#5d3724"/><stop offset="1" stop-color="#33241b"/>
+              </linearGradient>
+              <radialGradient id="room-glow" gradientUnits="userSpaceOnUse" cx="407" cy="320" r="191">
+                <stop stop-color="#ffca7c" stop-opacity=".6"/><stop offset=".46" stop-color="#df8237" stop-opacity=".21"/><stop offset="1" stop-color="#ce722c" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lantern-glow">
+                <stop stop-color="#ffd695" stop-opacity=".53"/><stop offset=".22" stop-color="#fbb366" stop-opacity=".25"/><stop offset=".62" stop-color="#d38241" stop-opacity=".09"/><stop offset="1" stop-color="#d38241" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="transom" x2=".2" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#6b3f27"/><stop offset=".58" stop-color="#b47843"/><stop offset="1" stop-color="#d89a56"/>
+              </linearGradient>
+              <linearGradient id="door-wood" x2="1" y2=".12" gradientUnits="objectBoundingBox">
+                <stop stop-color="#4b3020"/><stop offset=".7" stop-color="#241d18"/><stop offset="1" stop-color="#644027"/>
+              </linearGradient>
+              <linearGradient id="paving" x2=".05" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#20231f"/><stop offset="1" stop-color="#373933"/>
+              </linearGradient>
+              <linearGradient id="cheek-left" x2=".48" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#363631"/><stop offset=".55" stop-color="#242825"/><stop offset="1" stop-color="#111715"/>
+              </linearGradient>
+              <linearGradient id="cheek-right" x2=".65" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#484137"/><stop offset=".46" stop-color="#282c25"/><stop offset="1" stop-color="#151b18"/>
+              </linearGradient>
+              <linearGradient id="step">
+                <stop stop-color="#1c201d"/><stop offset=".27" stop-color="#35332a"/><stop offset=".52" stop-color="#6e4c31"/><stop offset=".72" stop-color="#434035"/><stop offset="1" stop-color="#1b201d"/>
+              </linearGradient>
+              <linearGradient id="step-face">
+                <stop stop-color="#151a17"/><stop offset=".52" stop-color="#30291f"/><stop offset="1" stop-color="#141916"/>
+              </linearGradient>
+              <linearGradient id="wet-edge">
+                <stop stop-color="#7b8173" stop-opacity="0"/><stop offset=".22" stop-color="#7b8173" stop-opacity=".45"/><stop offset=".51" stop-color="#e3a66a" stop-opacity=".68"/><stop offset=".77" stop-color="#a59b82" stop-opacity=".4"/><stop offset="1" stop-color="#7b8173" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="430" cy="341" r="470" gradientTransform="translate(0 -20) scale(1 1.06)">
+                <stop offset=".34" stop-color="#0c1010" stop-opacity="0"/><stop offset=".74" stop-color="#0c1010" stop-opacity=".25"/><stop offset="1" stop-color="#090e0e" stop-opacity=".72"/>
+              </radialGradient>
+              <clipPath id="front-wall"><path d="M156 0H760V502L156 465Z"/></clipPath>
+              <clipPath id="side-wall"><path d="M0 0H160V471L0 510Z"/></clipPath>
+              <clipPath id="arch-inside"><path d="M321 480V296C321 230 365 183 423 183S525 230 525 296V480Z"/></clipPath>
+              <clipPath id="treads"><path d="M328 461 521 461 747 657H114Z"/></clipPath>
+              <filter id="grain">
+                <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" seed="27" stitchTiles="stitch"/>
+                <feColorMatrix type="saturate" values="0"/>
+              </filter>
+              <filter id="soft-light" x="-25%" y="-30%" width="150%" height="160%">
+                <feGaussianBlur stdDeviation="8"/>
+              </filter>
+            </defs>
+
+            <path fill="url(#wall-base)" d="M0 0H760V540H0Z"/>
+            <path fill="url(#side-base)" d="M0 0H160V471L0 510Z"/>
+            <g id="front-bricks" clip-path="url(#front-wall)"></g>
+            <g id="side-bricks" clip-path="url(#side-wall)"></g>
+            <path fill="url(#wall-light)" d="M0 0H760V546H0Z"/>
+            <path d="M0 56 154 35 760 54V64L156 45 0 69Z" fill="#4c473b" opacity=".55"/>
+            <path d="M0 70 156 46 760 66M0 75l157-24 603 21" fill="none" stroke="#101613" stroke-width="3" opacity=".8"/>
+            <path d="M0 51 155 30 760 49" fill="none" stroke="#858273" opacity=".27"/>
+            <path d="M150 0h15v473l-15 4Z" fill="#1a1c17"/>
+            <path d="M151 0v473m13-473v462" stroke="#6e6755" opacity=".42"/>
+            <path d="M0 389l150-27m14 0 596 26m-596-20 596 26M0 397l150-30" stroke="#0f1413" stroke-width="3" fill="none" opacity=".51"/>
+            <path d="M0 388l150-27m14-1 596 26" stroke="#757062" stroke-opacity=".35" fill="none"/>
+
+            <g opacity=".9">
+              <path d="M17 119 119 104V299L17 322Z" fill="#111514" stroke="#4b493f" stroke-width="7"/>
+              <path d="M25 125 111 112V291L25 310Z" fill="url(#window-glass)" stroke="#141918" stroke-width="5"/>
+              <path d="M64 120v182m-41-117 90-17m-90 79 90-19" stroke="#111817" stroke-width="5"/>
+              <path d="m27 127 1 179m39-185v176m-41-111 84-16m-84 78 84-18" stroke="#777d70" stroke-opacity=".35" fill="none"/>
+              <path d="M11 322l111-25-1 11-108 26Z" fill="#47483d" stroke="#242722" stroke-width="2"/>
+              <path d="m29 132 25-3-22 91 20-4-23 83M73 123l19-3-18 110 20-4-15 70" stroke="#747e75" stroke-opacity=".12" stroke-width="4" fill="none"/>
+            </g>
+            <g opacity=".8">
+              <path d="M678 94 759 98V326L678 319Z" fill="#111612" stroke="#4d483a" stroke-width="8"/>
+              <path d="m687 103 72 4v210l-72-5Z" fill="url(#window-glass)" stroke="#151a16" stroke-width="5"/>
+              <path d="m725 105 0 211m-39-141 74 5m-74 62 74 6" stroke="#151a17" stroke-width="5"/>
+              <path d="M690 108v200m38-199v206m-37-138 69 5m-69 62 69 5" stroke="#8d8871" stroke-opacity=".27" fill="none"/>
+              <path d="m671 318 89 8v10l-89-8Z" fill="#4c4c3d" stroke="#1e211c" stroke-width="2"/>
+            </g>
+            <path d="M634-7v382q0 17 19 28v68" stroke="#141815" stroke-width="13" fill="none"/>
+            <path d="M630-7v382q0 16 18 29v67" stroke="#54574b" stroke-width="2.6" fill="none" opacity=".8"/>
+            <path d="M625 82h18m-18 164h18m-18 119h18m20 69-19 1" stroke="#79776a" stroke-width="2" opacity=".5"/>
+            <path d="M176-7v447l-20 31m23-478v447l-19 31" stroke="#121615" stroke-width="4" fill="none" opacity=".67"/>
+
+            <path d="M0 487 319 453l214 1 227 45v141H0Z" fill="url(#paving)"/>
+            <g fill="none" stroke="#77796b" stroke-opacity=".26">
+              <path d="M0 511 300 466m-300 68 286-52M0 578l268-77M0 633l247-112m-198 119 179-101m-118 101 102-85m-185-45 27 20m55-35 33 23m49-40 34 24m-116 42 37 15M44 574l35 25"/>
+              <path d="m541 465 219 53m-207-41 207 68m-190-51 190 92m-164-80 164 125m-104-103 104 75m-98-107-21 26m79-13-29 35"/>
+            </g>
+            <path d="M281 483V293c0-87 61-153 142-153s143 66 143 153v190Z" fill="#191813" opacity=".8"/>
+            <path d="M289 483V292c0-79 57-144 134-144s134 65 134 144v191Z" fill="url(#arch-stone)" stroke="#25251d" stroke-width="3"/>
+            <g id="arch-blocks"></g>
+            <path d="M289 293c0-79 57-145 134-145s134 66 134 145" fill="none" stroke="#927259" stroke-opacity=".59" stroke-width="2"/>
+            <path d="M300 484V295c0-75 50-134 123-134s123 59 123 134v189" fill="none" stroke="#2d261e" stroke-opacity=".8" stroke-width="2"/>
+            <path d="M306 483V295c0-72 48-126 117-126s117 54 117 126v188Z" fill="url(#reveal)" stroke="#261d15" stroke-width="3"/>
+            <path d="M315 482V296c0-70 46-119 108-119s108 49 108 119v186" fill="none" stroke="#b67845" stroke-opacity=".65" stroke-width="2"/>
+            <g fill="none" stroke="#ad9070" opacity=".39">
+              <path d="M289 310h18m-18 31h18m-18 33h18m-18 31h18m-18 31h18m-18 30h18m232-156h18m-18 31h18m-18 33h18m-18 31h18m-18 31h18m-18 30h18"/>
+              <path d="M293 300v177m261-177v174"/>
+            </g>
+
+            <g clip-path="url(#arch-inside)">
+              <path d="M318 176h211v309H318Z" fill="url(#room)"/>
+              <path d="M323 291h202V183H323Z" fill="url(#transom)"/>
+              <path d="M325 290c4-56 42-102 98-102 52 0 93 44 100 102M338 290c6-50 36-87 85-87s79 37 87 87M363 290c3-36 25-60 60-60s57 24 61 60" fill="none" stroke="#4e2d1e" stroke-width="3"/>
+              <path d="M423 293V188m0 105-46-89m46 89-79-58m79 58-96-25m96 25 46-89m-46 89 79-58m-79 58 96-25" fill="none" stroke="#542e1d" stroke-width="3"/>
+              <path d="M332 286c7-53 42-92 91-92s85 39 94 92" fill="none" stroke="#ffcb89" opacity=".39"/>
+              <path d="M321 288h206v11H321Z" fill="#352318" stroke="#201914" stroke-width="2"/>
+              <path d="M321 289h206" stroke="#d49a63" stroke-width="2" opacity=".8"/>
+              <path d="M373 302h153v166H373Z" fill="#69442c"/>
+              <path d="m375 309 23 27v104l-23 21Zm22 26 129-7v118l-129-6Z" fill="#452c20"/>
+              <path d="M376 448 525 443v40H349Z" fill="#835638"/>
+              <path d="m392 450-15 33m38-34-3 34m28-36 9 36m15-37 22 37m2-38 34 33m-155-10 156-4m-147 9 147-4" stroke="#432d20" stroke-opacity=".67" fill="none"/>
+              <path d="M398 322h121v125H398Z" fill="#261e18" stroke="#4f3222" stroke-width="4"/>
+              <path d="M373 336h31v107h-31Z" fill="#302317"/>
+              <g id="shelf-books"></g>
+              <path d="M398 322v123m39-124v125m43-125v125m38-126v129M399 349h118m-118 29h118m-118 29h118m-118 30h118" fill="none" stroke="#442a1c" stroke-width="4"/>
+              <path d="M398 323h121m-120 24h118m-118 29h118m-118 29h118m-118 30h118" fill="none" stroke="#bb8154" stroke-width="1.4" opacity=".67"/>
+              <path d="M369 302h159v179H369Z" fill="url(#room-glow)" opacity=".78"/>
+              <path d="M388 299v19m-7 0h14l6 8h-26Z" stroke="#513321" fill="#784622" stroke-width="1.5"/>
+              <ellipse cx="388" cy="327" rx="11" ry="3" fill="#ffcd7f"/>
+              <ellipse cx="389" cy="336" rx="33" ry="42" fill="url(#lantern-glow)"/>
+              <path d="M404 426h67v5h-67Zm7 5h3v23h-3Zm50 0h3v23h-3Z" fill="#40291e"/>
+              <path d="M409 422h22v4h-22Zm4-4h16v4h-16Zm33 2h18v6h-18Z" fill="#ae875e"/>
+              <path d="M321 299h11v179h-11Zm194 0h11v180h-11Z" fill="#4c3020" stroke="#291d16" stroke-width="2"/>
+              <path d="m330 300 44 12v144l-44 22Z" fill="url(#door-wood)" stroke="#261b15" stroke-width="3"/>
+              <path d="m336 309 32 9v132l-32 16Z" fill="none" stroke="#865a38" stroke-width="1.5"/>
+              <path d="m340 319 23 6v56l-23-1Z" fill="#725237" stroke="#251e17" stroke-width="3"/>
+              <path d="m343 320 17 5v53h-17Z" fill="#b67f4c" opacity=".38"/>
+              <path d="m341 342 21 3m-21 12 21 1m-11-36v57" stroke="#34251b" stroke-width="2"/>
+              <path d="m341 398 22-3v48l-22 10Z" fill="#36271d" stroke="#8a5a38" stroke-width="1.2"/>
+              <circle cx="366" cy="389" r="2.7" fill="#d9a261"/>
+              <path d="M511 301v172m-177-171v174" stroke="#d4975e" stroke-opacity=".62" stroke-width="1.7"/>
+            </g>
+            <path d="M322 476h203l12 8H310Z" fill="#4e3b2b" stroke="#282219" stroke-width="2"/>
+            <path d="M325 475h197" stroke="#cf9c66" stroke-opacity=".55" stroke-width="2"/>
+
+            <g>
+              <path d="m306 108 235 5v42l-236-5Z" fill="#171914" stroke="#201b14" stroke-width="6" opacity=".78"/>
+              <path d="m306 104 234 5v40l-234-5Z" fill="#35291d" stroke="#74573a" stroke-width="1.5"/>
+              <path d="m312 109 222 5v29l-222-5Z" fill="none" stroke="#9e784c" stroke-opacity=".59"/>
+              <text x="423" y="132" text-anchor="middle" transform="rotate(1.2 423 129)" fill="#e4b47b" font-family="Georgia, serif" font-size="17" letter-spacing="3.3">LOWER SHELF</text>
+              <circle cx="318" cy="124" r="1.4" fill="#ad8a5d"/><circle cx="528" cy="129" r="1.4" fill="#ad8a5d"/>
+            </g>
+
+            <ellipse cx="242" cy="259" rx="112" ry="135" fill="url(#lantern-glow)"/>
+            <g>
+              <path d="M260 214v10m0-7c-13-9-24-4-24 5v9" fill="none" stroke="#191a14" stroke-width="4" stroke-linecap="round"/>
+              <path d="M260 214c-13-7-23-3-23 8v8" fill="none" stroke="#a98762" stroke-width="1.1"/>
+              <path d="m226 242 11-14 12 13-4 24-15 1Z" fill="#c28143" stroke="#272016" stroke-width="2.5"/>
+              <path d="m227 242 10-4 11 3-4 22-13 1Z" fill="#ffbe70"/>
+              <path d="m233 242 4-2 5 2-2 20h-5Z" fill="#ffe0a3"/>
+              <path d="m226 241 11-12 12 12h-23Zm11 0v24m-7 1 7 6 8-7m-15 0h15" fill="none" stroke="#4b3522" stroke-width="1.6"/>
+              <path d="M259 211v18" stroke="#322920" stroke-width="5" stroke-linecap="round"/>
+              <path d="M236 242v16" stroke="#fff1c3" stroke-width="2.7" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(579 260) rotate(2)">
+              <rect width="29" height="33" rx="1" fill="#2d281d" stroke="#8a6d49"/>
+              <rect x="3" y="3" width="23" height="27" fill="none" stroke="#a98b60" stroke-opacity=".45"/>
+              <text x="14.5" y="22" fill="#d1ad7b" font-size="14" font-family="Georgia, serif" text-anchor="middle">17</text>
+            </g>
+            <path d="M0 456 81 446l-1 39L0 503Zm704 12 56 9v36l-57-21Z" fill="#212822" stroke="#566055" stroke-opacity=".36" stroke-width="2"/>
+            <path d="M0 460l80-12m626 24 54 10" stroke="#7a8172" opacity=".25"/>
+            <path d="M0 589 288 475l33-7L156 646H0Z" fill="url(#cheek-left)"/>
+            <path d="m0 588 291-114 35-8L163 639l-34 1 158-156L0 608Z" fill="#4b4a3f" stroke="#1b211e" stroke-width="1.3"/>
+            <path d="m0 590 285-112 37-10M0 604l284-117m-144 153 150-152" fill="none" stroke="#999380" stroke-opacity=".42"/>
+            <path d="m524 467 45 13 191 88v72h-48Z" fill="url(#cheek-right)"/>
+            <path d="m521 468 53 13 186 86v20l-190-97 184 150h-40Z" fill="#4b4840" stroke="#20251f" stroke-width="1.3"/>
+            <path d="m525 470 45 14 190 86m-187-77 182 147" fill="none" stroke="#9a8d7a" stroke-opacity=".42"/>
+            <g id="stairs" clip-path="url(#treads)"></g>
+            <g clip-path="url(#treads)" opacity=".81">
+              <path d="m366 469 102 0 84 171H270Z" fill="url(#room-glow)" filter="url(#soft-light)"/>
+              <g id="reflections"></g>
+            </g>
+
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M88 647 293 432q11-12 24-10m-186 179v39m71-113v66m49-118v60m37-98v52m22-65v47" stroke="#111915" stroke-width="6"/>
+              <path d="M88 644 292 430q13-13 25-9m-188 181v35m71-110v63m49-113v55m37-94v48m22-62v44" stroke="#697065" stroke-width="1.75"/>
+              <path d="M756 641 555 432q-12-12-24-10m185 177v41m-72-113v67m-50-119v62m-36-100v54m-21-66v47" stroke="#131a16" stroke-width="6"/>
+              <path d="M754 640 556 430q-12-12-25-9m184 177v41m-72-113v64m-50-116v60m-36-97v51m-21-64v46" stroke="#767567" stroke-width="1.65"/>
+              <path d="m213 513 81-84m273 16 65 68" stroke="#c8a47e" stroke-opacity=".53" stroke-width="1.55"/>
+            </g>
+            <g id="wet-stone"></g>
+            <path d="M0 0H760V640H0Z" fill="url(#vignette)"/>
+            <g id="rain-back"></g>
+            <g id="rain-front"></g>
+            <path d="M0 0H760V640H0Z" filter="url(#grain)" opacity=".17" style="mix-blend-mode:soft-light"/>
+          </svg>
+        </div>
+        <figcaption><span>Below street level</span><span class="caption-line" aria-hidden="true"></span><span>London, England</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="visit" aria-label="Visiting Lower Shelf">
+      <button class="visit-item" type="button" data-detail="hours">
+        <svg class="icon visit-icon" aria-hidden="true"><use href="#rain-icon"/></svg>
+        <span><span class="visit-label">Opening hours</span><span class="visit-title">When it rains</span><span class="visit-note">Look for the lit lantern.</span></span>
+        <svg class="icon visit-arrow" aria-hidden="true"><use href="#diagonal-arrow"/></svg>
+      </button>
+      <button class="visit-item" type="button" data-detail="visit">
+        <svg class="icon visit-icon" aria-hidden="true"><use href="#pin-icon"/></svg>
+        <span><span class="visit-label">The entrance</span><span class="visit-title">17 Wren Lane</span><span class="visit-note">Down the stone steps.</span></span>
+        <svg class="icon visit-arrow" aria-hidden="true"><use href="#diagonal-arrow"/></svg>
+      </button>
+      <button class="visit-item" type="button" data-detail="shop">
+        <svg class="icon visit-icon" aria-hidden="true"><use href="#book-icon"/></svg>
+        <span><span class="visit-label">On the shelves</span><span class="visit-title">Books with a past</span><span class="visit-note">Fiction, poetry, and curious finds.</span></span>
+        <svg class="icon visit-arrow" aria-hidden="true"><use href="#diagonal-arrow"/></svg>
+      </button>
+    </section>
+  </main>
+
+  <dialog id="details" aria-labelledby="detail-title">
+    <button class="close" type="button" aria-label="Close details" autofocus>
+      <svg class="icon" aria-hidden="true"><use href="#close-icon"/></svg>
+    </button>
+    <p class="eyebrow" id="detail-label"></p>
+    <h2 id="detail-title"></h2>
+    <div id="detail-copy"></div>
+  </dialog>
+
+  <template id="copy-shop">
+    <p>We stock secondhand fiction, poetry, essays, and the occasional oddity. The shelves change as books find new homes.</p>
+    <p>There’s a chair by the shelves if you’d like to read a few pages while the rain passes.</p>
+  </template>
+  <template id="copy-hours">
+    <p>Rain sets our hours. On rainy days, look for the brass lantern above the stairwell. When it’s lit, the bookshop is open.</p>
+    <p>Drop in whenever you see the light. There’s no need to book.</p>
+  </template>
+  <template id="copy-visit">
+    <span class="dialog-address">17 Wren Lane, London</span>
+    <p>Look for the brass lantern and the number 17 on the brick wall. Follow the stone stairs down to the arched door.</p>
+    <p>There’s an umbrella stand just inside.</p>
+  </template>
+
+  <script>
+    const svgNS = "http://www.w3.org/2000/svg";
+    const artwork = document.querySelector(".picture > svg");
+    let seed = 81279;
+
+    function random() {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    function node(parent, type, attributes) {
+      const element = document.createElementNS(svgNS, type);
+      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+      parent.append(element);
+    }
+
+    function group(id) {
+      return artwork.querySelector(`#${id}`);
+    }
+
+    function brickwork(id, start, end, slope, palette) {
+      const wall = group(id);
+      for (let row = -3; row < 23; row++) {
+        let x = start - 72 - (row % 2 ? 32 : 0);
+        while (x < end) {
+          const width = 44 + random() * 37;
+          const height = 19 + random() * 2.8;
+          const y = row * 23 + (x - start) * slope + random() * 1.8;
+          const right = x + width;
+          const farY = y + width * slope;
+          const hue = palette[Math.floor(random() * palette.length)];
+          node(wall, "path", {
+            d: `M${x} ${y + 1}L${right - 2} ${farY}l1 ${height}L${x + 1} ${y + height + 1}Z`,
+            fill: hue, opacity: .3 + random() * .54
+          });
+          node(wall, "path", {
+            d: `M${x + 3} ${y + 2.3}L${right - 4} ${farY + 1.9}`,
+            stroke: "#b0a18a", "stroke-width": .55 + random() * .65, opacity: .045 + random() * .16
+          });
+          if (random() > .24) {
+            const nick = width * (.18 + random() * .45);
+            node(wall, "path", {
+              d: `M${x + 6} ${y + 8}l${nick} ${nick * slope + random() * 1.8}m${-nick * .48} 5l${nick * .56} ${nick * slope * .56}`,
+              stroke: random() > .5 ? "#99836c" : "#111715", "stroke-width": .8,
+              opacity: .12 + random() * .18
+            });
+          }
+          x = right;
+        }
+      }
+    }
+
+    brickwork("front-bricks", 155, 804, .036, ["#37362e", "#443c30", "#39332a", "#30342d", "#514335", "#2c302b", "#4b4034", "#4b473b"]);
+    brickwork("side-bricks", 0, 191, -.19, ["#343a35", "#2d3531", "#40423a", "#2b312f", "#262e2c", "#47473e"]);
+
+    const archBlocks = group("arch-blocks");
+    function archPoint(angle, radiusX, radiusY) {
+      return `${423 + Math.cos(angle) * radiusX} ${293 + Math.sin(angle) * radiusY}`;
+    }
+    const stone = ["#6c5743", "#594a39", "#64523f", "#54483a", "#735a43", "#5c4d3d"];
+    for (let index = 0; index < 17; index++) {
+      const start = Math.PI + index * Math.PI / 17 + .008;
+      const end = Math.PI + (index + 1) * Math.PI / 17 - .008;
+      node(archBlocks, "path", {
+        d: `M${archPoint(start, 132, 143)} A132 143 0 0 1 ${archPoint(end, 132, 143)}
+            L${archPoint(end, 118, 125)} A118 125 0 0 0 ${archPoint(start, 118, 125)}Z`,
+        fill: stone[index % stone.length], stroke: "#332d24", "stroke-width": 1
+      });
+      node(archBlocks, "path", {
+        d: `M${archPoint(start + .017, 129, 140)} A129 140 0 0 1 ${archPoint(end - .02, 129, 140)}`,
+        fill: "none", stroke: "#c4a17c", "stroke-width": .65, opacity: .31
+      });
+    }
+
+    const books = group("shelf-books");
+    const bookColors = ["#926c49", "#b88a5d", "#79553b", "#965e42", "#777254", "#c09a69", "#665c48", "#6b4232", "#a07b52", "#4f5647"];
+    for (const floor of [346, 375, 404, 434]) {
+      for (const [start, end] of [[378, 395], [402, 435], [440, 477], [484, 514]]) {
+        let x = start + random() * 3;
+        while (x + 2 < end) {
+          const width = Math.min(1.8 + random() * 4.5, end - x);
+          const height = 10 + random() * 13;
+          const lean = random() > .81 ? 2.4 : 0;
+          node(books, "path", {
+            d: `M${x} ${floor}l${lean} ${-height}h${width}l${-lean} ${height}Z`,
+            fill: bookColors[Math.floor(random() * bookColors.length)], stroke: "#35251c", "stroke-width": .5
+          });
+          node(books, "path", {
+            d: `M${x + lean + .6} ${floor - height + 3}h${Math.max(1, width - 1.2)}m${-Math.max(1, width - 1.2)} 2h${Math.max(1, width - 1.2)}`,
+            stroke: "#e1b887", "stroke-width": .55, opacity: .26 + random() * .3
+          });
+          x += width + .75;
+        }
+      }
+    }
+
+    const stairGroup = group("stairs");
+    const steps = [461, 472, 484, 498, 514, 533, 555, 581, 611, 644, 681];
+    function stairEdge(y, right) {
+      return right ? 521 + (y - 461) * 1.15 : 328 - (y - 461) * 1.09;
+    }
+    for (let index = 0; index < steps.length - 1; index++) {
+      const top = steps[index];
+      const bottom = steps[index + 1];
+      const lip = bottom - (bottom - top) * .25;
+      node(stairGroup, "path", {
+        d: `M${stairEdge(top, false)} ${top}H${stairEdge(top, true)}L${stairEdge(bottom, true)} ${bottom}H${stairEdge(bottom, false)}Z`,
+        fill: "url(#step)"
+      });
+      node(stairGroup, "path", {
+        d: `M${stairEdge(lip, false)} ${lip}H${stairEdge(lip, true)}L${stairEdge(bottom, true)} ${bottom}H${stairEdge(bottom, false)}Z`,
+        fill: "url(#step-face)"
+      });
+      node(stairGroup, "path", {
+        d: `M${stairEdge(lip, false)} ${lip}H${stairEdge(lip, true)}`,
+        stroke: "url(#wet-edge)", "stroke-width": .85 + index * .14
+      });
+    }
+
+    const reflections = group("reflections");
+    for (let index = 0; index < 285; index++) {
+      const y = 466 + random() * 180;
+      const span = 41 + (y - 460) * .54;
+      const x = 420 + (random() + random() - 1) * span * 1.24;
+      const width = 1 + Math.pow(random(), 2.4) * (10 + (y - 460) * .16);
+      node(reflections, "path", {
+        d: `M${x} ${y}q${width * .48} ${random() * 1.5 - .75} ${width} 0`,
+        fill: "none", stroke: random() > .5 ? "#d59659" : "#ae906d",
+        "stroke-width": .35 + random() * .95, opacity: .08 + random() * .31
+      });
+    }
+
+    const wetStone = group("wet-stone");
+    for (let index = 0; index < 120; index++) {
+      const y = 480 + random() * 164;
+      const left = random() > .51;
+      const x = left ? random() * Math.max(10, stairEdge(y, false) - 31) : stairEdge(y, true) + 21 + random() * (230 - (y - 480) * .82);
+      const length = 1 + random() * (5 + (y - 460) * .15);
+      node(wetStone, "path", {
+        d: `M${x} ${y}q${length * .38} -1 ${length} ${random() - .5}`,
+        stroke: random() > .72 ? "#bc986b" : "#8d9b92", "stroke-width": .45 + random() * .85,
+        fill: "none", opacity: .07 + random() * .24
+      });
+    }
+
+    for (const [id, count, close] of [["rain-back", 425, false], ["rain-front", 98, true]]) {
+      const rain = group(id);
+      for (let index = 0; index < count; index++) {
+        const x = random() * 800;
+        const y = random() * 667 - 27;
+        const length = close ? 13 + random() * 32 : 3 + random() * 18;
+        const lit = x > 210 && x < 566 && y > 155 && y < 490;
+        node(rain, "path", {
+          d: `M${x} ${y}l${-length * .245} ${length}`,
+          stroke: lit ? "#e4c5a2" : "#b4c6bd",
+          "stroke-width": close ? .55 + random() * .65 : .35 + random() * .5,
+          "stroke-linecap": "round",
+          opacity: close ? .085 + random() * (lit ? .24 : .14) : .035 + random() * (lit ? .19 : .12)
+        });
+      }
+    }
+
+    const details = {
+      shop: { label: "The bookshop", title: "Books with a past" },
+      hours: { label: "Opening hours", title: "When it rains" },
+      visit: { label: "Find us", title: "Follow the lantern" }
+    };
+    const dialog = document.querySelector("#details");
+    let opener;
+
+    document.querySelectorAll("[data-detail]").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.detail;
+        opener = button;
+        document.querySelector("#detail-label").textContent = details[key].label;
+        document.querySelector("#detail-title").textContent = details[key].title;
+        document.querySelector("#detail-copy").replaceChildren(document.querySelector(`#copy-${key}`).content.cloneNode(true));
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    dialog.addEventListener("close", () => opener?.focus());
+  </script>
+</body>
+</html>

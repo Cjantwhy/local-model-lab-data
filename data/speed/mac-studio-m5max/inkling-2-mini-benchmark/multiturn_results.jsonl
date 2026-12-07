@@ -1,0 +1,9 @@
+{"label": "mlx", "turn": 0, "prompt_tokens": 24239, "ttft": 32.24, "gen_tps": 42.4}
+{"label": "mlx", "turn": 1, "prompt_tokens": 24333, "ttft": 32.29, "gen_tps": 42.0}
+{"label": "mlx", "turn": 2, "prompt_tokens": 24340, "ttft": 32.3, "gen_tps": 41.4}
+{"label": "omlx-0.7.0", "turn": 0, "prompt_tokens": 24239, "ttft": 8.77, "gen_tps": 66.6}
+{"label": "omlx-0.7.0", "turn": 1, "prompt_tokens": 24302, "ttft": 1.15, "gen_tps": 69.2}
+{"label": "omlx-0.7.0", "turn": 2, "prompt_tokens": 24309, "ttft": 0.29, "gen_tps": 69.4}
+{"label": "omlx-0.8-dspark", "turn": 0, "prompt_tokens": 24239, "ttft": 7.54, "gen_tps": 77.4}
+{"label": "omlx-0.8-dspark", "turn": 1, "prompt_tokens": 24246, "ttft": 1.31, "gen_tps": 83.8}
+{"label": "omlx-0.8-dspark", "turn": 2, "prompt_tokens": 24253, "ttft": 0.31, "gen_tps": 90.6}

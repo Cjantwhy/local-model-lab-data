@@ -1,0 +1,36 @@
+{
+  "_doc": "导出清单。路径相对于 --src（默认 ~/Projects）。加一轮测试或一个测速目录，只改这个文件。",
+  "methods": {
+    "creativity": {
+      "files": [
+        "llm-capability-test/prompts.md",
+        "llm-capability-test/rubric.md"
+      ],
+      "harness_dir": "llm-capability-test/harness",
+      "harness_globs": ["*.py", "*.mjs", "package.json", "package-lock.json"]
+    }
+  },
+  "creativity_runs": [
+    {"id": "qwen4-r1", "src": "lm-studio-optimization/qwen4-creativity/runs/r1", "counted": true,
+     "label": "Qwen4 35B-A3B", "kind": "local", "date": "2026-12-04"},
+    {"id": "gpt-r1", "src": "llm-capability-test/runs/gpt-r1", "counted": true,
+     "label": "GPT-6.2 Sol", "kind": "cloud"},
+    {"id": "combo-r1", "src": "llm-capability-test/runs/combo-r1", "counted": true,
+     "label": "Qwen 设计 × GPT 编码", "kind": "combo"},
+    {"id": "combo-r2", "src": "llm-capability-test/runs/combo-r2", "counted": true,
+     "label": "Qwen 设计 × GPT 编码（含语法修复）", "kind": "combo",
+     "extra_files": ["scores_gemini.json", "scorers.json"]},
+    {"id": "inkling-r1", "src": "llm-capability-test/runs/inkling-r1", "counted": true,
+     "label": "Inkling 2 Mini", "kind": "local"},
+    {"id": "rt-test", "src": "llm-capability-test/runs/rt-test", "counted": false,
+     "label": "Qwen 设计 × GPT 编码（运行时修复试验）", "kind": "combo", "base": "combo-r2"}
+  ],
+  "speed_env": "mac-studio-m5max",
+  "speed_benchmarks": [
+    "lm-studio-optimization/qwen4-35b-a3b-benchmark",
+    "lm-studio-optimization/inkling-2-mini-benchmark",
+    "lm-studio-optimization/lfm3-1.7b-benchmark",
+    "lm-studio-optimization/qwen3-4b-2507-voxt-benchmark",
+    "lm-studio-optimization/d1-omni-2b-mlx-check"
+  ]
+}

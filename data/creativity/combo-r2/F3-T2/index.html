@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHOST SIGN SURVEY — WALL 2 OF 41</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Rye&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; font-family: "IBM Plex Mono", monospace; }
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body { background: #271a14; }
+  #plate {
+    position: absolute; top: 50%; left: 50%; width: 1440px; height: 900px;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center; overflow: hidden; isolation: isolate; background: #a96f4c;
+  }
+  .field { position: absolute; inset: 0; width: 1440px; height: 900px; pointer-events: none; }
+  #patch { position: absolute; left: 1174px; top: 64px; opacity: 0; pointer-events: none; }
+  #lettering { overflow: visible; }
+  #lettering text { paint-order: stroke fill; }
+  #dawn {
+    background: radial-gradient(ellipse at 5% 3%, #eaf1ee 0%, #bfd3e0 35%, transparent 77%);
+    opacity: .10; mix-blend-mode: screen;
+  }
+  #dusk {
+    background: radial-gradient(ellipse at 9% 40%, #e9a24f, #b96b32 48%, transparent 85%);
+    opacity: 0; mix-blend-mode: screen;
+  }
+  #shade {
+    background:
+      linear-gradient(164deg, rgba(255,234,193,.14), transparent 42%, rgba(57,30,19,.19) 82%, rgba(39,25,18,.37)),
+      radial-gradient(ellipse at 46% 35%, transparent 42%, rgba(38,21,14,.39) 100%);
+  }
+  #lateShade { background: radial-gradient(ellipse at 39% 38%, transparent 32%, #25120c); opacity: 0; }
+  #torch {
+    background: radial-gradient(circle 300px at var(--px, 50%) var(--py, 50%), rgba(255,227,184,.09), transparent);
+    mix-blend-mode: soft-light; opacity: 0;
+  }
+  #index {
+    --paper: #ede6d6;
+    position: absolute; left: 56px; top: 56px; width: 300px; height: 232px;
+    padding: 20px 22px 13px; transform: rotate(-.7deg); color: #2e2823;
+    background: var(--paper-grain), radial-gradient(ellipse at 25% 16%, #fff9 0, transparent 58%),
+      linear-gradient(144deg, transparent 60%, #7c4e241c), var(--paper);
+    box-shadow: 1px 2px 2px #35221563, 4px 8px 14px #35221548, inset 0 0 0 1px #fff3;
+  }
+  #index::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 0% 100%, #7a522b56, transparent 44%),
+      radial-gradient(ellipse at 100% 14%, #b57b4542, transparent 38%);
+    mix-blend-mode: multiply; opacity: var(--age, 0);
+  }
+  .tape {
+    position: absolute; z-index: 1; width: 71px; height: 23px; top: -7px;
+    background: var(--paper-grain), linear-gradient(176deg, #f5dcac81, #e3bf827e 60%, #b48a526b);
+    clip-path: polygon(2% 1%, 99% 2%, 97% 20%, 100% 40%, 98% 68%, 100% 97%, 1% 100%, 3% 77%, 0 51%, 2% 28%, 0 10%);
+    box-shadow: inset 0 1px #fff5, inset 0 -1px #a571413d; pointer-events: none;
+  }
+  .tape.left { left: -12px; transform: rotate(-12deg); }
+  .tape.right { right: -10px; transform: rotate(11deg); }
+  #tapeFold, #tapeShadow {
+    position: absolute; right: -9px; top: 3px; width: 25px; height: 19px;
+    transform: rotate(11deg); opacity: 0; pointer-events: none;
+  }
+  #tapeFold { z-index: 2; background: linear-gradient(138deg, #ab7f50, #f1d8ae 74%); clip-path: polygon(7% 0, 100% 32%, 91% 81%); }
+  #tapeShadow { top: 9px; right: -12px; background: #3a251e91; clip-path: polygon(0 0, 100% 25%, 67% 100%); }
+  h1 { font-size: 19px; line-height: 1.1; margin: 0 0 6px; letter-spacing: -.055em; font-weight: 600; }
+  .catalogue { margin: 0; font-weight: 500; font-size: 10px; line-height: 1.52; letter-spacing: .07em; }
+  .separator { margin: 9px 0 8px; border-top: 1px solid #6557477a; }
+  dl { margin: 0; display: grid; grid-template-columns: 119px 1fr; align-items: baseline; row-gap: 3px; font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; }
+  dt { color: #554536; font-weight: 500; }
+  dd { margin: 0; font-weight: 600; white-space: nowrap; }
+  #year { font-size: 14px; letter-spacing: .06em; }
+  .gauge { grid-column: 1 / -1; width: 216px; height: 6px; margin: 0 0 1px; background: #30251822; box-shadow: inset 0 1px 1px #362d2234; }
+  #gaugeFill { display: block; width: 78%; height: 100%; background: #a66d2d; }
+  #stamp {
+    position: absolute; z-index: 2; top: 75px; right: 16px; transform: rotate(-14deg);
+    padding: 1px 5px 2px; color: #9c4b2e; border: 2px solid; font-weight: 600;
+    font-size: 20px; letter-spacing: .11em; opacity: 0; mix-blend-mode: multiply; pointer-events: none;
+    mask-image: var(--stamp-grain, none);
+  }
+  .controls {
+    position: absolute; right: 22px; bottom: 13px; left: 22px;
+    display: flex; align-items: center; gap: 14px; border-top: 1px solid #65574748; padding-top: 7px;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 1px solid #9c4b2e; outline-offset: 3px; }
+  .controls button { font-size: 10px; line-height: 13px; font-weight: 600; white-space: nowrap; }
+  .controls button:hover { color: #9c4b2e; text-decoration: underline; text-underline-offset: 2px; }
+  #end { margin-left: auto; color: #9c4b2e; font-size: 9px; font-weight: 600; white-space: nowrap; }
+  #cardMoss { position: absolute; top: 232px; left: 47px; pointer-events: none; }
+  #agents {
+    position: absolute; left: 720px; top: 792px; width: 664px; height: 80px;
+    padding: 6px 15px 5px; color: #42372c;
+    background: var(--paper-grain), linear-gradient(100deg, #e2cdaaef, #d0b78fe8 75%, #c4a67ce9);
+    box-shadow: 1px 2px 3px #2c1c16a1, 3px 4px 8px #2c1c164d, inset 0 1px #f0ddbd70;
+  }
+  #agents .tape { top: -3px; width: 42px; height: 15px; }
+  #agents .left { left: -11px; transform: rotate(-28deg); }
+  #agents .right { right: -11px; transform: rotate(25deg); }
+  #agents h2 { margin: 0 0 3px; font-size: 9px; font-weight: 600; line-height: 11px; letter-spacing: .145em; }
+  .agent {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 11px;
+    text-align: left; font-size: 10px; line-height: 11px; color: #6b6154;
+  }
+  .agent::before { content: ""; width: 4px; height: 4px; flex: 0 0 4px; background: currentColor; opacity: .65; }
+  .agent.on, .agent:hover { color: #80501c; }
+  .agent.on::before, .agent:hover::before { background: #a36d29; opacity: 1; }
+  .agent b { font-weight: 600; }
+  .dots { flex: 1; height: 1px; border-top: 1px dotted currentColor; opacity: .38; }
+  .onset { width: 30px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #reading { opacity: 0; }
+  #reading text {
+    fill: #fbedd2; font: italic 400 21px Newsreader, Georgia, serif;
+    paint-order: stroke fill; filter: drop-shadow(0 1px 2px #1f1a11) drop-shadow(0 1px 5px #1f1a11);
+  }
+  #note {
+    position: absolute; z-index: 4; width: max-content; max-width: 330px; padding: 10px 12px;
+    border-left: 2px solid #c1872f; color: #f3e9d2; background: rgba(28,20,16,.88);
+    box-shadow: 1px 3px 9px #29191140; font-size: 12px; line-height: 1.45; pointer-events: none;
+  }
+  #remaining { display: block; margin-top: 5px; color: #e0ac64; font-size: 10px; letter-spacing: .1em; }
+  #remaining[hidden], [hidden] { display: none !important; }
+  #exposure { z-index: 6; background: #fff; opacity: 1; }
+</style>
+</head>
+<body>
+<main id="plate" aria-label="Ghost Sign Survey, plate 0142">
+  <canvas class="field" id="wall" width="1440" height="900" aria-hidden="true"></canvas>
+  <canvas id="patch" width="232" height="272" aria-hidden="true"></canvas>
+  <canvas class="field" id="weather" width="1440" height="900" aria-hidden="true"></canvas>
+
+  <svg class="field" id="lettering" viewBox="0 0 1440 900" role="img" aria-label="A painted brick wall. Roy's Drive-In, Soda, Sandwiches, Chile, Open All Night. Underneath is Pike and Son, Auto Repairing, While U Wait.">
+    <defs>
+      <mask id="grain" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+        <rect width="1440" height="900" fill="white"/>
+        <image id="paintGrain" width="1440" height="900"/>
+      </mask>
+      <g id="oldTitle"></g>
+      <g id="oldScript"></g>
+      <g id="roys"></g>
+      <g id="drive"></g>
+      <g id="menu"></g>
+      <g id="open"></g>
+      <g id="night"></g>
+      <g id="tag"></g>
+      <path id="rule" fill="none" d="M659 470 Q821 463 930 465 T1168 465 Q1174 487 1173 511 L1172 523 M1163 525 Q1086 521 1009 526 Q839 524 654 528 Q648 503 650 481"/>
+      <g id="ad">
+        <use href="#roys"/><use href="#drive"/><use href="#menu"/>
+        <use href="#rule" stroke-width="6"/><use href="#open"/><use href="#night"/>
+      </g>
+      <g id="loss"></g>
+      <mask id="lossMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+        <rect width="1440" height="900" fill="white"/>
+        <use href="#loss" fill="black"/>
+      </mask>
+      <mask id="earlierMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+        <rect width="1440" height="900" fill="white"/>
+        <path id="buried" fill="black" d="M650 480 1176 470 1174 525Q1110 529 1070 526L965 530 914 526 835 533 786 528 650 530Z"/>
+      </mask>
+      <mask id="adSilhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+        <use href="#ad" fill="white" stroke="white" style="--glyph-fill:1"/>
+      </mask>
+      <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" x2="170" y1="10" y2="95">
+        <stop stop-color="#fff8e4" stop-opacity="0"/>
+        <stop offset=".48" stop-color="#fff8e4" stop-opacity=".64"/>
+        <stop offset=".54" stop-color="#fffdf3" stop-opacity=".82"/>
+        <stop offset="1" stop-color="#fff8e4" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="pipeShade">
+        <stop stop-color="#2b231e"/><stop offset=".17" stop-color="#614e40"/>
+        <stop offset=".40" stop-color="#847064"/><stop offset=".68" stop-color="#4a4038"/>
+        <stop offset="1" stop-color="#29211c"/>
+      </linearGradient>
+      <linearGradient id="pipeRust">
+        <stop stop-color="#563122"/><stop offset=".29" stop-color="#c4703a"/>
+        <stop offset=".57" stop-color="#9b522c"/><stop offset="1" stop-color="#533122"/>
+      </linearGradient>
+      <linearGradient id="ironBand" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#9c7b66"/><stop offset=".31" stop-color="#5a473c"/><stop offset="1" stop-color="#33251e"/>
+      </linearGradient>
+      <filter id="softShadow" x="-150%" width="400%" y="-20%" height="140%">
+        <feGaussianBlur stdDeviation="4"/>
+      </filter>
+      <filter id="sprayEdge" x="-10%" width="120%" y="-35%" height="170%">
+        <feGaussianBlur stdDeviation=".8"/>
+      </filter>
+    </defs>
+
+    <g id="crack" fill="none" opacity="0">
+      <path d="M519 -5 526 22 514 49 534 65 530 94 552 113 549 141 575 165 572 193 599 217 594 248 618 267 623 295 648 321 651 345" stroke="#d4ab87" stroke-width="3" transform="translate(1.3 1)" pathLength="1" stroke-dasharray="1"/>
+      <path d="M519 -5 526 22 514 49 534 65 530 94 552 113 549 141 575 165 572 193 599 217 594 248 618 267 623 295 648 321 651 345" stroke="#4a3025" stroke-width="2.2" pathLength="1" stroke-dasharray="1"/>
+      <path d="M549 141 520 154 503 173 481 176 M599 217 615 215 631 229 654 226 M623 295 607 313 604 337" stroke="#604032" stroke-width="1.2" pathLength="1" stroke-dasharray="1"/>
+    </g>
+
+    <g mask="url(#grain)">
+      <g id="earlier" mask="url(#earlierMask)" style="mix-blend-mode:multiply">
+        <use href="#oldTitle" stroke="#c89570" stroke-width="2" fill="none" transform="translate(-1 -1)" opacity=".24"/>
+        <use href="#oldTitle" fill="#8b4630"/>
+        <use href="#oldScript" fill="#4a3527"/>
+        <path d="M173 738 C334 723 398 739 521 737 S794 738 958 731 Q985 729 998 733 M184 742 Q284 733 346 737" fill="none" stroke="#4a3527" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+
+      <g id="traces" fill="none" style="--glyph-fill:1">
+        <use href="#ad" stroke="#623921" stroke-width="1.4" transform="translate(1.4 1.5)" opacity=".72"/>
+        <use href="#ad" stroke="#e0ad79" stroke-width=".85" transform="translate(-.8 -.7)" opacity=".68"/>
+      </g>
+
+      <g mask="url(#lossMask)">
+        <g id="offsetInk" style="--glyph-fill:1">
+          <use href="#roys" fill="#8e3c23" stroke="#8e3c23" stroke-width="3.5" transform="translate(1 1)"/>
+          <use href="#roys" fill="#dea53e" stroke="#dea53e" stroke-width=".9"/>
+          <use href="#drive" fill="#8e3c23" stroke="#8e3c23" stroke-width="2.7" transform="translate(1.3 1.9)"/>
+          <use href="#menu" fill="#8e3c23" opacity=".25"/>
+          <use href="#open" fill="#8e3c23" opacity=".53"/>
+        </g>
+        <g id="upperCoat">
+          <use id="cream" href="#roys" fill="#f3e9d2" stroke="#f3e9d2" stroke-width=".45"/>
+          <use id="gold" href="#drive" fill="#dea53e" stroke="#dea53e" stroke-width=".38"/>
+          <use id="smallCream" href="#menu" fill="#f3e9d2"/>
+          <use href="#rule" stroke="#8e3c23" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <use href="#rule" stroke="#c37948" stroke-width="1.05" transform="translate(-1 -1)" stroke-linecap="round" opacity=".64"/>
+          <use id="openCream" href="#open" fill="#f3e9d2"/>
+        </g>
+        <use id="nightInk" href="#night" fill="#f3e9d2"/>
+        <use id="wetPaint" href="#roys" fill="url(#sweep)"/>
+      </g>
+      <g mask="url(#adSilhouette)" fill="none">
+        <use id="ridgeShade" href="#loss" stroke="#633923" stroke-width="2.1" transform="translate(.8 1.4)"/>
+        <use id="ridgeLight" href="#loss" stroke="#f2d6a5" stroke-width="1" transform="translate(-.7 -.6)"/>
+      </g>
+      <g id="graffiti" opacity="0">
+        <use href="#tag" fill="#a2bdc4" stroke="#9bb8be" stroke-width="5.3" opacity=".24" filter="url(#sprayEdge)" transform="translate(.9 .4)"/>
+        <use id="tagInk" href="#tag" fill="#7fa7b8" filter="url(#sprayEdge)"/>
+      </g>
+    </g>
+
+    <g id="chips"></g>
+
+    <g aria-hidden="true">
+      <path d="M230 -15H248L245 744Q243 769 234 790L218 786Q231 765 231 739Z" fill="#362217" opacity=".49" filter="url(#softShadow)"/>
+      <path d="M214 -10H236V741Q236 760 229 777L222 782 211 774Q222 760 216 740Z" fill="url(#pipeShade)" stroke="#362a23" stroke-width="1"/>
+      <path d="M214 -10H236V741Q236 760 229 777L222 782 211 774Q222 760 216 740Z" fill="url(#pipeRust)" id="ironRust" opacity="0" mask="url(#grain)"/>
+      <path d="M218 0 219 737Q223 754 214 773" fill="none" stroke="#bba08a" stroke-opacity=".31" stroke-width="1.2"/>
+      <ellipse cx="217" cy="777" rx="6.8" ry="2.7" transform="rotate(28 217 777)" fill="#2e231c" stroke="#785643"/>
+      <path d="M214 175h22v8h-22z M216 608h20v8h-20z" fill="url(#ironBand)" stroke="#352a23" stroke-width=".7"/>
+      <g id="brackets" stroke="#382a23" stroke-width="1.2" fill="url(#ironBand)">
+        <path d="M204 323Q215 320 221 324L237 323 243 321 246 333 233 337Q222 339 212 333L204 334Z"/>
+        <path d="M205 541 216 539Q225 543 234 540L245 539 246 551 233 553Q226 555 215 551L206 552Z"/>
+      </g>
+      <g fill="#30251e" stroke="#ac8265" stroke-width=".75">
+        <circle cx="208" cy="328" r="2.3"/><circle cx="242" cy="327" r="2.3"/>
+        <circle cx="209" cy="546" r="2.3"/><circle cx="242" cy="545" r="2.3"/>
+        <circle cx="1106" cy="281" r="2.4"/>
+      </g>
+    </g>
+  </svg>
+
+  <canvas class="field" id="growth" width="1440" height="900" aria-hidden="true"></canvas>
+  <div class="field" id="dawn"></div>
+  <div class="field" id="dusk"></div>
+  <div class="field" id="shade"></div>
+  <div class="field" id="lateShade"></div>
+  <div class="field" id="torch"></div>
+
+  <section id="index" aria-labelledby="surveyTitle">
+    <span class="tape left"></span><span class="tape right"></span>
+    <span id="tapeShadow"></span><span id="tapeFold"></span>
+    <h1 id="surveyTitle">GHOST SIGN SURVEY</h1>
+    <p class="catalogue">PLATE 0142 · WALL 2 OF 41<br>RAILWAY ST., EAST ELEVATION</p>
+    <div class="separator"></div>
+    <dl>
+      <dt>LAST RECORDED</dt><dd>JUNE 1954</dd>
+      <dt>YEAR</dt><dd id="year">1954</dd>
+      <dt>ELAPSED</dt><dd id="elapsed">+0 YR 0 MO</dd>
+      <dt id="conditionLabel">CONDITION</dt><dd id="condition">GOOD — 78%</dd>
+      <dd class="gauge" aria-hidden="true"><span id="gaugeFill"></span></dd>
+      <dt>NEXT SURVEY</dt><dd id="next">UNSCHEDULED</dd>
+    </dl>
+    <div id="stamp" aria-hidden="true">PROJECTED</div>
+    <div class="controls">
+      <button id="hold" type="button" aria-label="Hold (Space)" aria-pressed="false">HOLD</button>
+      <button id="replay" type="button" aria-label="From the top (R)">FROM THE TOP</button>
+      <span id="end" hidden>END OF PLATE</span>
+    </div>
+  </section>
+  <canvas id="cardMoss" width="110" height="67" aria-hidden="true"></canvas>
+
+  <svg class="field" id="reading" viewBox="0 0 1440 900" aria-hidden="true">
+    <text x="56" y="817" textLength="636" lengthAdjust="spacingAndGlyphs">In 1954 Roy Pike painted his drive-in advertisement across the front of his father's garage sign.</text>
+    <text x="56" y="844">The weather has now taken both. It is still painting.</text>
+  </svg>
+
+  <section id="agents" aria-labelledby="agentsTitle">
+    <span class="tape left"></span><span class="tape right"></span>
+    <h2 id="agentsTitle">DECAY AGENTS · ONSET YEAR</h2>
+    <button class="agent" type="button"><span><b>SUN</b> — chalking, fade</span><span class="dots"></span><span class="onset"></span></button>
+    <button class="agent" type="button"><span><b>GRAVITY</b> — cleavage, flake fall</span><span class="dots"></span><span class="onset"></span></button>
+    <button class="agent" type="button"><span><b>WATER</b> — damp line, salts</span><span class="dots"></span><span class="onset"></span></button>
+    <button class="agent" type="button"><span><b>LICHEN &amp; MOSS</b> — colonization</span><span class="dots"></span><span class="onset"></span></button>
+    <button class="agent" type="button"><span><b>FROST</b> — spalling, joint loss</span><span class="dots"></span><span class="onset"></span></button>
+  </section>
+
+  <svg class="field" viewBox="0 0 1440 900" aria-hidden="true">
+    <path id="pulse" fill="none" stroke="#dfae58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <line id="leader" stroke="#f3e9d2" stroke-opacity=".67" stroke-width="1" visibility="hidden"/>
+  </svg>
+  <div id="note" role="tooltip" hidden><div id="noteText"></div><span id="remaining" hidden></span></div>
+  <div class="field" id="exposure"></div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const W = 1440, H = 900;
+  const $ = id => document.getElementById(id);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const plate = $("plate");
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const ramp = (time, start, end) => clamp((time - start) / (end - start));
+  const ease = value => value * value * (3 - 2 * value);
+  const lerp = (from, to, amount) => from + (to - from) * amount;
+  const rgb = hex => hex.match(/[\da-f]{2}/gi).map(value => parseInt(value, 16));
+  const color = (from, to, amount) => {
+    const a = rgb(from), b = rgb(to);
+    return `rgb(${a.map((channel, i) => Math.round(lerp(channel, b[i], amount))).join(",")})`;
+  };
+  let seed = 19540142;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const between = (min, max) => lerp(min, max, random());
+
+  function svg(tag, attributes = {}, parent) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (parent) parent.append(node);
+    return node;
+  }
+
+  function bitmap(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+
+  function ellipse(ctx, x, y, rx, ry, fill, rotation = 0) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function wash(ctx, x, y, rx, ry, inner, outer = "transparent") {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gradient.addColorStop(0, inner);
+    gradient.addColorStop(1, outer);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  function masonry(ctx, width, height, patched = false) {
+    const pitchX = patched ? 76 : 95;
+    const pitchY = patched ? 31 : 33;
+    const brickWidth = pitchX - 7;
+    const brickHeight = pitchY - 7;
+    ctx.fillStyle = patched ? "#dccfb8" : "#d3c6ae";
+    ctx.fillRect(0, 0, width, height);
+    for (let i = 0; i < width * height / 31; i++) {
+      const x = between(0, width), y = between(0, height);
+      ellipse(ctx, x, y, between(.3, 2), between(.2, .8),
+        i % 2 ? "rgba(93,73,54,.20)" : "rgba(250,235,204,.37)");
+    }
+    for (let row = -1; row * pitchY < height; row++) {
+      const courseY = row * pitchY + (patched ? 3 : 1);
+      for (let column = -1; column * pitchX < width; column++) {
+        const x = column * pitchX + (Math.abs(row % 2) ? pitchX / 2 : 0) + between(-1.6, 1.6);
+        const y = courseY + between(-1.25, 1.25);
+        const bw = brickWidth + between(-1.9, 1.9), bh = brickHeight + between(-1.2, 1.2);
+        const a = between(1, 4.5), b = between(1, 3.3);
+        const outline = new Path2D();
+        outline.moveTo(x + a, y + 1);
+        outline.lineTo(x + bw * .31, y + between(-.8, .8));
+        outline.lineTo(x + bw * .73, y + between(-.7, 1));
+        outline.lineTo(x + bw - b, y + .4);
+        outline.lineTo(x + bw, y + b);
+        outline.lineTo(x + bw - between(0, 1.3), y + bh - b);
+        outline.lineTo(x + bw - b, y + bh);
+        outline.lineTo(x + bw * .55, y + bh + between(-.45, 1.25));
+        outline.lineTo(x + a, y + bh - .15);
+        outline.lineTo(x, y + bh - a);
+        outline.lineTo(x + between(-.6, .7), y + a);
+        outline.closePath();
+
+        const tone = random();
+        const base = patched ? color("#b99074", "#d8b291", tone) :
+          tone < .3 ? color("#8b5738", "#a96f4c", tone / .3) :
+            color("#a96f4c", "#be8460", (tone - .3) / .7);
+        ctx.save();
+        ctx.shadowColor = "#4f30255f";
+        ctx.shadowBlur = 2.6;
+        ctx.shadowOffsetX = 1.1;
+        ctx.shadowOffsetY = 1.9;
+        ctx.fillStyle = base;
+        ctx.fill(outline);
+        ctx.restore();
+
+        ctx.save();
+        ctx.clip(outline);
+        ctx.fillStyle = base;
+        ctx.fillRect(x - 2, y - 2, bw + 4, bh + 4);
+        const bevel = ctx.createLinearGradient(x, y, x + 2, y + bh);
+        bevel.addColorStop(0, "#ffe2b464");
+        bevel.addColorStop(.12, "#e8bc8b16");
+        bevel.addColorStop(.45, "#f1ba7400");
+        bevel.addColorStop(.77, "#4e261308");
+        bevel.addColorStop(1, "#421d0b63");
+        ctx.fillStyle = bevel;
+        ctx.fillRect(x - 2, y - 2, bw + 4, bh + 4);
+
+        for (let j = 0; j < 5; j++) {
+          wash(ctx, x + between(0, bw), y + between(0, bh), between(9, 36), between(3, 13),
+            j % 2 ? "rgba(77,36,23,.23)" : "rgba(240,173,117,.23)");
+        }
+        for (let j = 0; j < 52; j++) {
+          const px = x + between(0, bw), py = y + between(1, bh), radius = between(.25, 1.6);
+          if (j % 5 === 0) ellipse(ctx, px, py + .55, radius, radius * .47, "#ffe7b661", -.16);
+          ellipse(ctx, px, py, radius, radius * between(.25, .7),
+            j % 3 ? `rgba(53,27,18,${between(.08, .34)})` : `rgba(244,208,167,${between(.10, .40)})`, between(-.7, .7));
+        }
+        ctx.restore();
+      }
+    }
+
+    const pixels = ctx.getImageData(0, 0, width, height);
+    const gridWidth = Math.ceil(width / 26) + 1;
+    const mottling = Array.from({length: gridWidth * (Math.ceil(height / 26) + 1)}, () => between(-16, 16));
+    for (let y = 0; y < height; y++) {
+      const gy = Math.floor(y / 26), fy = ease((y % 26) / 26);
+      for (let x = 0; x < width; x++) {
+        const gx = Math.floor(x / 26), fx = ease((x % 26) / 26), index = gy * gridWidth + gx;
+        const cloud = lerp(lerp(mottling[index], mottling[index + 1], fx),
+          lerp(mottling[index + gridWidth], mottling[index + gridWidth + 1], fx), fy);
+        const grit = between(-14, 16) + cloud;
+        const pixel = (y * width + x) * 4;
+        pixels.data[pixel] += grit;
+        pixels.data[pixel + 1] += grit * .94;
+        pixels.data[pixel + 2] += grit * .83;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+  }
+
+  const wallContext = $("wall").getContext("2d", {willReadFrequently: true});
+  masonry(wallContext, W, H);
+  wash(wallContext, 375, 210, 720, 500, "#f6b47a2b");
+  wash(wallContext, 1000, 835, 850, 86, "#4b2b1c22");
+
+  const patchArt = bitmap(220, 250);
+  masonry(patchArt.getContext("2d"), 220, 250, true);
+  const patchContext = $("patch").getContext("2d");
+  const patchEdge = new Path2D("M6 8 68 6 119 7 181 5 226 7 224 58 226 111 225 163 227 214 226 256 173 257 121 254 62 257 6 256 7 214 5 166 6 117 5 60Z");
+  patchContext.save();
+  patchContext.shadowColor = "#59362178";
+  patchContext.shadowBlur = 5;
+  patchContext.shadowOffsetY = 2;
+  patchContext.fillStyle = "#b39376";
+  patchContext.fill(patchEdge);
+  patchContext.restore();
+  patchContext.save();
+  patchContext.clip(patchEdge);
+  patchContext.drawImage(patchArt, 6, 6);
+  patchContext.strokeStyle = "#e4d2b8a0";
+  patchContext.lineWidth = 5;
+  patchContext.stroke(patchEdge);
+  patchContext.restore();
+  wash(patchContext, 103, 254, 99, 13, "#d7c6aa8c");
+  wash(patchContext, 88, 257, 52, 12, "#e6d5bd46");
+
+  const grain = bitmap(W, H);
+  const grainContext = grain.getContext("2d");
+  const paint = grainContext.createImageData(W, H);
+  for (let y = 0; y < H; y++) {
+    const row = Math.floor((y - 1) / 33);
+    const bed = ((y - 1) % 33 + 33) % 33;
+    for (let x = 0; x < W; x++) {
+      const head = ((x - (Math.abs(row % 2) ? 47.5 : 0)) % 95 + 95) % 95;
+      const pit = random();
+      const mortar = (bed < 1 || bed > 27.2 || head > 90) ? between(.67, .89) : 1;
+      const value = Math.round((pit < .041 ? between(58, 179) : between(221, 255)) * mortar);
+      const i = (y * W + x) * 4;
+      paint.data[i] = paint.data[i + 1] = paint.data[i + 2] = value;
+      paint.data[i + 3] = 255;
+    }
+  }
+  grainContext.putImageData(paint, 0, 0);
+  for (let i = 0; i < 1850; i++) {
+    ellipse(grainContext, between(100, 1260), between(92, 751), between(.5, 3.9),
+      between(.2, .7), `rgba(18,18,18,${between(.13, .6)})`, between(-.4, .4));
+  }
+  $("paintGrain").setAttribute("href", grain.toDataURL());
+
+  const paper = bitmap(180, 180);
+  const paperContext = paper.getContext("2d");
+  const fibres = paperContext.createImageData(180, 180);
+  for (let i = 0; i < fibres.data.length; i += 4) {
+    const tone = random() < .53 ? 53 : 255;
+    fibres.data[i] = fibres.data[i + 1] = fibres.data[i + 2] = tone;
+    fibres.data[i + 3] = between(0, 27);
+  }
+  paperContext.putImageData(fibres, 0, 0);
+  plate.style.setProperty("--paper-grain", `url("${paper.toDataURL()}")`);
+  const stampPaper = bitmap(240, 80);
+  const stampContext = stampPaper.getContext("2d");
+  stampContext.fillStyle = "#000";
+  stampContext.fillRect(0, 0, 240, 80);
+  stampContext.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 470; i++) {
+    ellipse(stampContext, between(0, 240), between(0, 80), between(.35, 2.1), between(.2, 1.2),
+      `rgba(0,0,0,${between(.22, .83)})`);
+  }
+  plate.style.setProperty("--stamp-grain", `url("${stampPaper.toDataURL()}")`);
+
+  const measure = bitmap(1, 1).getContext("2d");
+  const signs = [
+    {id:"oldTitle", text:"PIKE & SON", x:130, y:660, w:1050, size:168, font:"Rye", fallback:"Georgia", tracking:5, arc:true},
+    {id:"oldScript", text:"AUTO REPAIRING · WHILE U WAIT", x:170, y:726, w:830, size:64, font:"Caveat Brush", fallback:"cursive", tracking:2},
+    {id:"roys", text:"ROY'S", x:620, y:250, w:470, size:148, font:"Alfa Slab One", fallback:"Georgia", tracking:1},
+    {id:"drive", text:"DRIVE-IN", x:640, y:375, w:540, size:92, font:"Alfa Slab One", fallback:"Georgia", tracking:2},
+    {id:"menu", text:"SODA · SANDWICHES · CHILE", x:650, y:436, w:510, size:44, font:"Caveat Brush", fallback:"cursive", tracking:2},
+    {id:"open", text:"OPEN ALL NIGHT", split:9, x:716, y:508, w:399, size:38, font:"Alfa Slab One", fallback:"Georgia", tracking:1.5},
+    {id:"tag", text:"KRUE '85", x:980, y:748, w:280, size:78, font:"Caveat Brush", fallback:"cursive", tracking:1}
+  ];
+
+  const flakingGlyphs = [];
+  for (const sign of signs) {
+    sign.letters = Array.from(sign.text, (letter, index) => {
+      if (letter === " ") return {letter};
+      const host = sign.split && index >= sign.split ? $("night") : $(sign.id);
+      const node = svg("text", {"font-size":sign.size, "font-family":`"${sign.font}",${sign.fallback}`}, host);
+      node.textContent = letter;
+      const detail = {node, letter, twist:between(-1.5, 1.5), decay:between(0, 37)};
+      if (["roys", "drive", "menu", "open"].includes(sign.id) && host.id !== "night") {
+        if (letter === "'" && sign.id === "roys") detail.early = true;
+        node.style.opacity = "var(--glyph-fill, var(--loss, 1))";
+        flakingGlyphs.push(detail);
+      }
+      return detail;
+    });
+  }
+
+  let apostropheX = 952;
+  function layOutLetters() {
+    for (const sign of signs) {
+      measure.font = `${sign.size}px "${sign.font}",${sign.fallback}`;
+      let cursor = 0;
+      let right = 1;
+      for (const detail of sign.letters) {
+        const metrics = measure.measureText(detail.letter);
+        detail.x = cursor;
+        if (detail.node) right = cursor + (metrics.actualBoundingBoxRight || metrics.width);
+        cursor += metrics.width + sign.tracking;
+      }
+      const first = measure.measureText(sign.text[0]);
+      const left = -first.actualBoundingBoxLeft || 0;
+      const scale = sign.w / Math.max(1, right - left);
+      const worldX = sign.x - left * scale;
+      $(sign.id).setAttribute("transform", `translate(${worldX} ${sign.y}) scale(${scale} 1)`);
+      if (sign.split) $("night").setAttribute("transform", `translate(${worldX} ${sign.y}) scale(${scale} 1)`);
+      for (let i = 0; i < sign.letters.length; i++) {
+        const detail = sign.letters[i];
+        if (!detail.node) continue;
+        detail.node.setAttribute("x", detail.x);
+        if (sign.arc) {
+          detail.node.setAttribute("y", -4 * Math.sin(i / 9 * Math.PI) - (i >= 5 ? 18 : 0));
+          detail.node.setAttribute("rotate", detail.twist);
+        }
+        if (detail.early) apostropheX = worldX + (detail.x + measure.measureText("'").width / 2) * scale;
+      }
+    }
+  }
+
+  function roughShape(rx, ry, points = 13) {
+    const segments = [];
+    for (let i = 0; i < points; i++) {
+      const angle = (i + between(-.21, .21)) / points * Math.PI * 2;
+      const radius = between(.67, 1.15);
+      segments.push(`${(Math.cos(angle) * rx * radius).toFixed(2)} ${(Math.sin(angle) * ry * radius).toFixed(2)}`);
+    }
+    return "M" + segments.join("L") + "Z";
+  }
+
+  const fractures = [
+    {x:952,y:148,rx:14,ry:14,t:34,chip:true,apostrophe:true},
+    {x:661,y:367,rx:22,ry:10,t:35,chip:true},
+    {x:1008,y:232,rx:15,ry:9,t:51,chip:true},
+    {x:725,y:422,rx:16,ry:8,t:68,chip:true},
+    {x:747,y:214,rx:94,ry:37,t:86,chip:true},
+    {x:1030,y:342,rx:109,ry:32,t:86.12,chip:true},
+    {x:906,y:517,rx:88,ry:27,t:86.24,chip:true},
+    {x:832,y:488,rx:34,ry:15,t:86.32,chip:true},
+    {x:1076,y:187,rx:52,ry:30,t:109,chip:true},
+    {x:815,y:360,rx:74,ry:24,t:121,chip:true},
+    {x:888,y:166,rx:65,ry:32,t:149,chip:true},
+    {x:1094,y:424,rx:54,ry:19,t:168,chip:true},
+    {x:715,y:324,rx:78,ry:25,t:187,chip:true},
+    {x:927,y:238,rx:61,ry:26,t:201,chip:true}
+  ];
+
+  for (const item of fractures) {
+    item.shape = roughShape(item.rx, item.ry);
+    item.ridge = svg("path", {d:item.shape, opacity:0}, $("loss"));
+    item.tilt = between(-19, 24);
+    item.drift = between(-115, 128);
+    if (item.chip) {
+      const id = `flake${fractures.indexOf(item)}`;
+      const clip = svg("clipPath", {id, clipPathUnits:"userSpaceOnUse"}, $("lettering").querySelector("defs"));
+      item.cut = svg("path", {d:item.shape}, clip);
+      item.falling = svg("g", {opacity:0, display:"none"}, $("chips"));
+      const fragment = svg("g", {"clip-path":`url(#${id})`}, item.falling);
+      const art = svg("g", {mask:"url(#grain)", style:"--glyph-fill:1"}, fragment);
+      svg("use", {href:"#roys", fill:"#e7dcc2", stroke:"#9f633d", "stroke-width":1}, art);
+      svg("use", {href:"#drive", fill:"#d49a41"}, art);
+      svg("use", {href:"#menu", fill:"#e7dcc2"}, art);
+      svg("use", {href:"#rule", stroke:"#8e3c23", "stroke-width":6}, art);
+      svg("use", {href:"#open", fill:"#e7dcc2"}, art);
+      svg("use", {href:"#night", fill:"#e7dcc2"}, art);
+    }
+  }
+
+  const erosion = [];
+  for (let i = 0; i < 7; i++) {
+    let shape = "";
+    for (let j = 0; j < 125; j++) {
+      const y = i % 3 === 0 ? between(139, 254) : i % 3 === 1 ? between(302, 440) : between(465, 530);
+      const x = y > 465 ? between(639, 946) : between(608, 1190);
+      const rx = between(.6, 5 + i * 1.5), ry = between(.4, 1.7 + i);
+      shape += `M${(x-rx).toFixed(1)} ${y.toFixed(1)}l${(rx*.7).toFixed(1)} ${(-ry).toFixed(1)} ` +
+        `${(rx*1.3).toFixed(1)} ${(ry*.63).toFixed(1)} ${(-rx*.4).toFixed(1)} ${(ry*1.27).toFixed(1)}Z`;
+    }
+    erosion.push(svg("path", {d:shape, opacity:0}, $("loss")));
+  }
+  layOutLetters();
+  if (document.fonts) {
+    Promise.allSettled([
+      document.fonts.load('168px "Rye"'),
+      document.fonts.load('148px "Alfa Slab One"'),
+      document.fonts.load('64px "Caveat Brush"')
+    ]).then(layOutLetters);
+  }
+
+  const weatherContext = $("weather").getContext("2d");
+  const growthContext = $("growth").getContext("2d");
+  const cardContext = $("cardMoss").getContext("2d");
+
+  function mottledSprite(kind, variant) {
+    const image = bitmap(82, 82), ctx = image.getContext("2d");
+    if (kind === "salt") {
+      wash(ctx, 41, 41, 36, 31, "#efeada73");
+      for (let i = 0; i < 105; i++) {
+        const angle = between(0, 6.283), distance = Math.sqrt(random()) * 34;
+        ellipse(ctx, 41 + Math.cos(angle) * distance, 41 + Math.sin(angle) * distance * .74,
+          between(.25, 2), between(.2, 1), `rgba(239,234,218,${between(.08, .35) * (1 - distance / 39)})`);
+      }
+      return image;
+    }
+    const lichen = kind === "lichen";
+    wash(ctx, 41, 43, 35, 31, lichen ? "#3d44275c" : "#263019d0");
+    const palette = lichen ?
+      ["#727b54", "#959f77", "#b4be9b", "#c1c7a5", "#646f4a"] :
+      ["#334123", "#46572d", "#64743c", "#8ca04f", "#a2aa63", "#4e6234"];
+    const count = lichen ? 80 : 145;
+    for (let j = 0; j < count; j++) {
+      const angle = between(0, 6.283);
+      const radius = Math.sqrt(random()) * (28 + 5 * Math.sin(angle * 5 + variant));
+      const x = 41 + Math.cos(angle) * radius, y = 41 + Math.sin(angle) * radius * .8;
+      const r = between(.7, lichen ? 3.2 : 2.7);
+      ellipse(ctx, x, y + 1, r * 1.31, r, "#333b2380", angle);
+      ellipse(ctx, x, y, r * 1.16, r, palette[Math.floor(random() * palette.length)], angle);
+    }
+    return image;
+  }
+
+  const salts = Array.from({length:4}, (_, i) => mottledSprite("salt", i));
+  const lichens = Array.from({length:5}, (_, i) => mottledSprite("lichen", i));
+  const mosses = Array.from({length:6}, (_, i) => mottledSprite("moss", i));
+  const saltSpots = Array.from({length:55}, (_, i) => ({
+    x:between(20, 1420), y:between(624, 856), size:between(18, 66), start:between(65, 113),
+    opacity:between(.22, .75), image:salts[i % salts.length]
+  }));
+  const lichenSpots = Array.from({length:76}, (_, i) => ({
+    x:between(10, 1430), y:33 * Math.floor(between(4, 26)) + between(24, 31),
+    size:between(8, 41), start:between(96, 202), opacity:between(.4, .94), image:lichens[i % lichens.length]
+  }));
+  const mossSpots = Array.from({length:230}, (_, i) => {
+    const x = i < 162 ? between(-36, 615) : between(0, W);
+    const crest = 753 + 23 * Math.sin(x / 101) + x * .065;
+    const y = i < 162 ? between(crest - 24, 919) : between(849, 919);
+    return {x, y, size:between(16, 78), start:96 + (900 - Math.min(900, y)) * .35 + between(0, 42),
+      opacity:between(.34, .9), image:mosses[i % mosses.length]};
+  }).sort((a, b) => a.y - b.y);
+  const cardSpots = Array.from({length:38}, (_, i) => {
+    const x = between(6, 64);
+    return {x, y:between(44 - (65 - x) * .22, 58), size:between(6, 22), start:between(150, 206),
+      opacity:between(.40, .94), image:mosses[i % mosses.length]};
+  });
+
+  const voids = [
+    {x:337, y:105, rx:27, ry:11}, {x:483, y:172, rx:35, ry:11},
+    {x:599, y:240, rx:26, ry:10}, {x:784, y:75, rx:31, ry:11}
+  ].map(site => ({...site, outline:new Path2D(roughShape(site.rx, site.ry, 17))}));
+  const settledBricks = [3, 4, 5].map((column, i) => {
+    const copy = bitmap(89, 27), x = column * 95, y = 199;
+    copy.getContext("2d").drawImage($("wall"), x, y, 89, 27, 0, 0, 89, 27);
+    return {x, y, copy, tilt:(i % 2 ? -1 : 1) * between(.018, .036)};
+  });
+
+  function runoff(ctx, x, y, length, width, strength, bend) {
+    if (length <= 0) return;
+    const gradient = ctx.createLinearGradient(x, y, x, y + length);
+    gradient.addColorStop(0, `rgba(122,69,38,${strength})`);
+    gradient.addColorStop(.31, `rgba(135,70,34,${strength * .87})`);
+    gradient.addColorStop(.8, `rgba(122,69,38,${strength * .4})`);
+    gradient.addColorStop(1, "rgba(122,69,38,0)");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.moveTo(x - width * .5, y);
+    ctx.bezierCurveTo(x - width, y + length * .23, x + bend - width * .6, y + length * .6, x + bend, y + length);
+    ctx.bezierCurveTo(x + bend + width * .28, y + length * .72, x + width * .54, y + length * .4, x + width * .5, y);
+    ctx.fill();
+  }
+
+  function growSpot(ctx, spot, time, duration) {
+    const amount = ease(ramp(time, spot.start, spot.start + duration));
+    if (!amount) return;
+    const size = spot.size * (.28 + .72 * amount);
+    ctx.globalAlpha = amount * spot.opacity;
+    ctx.drawImage(spot.image, spot.x - size / 2, spot.y - size / 2, size, size);
+  }
+
+  function paintWeather(time) {
+    const ctx = weatherContext;
+    ctx.clearRect(0, 0, W, H);
+    const rust = ease(ramp(time, 26, 80)), nail = ease(ramp(time, 63, 105));
+    const channel = ease(ramp(time, 47, 150));
+    if (rust) {
+      runoff(ctx, 241, 328, 150 * rust, 11, .42, 4);
+      runoff(ctx, 209, 546, 126 * rust, 9, .39, -4);
+      runoff(ctx, 235, 96, 697 * channel, 26, .25 * channel, 12);
+      runoff(ctx, 227, 468, 361 * channel, 12, .29 * channel, -9);
+      wash(ctx, 242, 331, 29, 19, `rgba(196,112,58,${.57 * rust})`);
+      wash(ctx, 209, 548, 29, 20, `rgba(196,112,58,${.59 * rust})`);
+    }
+    if (nail) {
+      runoff(ctx, 1106, 283, 95 * nail, 7, .38, 3);
+      wash(ctx, 1106, 282, 15, 12, `rgba(196,112,58,${nail * .65})`);
+    }
+
+    const damp = ease(ramp(time, 53, 93));
+    if (damp) {
+      wash(ctx, 1344, 22, 243, 55 + 384 * damp, `rgba(74,52,38,${damp * .34})`);
+      wash(ctx, 1401, 71, 120, 60 + 276 * damp, `rgba(53,42,33,${damp * .25})`);
+      const tide = 886 - 192 * damp + 26 * ramp(time, 93, 138);
+      for (let i = 0; i < 9; i++) {
+        const x = i * 180;
+        wash(ctx, x, tide + 117 + 19 * Math.sin(i * 2.1), 184, 155,
+          `rgba(74,52,38,${damp * (.18 + .08 * Math.sin(i * 1.3))})`);
+        wash(ctx, x + 66, tide + 31 + 19 * Math.sin(i * 2.1), 100, 25,
+          `rgba(93,69,46,${damp * .13})`);
+      }
+      ctx.globalCompositeOperation = "screen";
+      for (const salt of saltSpots) growSpot(ctx, salt, time, 26);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    const frost = ease(ramp(time, 130, 173));
+    if (frost) {
+      ctx.globalAlpha = frost * .74;
+      for (const [left, right, y] of [[280, 876, 94], [341, 747, 193]]) {
+        const shadow = ctx.createLinearGradient(0, y, 0, y + 6);
+        shadow.addColorStop(0, "#544137");
+        shadow.addColorStop(.41, "#afa18a");
+        shadow.addColorStop(.86, "#afa18a");
+        shadow.addColorStop(1, "#d4b69a");
+        ctx.fillStyle = shadow;
+        ctx.fillRect(left, y, (right - left) * frost, 6);
+      }
+      for (const brick of settledBricks) {
+        ctx.fillStyle = "#afa18a";
+        ctx.fillRect(brick.x, brick.y - 1, 89, 28);
+        ctx.save();
+        ctx.translate(brick.x + 44.5, brick.y + 13.5 + frost * 1.5);
+        ctx.rotate(brick.tilt * frost);
+        ctx.drawImage(brick.copy, -44.5, -13.5);
+        ctx.restore();
+      }
+      for (let i = 0; i < voids.length; i++) {
+        const site = voids[i], depth = ease(ramp(time, 133 + i * 4, 155 + i * 5));
+        if (!depth) continue;
+        ctx.save();
+        ctx.globalAlpha = depth;
+        ctx.translate(site.x, site.y);
+        ctx.scale(.55 + .45 * depth, .66 + .34 * depth);
+        ctx.fillStyle = "#6e4830";
+        ctx.fill(site.outline);
+        ctx.clip(site.outline);
+        const hollow = ctx.createLinearGradient(0, -site.ry, 0, site.ry);
+        hollow.addColorStop(0, "rgba(38,24,18,.82)");
+        hollow.addColorStop(.44, "rgba(38,24,18,.55)");
+        hollow.addColorStop(.82, "#6e4830");
+        hollow.addColorStop(1, "#b5835c");
+        ctx.fillStyle = hollow;
+        ctx.fillRect(-site.rx * 1.3, -site.ry * 1.3, site.rx * 2.6, site.ry * 2.6);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function ivyX(stem, height) {
+    return 372 + stem * 16 + Math.sin(height * 13 + stem * 1.8) * (11 + stem * 6) + height * (stem ? 100 : -34);
+  }
+  function ivyY(height) { return 795 - height * 378; }
+
+  const leaves = Array.from({length:50}, (_, i) => ({
+    stem:i % 2, level:clamp(.022 + Math.floor(i / 2) / 25 + between(-.017, .018)),
+    side:i % 4 < 2 ? 1 : -1, size:between(26, 46), twist:between(-.26, .33),
+    cycle:between(4, 7), phase:between(0, 6.283), variant:i % 5
+  }));
+
+  function ivyLeaf(variant) {
+    const image = bitmap(90, 86), ctx = image.getContext("2d");
+    ctx.translate(44, 71);
+    const outline = new Path2D("M0 0C-10-9-22-7-29-22L-19-22C-28-30-32-41-28-49Q-16-41-12-46L-7-57 1-68 11-52 14-42Q22-43 29-51C33-40 24-29 22-24L32-28C29-14 14-7 0 0Z");
+    const fill = ctx.createLinearGradient(-27, -10, 26, -62);
+    fill.addColorStop(0, "#35432a");
+    fill.addColorStop(.46, ["#4e6234", "#566940", "#5d713b", "#52653b", "#667440"][variant]);
+    fill.addColorStop(1, "#859254");
+    ctx.shadowColor = "#232419a0";
+    ctx.shadowOffsetX = 3;
+    ctx.shadowOffsetY = 4;
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = fill;
+    ctx.fill(outline);
+    ctx.shadowColor = "transparent";
+    ctx.save();
+    ctx.clip(outline);
+    for (let i = 0; i < 42; i++) {
+      ellipse(ctx, between(-32, 32), between(-65, -1), between(.3, 1.2), between(.3, .9),
+        i % 2 ? "#c5be783a" : "#222f2282");
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#b0b77a89";
+    ctx.lineWidth = 1;
+    ctx.lineCap = "round";
+    ctx.stroke(new Path2D("M0 0Q3-32 1-62M1-17Q-15-25-24-43M2-25Q19-28 26-43M2-39-7-53M0-10 19-19M0-9-19-15"));
+    return image;
+  }
+  const leafArt = Array.from({length:5}, (_, i) => ivyLeaf(i));
+  const dust = Array.from({length:49}, () => ({
+    x:between(-70, 1250), y:between(19, 731), speed:between(2, 12), phase:between(0, 6.283),
+    size:between(.35, 1.8), opacity:between(.12, .51)
+  }));
+
+  function paintGrowth(time, ambient) {
+    const ctx = growthContext;
+    ctx.clearRect(0, 0, W, H);
+    if (time >= 96) {
+      for (const lichen of lichenSpots) growSpot(ctx, lichen, time, 19);
+      for (const moss of mossSpots) growSpot(ctx, moss, time, 27);
+      ctx.globalAlpha = 1;
+      const climb = ease(ramp(time, 96, 228));
+      for (let stem = 0; stem < 2; stem++) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ivyX(stem, 0) - 23, 850);
+        for (let i = 0; i < 72 * climb; i++) ctx.lineTo(ivyX(stem, i / 72), ivyY(i / 72));
+        ctx.lineTo(ivyX(stem, climb), ivyY(climb));
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = stem ? 2.5 : 3.3;
+        ctx.shadowColor = "#2b201888";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetX = 3;
+        ctx.shadowOffsetY = 4;
+        ctx.strokeStyle = stem ? "#4e6234" : "#43522c";
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (const leaf of leaves) {
+        if (leaf.level >= climb) continue;
+        const amount = ease(clamp((climb - leaf.level) * 19));
+        const x = ivyX(leaf.stem, leaf.level), y = ivyY(leaf.level);
+        const tipX = x + leaf.side * leaf.size * .56 * amount, tipY = y - leaf.size * .21 * amount;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(lerp(x, tipX, .6), y + 3, tipX, tipY);
+        ctx.strokeStyle = "#53633a";
+        ctx.lineWidth = 1.45;
+        ctx.stroke();
+        const sway = Math.sin(ambient * Math.PI * 2 / leaf.cycle + leaf.phase) * .0262;
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(leaf.side * .72 + leaf.twist + sway);
+        const scale = leaf.size / 68 * (.3 + .7 * amount);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = amount;
+        ctx.drawImage(leafArt[leaf.variant], -44, -71);
+        ctx.restore();
+      }
+      cardContext.clearRect(0, 0, 110, 67);
+      cardContext.save();
+      cardContext.beginPath();
+      cardContext.moveTo(0, 48);
+      cardContext.lineTo(9, 47);
+      cardContext.lineTo(9, 8);
+      cardContext.lineTo(110, 8);
+      cardContext.lineTo(110, 53);
+      cardContext.lineTo(69, 59);
+      cardContext.lineTo(0, 64);
+      cardContext.closePath();
+      cardContext.clip();
+      for (const moss of cardSpots) growSpot(cardContext, moss, time, 21);
+      cardContext.restore();
+    } else {
+      cardContext.clearRect(0, 0, 110, 67);
+    }
+    const evening = ease(ramp(time, 170, 230));
+    for (const mote of dust) {
+      const x = (mote.x + 80 + ambient * mote.speed) % 1520 - 80;
+      const y = mote.y + Math.sin(ambient * .38 + mote.phase) * 15 + Math.cos(ambient * .14 + mote.phase) * 7;
+      const beam = clamp(1 - Math.abs(y - (118 + x * .27)) / 226);
+      const alpha = mote.opacity * beam * (.46 + .54 * Math.sin(ambient + mote.phase) ** 2);
+      if (alpha < .025) continue;
+      ellipse(ctx, x, y, mote.size, mote.size * .81,
+        `rgba(255,${Math.round(lerp(239, 209, evening))},${Math.round(lerp(203, 149, evening))},${alpha})`);
+    }
+  }
+
+  const agents = [
+    {time:16, year:"1961", path:"M603 124Q906 105 1191 138L1204 437Q913 461 617 441Z"},
+    {time:34, year:"1965", path:"M622 200Q915 175 1185 220L1193 526 1033 552 639 538Z"},
+    {time:53, year:"1973", path:"M31 671Q241 648 394 683T718 690T1058 694T1408 675L1408 782Q1092 807 828 776T390 781T31 787Z"},
+    {time:96, year:"1994", path:"M37 856Q60 764 217 739Q320 721 338 543L351 420Q413 395 467 423Q494 594 489 717L571 847Q289 868 37 856Z"},
+    {time:130, year:"2008", path:"M273 52 524 23 868 53 874 206 690 226 648 354 587 361 545 242 273 225Z"}
+  ];
+  let pulseAnimation;
+  document.querySelectorAll(".agent").forEach((button, i) => {
+    const agent = agents[i];
+    agent.button = button;
+    agent.output = button.querySelector(".onset");
+    agent.typed = null;
+    agent.started = false;
+    button.addEventListener("click", () => {
+      agent.typed = performance.now();
+      agent.output.textContent = "";
+      $("pulse").setAttribute("d", agent.path);
+      if (pulseAnimation) pulseAnimation.cancel();
+      pulseAnimation = $("pulse").animate([
+        {opacity:0, filter:"drop-shadow(0 0 0 #dfae58)"},
+        {opacity:.86, filter:"drop-shadow(0 0 7px #dfae58)", offset:.30},
+        {opacity:0, filter:"drop-shadow(0 0 11px #dfae58)"}
+      ], {duration:1200, easing:"ease-out"});
+    });
+  });
+
+  const notes = {
+    roys:"Top coat — oil enamel over casein wash. Letter height 560 mm.",
+    drive:"Marigold with brick-red shadow stroked freehand. Typical of the period.",
+    menu:"Smaller lettering, different brush pressure — a second hand was used here.",
+    box:"Hand-drawn rule. The corners do not meet; the string line ran out.",
+    pike:"Earlier sign, oxide red on brick, c. 1929. Present beneath — deliberately not restored.",
+    patch:"Opening bricked in 1957. The mortar has never matched and will not.",
+    pipe:"Cast iron downspout. Its drip line has washed this wall for a century.",
+    tag:"Spray paint, later than this record's scope. Kept as observed, not catalogued."
+  };
+  const pointer = {inside:false, x:0, y:0};
+  let hovered = "";
+  let scale = 1;
+  const remaining = {roys:1, drive:1, menu:1, box:1, pike:.79, tag:0};
+
+  function fit() {
+    scale = Math.min(innerWidth / W, innerHeight / H);
+    plate.style.setProperty("--scale", scale);
+  }
+  fit();
+  addEventListener("resize", fit);
+
+  function hideNote() {
+    hovered = "";
+    $("note").hidden = true;
+    $("leader").setAttribute("visibility", "hidden");
+  }
+
+  plate.addEventListener("pointermove", event => {
+    const bounds = plate.getBoundingClientRect();
+    pointer.x = (event.clientX - bounds.left) / scale;
+    pointer.y = (event.clientY - bounds.top) / scale;
+    pointer.inside = !event.target.closest("#index, #agents");
+    if (!pointer.inside) {
+      hideNote();
+      $("torch").style.opacity = "0";
+      return;
+    }
+    plate.style.setProperty("--px", `${pointer.x}px`);
+    plate.style.setProperty("--py", `${pointer.y}px`);
+    $("torch").style.opacity = "1";
+    showNote();
+  });
+
+  plate.addEventListener("pointerleave", () => {
+    pointer.inside = false;
+    $("torch").style.opacity = "0";
+    hideNote();
+  });
+
+  function showNote() {
+    if (!pointer.inside || phase !== "survey") return;
+    const {x, y} = pointer;
+    const inside = (left, top, right, bottom) => x >= left && x <= right && y >= top && y <= bottom;
+    let key = "";
+    if (inside(210, 0, 244, 784)) key = "pipe";
+    else if (age > 7.35 && inside(1180, 70, 1400, 320)) key = "patch";
+    else if (inside(616, 134, 1101, 254)) key = "roys";
+    else if (inside(636, 302, 1183, 380)) key = "drive";
+    else if (inside(645, 400, 1167, 443)) key = "menu";
+    else if (inside(646, 461, 1179, 528)) key = "box";
+    else if (age >= 74.13 && inside(979, 680, 1265, 756)) key = "tag";
+    else if (inside(125, 527, 1184, 664) || inside(168, 677, 1000, 743)) key = "pike";
+    if (!key) { hideNote(); return; }
+    const note = $("note");
+    if (key !== hovered) {
+      hovered = key;
+      $("noteText").textContent = notes[key];
+      $("remaining").hidden = !(key in remaining);
+      note.hidden = false;
+    }
+    if (key in remaining) $("remaining").textContent = `REMAINING ${Math.round(clamp(remaining[key]) * 100)}%`;
+    const toRight = x + note.offsetWidth + 32 < W;
+    const nx = Math.max(10, toRight ? x + 25 : x - note.offsetWidth - 25);
+    const ny = Math.min(H - note.offsetHeight - 10, Math.max(10, y + 18));
+    note.style.left = `${nx}px`;
+    note.style.top = `${ny}px`;
+    const leader = $("leader");
+    leader.setAttribute("x1", x);
+    leader.setAttribute("y1", y);
+    leader.setAttribute("x2", toRight ? nx : nx + note.offsetWidth);
+    leader.setAttribute("y2", ny + 8);
+    leader.setAttribute("visibility", "visible");
+  }
+
+  let phase = "expose", phaseTime = 0, age = 0, ambient = 0;
+  let paused = false, lastFrame = 0, lastPaint = -1000, lastMonth = -1, lastYear = 1954;
+  let atEnd = false, projector;
+  const stop = 248;
+  const index = $("index");
+  const hold = $("hold");
+  const crackPaths = [...$("crack").querySelectorAll("path")];
+
+  function setHold(value) {
+    paused = value;
+    hold.textContent = paused ? "RESUME" : "HOLD";
+    hold.setAttribute("aria-pressed", String(paused));
+    hold.setAttribute("aria-label", paused ? "Resume (Space)" : "Hold (Space)");
+  }
+
+  function replay() {
+    if (phase === "wipe") return;
+    phase = "wipe";
+    phaseTime = 0;
+    lastFrame = 0;
+    hideNote();
+    setHold(false);
+    $("exposure").style.opacity = "0";
+    if (pulseAnimation) pulseAnimation.cancel();
+  }
+
+  function reset() {
+    age = 0;
+    ambient = 0;
+    lastMonth = -1;
+    lastYear = 1954;
+    atEnd = false;
+    for (const agent of agents) {
+      agent.typed = null;
+      agent.started = false;
+      agent.button.classList.remove("on");
+      agent.output.textContent = "";
+    }
+    $("end").hidden = true;
+    $("next").textContent = "UNSCHEDULED";
+    document.title = "GHOST SIGN SURVEY — WALL 2 OF 41";
+    if (projector) projector.cancel();
+  }
+
+  hold.addEventListener("click", () => setHold(!paused));
+  $("replay").addEventListener("click", replay);
+  addEventListener("keydown", event => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.code === "Space") {
+      if (event.target.closest(".agent, #replay")) return;
+      event.preventDefault();
+      setHold(!paused);
+    }
+    if (event.key.toLowerCase() === "r") {
+      event.preventDefault();
+      replay();
+    }
+  });
+  document.addEventListener("visibilitychange", () => { lastFrame = 0; });
+
+  function ageSign(t) {
+    const chalk = ease(ramp(t, 16, 80));
+    const broadLoss = .10 * ramp(t, 25, 85) + .20 * ease(ramp(t, 86, 94)) +
+      .11 * ramp(t, 105, 170) + .34 * ease(ramp(t, 170, 196)) + .25 * ease(ramp(t, 196, 228));
+    const weathered = ease(ramp(t, 196, 228));
+    const final = ease(ramp(t, 234, 240));
+    const cream = t < 53 ? color("#f3e9d2", "#e7dcc2", ease(ramp(t, 16, 53))) :
+      color("#e7dcc2", "#cfc0a3", ease(ramp(t, 53, 102)));
+    for (const id of ["cream", "smallCream", "openCream"]) $(id).setAttribute("fill", cream);
+    $("cream").setAttribute("stroke", cream);
+    $("gold").setAttribute("fill", color("#dea53e", "#b98647", chalk * .73));
+    $("gold").setAttribute("stroke", color("#dea53e", "#b98647", chalk * .73));
+    $("upperCoat").style.opacity = String(1 - .26 * chalk - .63 * weathered);
+    $("upperCoat").style.filter = chalk ? `blur(${.8 * ramp(t, 16, 56)}px)` : "none";
+    $("offsetInk").setAttribute("transform", `translate(${3 + (pointer.inside ? 3 * pointer.x / W - 1.5 : 0)} 3)`);
+    $("offsetInk").style.opacity = String(lerp(.96, .095, ease(ramp(t, 68, 232))));
+    $("traces").style.opacity = String(.61 * ease(ramp(t, 38, 229)));
+    $("earlier").style.opacity = String(.79 - .37 * ease(ramp(t, 53, 240)) + .11 * ease(ramp(t, 86, 135)) * (1 - weathered));
+    $("buried").setAttribute("opacity", 1 - ease(ramp(t, 86, 112)));
+    $("nightInk").setAttribute("fill", color("#f3e9d2", "#e7dcc2", chalk));
+    $("nightInk").style.opacity = String(1 - .39 * chalk - .10 * weathered - .06 * final);
+
+    const shine = ((t + 1.1) % 9) / 2.7;
+    $("sweep").setAttribute("gradientTransform", `translate(${lerp(445, 1110, clamp(shine))} 0)`);
+    $("wetPaint").style.opacity = String(shine < 1 ? Math.sin(shine * Math.PI) * .62 * (1 - ramp(t, 16, 19)) : 0);
+
+    for (const detail of flakingGlyphs) {
+      const loose = detail.early ? .54 * ease(ramp(t, 34, 38)) : 0;
+      const overdue = ease(ramp(t, 180 + detail.decay, 204 + detail.decay * .63));
+      const fraction = detail.early ? .22 : .14 + .25 * detail.decay / 37;
+      detail.node.style.setProperty("--loss", clamp(1 - fraction * broadLoss - .85 * overdue - loose).toFixed(3));
+    }
+
+    for (const item of fractures) {
+      const delta = t - item.t;
+      const x = item.apostrophe ? apostropheX : item.x, y = item.y;
+      const opening = ease(ramp(delta, -.14, .52));
+      item.ridge.setAttribute("transform", `translate(${x} ${y}) scale(${.12 + .88 * opening})`);
+      item.ridge.setAttribute("opacity", opening);
+      if (!item.falling) continue;
+      const falling = delta > -.16 && delta < 2.4;
+      item.falling.setAttribute("display", falling ? "inline" : "none");
+      if (falling) {
+        const drop = Math.max(0, delta) / 2.4;
+        const lift = ease(ramp(delta, -.16, 0));
+        item.cut.setAttribute("transform", `translate(${x} ${y})`);
+        item.falling.setAttribute("transform",
+          `translate(${2 * lift + item.drift * drop} ${-2 * lift + (H - y + 115) * drop * drop}) rotate(${3 * lift + item.tilt * drop} ${x} ${y})`);
+        item.falling.style.filter = "drop-shadow(2px 2px 1px #42281788)";
+        item.falling.setAttribute("opacity", lift * (1 - .24 * drop));
+      }
+    }
+    erosion.forEach((path, i) => path.setAttribute("opacity", (.34 + i * .07) * ease(ramp(t, 16 + i * 23, 61 + i * 23))));
+    $("ridgeShade").style.opacity = String(.13 + .26 * broadLoss + (pointer.inside ? .09 : 0));
+    $("ridgeLight").style.opacity = String(.21 + (pointer.inside ? .14 : 0) - .12 * weathered);
+
+    const sprayed = ramp(t, 74, 74.3);
+    const tagFade = ease(ramp(t, 83, 196));
+    const bounce = 1 - .095 * (1 - sprayed) + Math.sin(sprayed * Math.PI) * .085;
+    $("graffiti").setAttribute("transform", `rotate(-4 1110 718) translate(1110 718) scale(${bounce}) translate(-1110 -718)`);
+    $("graffiti").style.opacity = String(sprayed * (.78 - .58 * tagFade));
+    $("tagInk").setAttribute("fill", color("#7fa7b8", "#9aa6a4", tagFade));
+    $("ironRust").style.opacity = String(.81 * ease(ramp(t, 26, 150)));
+    $("patch").style.opacity = String(ease(ramp(t, 7, 9)));
+
+    const split = ease(ramp(t, 130, 152));
+    $("crack").setAttribute("opacity", .86 * ramp(t, 130, 135));
+    crackPaths.forEach((path, i) => path.setAttribute("stroke-dashoffset", 1 - (i === 2 ? ease(ramp(t, 142, 152)) : split)));
+
+    remaining.roys = clamp(1 - broadLoss);
+    remaining.drive = clamp(1 - broadLoss * .995);
+    remaining.menu = clamp(1 - broadLoss * 1.06);
+    remaining.box = clamp((1 - broadLoss) * .89 + .11 * (1 - .55 * final));
+    remaining.pike = .79 - .37 * ease(ramp(t, 53, 240)) + .11 * ease(ramp(t, 86, 135)) * (1 - weathered);
+    remaining.tag = sprayed * (.78 - .58 * tagFade);
+  }
+
+  function updateIndex(t, now) {
+    const month = Math.min(1200, Math.floor((t + .000001) * 5));
+    if (month !== lastMonth) {
+      const year = 1954 + Math.floor(month / 12);
+      if (year !== lastYear) {
+        lastYear = year;
+        if (projector) projector.cancel();
+        projector = $("year").animate([{opacity:.21}, {opacity:.9, offset:.35}, {opacity:.5, offset:.64}, {opacity:1}],
+          {duration:120, easing:"steps(1, end)"});
+      }
+      $("year").textContent = year;
+      $("elapsed").textContent = `+${Math.floor(month / 12)} YR ${month % 12} MO`;
+      lastMonth = month;
+    }
+
+    const condition = Math.round(78 - 7 * ramp(t, 16, 86) - 13 * ease(ramp(t, 86, 94)) -
+      17 * ramp(t, 94, 170) - 17 * ease(ramp(t, 170, 196)) - 12 * ease(ramp(t, 196, 240)));
+    const label = condition >= 70 ? "GOOD" : condition >= 50 ? "FAIR" : condition >= 30 ? "POOR" : "TRACE";
+    $("condition").textContent = `${label} — ${condition}%`;
+    $("gaugeFill").style.width = `${condition}%`;
+    const paperAge = ease(ramp(t, 30, 228));
+    index.style.setProperty("--age", paperAge);
+    index.style.setProperty("--paper", color("#ede6d6", "#dfcda6", paperAge));
+    $("tapeFold").style.opacity = $("tapeShadow").style.opacity = String(ease(ramp(t, 150, 154)));
+    $("stamp").style.opacity = String(.78 * ease(ramp(t, 170, 171.4)));
+    $("conditionLabel").textContent = t >= 170 ? "(PROJECTED)" : "CONDITION";
+
+    const reading = ease(ramp(t, 243, 248));
+    $("reading").style.opacity = String(reading);
+    $("reading").setAttribute("aria-hidden", reading === 0 ? "true" : "false");
+    if (t >= 243 && !atEnd) {
+      atEnd = true;
+      $("end").hidden = false;
+      $("next").textContent = "———";
+      document.title = "WALL 2 OF 41 — NOT FOUND";
+    }
+
+    for (const agent of agents) {
+      if (!agent.started && t >= agent.time) {
+        agent.started = true;
+        agent.typed = now;
+        agent.button.classList.add("on");
+      }
+      if (agent.typed !== null) {
+        const count = Math.min(4, Math.floor((now - agent.typed) / 110));
+        agent.output.textContent = agent.year.slice(0, count);
+      }
+    }
+  }
+
+  function render(now) {
+    ageSign(age);
+    paintWeather(age);
+    paintGrowth(age, ambient);
+    updateIndex(age, now);
+    const evening = ease(ramp(age, 170, 230));
+    const shimmer = Math.sin(ambient * Math.PI / 10) * .008;
+    $("dawn").style.opacity = String(.10 * (1 - evening) + shimmer * (1 - evening));
+    $("dusk").style.opacity = String((.22 + shimmer) * evening);
+    $("lateShade").style.opacity = String(.08 * evening);
+    showNote();
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const dt = lastFrame ? Math.max(0, (now - lastFrame) / 1000) : 0;
+    lastFrame = now;
+
+    if (phase === "wipe") {
+      phaseTime += dt;
+      $("exposure").style.opacity = String(ease(clamp(phaseTime / .9)));
+      if (phaseTime >= .9) {
+        reset();
+        phase = "expose";
+        phaseTime = 0;
+        lastPaint = -1000;
+      }
+    } else if (phase === "expose" && !paused) {
+      phaseTime += dt;
+      $("exposure").style.opacity = String(1 - ease(clamp(phaseTime / 1.2)));
+      if (phaseTime >= 1.2) {
+        phase = "survey";
+        age = phaseTime - 1.2;
+        ambient = age;
+      }
+    } else if (phase === "survey" && !paused) {
+      age = Math.min(stop, age + dt);
+      ambient += dt;
+    }
+
+    if (now - lastPaint >= 32) {
+      lastPaint = now;
+      render(now);
+    }
+  }
+
+  render(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

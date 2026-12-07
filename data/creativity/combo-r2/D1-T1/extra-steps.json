@@ -1,0 +1,1 @@
+[{"do":"wait","ms":12000},{"do":"shot","name":"after-20s-gust"},{"do":"key","key":"r"},{"do":"wait","ms":3500},{"do":"shot","name":"reset-view"}]

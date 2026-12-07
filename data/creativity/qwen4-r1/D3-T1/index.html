@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floating Grove — Plant a Tree</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#bfe0f2; font-family:'Segoe UI', system-ui, sans-serif; }
+  #app { position:fixed; inset:0; }
+  canvas { display:block; }
+
+  #title {
+    position:fixed; top:22px; left:26px; color:#fff; pointer-events:none; z-index:10;
+    text-shadow:0 2px 10px rgba(30,60,40,.45);
+  }
+  #title h1 { font-size:26px; letter-spacing:.5px; font-weight:700; }
+  #title p { font-size:13px; opacity:.92; margin-top:4px; text-shadow:0 1px 6px rgba(30,60,40,.5); }
+
+  #counter {
+    position:fixed; top:24px; right:28px; z-index:10; pointer-events:none;
+    background:rgba(255,255,255,.22); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.45); border-radius:999px;
+    padding:8px 18px; color:#fff; font-size:14px; font-weight:600;
+    text-shadow:0 1px 4px rgba(30,60,40,.4);
+  }
+
+  #hint {
+    position:fixed; bottom:96px; left:50%; transform:translateX(-50%); z-index:9;
+    color:#fff; font-size:12.5px; opacity:.85; pointer-events:none;
+    text-shadow:0 1px 5px rgba(30,60,40,.5); letter-spacing:.3px;
+    transition:opacity 1s;
+  }
+
+  #seasonBar {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:10;
+    display:flex; gap:10px; background:rgba(25,40,35,.38); backdrop-filter:blur(8px);
+    padding:8px; border-radius:16px; border:1px solid rgba(255,255,255,.25);
+  }
+  .seasonBtn {
+    display:flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.12); color:#fff; border:2px solid transparent;
+    font-size:14px; font-weight:600; padding:9px 18px; border-radius:11px;
+    cursor:pointer; transition:all .25s; letter-spacing:.3px;
+    font-family:inherit; text-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .seasonBtn:hover { background:rgba(255,255,255,.28); transform:translateY(-2px); }
+  .seasonBtn.active { border-color:#fff; background:rgba(255,255,255,.34); box-shadow:0 0 14px rgba(255,255,255,.35); }
+  .seasonBtn span.ic { font-size:16px; text-shadow:none; }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="title"><h1>The Floating Grove</h1><p>A tiny island that grows a forest, one click at a time.</p></div>
+<div id="counter">Trees &nbsp;<span id="treeCount">0</span> / 30</div>
+<div id="hint">Click the grass to plant a tree &nbsp;·&nbsp; drag to orbit, scroll to zoom</div>
+<div id="seasonBar">
+  <button class="seasonBtn active" data-s="0"><span class="ic">🌸</span>Spring</button>
+  <button class="seasonBtn" data-s="1"><span class="ic">☀️</span>Summer</button>
+  <button class="seasonBtn" data-s="2"><span class="ic">🍂</span>Autumn</button>
+  <button class="seasonBtn" data-s="3"><span class="ic">❄️</span>Winter</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- basics ---------------- */
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe0f2);
+scene.fog = new THREE.Fog(0xbfe0f2, 55, 150);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 300);
+camera.position.set(17, 9.5, 19);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.8, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 9;
+controls.maxDistance = 55;
+controls.maxPolarAngle = Math.PI * 0.62;
+
+const hemi = new THREE.HemisphereLight(0xd6ecff, 0x8fae6a, 1.0);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe7c4, 2.4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+sun.shadow.camera.top = 18;   sun.shadow.camera.bottom = -18;
+sun.shadow.camera.near = 5;   sun.shadow.camera.far = 90;
+sun.shadow.bias = -0.0006;
+scene.add(sun); scene.add(sun.target);
+
+/* ---------------- helpers ---------------- */
+const rnd = (a=1,b)=> b===undefined ? Math.random()*a : a+Math.random()*(b-a);
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const easeOut = x => 1 - Math.pow(1-x, 3);
+
+function hash(x,y,z){ const s = Math.sin(x*127.1 + y*311.7 + z*74.7) * 43758.5453; return s - Math.floor(s); }
+function rockNoise(x,y,z){
+  return Math.sin(x*1.6 + Math.cos(z*2.1)*1.4)*0.5
+       + Math.sin(y*1.8 + z*1.1)*0.32
+       + Math.sin((x+z)*2.7 - y*1.3)*0.2; // ~[-1,1]
+}
+
+/* ---------------- island ---------------- */
+const island = new THREE.Group();
+scene.add(island);
+
+function jitterGeometry(geo, fn){
+  const p = geo.attributes.position;
+  for (let i=0;i<p.count;i++){
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    const o = fn(x,y,z,i);
+    if(o) p.setXYZ(i, x+o[0], y+o[1], z+o[2]);
+  }
+  geo.computeBoundingSphere();
+}
+
+/* grass top: cylinder, diameter ~20 */
+const grassGeo = new THREE.CylinderGeometry(10, 9.45, 1.7, 26, 3);
+grassGeo.translate(0, -0.85, 0); // top surface at y=0
+jitterGeometry(grassGeo, (x,y,z)=>{
+  const r = Math.hypot(x,z);
+  if (y > -0.2){                       // near the top
+    return [0, (hash(x,0,z)-0.5)*0.16, 0];
+  }
+  const k = 1 + rockNoise(x*0.7,y,z*0.7)*0.03;
+  return [x*(k-1), (hash(0,y,z)-0.5)*0.2, z*(k-1)];
+});
+const grassMat = new THREE.MeshStandardMaterial({ color:0x71c153, flatShading:true, vertexColors:false });
+{ // subtle patchy variation via vertex colors (multiplies material color)
+  const p = grassGeo.attributes.position, cols=[];
+  for(let i=0;i<p.count;i++){
+    const v = 0.88 + hash(p.getX(i),7,p.getZ(i))*0.24;
+    cols.push(v,v,v);
+  }
+  grassGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols,3));
+  grassMat.vertexColors = true;
+}
+const grassMesh = new THREE.Mesh(grassGeo, grassMat);
+grassMesh.receiveShadow = true;
+grassMesh.castShadow = true;
+island.add(grassMesh);
+
+/* irregular soil + rock underside */
+const rockGeo = new THREE.CylinderGeometry(9.35, 0.7, 8.2, 18, 5);
+rockGeo.translate(0, -1.5 - 4.1, 0);
+jitterGeometry(rockGeo, (x,y,z)=>{
+  const r = Math.hypot(x,z) || 0.001;
+  const n = rockNoise(x*0.9+5, y*0.7, z*0.9-3);
+  const k = 1 + n*0.20 * (r>0.5 ? 1 : 0);
+  return [x*(k-1), n*0.45 - 0.1, z*(k-1)];
+});
+{ // soil-brown near the top fading to stone-grey below
+  const p = rockGeo.attributes.position, cols=[];
+  const cSoil = new THREE.Color(0x6f4a2e), cRock = new THREE.Color(0x5c574f), tmp = new THREE.Color();
+  for(let i=0;i<p.count;i++){
+    const d = clamp01((-p.getY(i)-1.4)/7.0);
+    tmp.copy(cSoil).lerp(cRock, Math.min(1, d*1.6 + (hash(p.getX(i),3,p.getZ(i))-0.5)*0.2));
+    cols.push(tmp.r,tmp.g,tmp.b);
+  }
+  rockGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols,3));
+}
+const rockMat = new THREE.MeshStandardMaterial({ color:0xffffff, vertexColors:true, flatShading:true });
+const rockMesh = new THREE.Mesh(rockGeo, rockMat);
+rockMesh.receiveShadow = true; rockMesh.castShadow = true;
+island.add(rockMesh);
+
+/* grass tufts + scattered stones (decor) */
+const tuftGeo = new THREE.ConeGeometry(0.085, 0.42, 4);
+tuftGeo.translate(0, 0.19, 0);
+const tuftMat = new THREE.MeshStandardMaterial({ color:0x8ed465, flatShading:true });
+const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 320);
+tufts.castShadow = true; tufts.receiveShadow = true;
+{
+  const d = new THREE.Object3D();
+  for(let i=0;i<320;i++){
+    const a = rnd(Math.PI*2), r = Math.sqrt(Math.random())*9.1;
+    d.position.set(Math.cos(a)*r, -0.02, Math.sin(a)*r);
+    d.rotation.set(rnd(-0.25,0.25), rnd(Math.PI*2), rnd(-0.25,0.25));
+    const s = rnd(0.7,1.6); d.scale.set(s,s,s);
+    d.updateMatrix(); tufts.setMatrixAt(i,d.matrix);
+  }
+}
+scene.add(tufts);
+
+const stoneGeo = new THREE.IcosahedronGeometry(1, 0);
+const stoneMat = new THREE.MeshStandardMaterial({ color:0x8a857c, flatShading:true });
+for(let i=0;i<6;i++){
+  const m = new THREE.Mesh(stoneGeo, stoneMat);
+  const a=rnd(Math.PI*2), r=rnd(3.5,8.4);
+  m.position.set(Math.cos(a)*r, -0.15, Math.sin(a)*r);
+  const s=rnd(0.22,0.6); m.scale.set(s, s*rnd(0.55,0.9), s);
+  m.rotation.y=rnd(Math.PI*2);
+  m.castShadow=true; m.receiveShadow=true;
+  scene.add(m);
+}
+
+/* small bobbing satellite rocks */
+const satRocks = [];
+for(let i=0;i<4;i++){
+  const g = new THREE.IcosahedronGeometry(rnd(0.5,1.0), 0);
+  jitterGeometry(g,(x,y,z)=>{const n=rockNoise(x*2+i*9,y,z)*0.3;return [n,-Math.abs(n)*0.6,n];});
+  const m = new THREE.Mesh(g, i%2 ? stoneMat : rockMat.clone());
+  if(m.material.vertexColors===false){ m.material = stoneMat; }
+  else { m.material.color.set(0x8a7460); m.material.vertexColors=false; m.material.needsUpdate=true; }
+  const a = i/4*Math.PI*2 + rnd(0.8), r = rnd(13,17);
+  m.position.set(Math.cos(a)*r, rnd(-5,-1), Math.sin(a)*r);
+  m.userData.baseY = m.position.y; m.userData.ph = rnd(Math.PI*2);
+  m.castShadow = true;
+  scene.add(m); satRocks.push(m);
+}
+
+/* ---------------- seasons config & weights ---------------- */
+const SEASONS = [ // spring, summer, autumn, winter
+  { sky:0xbfe0f2, sunCol:0xffe7c4, sunI:2.35, hemiS:0xd6ecff, hemiG:0x8fae6a, hemiI:1.0, grass:0x71c153, tuft:0x8ed465, elev:0.62, leafScale:0.9  },
+  { sky:0xa5d8f5, sunCol:0xfff3cf, sunI:2.75, hemiS:0xcfe9ff, hemiG:0x7fa45e, hemiI:1.1, grass:0x56ae47, tuft:0x6ec255, elev:0.95, leafScale:1.0  },
+  { sky:0xe9d3b4, sunCol:0xffab63, sunI:2.15, hemiS:0xf5e0c4, hemiG:0xa89a55, hemiI:0.95,grass:0xb0a052, tuft:0xc9b45e, elev:0.5 , leafScale:0.95 },
+  { sky:0xdde7f1, sunCol:0xccdcff, sunI:1.85, hemiS:0xeaf2fb, hemiG:0xbfc9d4, hemiI:1.05,grass:0xf1f5fa, tuft:0xdde6ee, elev:0.34, leafScale:0.0  }
+];
+const C = { sky:[],sunCol:[],hemiS:[],hemiG:[],grass:[],tuft:[] };
+SEASONS.forEach(s=>{
+  C.sky.push(new THREE.Color(s.sky));   C.sunCol.push(new THREE.Color(s.sunCol));
+  C.hemiS.push(new THREE.Color(s.hemiS));C.hemiG.push(new THREE.Color(s.hemiG));
+  C.grass.push(new THREE.Color(s.grass)); C.tuft.push(new THREE.Color(s.tuft));
+});
+
+let W = [1,0,0,0];               // live blended weights (spring → winter)
+let fromW = W.slice(); let targetIdx = 0; let blendT = 1; const BLEND_DUR = 2.0;
+
+const _t1=new THREE.Color(),_t2=new THREE.Color(),_t3=new THREE.Color();
+function weightedColor(arr, out){
+  out.setRGB(0,0,0);
+  for(let i=0;i<4;i++){ const w=W[i]; if(w>0.001) out.add(_t6.copy(arr[i]).multiplyScalar(w)); }
+  return out;
+}
+const _t6=new THREE.Color();
+
+/* leaf palettes */
+const palTmp = [new THREE.Color(),new THREE.Color(),new THREE.Color(),new THREE.Color()];
+function paletteInto(i, u, v, out){ // deterministic per (u,v)
+  if(i===0){          // spring: fresh green + pink blossoms
+    if(u<0.2){ const k=v; out.setHex(0xffc2d6).lerp(_t4.setHex(0xff95bd),k); }
+    else out.setHex(0x8fd75f).lerp(_t4.setHex(0x58b34a), v*0.9);
+  } else if(i===1){   // summer: dense dark green
+    out.setHex(0x2f8b3d).lerp(_t4.setHex(0x1b5c2c), 0.2+v*0.8);
+  } else if(i===2){   // autumn: orange-red-yellow
+    if(u<0.34) out.setHex(0xf6c445).lerp(_t4.setHex(0xefa32b), v*0.7);
+    else if(u<0.67) out.setHex(0xef8a2b).lerp(_t4.setHex(0xd96a1f), v*0.7);
+    else out.setHex(0xd64b2a).lerp(_t4.setHex(0xb53320), v*0.8);
+  } else {            // winter: hidden anyway
+    out.setHex(0x7a6a58);
+  }
+}
+const _t4=new THREE.Color();
+function weightedLeafColor(u, v, out){
+  out.setRGB(0,0,0);
+  for(let i=0;i<4;i++){ const w=W[i]; if(w>0.001){ paletteInto(i,u,v,palTmp[i]); out.add(_t5.copy(palTmp[i]).multiplyScalar(w)); } }
+  return out;
+}
+const _t5=new THREE.Color();
+
+function envSeasonLeafScale(){ let s=0; for(let i=0;i<4;i++) s+=W[i]*SEASONS[i].leafScale; return s; }
+
+function updateEnv(recolorLeaves){
+  weightedColor(C.sky,    scene.background);
+  scene.fog.color.copy(scene.background);
+  weightedColor(C.sunCol, sun.color);
+  let si=0,hi=0,elev=0;
+  for(let i=0;i<4;i++){ si+=W[i]*SEASONS[i].sunI; hi+=W[i]*SEASONS[i].hemiI; elev+=W[i]*SEASONS[i].elev; }
+  sun.intensity=si; hemi.intensity=hi;
+  weightedColor(C.hemiS, hemi.color); weightedColor(C.hemiG, hemi.groundColor);
+  const az = -0.9;
+  sun.position.set(Math.cos(az)*Math.cos(elev), Math.sin(elev), Math.sin(az)*Math.cos(elev)).multiplyScalar(42);
+  weightedColor(C.grass, grassMat.color);
+  weightedColor(C.tuft, tuftMat.color);
+  if(recolorLeaves) for(const tr of trees) recolorTree(tr);
+}
+function setSeason(idx){
+  if(idx===targetIdx && blendT>=1) return;
+  targetIdx=idx; fromW=W.slice(); blendT=0;
+  document.querySelectorAll('.seasonBtn').forEach(b=>b.classList.toggle('active', +b.dataset.s===idx));
+}
+document.querySelectorAll('.seasonBtn').forEach(b=> b.addEventListener('click', ()=>setSeason(+b.dataset.s)));
+
+/* ---------------- shared tree assets ---------------- */
+const branchGeo = new THREE.CylinderGeometry(0.62, 1, 1, 5, 1); // unit height, base at origin, tapered top
+branchGeo.translate(0, 0.5, 0);
+const branchMat = new THREE.MeshStandardMaterial({ color:0xffffff, flatShading:true });
+const leafGeo = new THREE.IcosahedronGeometry(1, 0);
+const leafMat = new THREE.MeshStandardMaterial({ color:0xffffff, flatShading:true, roughness:0.95 });
+const capGeo  = new THREE.IcosahedronGeometry(1, 0);
+const capMat  = new THREE.MeshStandardMaterial({ color:0xf4f8ff, flatShading:true, emissive:0x30405c, emissiveIntensity:0.12 });
+
+/* ---------------- tree generation ---------------- */
+const MAX_TREES = 30, MAX_SEGS = 120, MAX_LEAF_CLUMPS = 56;
+const WITHER_D = 1.7;
+const trees = [];
+const dummy = new THREE.Object3D();
+const _q1=new THREE.Quaternion(), _up=new THREE.Vector3(0,1,0), _v1=new THREE.Vector3(), _c1=new THREE.Color();
+
+function makeTree(x, y, z){
+  const maxDepth   = 4 + Math.floor(rnd(3));        // 4–6 levels
+  const baseAngle  = rnd(0.38, 0.72);               // branch spread angle
+  const lenScale   = rnd(0.68, 0.79);
+  const radScale   = rnd(0.54, 0.68);               // thinning of trunk radius
+  const keepExtra  = rnd(0.45, 0.8);                // how quickly branching thins out
+  const trunkLen   = rnd(1.7, 2.6);
+  const trunkRad   = rnd(0.17, 0.27);
+
+  const segs=[], leaves=[], caps=[];
+  let capHit=false;
+
+  function grow(base, dir, len, rad, depth){
+    if(segs.length>=MAX_SEGS) return null;
+    _q1.setFromUnitVectors(_up, dir);
+    const s = { base:base.clone(), q:_q1.clone(), len, rad, depth, phase:rnd(Math.PI*2), brown:rnd(0.85,1.1) };
+    segs.push(s);
+    if(depth>=maxDepth || capHit){ return s; }
+    let n = (depth===0) ? (Math.random()<0.45?3:2) : 1;
+    if(Math.random() < keepExtra + depth*0.02) n++;          // extra child
+    if(depth>2 && Math.random()>keepExtra+0.28) n=1;         // deeper thinning
+    const childLen = len*lenScale*rnd(0.85,1.1);
+    const childRad = rad*radScale*rnd(0.9,1.05);
+    for(let i=0;i<n;i++){
+      if(segs.length>=MAX_SEGS){ capHit=true; break; }
+      const phi = (i/n)*Math.PI*2 + rnd(0.6) + depth*1.7;
+      const ang = baseAngle * rnd(0.7, 1.3);
+      _v1.set(Math.sin(ang)*Math.cos(phi), Math.cos(ang), Math.sin(ang)*Math.sin(phi))
+         .applyQuaternion(s.q).normalize();
+      _v1.lerp(_up, 0.14).normalize();                        // slight upward bias
+      const nb = base.clone().addScaledVector(dir, len*0.96);
+      grow(nb, _v1.clone(), childLen, childRad, depth+1);
+    }
+    return s;
+  }
+  const origin = new THREE.Vector3(x,y,z);
+  const trunkDir = new THREE.Vector3(rnd(-0.12,0.12),1,rnd(-0.12,0.12)).normalize();
+  grow(origin.clone().setY(y-0.15), trunkDir, trunkLen, trunkRad, 0);
+
+  /* growth staging timings (seconds) */
+  const D = rnd(3, 5);
+  const L = (0.62*D)/maxDepth;
+  for(const s of segs){ s.start = s.depth*L*rnd(0.94,1.0); s.dur = L*1.18; }
+
+  /* leaf clusters at tips */
+  for(const s of segs){
+    if(s.depth===maxDepth && leaves.length<MAX_LEAF_CLUMPS){
+      const nC=Math.min(2+(Math.random()<0.5?1:0), MAX_LEAF_CLUMPS-leaves.length);
+      for(let k=0;k<nC;k++){
+        const tip = s.base.clone().addScaledVector(_v1.copy(s.dir||{x:0,y:1,z:0}), 0); // fallback unused
+        _q1.setFromUnitVectors(_up, dirOf(s)).clone();
+        const p = s.base.clone().add(new THREE.Vector3(0,s.len*0.92,0).applyQuaternion(s.q))
+                 .add(new THREE.Vector3(rnd(-0.25,0.25), rnd(-0.15,0.28), rnd(-0.25,0.25)));
+        leaves.push({ p, u:Math.random(), v:Math.random(), size:rnd(0.32,0.62), ph:rnd(Math.PI*2),
+                      t0:D*rnd(0.74,0.95), dur:D*0.28, rotY:rnd(Math.PI*2) });
+      }
+    }
+  }
+  /* snow caps on mid/upper branches */
+  for(const s of segs){
+    if(s.depth>=1 && Math.random()<0.42 && caps.length<70){
+      const p = s.base.clone().addScaledVector(dirOf(s), s.len*0.8);
+      p.y += s.rad*0.95;
+      caps.push({ p, r:s.rad*1.35+0.1 });
+    }
+  }
+
+  /* meshes */
+  const branchMesh = new THREE.InstancedMesh(branchGeo, branchMat, Math.max(1,segs.length));
+  branchMesh.castShadow=true; branchMesh.frustumCulled=false; branchMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  for(let i=0;i<segs.length;i++) branchMesh.setColorAt(i,_c1.setHex(0x7a5236).multiplyScalar(segs[i].brown));
+  branchMesh.count = segs.length;
+
+  const leafMesh = new THREE.InstancedMesh(leafGeo, leafMat, Math.max(1,leaves.length));
+  leafMesh.castShadow=true; leafMesh.frustumCulled=false; leafMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  leafMesh.count = leaves.length;
+
+  const capMesh = new THREE.InstancedMesh(capGeo, capMat, Math.max(1,caps.length));
+  capMesh.frustumCulled=false; capMesh.castShadow=true; capMesh.visible=false;
+  capMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  capMesh.count = caps.length;
+
+  scene.add(branchMesh, leafMesh, capMesh);
+
+  const tr = { segs, leaves, caps, branchMesh, leafMesh, capMesh, D, birth:elapsed+0.001, witherStart:null, phase:rnd(Math.PI*2) };
+  trees.push(tr);
+  recolorTree(tr);
+  updateTree(tr);              // set initial (empty) matrices immediately
+  return tr;
+
+  function dirOf(s){ return _v1.set(0,1,0).applyQuaternion(s.q); }
+}
+
+function recolorTree(tr){
+  for(let i=0;i<tr.leaves.length;i++){
+    const L=tr.leaves[i];
+    weightedLeafColor(L.u, L.v, _c1);
+    tr.leafMesh.setColorAt(i,_c1);
+  }
+  if(tr.leafMesh.instanceColor) tr.leafMesh.instanceColor.needsUpdate=true;
+}
+
+function startWither(tr){
+  if(tr.witherStart!==null) return false;
+  tr.witherStart = elapsed;
+  for(let i=0;i<tr.segs.length;i++) tr.branchMesh.setColorAt(i,_c1.setHex(0x4a3f38).multiplyScalar(0.7));
+  tr.branchMesh.instanceColor.needsUpdate=true;
+  return true;
+}
+function removeTree(tr){
+  scene.remove(tr.branchMesh, tr.leafMesh, tr.capMesh);
+  tr.branchMesh.dispose(); tr.leafMesh.dispose(); tr.capMesh.dispose();
+  const i=trees.indexOf(tr); if(i>=0) trees.splice(i,1);
+}
+
+/* ---------------- tree per-frame update (growth + wind sway) ---------------- */
+let gust = 1;
+function updateTree(tr){
+  const gSec = elapsed - tr.birth;
+  let wf=1, sinkY=0;
+  if(tr.witherStart!==null){
+    const w = clamp01((elapsed-tr.witherStart)/WITHER_D);
+    wf = Math.pow(1-w, 1.4); sinkY = -w*0.9;
+    tr.witherDone = (w>=1);
+  }
+  const leafScaleG = envSeasonLeafScale();
+
+  for(let i=0;i<tr.segs.length;i++){
+    const s=tr.segs[i];
+    const lp = easeOut(clamp01((gSec - s.start)/s.dur));
+    if(lp<=0.0005 || wf<=0.003){
+      dummy.position.set(s.base.x, s.base.y+sinkY-1, s.base.z);
+      dummy.quaternion.copy(s.q); dummy.scale.set(0.0001,0.0001,0.0001);
+    } else {
+      const hf = 0.035 + Math.max(0,s.base.y)*0.05;
+      const swayX = Math.sin(elapsed*1.5 + s.phase + tr.phase) * gust * hf;
+      const swayZ = Math.cos(elapsed*1.1 + s.phase*1.7) * gust * hf * 0.7;
+      const radG = s.rad*(0.35+0.65*lp)*wf;
+      dummy.position.set(s.base.x+swayX, s.base.y+sinkY, s.base.z+swayZ);
+      dummy.quaternion.copy(s.q);
+      dummy.scale.set(radG, Math.max(0.0001, s.len*lp*wf), radG);
+    }
+    dummy.updateMatrix(); tr.branchMesh.setMatrixAt(i,dummy.matrix);
+  }
+  tr.branchMesh.instanceMatrix.needsUpdate=true;
+
+  for(let i=0;i<tr.leaves.length;i++){
+    const L=tr.leaves[i];
+    const lp = easeOut(clamp01((gSec - L.t0)/L.dur));
+    const s = lp * leafScaleG * wf * L.size * (1 + Math.sin(elapsed*2.6+L.ph)*0.05);
+    if(s<=0.004){
+      dummy.position.set(L.p.x, -50, L.p.z); dummy.scale.set(0.0001,0.0001,0.0001);
+    } else {
+      const amp = 0.075*gust;
+      dummy.position.set(
+        L.p.x + Math.sin(elapsed*2.1+L.ph)*amp + Math.sin(elapsed*3.4+L.ph*2)*amp*0.4,
+        L.p.y + sinkY + Math.cos(elapsed*1.8+L.ph)*amp*0.5,
+        L.p.z + Math.cos(elapsed*2.5+L.ph*1.3)*amp);
+      dummy.rotation.set(L.rotY, L.rotY+elapsed*0.15*Math.sin(L.ph), 0);
+      dummy.scale.set(s, s*0.85, s);
+    }
+    dummy.updateMatrix(); tr.leafMesh.setMatrixAt(i,dummy.matrix);
+  }
+  tr.leafMesh.instanceMatrix.needsUpdate=true;
+
+  const ww = W[3];
+  tr.capMesh.visible = ww>0.02 && wf>0.05;
+  if(tr.capMesh.visible){
+    for(let i=0;i<tr.caps.length;i++){
+      const c=tr.caps[i], r=c.r*ww*wf;
+      dummy.position.set(c.p.x, c.p.y+sinkY+ (1-ww)*-0.2, c.p.z);
+      dummy.rotation.set(0,0,0);
+      dummy.scale.set(r, Math.max(0.0001,r*0.4), r);
+      dummy.updateMatrix(); tr.capMesh.setMatrixAt(i,dummy.matrix);
+    }
+    tr.capMesh.instanceMatrix.needsUpdate=true;
+  }
+}
+
+/* ---------------- autumn leaves + piles + snowfall ---------------- */
+const chipGeo = leafGeo; // reuse clump as a fallen-leaf chip
+const fallingMat = new THREE.MeshStandardMaterial({ color:0xffffff, flatShading:true });
+const FALL_N=140;
+const fallMesh = new THREE.InstancedMesh(chipGeo, fallingMat, FALL_N);
+fallMesh.frustumCulled=false; fallMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(fallMesh);
+const fallers = Array.from({length:FALL_N},()=>({active:false}));
+
+const PILE_N=420;
+const pileMesh = new THREE.InstancedMesh(chipGeo, fallingMat, PILE_N);
+pileMesh.frustumCulled=false; pileMesh.receiveShadow=true;
+pileMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(pileMesh);
+let pileCount=0, pileFade=1, lastPileIdx=-1;
+
+const FLAKE_N=520;
+const flakeGeo = new THREE.IcosahedronGeometry(0.055, 0);
+const flakeMat = new THREE.MeshBasicMaterial({ color:0xffffff });
+const flakeMesh = new THREE.InstancedMesh(flakeGeo, flakeMat, FLAKE_N);
+flakeMesh.frustumCulled=false; flakeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(flakeMesh);
+const flakes=[];
+for(let i=0;i<FLAKE_N;i++){
+  flakes.push({ x:rnd(-24,24), y:rnd(0,16), z:rnd(-24,24), sp:rnd(0.8,1.9), ph:rnd(Math.PI*2) });
+}
+
+function spawnFallen(){
+  for(const f of fallers){ if(!f.active){ return f; } }
+  return null;
+}
+function updateFallen(dt){
+  /* spawn from trees in autumn */
+  const rate = W[2]*9 * (W[3]<0.5?1:0);
+  fallAcc += dt*rate;
+  while(fallAcc>=1 && trees.length>0){
+    fallAcc-=1;
+    const tr = trees[Math.floor(Math.random()*trees.length)];
+    if(!tr || tr.witherStart!==null) continue;
+    const grown = tr.leaves.filter(L=> (elapsed-tr.birth-L.t0)>L.dur*0.6);
+    if(grown.length===0) continue;
+    const L = grown[Math.floor(Math.random()*grown.length)];
+    const f = spawnFallen(); if(!f) break;
+    f.active=true;
+    f.x=L.p.x+rnd(-0.3,0.3); f.y=L.p.y; f.z=L.p.z+rnd(-0.3,0.3);
+    f.vy=rnd(0.45,0.85); f.ph=rnd(Math.PI*2); f.u=L.u; f.v=L.v;
+    weightedLeafColor(L.u,L.v,_c1);
+    fallMesh.setColorAt(fallers.indexOf(f), _c1);
+  }
+  if(fallMesh.instanceColor) fallMesh.instanceColor.needsUpdate=true;
+
+  for(let i=0;i<FALL_N;i++){
+    const f=fallers[i];
+    if(!f.active){ dummy.position.set(0,-50,0); dummy.scale.set(0.001,0.001,0.001); }
+    else{
+      f.y -= f.vy*dt;
+      f.x += Math.sin(elapsed*2+f.ph)*dt*0.7;
+      f.z += Math.cos(elapsed*1.6+f.ph)*dt*0.5;
+      if(f.y<=0.07){
+        // land → pile up
+        const idx = lastPileIdx+1>=PILE_N ? 0 : lastPileIdx+1;
+        if(pileCount<PILE_N) pileCount++;
+        lastPileIdx=idx;
+        piles[idx]={ x:f.x, y:0.035+rnd(0,0.06), z:f.z, rotY:rnd(Math.PI*2), s:rnd(0.16,0.28) };
+        weightedLeafColor(f.u,f.v,_c1);
+        pileMesh.setColorAt(idx,_c1);
+        if(pileMesh.instanceColor) pileMesh.instanceColor.needsUpdate=true;
+        f.active=false;
+      } else {
+        dummy.position.set(f.x, f.y, f.z);
+        dummy.rotation.set(Math.sin(elapsed*3+f.ph)*0.9, elapsed+f.ph, Math.cos(elapsed*2.4+f.ph)*0.7);
+        const s=0.5; dummy.scale.set(s,s*0.35,s);
+      }
+    }
+    dummy.updateMatrix(); fallMesh.setMatrixAt(i,dummy.matrix);
+  }
+  fallMesh.instanceMatrix.needsUpdate=true;
+
+  /* pile fade in/out with seasons */
+  const targetFade = W[2]>0.4 ? 1 : (W[3]>0.5?0:pileFade);
+  pileFade += (targetFade-pileFade)*Math.min(1, dt*1.6);
+  for(let i=0;i<PILE_N;i++){
+    if(i<pileCount && piles[i]){
+      const p=piles[i], s=p.s*Math.max(0,pileFade);
+      dummy.position.set(p.x,p.y,p.z);
+      dummy.rotation.set(0,p.rotY,0);
+      dummy.scale.set(s,s*0.28,s);
+    } else { dummy.position.set(0,-50,0); dummy.scale.set(0.001,0.001,0.001); }
+    dummy.updateMatrix(); pileMesh.setMatrixAt(i,dummy.matrix);
+  }
+  pileMesh.instanceMatrix.needsUpdate=true;
+
+  /* snowfall */
+  const ww=W[3];
+  flakeMesh.visible = ww>0.02;
+  if(flakeMesh.visible){
+    for(let i=0;i<FLAKE_N;i++){
+      const f=flakes[i];
+      f.y -= f.sp*dt;
+      f.x += Math.sin(elapsed*1.3+f.ph)*dt*0.55;
+      if(f.y<0.04){ f.y=rnd(9,16); f.x=rnd(-24,24); f.z=rnd(-24,24); }
+      const s = Math.min(1, ww*1.6)*rnd(0.85,1) ;
+      dummy.position.set(f.x,f.y,f.z); dummy.rotation.set(0,f.ph,0);
+      dummy.scale.set(s,s,s);
+      dummy.updateMatrix(); flakeMesh.setMatrixAt(i,dummy.matrix);
+    }
+    flakeMesh.instanceMatrix.needsUpdate=true;
+  }
+}
+let fallAcc=0; const piles = new Array(PILE_N).fill(null);
+
+/* ---------------- planting interaction ---------------- */
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let downX=0, downY=0;
+renderer.domElement.addEventListener('pointerdown', e=>{ downX=e.clientX; downY=e.clientY; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(Math.hypot(e.clientX-downX, e.clientY-downY) > 6) return;   // it was a drag
+  ndc.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObject(grassMesh, false)[0];
+  if(!hit) return;
+  let px=hit.point.x, pz=hit.point.z;
+  const r=Math.hypot(px,pz), maxR=8.4;
+  if(r>maxR){ px*=maxR/r; pz*=maxR/r; }
+  plantTree(px, Math.max(0,hit.point.y*0.3), pz);
+});
+
+const countEl=document.getElementById('treeCount');
+function updateCounter(){
+  const alive = trees.filter(t=>t.witherStart===null).length + (trees.some(t=>t.witherStart!==null)?1:0);
+  countEl.textContent = Math.min(alive, MAX_TREES+1) > MAX_TREES ? MAX_TREES : alive;
+}
+function plantTree(x,y,z){
+  if(trees.filter(t=>t.witherStart===null).length >= MAX_TREES){
+    const oldest = trees.find(t=>t.witherStart===null);
+    if(oldest) startWither(oldest);
+  }
+  makeTree(x,y,z);
+  updateCounter();
+  document.getElementById('hint').style.opacity=0;
+}
+
+/* ---------------- main loop ---------------- */
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+  gust = 0.72 + 0.28*Math.sin(elapsed*0.31) * Math.sin(elapsed*0.13+1.4);
+
+  /* season blend */
+  if(blendT<1){
+    blendT = Math.min(1, blendT + dt/BLEND_DUR);
+    const t = blendT<0.5 ? 2*blendT*blendT : 1-Math.pow(-2*blendT+2,2)/2; // easeInOutQuad
+    for(let i=0;i<4;i++){
+      const target=(i===targetIdx)?1:0;
+      W[i]=fromW[i]+(target-fromW[i])*t;
+    }
+    updateEnv(true);
+  }
+
+  /* trees */
+  let removed=false;
+  for(let i=trees.length-1;i>=0;i--){
+    const tr=trees[i];
+    if(tr.witherStart!==null && elapsed-tr.witherStart>WITHER_D){ removeTree(tr); removed=true; continue; }
+    updateTree(tr);
+  }
+  if(removed) updateCounter();
+
+  updateFallen(dt);
+
+  /* bobbing satellite rocks */
+  for(const m of satRocks){
+    m.position.y = m.userData.baseY + Math.sin(elapsed*0.45+m.userData.ph)*0.35;
+    m.rotation.y += dt*0.05;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+/* ---------------- init ---------------- */
+updateEnv(true);
+window.addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* starter grove so the island isn't empty */
+setTimeout(()=>{ if(trees.length===0){ plantTree(rnd(-2.5,2.5),0,rnd(-2.5,2.5)); } }, 600);
+animate();
+</script>
+</body>
+</html>

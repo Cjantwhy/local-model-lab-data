@@ -1,0 +1,42 @@
+{
+  "attempts": 1,
+  "design": {
+    "attempts": 1,
+    "finish_reason": "stop",
+    "finished_at": "2026-12-05 19:22:31",
+    "id": "F2-T1",
+    "max_tokens": 32768,
+    "model": "qwen4-35b-a3b",
+    "reasoning_effort": "high",
+    "sampling": {
+      "min_p": 0,
+      "presence_penalty": 0,
+      "temperature": 1.0,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "seconds_total": 221.1,
+    "tokens_per_second": 94.8,
+    "usage": {
+      "completion_tokens": 20929,
+      "prompt_tokens": 720,
+      "reasoning_tokens": 14711
+    }
+  },
+  "extract_status": "ok",
+  "finish_reason": "completed",
+  "finished_at": "2026-12-05 19:29:08",
+  "html_bytes": 59431,
+  "id": "F2-T1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "runner": "codex exec",
+  "seconds_total": 396.6,
+  "tokens_per_second": 49.2,
+  "tool_calls": 0,
+  "usage": {
+    "completion_tokens": 19493,
+    "prompt_tokens": 25534,
+    "reasoning_tokens": 2914
+  }
+}

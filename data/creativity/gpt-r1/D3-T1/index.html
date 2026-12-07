@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aerogrove — The Floating Grove</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "DM Sans", sans-serif;
+      --paper: #f3f3e6;
+      --muted: #a5b5a8;
+      --accent: #d0e99b;
+      --edge: rgba(190, 218, 188, .19);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #111d1b; color: var(--paper); --sky: #2e4739; }
+    body[data-season="0"] { --sky: #31483d; }
+    body[data-season="2"] { --sky: #4b4032; }
+    body[data-season="3"] { --sky: #344951; }
+
+    .atmosphere, .grid, #viewport { position: absolute; inset: 0; }
+    .atmosphere {
+      overflow: hidden;
+      background: radial-gradient(ellipse at 63% 40%, var(--sky) 0%, #172822 49%, #0d1717 88%);
+    }
+
+    @property --sky { syntax: "<color>"; inherits: true; initial-value: #2e4739; }
+    body { transition: --sky 2s ease; }
+
+    .grid {
+      background-image:
+        linear-gradient(rgba(190, 220, 189, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(190, 220, 189, .055) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 61% 43%, #000 8%, transparent 78%);
+    }
+
+    .guides {
+      position: absolute;
+      width: min(61vw, 880px);
+      height: auto;
+      left: 62%;
+      top: 47%;
+      transform: translate(-50%, -50%);
+      color: #bdd7b1;
+      opacity: .19;
+    }
+
+    #viewport canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; outline: none; }
+    #viewport canvas.plantable { cursor: crosshair; }
+    #viewport canvas:focus-visible { outline: 1px solid var(--accent); outline-offset: -5px; }
+
+    .interface { position: absolute; inset: 0; pointer-events: none; }
+    .header {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 28px;
+      height: 62px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--edge);
+    }
+
+    .wordmark { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+    .mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      border: 1px solid #68806a;
+      border-radius: 11px;
+      background: #22342a;
+    }
+    .mark svg { width: 21px; height: 21px; }
+    .wordmark strong { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+
+    .capacity { display: flex; align-items: center; gap: 13px; padding-top: 11px; }
+    .capacity svg { width: 18px; height: 18px; color: var(--accent); }
+    .capacity-label { font-size: 10px; font-weight: 700; letter-spacing: .15em; color: var(--muted); }
+    .count { min-width: 57px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .count b { color: var(--accent); }
+    .count span { color: #9aab9d; }
+
+    .intro { position: absolute; left: 5.55%; top: 26.3%; width: min(355px, 29vw); }
+    .eyebrow { display: flex; align-items: center; gap: 11px; color: var(--accent); }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: .7; }
+    .eyebrow, .season-label { font-size: 10px; letter-spacing: .22em; font-weight: 700; text-transform: uppercase; }
+    h1 { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(64px, 6.25vw, 99px); line-height: .86; font-weight: 400; letter-spacing: -.045em; margin: 19px 0 24px; }
+    h1 span { display: block; white-space: nowrap; }
+    h1 em { display: block; font-weight: 400; color: var(--accent); }
+    .intro p { max-width: 250px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .hint { display: flex; align-items: center; gap: 10px; margin-top: 28px; font-size: 12px; font-weight: 600; color: #e0e8d8; }
+    .hint-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--edge); color: var(--accent); }
+    .hint-icon svg { width: 15px; height: 15px; }
+
+    .field-note { position: absolute; right: 4%; bottom: 20.5%; width: 163px; padding-top: 12px; border-top: 1px solid var(--edge); }
+    .field-note strong { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #e3ecd9; }
+    .field-note strong::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px #d0e99865; }
+    .field-note p { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 5px 0 0 12px; }
+
+    .footer {
+      position: absolute;
+      bottom: 0;
+      left: 4%;
+      right: 4%;
+      height: 129px;
+      border-top: 1px solid var(--edge);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    .season-label { color: var(--muted); }
+    .season-dock { pointer-events: auto; display: grid; grid-template-columns: repeat(4, 1fr); width: min(572px, 100%); padding: 5px; gap: 5px; border: 1px solid #3b5045; border-radius: 15px; background: #14231f; box-shadow: 0 10px 35px #070d0c60; }
+    .season-dock button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      height: 46px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #bdc9bf;
+      font: 600 13px "DM Sans", sans-serif;
+      cursor: pointer;
+      transition: color .2s, background .2s, border-color .2s;
+    }
+    .season-dock button svg { width: 17px; height: 17px; flex: 0 0 auto; color: #9fb6a1; }
+    .season-dock button:hover { background: #263a2c; color: var(--paper); }
+    .season-dock button[aria-pressed="true"] { color: #24321d; background: var(--accent); border-color: #e4f2b6; }
+    .season-dock button[aria-pressed="true"] svg { color: #334526; }
+    .season-dock button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+    @media (max-height: 720px) and (min-width: 761px) {
+      .intro { top: 24%; }
+      h1 { font-size: clamp(58px, 5.7vw, 82px); }
+      .footer { height: 106px; }
+    }
+
+    @media (max-width: 760px) {
+      .header { top: 16px; height: 54px; }
+      .capacity { gap: 7px; }
+      .capacity-label { font-size: 9px; }
+      .intro { left: 6%; top: 13%; width: 88%; }
+      h1 { font-size: clamp(46px, 9vw, 64px); margin: 13px 0 10px; }
+      h1 span, h1 em { display: inline; }
+      .intro p { max-width: 295px; font-size: 12px; }
+      .hint { margin-top: 10px; }
+      .guides { left: 50%; top: 58%; width: 96%; }
+      .field-note { display: none; }
+      .footer { height: 102px; }
+      .season-dock button { height: 42px; gap: 5px; font-size: 12px; }
+      .season-dock button svg { width: 14px; height: 14px; }
+    }
+  </style>
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body data-season="1">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="grove-icon" viewBox="0 0 24 24">
+      <path d="M12 20V9m0 7c-5.5 0-8-2.6-8-7.3 4.3 0 7.5 2.3 8 6.1m0-2.2c0-4.6 2.9-7.9 8-8.1 0 5.1-3 8.1-8 8.1Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="tree-icon" viewBox="0 0 24 24">
+      <path d="m12 3 4.2 6h-2.3l4.5 6H5.6l4.5-6H7.8L12 3Zm0 12v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cursor-icon" viewBox="0 0 24 24">
+      <path d="m5 4 4.5 15 3-5.3 6-1.5L5 4Zm8 10 3.7 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="spring-icon" viewBox="0 0 24 24">
+      <path d="M12 8c-3-6 3-6 0 0Zm3.8 2.8c4.8-4.8 6.7.9 0 0Zm-1.4 4.5c6 3 1.1 6.5 0 0Zm-4.8 0c-1.1 6.5-6 .9 0 0Zm-1.4-4.5c-6.7.9-4.8-4.8 0 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="summer-icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.55"/>
+      <path d="M12 2.5v3m0 13v3m9.5-9.5h-3m-13 0h-3m16.2-6.7-2.1 2.1m-9.2 9.2-2.1 2.1m0-13.4 2.1 2.1m9.2 9.2 2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="autumn-icon" viewBox="0 0 24 24">
+      <path d="M5 19c3-4 7-7 12-10M7 16C3 7 11 4 20 4c0 7.5-4 15-13 12Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="winter-icon" viewBox="0 0 24 24">
+      <path d="M12 2.5v19m-8.2-14.3 16.4 9.6m0-9.6L3.8 16.8M9 4.5l3 3 3-3m-6 15 3-3 3 3M4 10.7l4.1-1.1L7 5.5m10 13  -1.1-4.1 4.1-1.1M4 13.3l4.1 1.1L7 18.5m10-13-1.1 4.1 4.1 1.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <div class="atmosphere" aria-hidden="true">
+    <div class="grid"></div>
+    <svg class="guides" viewBox="0 0 820 660" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="410" cy="325" rx="397" ry="207" stroke="currentColor" stroke-dasharray="2 7"/>
+      <circle cx="410" cy="325" r="293" stroke="currentColor" stroke-opacity=".44"/>
+      <path d="M410 17v16m0 584v16M5 325h18m774 0h18M110 154h12m-6-6v12m585 342h12m-6-6v12M690 143h12m-6-6v12M120 495h12m-6-6v12" stroke="currentColor"/>
+      <circle cx="72" cy="216" r="2" fill="currentColor"/>
+      <circle cx="756" cy="413" r="2" fill="currentColor"/>
+      <circle cx="586" cy="72" r="2" fill="currentColor"/>
+    </svg>
+  </div>
+  <div id="viewport"></div>
+
+  <main class="interface">
+    <header class="header">
+      <div class="wordmark">
+        <span class="mark" aria-hidden="true"><svg><use href="#grove-icon"></use></svg></span>
+        <strong>AEROGROVE</strong>
+      </div>
+      <div class="capacity" role="status">
+        <svg aria-hidden="true"><use href="#tree-icon"></use></svg>
+        <span class="capacity-label">TREES</span>
+        <span class="count"><b id="tree-count">06</b><span> / 30</span></span>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">Interactive terrarium</div>
+      <h1><span>The Floating</span> <em>Grove.</em></h1>
+      <p>Plant a little forest in the sky and watch it change with the seasons.</p>
+      <div class="hint">
+        <span class="hint-icon" aria-hidden="true"><svg><use href="#cursor-icon"></use></svg></span>
+        Click the grass to plant
+      </div>
+    </section>
+
+    <div class="field-note" aria-live="polite">
+      <strong id="note-title">Full canopy</strong>
+      <p id="note-body">Long days and deep green leaves.</p>
+    </div>
+
+    <footer class="footer">
+      <div class="season-label" id="season-label">Seasons</div>
+      <div class="season-dock" role="group" aria-labelledby="season-label">
+        <button type="button" aria-pressed="false" data-season="0"><svg aria-hidden="true"><use href="#spring-icon"></use></svg>Spring</button>
+        <button type="button" aria-pressed="true" data-season="1"><svg aria-hidden="true"><use href="#summer-icon"></use></svg>Summer</button>
+        <button type="button" aria-pressed="false" data-season="2"><svg aria-hidden="true"><use href="#autumn-icon"></use></svg>Autumn</button>
+        <button type="button" aria-pressed="false" data-season="3"><svg aria-hidden="true"><use href="#winter-icon"></use></svg>Winter</button>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    const viewport = document.querySelector("#viewport");
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.11;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    viewport.appendChild(renderer.domElement);
+
+    const canvas = renderer.domElement;
+    canvas.tabIndex = 0;
+    canvas.setAttribute("aria-label", "Floating island. Click the grass to plant, or press Enter to plant in the meadow.");
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-20, 20, 12, -12, .1, 130);
+    const cameraOffset = new THREE.Vector3(9, 20, 30);
+    const cameraRight = new THREE.Vector3(cameraOffset.z, 0, -cameraOffset.x).normalize();
+
+    function resize() {
+      const width = viewport.clientWidth;
+      const height = viewport.clientHeight;
+      const aspect = width / height;
+      const compact = width <= 760;
+      const viewHeight = compact ? Math.max(29, 22.5 / aspect) : Math.max(25.5, 25 / aspect);
+      const viewWidth = viewHeight * aspect;
+      const target = new THREE.Vector3(0, compact ? 2.1 : -.65, 0);
+      target.addScaledVector(cameraRight, compact ? 0 : -viewWidth * .119);
+      if (compact) target.y += viewHeight * .1;
+      camera.left = -viewWidth / 2;
+      camera.right = viewWidth / 2;
+      camera.top = viewHeight / 2;
+      camera.bottom = -viewHeight / 2;
+      camera.position.copy(target).add(cameraOffset);
+      camera.lookAt(target);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      renderer.setSize(width, height, false);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const hemi = new THREE.HemisphereLight(0xe8f0db, 0x796a56, 1.82);
+    const sun = new THREE.DirectionalLight(0xffe7af, 2.55);
+    sun.position.set(-11, 16, 7);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1536, 1536);
+    Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: .5, far: 43 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.normalBias = .045;
+    sun.shadow.bias = -.0002;
+    const rim = new THREE.DirectionalLight(0xc7e9cf, 1.18);
+    rim.position.set(7, 8, -11);
+    const bounce = new THREE.DirectionalLight(0x809f9c, .44);
+    bounce.position.set(2, -5, 12);
+    scene.add(hemi, sun, rim, bounce);
+
+    const TAU = Math.PI * 2;
+    const clamp = THREE.MathUtils.clamp;
+    const mix = THREE.MathUtils.lerp;
+
+    function smooth(min, max, value) {
+      const t = clamp((value - min) / (max - min), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function randomSource(seed) {
+      let state = seed >>> 0;
+      return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+
+    const landscapeRandom = randomSource(650378);
+    const range = (rng, min, max) => mix(min, max, rng());
+    const colors = values => values.map(value => new THREE.Color(value));
+    const terrainColors = [
+      colors([0x77a84a, 0x8eb658, 0x91ae53, 0x6d9444, 0xa1bd61, 0x81a650, 0x83a950]),
+      colors([0x6d9140, 0x799a48, 0x829b45, 0x63863f, 0x8ba24e, 0x749345, 0x7b9945]),
+      colors([0x837e43, 0x8e8847, 0x9b8b45, 0x787844, 0xa08f51, 0x8f8543, 0x938a48]),
+      colors([0xe8f0ee, 0xd3e4e8, 0xe4edef, 0xd9e8eb, 0xf1f4ed, 0xdce8ef, 0xe8f0f1])
+    ];
+    const canopyColors = [
+      colors([0x9dc451, 0x79ad46, 0xb3ce5e, 0x599341, 0x90be58, 0x78ab52, 0xc3ce69]),
+      colors([0x4d773d, 0x5e863b, 0x6b9748, 0x37643d, 0x7ca049, 0x477a48, 0x729044]),
+      colors([0xcb6136, 0xb94a30, 0xe8a947, 0xc07432, 0xe4943c, 0xb5442c, 0xdac452]),
+      colors([0xa59474, 0xa59474, 0xa59474, 0xa59474, 0xa59474, 0xa59474, 0xa59474])
+    ];
+    const sunColors = colors([0xffedd8, 0xffe7af, 0xffcb8f, 0xd5e8ff]);
+    const skyColors = colors([0xe4f3dd, 0xe8f0db, 0xf3dfc6, 0xd8e9ff]);
+    const rimColors = colors([0xd8f2e8, 0xc7e9cf, 0xf1d3a0, 0xbad8f3]);
+
+    function terrainHeight(x, z) {
+      return .23 * Math.sin(x * .46 + .7) * Math.cos(z * .39)
+        + .16 * Math.cos(z * .41)
+        + .085 * Math.sin(z * .92 + x * .6)
+        + .053 * Math.cos(x * 1.31 - z * .83);
+    }
+
+    function perimeter(angle) {
+      return 9.83 + .24 * Math.sin(3 * angle + .65) + .19 * Math.cos(7 * angle - .5)
+        + .13 * Math.sin(11 * angle) + .085 * Math.cos(17 * angle);
+    }
+
+    function pushTriangle(values, a, b, c) {
+      values.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    }
+
+    function meshFromTriangles(positions, vertexColors, material) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.Float32BufferAttribute(vertexColors, 3));
+      geometry.computeVertexNormals();
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    const sides = 56;
+    const ringCount = 11;
+    const rings = [];
+    const surfacePositions = [];
+    const surfaceColorValues = [];
+    const faceTints = [];
+
+    function groundFace(a, b, c) {
+      const selected = Math.floor(landscapeRandom() * terrainColors[1].length);
+      const shade = range(landscapeRandom, .91, 1.1);
+      const color = terrainColors[1][selected];
+      pushTriangle(surfacePositions, a, b, c);
+      for (let vertex = 0; vertex < 3; vertex++) {
+        surfaceColorValues.push(color.r * shade, color.g * shade, color.b * shade);
+      }
+      faceTints.push({ selected, shade });
+    }
+
+    for (let ring = 1; ring <= ringCount; ring++) {
+      const points = [];
+      for (let i = 0; i < sides; i++) {
+        const isEdge = ring === ringCount;
+        const angle = TAU * (i + (isEdge ? 0 : (ring % 2) * .44 + range(landscapeRandom, -.19, .19))) / sides;
+        const fraction = (ring + (isEdge ? 0 : range(landscapeRandom, -.31, .31))) / ringCount;
+        const x = Math.cos(angle) * perimeter(angle) * fraction;
+        const z = Math.sin(angle) * perimeter(angle) * fraction;
+        const y = terrainHeight(x, z) + range(landscapeRandom, -.047, .047);
+        points.push(new THREE.Vector3(x, y, z));
+      }
+      rings.push(points);
+    }
+
+    const center = new THREE.Vector3(0, terrainHeight(0, 0), 0);
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      groundFace(center, rings[0][j], rings[0][i]);
+      for (let ring = 1; ring < ringCount; ring++) {
+        groundFace(rings[ring - 1][i], rings[ring - 1][j], rings[ring][i]);
+        groundFace(rings[ring - 1][j], rings[ring][j], rings[ring][i]);
+      }
+    }
+
+    const mat = options => new THREE.MeshLambertMaterial({ flatShading: true, ...options });
+    const ground = meshFromTriangles(surfacePositions, surfaceColorValues, mat({ vertexColors: true }));
+    ground.receiveShadow = true;
+
+    const edgeColorValues = [];
+    const edgePositions = [];
+    const edge = rings[ringCount - 1];
+    const turfBottom = edge.map((point, i) => {
+      const spread = range(landscapeRandom, .978, 1.022);
+      return new THREE.Vector3(point.x * spread, point.y - .43 - .13 * Math.sin(i * .83), point.z * spread);
+    });
+    const turfColor = new THREE.Color(0x5a8139);
+
+    function tintedFace(positions, colorValues, a, b, c, color) {
+      pushTriangle(positions, a, b, c);
+      const tint = range(landscapeRandom, .84, 1.14);
+      for (let vertex = 0; vertex < 3; vertex++) colorValues.push(color.r * tint, color.g * tint, color.b * tint);
+    }
+
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      tintedFace(edgePositions, edgeColorValues, edge[i], edge[j], turfBottom[i], turfColor);
+      tintedFace(edgePositions, edgeColorValues, edge[j], turfBottom[j], turfBottom[i], turfColor);
+    }
+
+    const turf = meshFromTriangles(edgePositions, edgeColorValues, mat({ vertexColors: true }));
+    turf.receiveShadow = true;
+
+    const strataColors = [
+      colors([0x65513c, 0x796049, 0x5d5040, 0x8a6e4e, 0x706044]),
+      colors([0x514a43, 0x62574b, 0x77654f, 0x494a42, 0x635d52, 0x827159]),
+      colors([0x444642, 0x50524b, 0x656052, 0x6c6859, 0x464941, 0x564f45]),
+      colors([0x41433f, 0x4b4c46, 0x5b564b, 0x514d49, 0x444641]),
+      colors([0x373b39, 0x454542, 0x504b46, 0x3e4440])
+    ];
+
+    const strata = [turfBottom];
+    const profiles = [
+      { y: -1.24, radius: .96, relief: .42, x: 0, z: 0 },
+      { y: -2.80, radius: .84, relief: .65, x: -.25, z: .05 },
+      { y: -4.20, radius: .61, relief: .86, x: .32, z: -.29 },
+      { y: -5.53, radius: .39, relief: .75, x: -.30, z: .13 },
+      { y: -6.62, radius: .14, relief: .38, x: -.62, z: .40 }
+    ];
+    for (let layer = 0; layer < profiles.length; layer++) {
+      const profile = profiles[layer];
+      const points = [];
+      for (let i = 0; i < sides; i++) {
+        const theta = TAU * (i + (layer % 2 ? -.34 : .29)) / sides;
+        const seam = .085 * Math.sin(theta * 9 + layer * .6) + .04 * Math.cos(theta * 15);
+        const radius = perimeter(theta) * profile.radius * (1 + seam + range(landscapeRandom, -.1, .1));
+        const y = profile.y + profile.relief * (.62 * Math.sin(theta * 5 + layer * .47) + range(landscapeRandom, -.59, .59));
+        points.push(new THREE.Vector3(profile.x + Math.cos(theta) * radius, y, profile.z + Math.sin(theta) * radius));
+      }
+      strata.push(points);
+    }
+
+    const stonePositions = [];
+    const stoneColorValues = [];
+    for (let layer = 0; layer < profiles.length; layer++) {
+      const upper = strata[layer];
+      const lower = strata[layer + 1];
+      const palette = strataColors[layer];
+      for (let i = 0; i < sides; i++) {
+        const j = (i + 1) % sides;
+        const first = palette[Math.floor(landscapeRandom() * palette.length)];
+        const second = landscapeRandom() < .42 ? palette[Math.floor(landscapeRandom() * palette.length)] : first;
+        tintedFace(stonePositions, stoneColorValues, upper[i], upper[j], lower[i], first);
+        tintedFace(stonePositions, stoneColorValues, upper[j], lower[j], lower[i], second);
+      }
+    }
+    const keel = new THREE.Vector3(-.42, -7.18, .48);
+    const lowest = strata[strata.length - 1];
+    for (let i = 0; i < sides; i++) {
+      tintedFace(stonePositions, stoneColorValues, lowest[i], lowest[(i + 1) % sides], keel, strataColors[4][i % 4]);
+    }
+    const stone = meshFromTriangles(stonePositions, stoneColorValues, mat({ vertexColors: true }));
+    stone.receiveShadow = true;
+
+    const decorationRay = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    const rayOrigin = new THREE.Vector3();
+    ground.updateMatrixWorld();
+
+    function surfaceY(x, z) {
+      rayOrigin.set(x, 10, z);
+      decorationRay.set(rayOrigin, down);
+      return decorationRay.intersectObject(ground, false)[0]?.point.y ?? terrainHeight(x, z);
+    }
+
+    const up = new THREE.Vector3(0, 1, 0);
+    const matrix = new THREE.Matrix4();
+    const point = new THREE.Vector3();
+    const scale = new THREE.Vector3();
+    const direction = new THREE.Vector3();
+    const rotation = new THREE.Quaternion();
+    const angles = new THREE.Euler();
+    const workingColor = new THREE.Color();
+    const rockShape = new THREE.DodecahedronGeometry(1, 0);
+    const foliageShape = new THREE.IcosahedronGeometry(1, 0);
+    const twigShape = new THREE.CylinderGeometry(.64, 1, 1, 5, 1);
+
+    function batch(geometry, material, capacity, dynamic = false) {
+      const mesh = new THREE.InstancedMesh(geometry, material, capacity);
+      mesh.count = 0;
+      mesh.frustumCulled = false;
+      if (dynamic) mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    function instance(mesh, index, position, quaternion, size, color) {
+      matrix.compose(position, quaternion, size);
+      mesh.setMatrixAt(index, matrix);
+      mesh.setColorAt(index, color);
+    }
+
+    function commit(mesh, count) {
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+
+    const pebbles = batch(rockShape, mat({}), 65);
+    const pebblePalette = colors([0x737965, 0x929079, 0x6b7466, 0x8a866c, 0x696a59]);
+    for (let i = 0; i < 65; i++) {
+      const theta = range(landscapeRandom, 0, TAU);
+      const radius = i < 45 ? range(landscapeRandom, 7.1, 9.55) : range(landscapeRandom, 1.1, 8.7);
+      const x = Math.cos(theta) * radius;
+      const z = Math.sin(theta) * radius;
+      const size = i < 13 ? range(landscapeRandom, .28, .61) : range(landscapeRandom, .065, .24);
+      point.set(x, surfaceY(x, z) + size * .16, z);
+      rotation.setFromEuler(angles.set(range(landscapeRandom, -.3, .3), theta, range(landscapeRandom, -.3, .3)));
+      scale.set(size, size * range(landscapeRandom, .44, .73), size * range(landscapeRandom, .66, .96));
+      instance(pebbles, i, point, rotation, scale, pebblePalette[i % pebblePalette.length]);
+    }
+    pebbles.receiveShadow = true;
+    pebbles.castShadow = true;
+    commit(pebbles, 65);
+
+    const grassPositions = [];
+    const grassColors = [];
+    const grassPalette = colors([0x729849, 0x587d40, 0x9eab55, 0x73964d]);
+    for (let i = 0; i < 460; i++) {
+      const theta = landscapeRandom() * TAU;
+      const radius = 9.64 * Math.sqrt(landscapeRandom());
+      const x = Math.cos(theta) * radius;
+      const z = Math.sin(theta) * radius;
+      const y = surfaceY(x, z) - .018;
+      const blades = 2 + (i % 3 === 0 ? 1 : 0);
+      for (let blade = 0; blade < blades; blade++) {
+        const angle = range(landscapeRandom, 0, TAU);
+        const dx = Math.cos(angle);
+        const dz = Math.sin(angle);
+        const width = range(landscapeRandom, .025, .068);
+        const height = range(landscapeRandom, .11, .32);
+        const spread = range(landscapeRandom, .06, .18);
+        tintedFace(
+          grassPositions, grassColors,
+          new THREE.Vector3(x - dz * width, y, z + dx * width),
+          new THREE.Vector3(x + dz * width, y, z - dx * width),
+          new THREE.Vector3(x + dx * spread, y + height, z + dz * spread),
+          grassPalette[(i + blade) % grassPalette.length]
+        );
+      }
+    }
+    const grass = meshFromTriangles(grassPositions, grassColors, mat({
+      vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false
+    }));
+    grass.receiveShadow = true;
+
+    const flowers = batch(foliageShape, mat({ transparent: true, depthWrite: false }), 108);
+    const flowerPalette = colors([0xf1db8b, 0xf4edd5, 0xdac568, 0xe9dec8]);
+    for (let i = 0; i < 36; i++) {
+      const theta = range(landscapeRandom, 0, TAU);
+      const radius = range(landscapeRandom, 2.5, 9.25);
+      for (let j = 0; j < 3; j++) {
+        const x = radius * Math.cos(theta) + range(landscapeRandom, -.28, .28);
+        const z = radius * Math.sin(theta) + range(landscapeRandom, -.28, .28);
+        const size = range(landscapeRandom, .036, .069);
+        point.set(x, surfaceY(x, z) + range(landscapeRandom, .055, .11), z);
+        scale.set(size, size * .56, size);
+        rotation.setFromAxisAngle(up, theta + j);
+        instance(flowers, i * 3 + j, point, rotation, scale, flowerPalette[(i + j) % flowerPalette.length]);
+      }
+    }
+    commit(flowers, 108);
+
+    const branches = batch(twigShape, mat({}), 12000, true);
+    const leaves = batch(foliageShape, mat({}), 18000, true);
+    const blossomMesh = batch(foliageShape, mat({}), 6000, true);
+    const branchSnow = batch(twigShape, mat({}), 12000, true);
+    branches.castShadow = true;
+    branches.receiveShadow = true;
+    leaves.castShadow = true;
+    leaves.receiveShadow = true;
+    branchSnow.receiveShadow = true;
+
+    const bark = colors([0x6f513a, 0x7e5d41, 0x65503f, 0x826347, 0x6c5642]);
+    const petal = colors([0xf3afba, 0xf7c5c7, 0xe58d9f, 0xf8d5ca]);
+    const iceColor = new THREE.Color(0xe8f1f3);
+    const dryWood = new THREE.Color(0x534733);
+    const dryLeaf = new THREE.Color(0x886642);
+    const seasonLeaves = canopyColors[1].map(color => color.clone());
+
+    let nextSeed = 361789;
+    let trees = [];
+    const replacements = [];
+    const MAX_TREES = 30;
+    const WITHER_TIME = 1.05;
+    const treeCount = document.querySelector("#tree-count");
+
+    function createTree(x, y, z, now, options = {}) {
+      const rng = randomSource(options.seed ?? ++nextSeed * 97531);
+      const tree = {
+        x, y, z, segments: [], crowns: [],
+        levels: Math.floor(range(rng, 4, 7)),
+        born: now,
+        duration: range(rng, 3.5, 4.65),
+        phase: range(rng, 0, TAU),
+        bark: bark[Math.floor(rng() * bark.length)]
+      };
+      const stature = options.size ?? range(rng, .72, 1.14);
+      const thickness = range(rng, .166, .25) * stature;
+      const thinning = range(rng, .61, .76);
+      const opening = range(rng, .58, 1.01);
+      const stretch = range(rng, .63, .77);
+      const lean = range(rng, 0, TAU);
+      const trunkHeight = range(rng, 1.71, 2.29) * stature;
+      const tip = new THREE.Vector3(Math.cos(lean) * .21 * stature, trunkHeight, Math.sin(lean) * .21 * stature);
+      tree.segments.push({ start: new THREE.Vector3(), end: tip, width: thickness, level: 0 });
+
+      function fork(start, yaw, tilt, length, width, level) {
+        const end = new THREE.Vector3(
+          start.x + Math.cos(yaw) * Math.sin(tilt) * length,
+          start.y + Math.cos(tilt) * length,
+          start.z + Math.sin(yaw) * Math.sin(tilt) * length
+        );
+        tree.segments.push({ start, end, width, level });
+
+        if (level >= tree.levels - 1) {
+          const clusters = level === tree.levels && rng() < .49 ? 2 : 1;
+          for (let i = 0; i < clusters; i++) {
+            const radius = range(rng, .40, .69) * stature * (tree.levels === 4 ? 1.12 : .94);
+            const position = end.clone().add(new THREE.Vector3(
+              range(rng, -.31, .31) * stature,
+              range(rng, .03, .31) * stature,
+              range(rng, -.31, .31) * stature
+            ));
+            const bloom = rng() < .22 ? Math.floor(rng() * petal.length) : -1;
+            tree.crowns.push({
+              position, radius, bloom,
+              shape: new THREE.Vector3(range(rng, .92, 1.28), range(rng, .66, 1.01), range(rng, .88, 1.18)),
+              rotation: new THREE.Quaternion().setFromEuler(new THREE.Euler(range(rng, -.55, .55), rng() * TAU, range(rng, -.55, .55))),
+              tint: Math.floor(rng() * seasonLeaves.length),
+              delay: range(rng, 0, .09)
+            });
+          }
+        }
+
+        if (level === tree.levels) return;
+        const count = level === 1 || rng() < (level < tree.levels - 2 ? .74 : .55) ? 2 : 1;
+        const turn = range(rng, .3, .92);
+        for (let i = 0; i < count; i++) {
+          const side = i === 0 ? -1 : 1;
+          const joint = i === 0 ? end : start.clone().lerp(end, range(rng, .78, .95));
+          fork(
+            joint,
+            yaw + side * turn + range(rng, -.27, .27),
+            clamp(tilt + range(rng, -.28, .48), .13, 1.48),
+            length * stretch * range(rng, .87, 1.12),
+            width * thinning * range(rng, .89, 1.08),
+            level + 1
+          );
+        }
+      }
+
+      const scaffold = rng() < .46 ? 4 : 5;
+      for (let i = 0; i < scaffold; i++) {
+        const fraction = mix(.65, .98, i / (scaffold - 1));
+        fork(
+          tip.clone().multiplyScalar(fraction),
+          lean + i * TAU / scaffold + range(rng, -.22, .22),
+          opening * range(rng, .83, 1.18),
+          range(rng, 1.17, 1.69) * stature,
+          thickness * thinning, 1
+        );
+      }
+      fork(tip, lean + .7, range(rng, .16, .40), range(rng, 1.10, 1.36) * stature, thickness * .7, 1);
+      return tree;
+    }
+
+    const nowSeconds = () => performance.now() / 1000;
+    const seedStart = nowSeconds() - 6;
+    [
+      [-5.9, -.9, .91, 229],
+      [-3.4, 3.45, .76, 78],
+      [-3.15, -5.4, 1.15, 892],
+      [1.1, -4.65, .89, 612],
+      [4.66, -2.5, 1.18, 415],
+      [5.7, 2.55, .82, 160]
+    ].forEach(([x, z, size, seed]) => {
+      trees.push(createTree(x, surfaceY(x, z), z, seedStart, { size, seed }));
+    });
+
+    function updateCount() {
+      treeCount.textContent = String(trees.length).padStart(2, "0");
+    }
+
+    function assignRetirements(now) {
+      for (const tree of trees) {
+        if (!replacements.length) break;
+        if (tree.witherAt !== undefined) continue;
+        tree.witherAt = now;
+        tree.replacement = replacements.shift();
+      }
+    }
+
+    const pulses = [];
+    function plant(point) {
+      const now = nowSeconds();
+      const location = point.clone();
+      if (trees.length < MAX_TREES) {
+        trees.push(createTree(location.x, location.y, location.z, now));
+        updateCount();
+      } else {
+        replacements.push(location);
+        assignRetirements(now);
+      }
+      pulses.push({ location, from: now });
+    }
+
+    function retireTrees(now) {
+      const finished = [];
+      trees = trees.filter(tree => {
+        if (tree.witherAt === undefined || now - tree.witherAt < WITHER_TIME) return true;
+        finished.push(tree.replacement);
+        return false;
+      });
+      if (!finished.length) return;
+      for (const location of finished) trees.push(createTree(location.x, location.y, location.z, now));
+      assignRetirements(now);
+      updateCount();
+    }
+
+    const weights = [0, 1, 0, 0];
+    let blendStart = weights.slice();
+    let currentSeason = 1;
+    let seasonStart = -10;
+    const buttons = [...document.querySelectorAll(".season-dock button")];
+    const noteTitle = document.querySelector("#note-title");
+    const noteBody = document.querySelector("#note-body");
+    const fieldNotes = [
+      ["New growth", "Fresh leaves and the first blossoms."],
+      ["Full canopy", "Long days and deep green leaves."],
+      ["Falling leaves", "Copper leaves gather in the grass."],
+      ["First snow", "Snow gathers on bare branches."]
+    ];
+
+    let leafFallBudget = 0;
+    let leafFallCredit = 0;
+
+    function readWeights(now) {
+      const progress = smooth(0, 2, now - seasonStart);
+      for (let i = 0; i < weights.length; i++) weights[i] = mix(blendStart[i], i === currentSeason ? 1 : 0, progress);
+    }
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const selected = Number(button.dataset.season);
+        if (currentSeason === selected) return;
+        const now = nowSeconds();
+        readWeights(now);
+        blendStart = weights.slice();
+        currentSeason = selected;
+        seasonStart = now;
+        document.body.dataset.season = selected;
+        for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+        [noteTitle.textContent, noteBody.textContent] = fieldNotes[selected];
+        if (selected === 2) leafFallBudget = 330;
+      });
+    }
+
+    function blendedColor(output, palette) {
+      output.setRGB(
+        palette[0].r * weights[0] + palette[1].r * weights[1] + palette[2].r * weights[2] + palette[3].r * weights[3],
+        palette[0].g * weights[0] + palette[1].g * weights[1] + palette[2].g * weights[2] + palette[3].g * weights[3],
+        palette[0].b * weights[0] + palette[1].b * weights[1] + palette[2].b * weights[2] + palette[3].b * weights[3]
+      );
+    }
+
+    const terrainMixes = terrainColors[1].map(color => color.clone());
+    const terrainSwatches = terrainMixes.map((_, i) => terrainColors.map(palette => palette[i]));
+    const leafSwatches = seasonLeaves.map((_, i) => canopyColors.map(palette => palette[i]));
+    const grassRimColor = new THREE.Color(0xffffff);
+    const snowRimColor = new THREE.Color(0xd7f1ff);
+    let lastSeasonUpdate = -1;
+
+    function updateSeason(now) {
+      if (now > seasonStart + 2 && lastSeasonUpdate === seasonStart) return;
+      readWeights(now);
+      if (now >= seasonStart + 2) lastSeasonUpdate = seasonStart;
+      blendedColor(sun.color, sunColors);
+      blendedColor(hemi.color, skyColors);
+      blendedColor(rim.color, rimColors);
+      sun.intensity = 2.29 * weights[0] + 2.55 * weights[1] + 2.28 * weights[2] + 1.96 * weights[3];
+      hemi.intensity = 1.82 + weights[3] * .29;
+      for (let i = 0; i < seasonLeaves.length; i++) blendedColor(seasonLeaves[i], leafSwatches[i]);
+      for (let i = 0; i < terrainMixes.length; i++) blendedColor(terrainMixes[i], terrainSwatches[i]);
+      const groundAttribute = ground.geometry.attributes.color;
+      for (let i = 0; i < faceTints.length; i++) {
+        const { selected, shade } = faceTints[i];
+        const color = terrainMixes[selected];
+        for (let j = 0; j < 3; j++) groundAttribute.setXYZ(i * 3 + j, color.r * shade, color.g * shade, color.b * shade);
+      }
+      groundAttribute.needsUpdate = true;
+      const rimAttribute = turf.geometry.attributes.color;
+      workingColor.copy(turfColor).lerp(snowRimColor, weights[3] * .81).multiply(grassRimColor);
+      for (let i = 0; i < rimAttribute.count; i++) {
+        const variation = edgeColorValues[i * 3 + 1] / turfColor.g;
+        rimAttribute.setXYZ(i, workingColor.r * variation, workingColor.g * variation, workingColor.b * variation);
+      }
+      rimAttribute.needsUpdate = true;
+      grass.material.opacity = 1 - weights[3] * .97;
+      flowers.material.opacity = .96 * weights[0] + .76 * weights[1] + .17 * weights[2];
+      flowers.visible = flowers.material.opacity > .025;
+    }
+
+    const from = new THREE.Vector3();
+    const to = new THREE.Vector3();
+    const barkTint = new THREE.Color();
+
+    function windPoint(output, local, tree, swayX, swayZ, standing) {
+      const lever = local.y * local.y * .047;
+      output.set(
+        tree.x + (local.x + swayX * lever) * standing,
+        tree.y + local.y * standing,
+        tree.z + (local.z + swayZ * lever) * standing
+      );
+    }
+
+    function drawTrees(now) {
+      let woodCount = 0;
+      let crownCount = 0;
+      let bloomCount = 0;
+      let iceCount = 0;
+      const snow = smooth(.19, .93, weights[3]);
+      const leafy = 1 - smooth(.04, .88, weights[3]);
+
+      for (const tree of trees) {
+        const progress = clamp((now - tree.born) / tree.duration, 0, 1);
+        const wilt = tree.witherAt === undefined ? 0 : clamp((now - tree.witherAt) / WITHER_TIME, 0, 1);
+        const standing = 1 - .995 * smooth(.34, 1, wilt);
+        const swayX = .14 * Math.sin(now * 1.38 + tree.phase) + .057 * Math.sin(now * 2.34 - tree.phase);
+        const swayZ = .12 * Math.cos(now * 1.09 + tree.phase);
+        barkTint.copy(tree.bark).lerp(dryWood, wilt);
+
+        for (const segment of tree.segments) {
+          const stage = .53 / tree.levels;
+          const begin = segment.level === 0 ? 0 : .23 + (segment.level - 1) * stage;
+          const extent = smooth(begin, begin + (segment.level === 0 ? .23 : stage), progress);
+          if (extent < .002) continue;
+
+          windPoint(from, segment.start, tree, swayX, swayZ, standing);
+          windPoint(to, segment.end, tree, swayX, swayZ, standing).lerp(from, 1 - extent);
+          direction.subVectors(to, from);
+          const length = direction.length();
+          if (length < .0001) continue;
+          rotation.setFromUnitVectors(up, direction.multiplyScalar(1 / length));
+          point.copy(from).lerp(to, .5);
+          const radius = segment.width * standing * mix(.42, 1, extent);
+          scale.set(radius, length, radius);
+          instance(branches, woodCount++, point, rotation, scale, barkTint);
+
+          if (snow > .01 && segment.level > 0) {
+            point.y += radius * .82;
+            scale.set(radius * snow * .86, length * .91, radius * snow * .79);
+            instance(branchSnow, iceCount++, point, rotation, scale, iceColor);
+          }
+        }
+
+        if (progress <= .76 || leafy < .008) continue;
+        for (const crown of tree.crowns) {
+          const appearing = smooth(.76 + crown.delay, .99, progress);
+          const opening = appearing * leafy * (1 - smooth(.05, .66, wilt)) * (1 - weights[2] * .12);
+          if (opening < .008) continue;
+          windPoint(point, crown.position, tree, swayX, swayZ, standing);
+          point.y -= wilt * .46;
+          scale.copy(crown.shape).multiplyScalar(crown.radius * opening);
+          workingColor.copy(seasonLeaves[crown.tint]).lerp(dryLeaf, smooth(0, .55, wilt));
+          instance(leaves, crownCount++, point, crown.rotation, scale, workingColor);
+
+          if (crown.bloom >= 0 && weights[0] > .036) {
+            const blossomSize = crown.radius * opening * Math.sqrt(weights[0]) * .47;
+            point.x += crown.radius * .52 * opening;
+            point.y += crown.radius * .47 * opening;
+            scale.set(blossomSize, blossomSize * .74, blossomSize);
+            instance(blossomMesh, bloomCount++, point, crown.rotation, scale, petal[crown.bloom]);
+          }
+        }
+      }
+
+      commit(branches, woodCount);
+      commit(leaves, crownCount);
+      commit(blossomMesh, bloomCount);
+      commit(branchSnow, iceCount);
+    }
+
+    const weatherRandom = randomSource(13131);
+    const autumnShape = new THREE.OctahedronGeometry(1, 0);
+    const autumnLeaves = batch(autumnShape, mat({ side: THREE.DoubleSide }), 440, true);
+    const floatingLeaves = [];
+    const leafLitter = [];
+    const litterCells = new Map();
+
+    function releaseLeaf(now) {
+      const tree = trees[Math.floor(weatherRandom() * trees.length)];
+      if (!tree || now - tree.born < tree.duration || tree.witherAt !== undefined) return false;
+      const crown = tree.crowns[Math.floor(weatherRandom() * tree.crowns.length)];
+      floatingLeaves.push({
+        x: tree.x + crown.position.x, y: tree.y + crown.position.y, z: tree.z + crown.position.z,
+        size: range(weatherRandom, .068, .148),
+        drift: range(weatherRandom, -.2, .37),
+        speed: range(weatherRandom, .53, 1.06),
+        phase: range(weatherRandom, 0, TAU),
+        tint: Math.floor(weatherRandom() * 7)
+      });
+      return true;
+    }
+
+    function updateAutumn(now, delta) {
+      const visible = smooth(.045, .72, weights[2]);
+      if (currentSeason === 2 && visible > .10 && leafFallBudget > 0 && floatingLeaves.length + leafLitter.length < 425) {
+        leafFallCredit += delta * 32 * visible;
+        while (leafFallCredit >= 1 && leafFallBudget > 0) {
+          if (releaseLeaf(now)) leafFallBudget--;
+          leafFallCredit--;
+        }
+      }
+
+      let count = 0;
+      for (let i = floatingLeaves.length - 1; i >= 0; i--) {
+        const leaf = floatingLeaves[i];
+        leaf.x += delta * (.35 + leaf.drift + .32 * Math.sin(now * 2.3 + leaf.phase));
+        leaf.y -= delta * leaf.speed * (.88 + .25 * Math.sin(now * 2 + leaf.phase));
+        leaf.z += delta * (.16 * Math.sin(now * 1.8 + leaf.phase) + .12);
+        if (leaf.y < .55) {
+          const radius = Math.hypot(leaf.x, leaf.z);
+          if (radius < perimeter(Math.atan2(leaf.z, leaf.x)) - .13) {
+            const height = surfaceY(leaf.x, leaf.z);
+            if (leaf.y <= height + .042) {
+              const key = `${Math.floor(leaf.x * 3.1)},${Math.floor(leaf.z * 3.1)}`;
+              const stacked = litterCells.get(key) ?? 0;
+              litterCells.set(key, stacked + 1);
+              leaf.y = height + .023 + Math.min(stacked, 6) * .018;
+              leafLitter.push(leaf);
+              floatingLeaves.splice(i, 1);
+              continue;
+            }
+          }
+        }
+        if (leaf.y < -10) {
+          floatingLeaves.splice(i, 1);
+          continue;
+        }
+        if (visible > .01) {
+          point.set(leaf.x, leaf.y, leaf.z);
+          rotation.setFromEuler(angles.set(now * 2.4 + leaf.phase, leaf.phase, now * 1.85));
+          scale.set(leaf.size, .024, leaf.size * .66).multiplyScalar(visible);
+          instance(autumnLeaves, count++, point, rotation, scale, canopyColors[2][leaf.tint]);
+        }
+      }
+      if (visible > .01) {
+        for (const leaf of leafLitter) {
+          point.set(leaf.x, leaf.y, leaf.z);
+          rotation.setFromEuler(angles.set(Math.sin(leaf.phase) * .26, leaf.phase, Math.cos(leaf.phase) * .24));
+          scale.set(leaf.size * 1.03, .024, leaf.size * .71).multiplyScalar(visible);
+          instance(autumnLeaves, count++, point, rotation, scale, canopyColors[2][leaf.tint]);
+        }
+      }
+      commit(autumnLeaves, count);
+    }
+
+    const snowCount = 530;
+    const snowPositions = new Float32Array(snowCount * 3);
+    const snowSizes = new Float32Array(snowCount);
+    const snowSpeeds = new Float32Array(snowCount);
+    const snowPhases = new Float32Array(snowCount);
+    const snowGeometry = new THREE.BufferGeometry();
+
+    for (let i = 0; i < snowCount; i++) {
+      snowPositions[i * 3] = range(weatherRandom, -16, 16);
+      snowPositions[i * 3 + 1] = range(weatherRandom, -7, 16);
+      snowPositions[i * 3 + 2] = range(weatherRandom, -14, 14);
+      snowSizes[i] = range(weatherRandom, 1.35, 3.9) * renderer.getPixelRatio();
+      snowSpeeds[i] = range(weatherRandom, .61, 1.66);
+      snowPhases[i] = range(weatherRandom, 0, TAU);
+    }
+    snowGeometry.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3).setUsage(THREE.DynamicDrawUsage));
+    snowGeometry.setAttribute("size", new THREE.BufferAttribute(snowSizes, 1));
+    const snowMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { coverage: { value: 0 } },
+      vertexShader: `
+        attribute float size;
+        varying float heightFade;
+        void main() {
+          heightFade = smoothstep(-7.0, -3.0, position.y) * (1.0 - smoothstep(11.0, 16.0, position.y));
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = size;
+        }
+      `,
+      fragmentShader: `
+        uniform float coverage;
+        varying float heightFade;
+        void main() {
+          float edge = 1.0 - smoothstep(.1, .5, distance(gl_PointCoord, vec2(.5)));
+          gl_FragColor = vec4(.87, .94, 1.0, edge * coverage * heightFade * .85);
+        }
+      `
+    });
+    const snowfall = new THREE.Points(snowGeometry, snowMaterial);
+    snowfall.frustumCulled = false;
+    snowfall.visible = false;
+    scene.add(snowfall);
+
+    function updateSnow(now, delta) {
+      const coverage = smooth(.11, .89, weights[3]);
+      snowfall.visible = coverage > .002;
+      if (!snowfall.visible) return;
+      snowMaterial.uniforms.coverage.value = coverage;
+      for (let i = 0; i < snowCount; i++) {
+        const k = i * 3;
+        snowPositions[k] += delta * (.27 + .38 * Math.sin(now * .89 + snowPhases[i]));
+        snowPositions[k + 1] -= delta * snowSpeeds[i];
+        snowPositions[k + 2] += delta * .15 * Math.cos(now + snowPhases[i]);
+        if (snowPositions[k] > 16) snowPositions[k] = -16;
+        if (snowPositions[k] < -16) snowPositions[k] = 16;
+        if (snowPositions[k + 1] < -7) {
+          snowPositions[k] = range(weatherRandom, -16, 16);
+          snowPositions[k + 1] = 16;
+          snowPositions[k + 2] = range(weatherRandom, -14, 14);
+        }
+      }
+      snowGeometry.attributes.position.needsUpdate = true;
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const ring = new THREE.RingGeometry(.82, 1, 36).rotateX(-Math.PI / 2);
+    const target = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({
+      color: 0xe3f4ab, transparent: true, opacity: .78, depthWrite: false, side: THREE.DoubleSide
+    }));
+    target.scale.setScalar(.32);
+    target.visible = false;
+    scene.add(target);
+
+    const pulseBatch = batch(ring, new THREE.MeshBasicMaterial({
+      color: 0xeffac3, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide
+    }), 32, true);
+    const identity = new THREE.Quaternion();
+    const white = new THREE.Color(0xffffff);
+
+    function groundHit(event) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+      raycaster.setFromCamera(pointer, camera);
+      return raycaster.intersectObject(ground, false)[0] ?? null;
+    }
+
+    function hideTarget() {
+      target.visible = false;
+      canvas.classList.remove("plantable");
+    }
+
+    canvas.addEventListener("pointermove", event => {
+      const hit = groundHit(event);
+      if (!hit) {
+        hideTarget();
+        return;
+      }
+      target.position.copy(hit.point).addScaledVector(hit.face.normal, .04);
+      target.quaternion.setFromUnitVectors(up, hit.face.normal);
+      target.visible = true;
+      canvas.classList.add("plantable");
+    });
+
+    canvas.addEventListener("pointerleave", hideTarget);
+    canvas.addEventListener("click", event => {
+      const hit = groundHit(event);
+      if (hit) plant(hit.point);
+    });
+
+    canvas.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      if (event.repeat) return;
+      const angle = nextSeed * 2.399963;
+      const x = 3.1 * Math.cos(angle);
+      const z = 3.1 * Math.sin(angle) + 1.2;
+      plant(new THREE.Vector3(x, surfaceY(x, z), z));
+    });
+
+    function updatePulses(now) {
+      let count = 0;
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const pulse = pulses[i];
+        const progress = (now - pulse.from) / .72;
+        if (progress >= 1) {
+          pulses.splice(i, 1);
+          continue;
+        }
+        if (count >= 32) continue;
+        point.copy(pulse.location);
+        point.y += .07;
+        scale.setScalar(mix(.19, 1.03, smooth(0, 1, progress)));
+        workingColor.copy(white).multiplyScalar(1 - progress * .87);
+        instance(pulseBatch, count++, point, identity, scale, workingColor);
+      }
+      commit(pulseBatch, count);
+    }
+
+    let previous = nowSeconds();
+    renderer.setAnimationLoop(() => {
+      const now = nowSeconds();
+      const delta = Math.min(now - previous, .05);
+      previous = now;
+      updateSeason(now);
+      retireTrees(now);
+      drawTrees(now);
+      updateAutumn(now, delta);
+      updateSnow(now, delta);
+      updatePulses(now);
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>

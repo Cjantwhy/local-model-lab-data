@@ -1,0 +1,77 @@
+{
+  "id": "D3-T1",
+  "pageErrors": [
+    {
+      "phase": "load",
+      "msg": "Cannot read properties of undefined (reading 'lerp')"
+    }
+  ],
+  "consoleErrors": [],
+  "notes": [],
+  "rafTo2s": 1,
+  "rafEarly": 0,
+  "shot3": {
+    "region": "canvas",
+    "flat": 0.94,
+    "topShare": 0.194,
+    "lumStd": 24.8,
+    "lumMean": 42.4,
+    "topColor": "rgb(24,40,32)",
+    "canvasOnly": {
+      "flat": 1,
+      "topShare": 1,
+      "lumStd": 0,
+      "lumMean": 26.3,
+      "topColor": "rgb(16,24,24)"
+    },
+    "blank": true
+  },
+  "rafLate": 0,
+  "shot8": {
+    "region": "canvas",
+    "flat": 0.94,
+    "topShare": 0.194,
+    "lumStd": 24.8,
+    "lumMean": 42.4,
+    "topColor": "rgb(24,40,32)",
+    "canvasOnly": {
+      "flat": 1,
+      "topShare": 1,
+      "lumStd": 0,
+      "lumMean": 26.3,
+      "topColor": "rgb(16,24,24)"
+    },
+    "blank": true
+  },
+  "nanLoad": [],
+  "probe": {
+    "ranges": 0,
+    "ariaSliders": 0
+  },
+  "rafAfterProbe": 0,
+  "nanProbe": [],
+  "shotProbe": {
+    "region": "canvas",
+    "flat": 0.94,
+    "topShare": 0.194,
+    "lumStd": 24.8,
+    "lumMean": 42.4,
+    "topColor": "rgb(24,40,32)",
+    "canvasOnly": {
+      "flat": 1,
+      "topShare": 1,
+      "lumStd": 0,
+      "lumMean": 26.3,
+      "topColor": "rgb(16,24,24)"
+    },
+    "blank": true
+  },
+  "seconds": 14,
+  "tries": 1,
+  "flags": [
+    "pageerror(load)",
+    "loopStopped",
+    "blank(canvas)"
+  ],
+  "ok": false
+}

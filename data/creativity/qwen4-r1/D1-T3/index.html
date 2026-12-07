@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moonlit Lake — Three.js</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#04070f; }
+  #app { position:fixed; inset:0; }
+  canvas { display:block; }
+  .vignette{
+    position:fixed; inset:0; pointer-events:none;
+    background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+  }
+  .ui{
+    position:fixed; left:36px; bottom:32px; pointer-events:none;
+    color:#cfdcf2; font-family:Georgia,'Times New Roman',serif;
+  }
+  .ui h1{ margin:0 0 6px 0; font-size:26px; font-weight:normal; letter-spacing:4px; text-transform:uppercase;
+          text-shadow:0 0 18px rgba(140,170,255,.35); }
+  .ui p{ margin:0; font-size:13px; letter-spacing:2px; opacity:.65; font-style:italic; }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div class="vignette"></div>
+<div class="ui">
+  <h1>Moonlit Lake</h1>
+  <p>a quiet shore under a winter moon — move the mouse to look around</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+/* ---------------------------------------------------------- setup */
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const FOG_COLOR = new THREE.Color(0x0e1830);
+scene.fog = new THREE.Fog(FOG_COLOR, 70, 380);
+scene.background = FOG_COLOR.clone();
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 2000);
+const CAM_BASE = new THREE.Vector3(3.5, 4.6, 72);
+camera.position.copy(CAM_BASE);
+const LOOK_AT = new THREE.Vector3(-8, 2.0, -160);
+
+/* ---------------------------------------------------------- lights */
+scene.add(new THREE.HemisphereLight(0x2a4270, 0x05080f, 0.55));
+const moonLight = new THREE.DirectionalLight(0xbdd0f5, 0.85);
+moonLight.position.set(-60, 45, -180);
+scene.add(moonLight);
+
+/* ---------------------------------------------------------- sky dome */
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite:false, fog:false,
+  uniforms:{ topColor:{value:new THREE.Color(0x03060f)},
+             midColor:{value:new THREE.Color(0x0a1428)},
+             horColor:{value:FOG_COLOR.clone()} },
+  vertexShader:`varying vec3 vDir; void main(){ vDir = normalize(position);
+    gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`uniform vec3 topColor,midColor,horColor; varying vec3 vDir;
+    void main(){ float h = clamp(vDir.y,-0.2,1.0);
+      vec3 c = mix(horColor, midColor, smoothstep(0.0,0.25,h));
+      c = mix(c, topColor, smoothstep(0.2,0.9,h));
+      gl_FragColor = vec4(c,1.0); }`
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(600, 32, 20), skyMat));
+
+/* ---------------------------------------------------------- stars */
+const starUniforms = { time:{value:0} };
+{
+  const N = 1400;
+  const pos = new Float32Array(N*3), size = new Float32Array(N), rnd = new Float32Array(N);
+  for(let i=0;i<N;i++){
+    // points on upper dome, avoiding straight down
+    let x,y,z,l;
+    do{ x=Math.random()*2-1; y=Math.random(); z=Math.random()*2-1; l=x*x+y*y+z*z; }while(l>1||l<0.05);
+    l=Math.sqrt(l); const R=520+Math.random()*40;
+    pos[i*3]=x/l*R; pos[i*3+1]=y/l*R*0.98+5; pos[i*3+2]=z/l*R;
+    size[i]=(Math.random()<0.06? 3.0:1.2)+Math.random()*1.4;
+    rnd[i]=Math.random();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size,1));
+  g.setAttribute('aRnd',  new THREE.BufferAttribute(rnd,1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: starUniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float aSize; attribute float aRnd; uniform float time; varying float vTw;
+      void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0);
+        gl_PointSize = aSize; gl_Position = projectionMatrix*mv;
+        vTw = 0.45 + 0.55*sin(time*(0.5+aRnd*1.3)+aRnd*40.0); }`,
+    fragmentShader:`varying float vTw;
+      void main(){ vec2 d = gl_PointCoord-0.5; float a = smoothstep(0.5,0.0,length(d));
+        gl_FragColor = vec4(vec3(0.75,0.82,1.0)*vTw, a*vTw); }`
+  });
+  scene.add(new THREE.Points(g,m));
+}
+
+/* ---------------------------------------------------------- moon */
+const MOON_POS = new THREE.Vector3(-95, 62, -440);
+{
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(17, 40, 40),
+    new THREE.MeshBasicMaterial({ color:0xfdf7e6, fog:false })
+  );
+  moon.position.copy(MOON_POS);
+  scene.add(moon);
+
+  // soft glow sprite (procedural canvas texture)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const ctx = cv.getContext('2d');
+  const grad = ctx.createRadialGradient(128,128,0,128,128,128);
+  grad.addColorStop(0.0,'rgba(255,250,235,0.9)');
+  grad.addColorStop(0.25,'rgba(210,225,255,0.35)');
+  grad.addColorStop(0.6,'rgba(150,180,240,0.10)');
+  grad.addColorStop(1.0,'rgba(120,150,220,0.0)');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,256,256);
+  const tex = new THREE.CanvasTexture(cv);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:tex, blending:THREE.AdditiveBlending, depthWrite:false, fog:false, transparent:true }));
+  glow.position.copy(MOON_POS);
+  glow.scale.setScalar(180);
+  scene.add(glow);
+
+  // faint craters as small darker discs on the moon face
+  const craterMat = new THREE.MeshBasicMaterial({ color:0xe8e2d2, fog:false });
+  [[-5,4,3.2],[6,-3,2.4],[-1,-7,1.9],[4,6,1.5]].forEach(([cx,cy,s])=>{
+    const c = new THREE.Mesh(new THREE.CircleGeometry(s, 20), craterMat);
+    const dir = MOON_POS.clone().normalize();
+    c.position.copy(MOON_POS).addScaledVector(dir,-16.9)
+      .add(new THREE.Vector3(cx,cy,0));
+    c.lookAt(camera.position);
+    scene.add(c);
+  });
+}
+
+/* ---------------------------------------------------------- terrain */
+function heightAt(x,z){
+  const r = Math.hypot(x,z);
+  const shore = THREE.MathUtils.smoothstep(r, 40, 95);
+  let n = Math.sin(x*0.12)*Math.cos(z*0.10) + Math.sin(x*0.045-0.8)*Math.sin(z*0.06+0.4);
+  n = (n+2)/4;
+  const far = THREE.MathUtils.smoothstep(r, 130, 320);
+  let n2 = Math.sin(x*0.02+2.0)*Math.sin(z*0.025-1.0)*0.5+0.5;
+  let h = shore*(4 + n*26) + far*(18 + n2*32);
+  h -= Math.max(0, 1 - r/58) * 2.5;                       // lake bed dip
+  const dm = Math.hypot(x, z-62);                          // shore mound under the dock
+  h += Math.max(0, 1 - dm/20) * 2.4;
+  return h;
+}
+
+{
+  const g = new THREE.PlaneGeometry(560, 560, 150, 150);
+  g.rotateX(-Math.PI/2);
+  const p = g.attributes.position;
+  const colors = new Float32Array(p.count*3);
+  const cLow = new THREE.Color(0x12241a), cRock = new THREE.Color(0x25314a), cBed = new THREE.Color(0x081019);
+  const tmp = new THREE.Color();
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i), z=p.getZ(i), h=heightAt(x,z);
+    p.setY(i,h);
+    if(h < 0.2)      tmp.copy(cBed).lerp(cLow, THREE.MathUtils.clamp((h+2.5)/2.7,0,1));
+    else             tmp.copy(cLow).lerp(cRock, THREE.MathUtils.clamp(h/45,0,1));
+    colors[i*3]=tmp.r; colors[i*3+1]=tmp.g; colors[i*3+2]=tmp.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors,3));
+  g.computeVertexNormals();
+  const m = new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:1 });
+  scene.add(new THREE.Mesh(g,m));
+}
+
+/* ---------------------------------------------------------- water (reflector + custom ripples) */
+const waterShader = {
+  uniforms:{
+    color:        { value: null },
+    tDiffuse:     { value: null },
+    textureMatrix:{ value: null },
+    time:         { value: 0 },
+    fogColor:     { value: FOG_COLOR.clone() }
+  },
+  vertexShader:`
+    uniform mat4 textureMatrix;
+    varying vec4 vUvR;
+    varying vec3 vWorld;
+    void main(){
+      vUvR = textureMatrix * vec4(position,1.0);
+      vec4 wp = modelMatrix * vec4(position,1.0);
+      vWorld = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader:`
+    uniform sampler2D tDiffuse;
+    uniform float time;
+    uniform vec3 fogColor;
+    varying vec4 vUvR;
+    varying vec3 vWorld;
+    void main(){
+      vec2 uv = vUvR.xy / vUvR.w;
+      float w1 = sin(vWorld.z*0.9 + time*1.1) * cos(vWorld.x*0.7 - time*0.8);
+      float w2 = sin(vWorld.x*2.3 + vWorld.z*1.7 - time*1.6);
+      float w3 = sin((vWorld.x+vWorld.z)*4.5 + time*2.3);
+      uv.x += (w1*0.5 + w2*0.35 + w3*0.15) * 0.0055;
+      uv.y += (w2*0.6 + w1*0.3 + w3*0.1 ) * 0.0040;
+      vec3 refl = texture2D(tDiffuse, uv).rgb;
+      // cool blue tint on the reflection
+      vec3 col = refl * vec3(0.70, 0.85, 1.0);
+      // gentle wave shading
+      col += vec3(0.010, 0.022, 0.038) * w1;
+      float dist = length(vWorld - cameraPosition);
+      float fogF = smoothstep(60.0, 340.0, dist);
+      col = mix(col, fogColor, fogF);
+      // faint moving glints
+      float sp = pow(max(0.0, sin(vWorld.x*6.0 + time*2.0) * sin(vWorld.z*5.0 - time*1.7)), 14.0);
+      col += vec3(0.9,0.95,1.0) * sp * 0.10 * (1.0 - fogF);
+      gl_FragColor = vec4(col, 1.0);
+    }`
+};
+{
+  const g = new THREE.CircleGeometry(74, 72);
+  g.rotateX(-Math.PI/2);
+  const water = new Reflector(g, {
+    clipBias: 0,
+    textureWidth: Math.min(2048, innerWidth),
+    textureHeight: Math.min(1024, innerHeight),
+    shader: waterShader
+  });
+  scene.add(water);
+  var waterMat = water.material; // updated every frame with time
+}
+
+/* ---------------------------------------------------------- pine trees */
+const treeTrunkMat = new THREE.MeshStandardMaterial({ color:0x1a1410, roughness:1, flatShading:true });
+const treeLeafMat  = new THREE.MeshStandardMaterial({ color:0x0b1c12, roughness:1, flatShading:true });
+function makePine(scale){
+  const grp = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 1.6, 6), treeTrunkMat);
+  trunk.position.y = 0.8; grp.add(trunk);
+  let r = 2.4, y = 1.6;
+  for(let i=0;i<4;i++){
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, y*0+3.0 - i*0.35, 7), treeLeafMat);
+    cone.position.y = y + (3.0-i*0.35)/2 - 0.6;
+    grp.add(cone);
+    r *= 0.72; y += 1.55 - i*0.18;
+  }
+  grp.scale.setScalar(scale);
+  return grp;
+}
+{
+  let placed = 0, guard = 0;
+  while(placed < 30 && guard++ < 400){
+    const ang = Math.random()*Math.PI*2;
+    const rad = 58 + Math.random()*70;
+    const x = Math.cos(ang)*rad, z = Math.sin(ang)*rad;
+    if(Math.abs(x) < 9 && z > 34) continue;          // keep the dock view clear
+    const h = heightAt(x,z);
+    if(h < 1.0) continue;
+    const t = makePine(0.9 + Math.random()*1.7);
+    t.position.set(x, h-0.3, z);
+    t.rotation.y = Math.random()*Math.PI*2;
+    scene.add(t); placed++;
+  }
+  // two large framing silhouettes near the camera
+  [[-16,64,3.2],[15,68,2.7]].forEach(([x,z,s])=>{
+    const h = Math.max(heightAt(x,z), 0.4);
+    const t = makePine(s); t.position.set(x,h-0.2,z); scene.add(t);
+  });
+}
+
+/* ---------------------------------------------------------- dock */
+{
+  const woodMat = new THREE.MeshStandardMaterial({ color:0x2e2118, roughness:0.95, flatShading:true });
+  const dock = new THREE.Group();
+  for(let i=0;i<13;i++){
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.7), woodMat);
+    plank.position.set(0, 1.55, 60 - i*1.95);
+    plank.rotation.y = (Math.random()-0.5)*0.04;
+    dock.add(plank);
+  }
+  for(let i=0;i<5;i++){
+    const z = 60 - i*4.7;
+    [-1.35, 1.35].forEach(px=>{
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 6, 7), woodMat);
+      post.position.set(px, -1.0, z);
+      dock.add(post);
+      if(z < 45){ // taller posts at the end with a lantern pole
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,2.6,7), woodMat);
+        top.position.set(px, 2.9, z); dock.add(top);
+      }
+    });
+  }
+  // tiny warm lantern on the end post — a cozy focal point
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28,12,12),
+    new THREE.MeshBasicMaterial({ color:0xffc27a }));
+  lamp.position.set(-1.35, 4.25, 60-4*4.7);
+  dock.add(lamp);
+  const lampLight = new THREE.PointLight(0xffb066, 8, 18, 2);
+  lampLight.position.copy(lamp.position);
+  dock.add(lampLight);
+  scene.add(dock);
+}
+
+/* ---------------------------------------------------------- fireflies */
+const flyUniforms = { time:{value:0} };
+{
+  const N = 36;
+  const pos = new Float32Array(N*3), rnd = new Float32Array(N*3);
+  let i=0, guard=0;
+  while(i<N && guard++<500){
+    const x=(Math.random()*2-1)*45, z=20+Math.random()*60;
+    const h=Math.max(heightAt(x,z),0);
+    if(h<-0.5 || (Math.abs(x)<3 && z>34)) continue;
+    pos[i*3]=x; pos[i*3+1]=h+0.8+Math.random()*2.6; pos[i*3+2]=z;
+    rnd[i*3]=Math.random(); rnd[i*3+1]=0.5+Math.random(); rnd[i*3+2]=Math.random();
+    i++;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aRnd', new THREE.BufferAttribute(rnd,3));
+  const m = new THREE.ShaderMaterial({
+    uniforms: flyUniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute vec3 aRnd; uniform float time; varying float vA;
+      void main(){
+        vec3 p = position;
+        p.x += sin(time*0.5*aRnd.y + aRnd.x*6.28)*1.8;
+        p.y += sin(time*0.7*aRnd.y + aRnd.x*12.0)*0.8;
+        p.z += cos(time*0.4*aRnd.y + aRnd.x*9.0)*1.8;
+        vec4 mv = modelViewMatrix*vec4(p,1.0);
+        gl_PointSize = (5.0+aRnd.x*7.0)*(150.0/-mv.z);
+        vA = 0.25 + 0.75*pow(0.5+0.5*sin(time*(1.2+aRnd.y)+aRnd.x*20.0), 3.0);
+        gl_Position = projectionMatrix*mv;
+      }`,
+    fragmentShader:`varying float vA;
+      void main(){ vec2 d=gl_PointCoord-0.5; float a=smoothstep(0.5,0.0,length(d));
+        gl_FragColor = vec4(vec3(0.82,1.0,0.55), a*vA); }`
+  });
+  scene.add(new THREE.Points(g,m));
+}
+
+/* ---------------------------------------------------------- interaction & loop */
+const mouse = new THREE.Vector2(0,0);
+addEventListener('pointermove', e=>{
+  mouse.x = (e.clientX/innerWidth)*2-1;
+  mouse.y = -((e.clientY/innerHeight)*2-1);
+});
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+const tmpTarget = new THREE.Vector3(), tmpLook = new THREE.Vector3();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  starUniforms.time.value = t;
+  flyUniforms.time.value = t;
+  waterMat.uniforms.time.value = t;
+
+  // gentle drift + mouse parallax
+  tmpTarget.set(
+    CAM_BASE.x + Math.sin(t*0.12)*0.8 + mouse.x*3.5,
+    CAM_BASE.y + Math.sin(t*0.20)*0.25 + mouse.y*1.6,
+    CAM_BASE.z + Math.cos(t*0.10)*0.6
+  );
+  camera.position.lerp(tmpTarget, 0.03);
+  tmpLook.set(LOOK_AT.x + mouse.x*8, LOOK_AT.y + mouse.y*4, LOOK_AT.z);
+  camera.lookAt(tmpLook);
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

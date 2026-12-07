@@ -1,0 +1,1 @@
+[{"do":"clickText","text":"FROST"},{"do":"wait","ms":700},{"do":"shot","name":"agent-frost-pulse"},{"do":"clickText","text":"FROM THE TOP"},{"do":"wait","ms":2500},{"do":"shot","name":"replay-2s"},{"do":"wait","ms":20000},{"do":"shot","name":"replay-22s"},{"do":"clickText","text":"^\\s*HOLD"},{"do":"wait","ms":1000},{"do":"shot","name":"held"}]

@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e7">
+  <title>Patina · Time leaves a trace</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f1e7;
+      --ink: #23271e;
+      --muted: #626353;
+      --accent: #586436;
+      --rule: #d0cebe;
+      --wash: 0;
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23n)' d='M0 0h192v192H0z'/%3E%3C/svg%3E");
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+      --mono: "IBM Plex Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 300px; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+    button, input { -webkit-tap-highlight-color: transparent; }
+    svg { display: block; }
+    .paper-grain, .paper-stains { position: fixed; inset: 0; pointer-events: none; }
+    .paper-grain { background: var(--grain); opacity: .22; mix-blend-mode: multiply; }
+    .paper-stains {
+      opacity: var(--wash);
+      background:
+        radial-gradient(ellipse at 2% 90%, #91512757, transparent 48%),
+        radial-gradient(ellipse at 100% 2%, #a4612955, transparent 43%),
+        radial-gradient(ellipse at 31% -9%, #a16c3070, transparent 38%),
+        radial-gradient(ellipse at 89% 100%, #87431949, transparent 44%);
+      mix-blend-mode: multiply;
+    }
+    .wrap { position: relative; width: min(1288px, calc(100% - 144px)); margin: 0 auto; }
+    .masthead {
+      height: 81px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+    }
+    .wordmark { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: .24em; }
+    .wordmark svg { color: var(--accent); }
+    .text-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; border: 0; background: none; }
+    .text-button:hover { color: var(--accent); }
+    .about-button { font-size: 13px; font-weight: 600; }
+    .about-button svg { color: var(--accent); }
+    .exhibit {
+      display: grid;
+      grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr);
+      gap: 48px;
+      margin-top: 46px;
+      align-items: stretch;
+    }
+    .intro { display: flex; flex-direction: column; align-items: flex-start; padding: 26px 0 1px; }
+    .eyebrow, .figure-label, .live, .ruler, .control-label, .readout, .milestone {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow { display: flex; align-items: center; gap: 13px; margin: 0; color: var(--accent); }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+    h1 {
+      margin: 38px 0 0 -4px;
+      font: 400 clamp(83px, 9.05vw, 132px)/.82 var(--serif);
+      letter-spacing: -.033em;
+    }
+    h1 span { display: block; white-space: nowrap; }
+    h1 em { display: block; margin-top: 8px; color: var(--accent); font-weight: 400; }
+    .description { max-width: 335px; margin: 31px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .observation {
+      display: grid;
+      grid-template-columns: 9px minmax(0, 1fr);
+      gap: 12px;
+      width: min(100%, 356px);
+      margin-top: auto;
+      padding: 17px 0 0;
+      border-top: 1px solid var(--rule);
+    }
+    .phase-dot { width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: var(--accent); }
+    .phase-name { margin: 0 0 5px; font: 500 11px/1.4 var(--mono); letter-spacing: .11em; text-transform: uppercase; }
+    .phase-copy { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .plate {
+      position: relative;
+      height: 520px;
+      margin: 0;
+      overflow: hidden;
+      isolation: isolate;
+      color: #eae9d4;
+      background: radial-gradient(ellipse at 47% 43%, #3b432d 0%, #2e3728 42%, #222b21 72%, #1b231d 100%);
+      box-shadow: 0 1px 2px #262b1633, 0 12px 22px -20px #1b211acc;
+    }
+    .plate::before, .plate::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+    .plate::before {
+      background: var(--grain);
+      opacity: .45;
+      mix-blend-mode: soft-light;
+      z-index: -1;
+    }
+    .plate::after {
+      inset: 15px;
+      border: 1px solid #eef0c727;
+    }
+    .grid {
+      position: absolute;
+      inset: 16px;
+      background-image:
+        linear-gradient(#e7e8bc12 1px, transparent 1px),
+        linear-gradient(90deg, #e7e8bc12 1px, transparent 1px);
+      background-size: 34px 34px;
+      background-position: center;
+      mask-image: radial-gradient(ellipse at center, #000 10%, transparent 77%);
+      pointer-events: none;
+    }
+    .registration { position: absolute; width: 10px; height: 10px; color: #d5d9ae80; z-index: 2; pointer-events: none; }
+    .registration.tl { top: 15px; left: 15px; border-top: 1px solid; border-left: 1px solid; }
+    .registration.tr { top: 15px; right: 15px; border-top: 1px solid; border-right: 1px solid; }
+    .registration.bl { bottom: 15px; left: 15px; border-bottom: 1px solid; border-left: 1px solid; }
+    .registration.br { bottom: 15px; right: 15px; border-bottom: 1px solid; border-right: 1px solid; }
+    #specimen { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .figure-label, .live, .specimen-caption, .ruler { position: absolute; z-index: 1; }
+    .figure-label { top: 33px; left: 34px; color: #e6e7c8; }
+    .live { top: 33px; right: 34px; display: flex; align-items: center; gap: 8px; color: #e6e7c8; }
+    .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ced489; box-shadow: 0 0 9px #d3df7160; }
+    .live[data-playing="false"]::before { background: #94977b; box-shadow: none; }
+    .specimen-caption { bottom: 29px; left: 34px; font: italic 25px/1 var(--serif); color: #e0e1c5; }
+    .ruler { right: 34px; bottom: 30px; display: grid; justify-items: end; gap: 6px; color: #c6c8a7; font-size: 9px; letter-spacing: .09em; }
+    .ruler-mark { display: block; width: var(--scale-width, 86px); height: 7px; border: 1px solid currentColor; border-top: 0; opacity: .72; }
+    .ruler-mark::before {
+      content: "";
+      display: block;
+      height: 3px;
+      background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), currentColor calc(25% - 1px) 25%);
+      margin-top: 3px;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      margin: 37px 0 30px;
+      padding: 24px 0 23px;
+      border-block: 1px solid var(--rule);
+    }
+    .play-button {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      transition: background-color .2s;
+    }
+    .play-button:hover { background: var(--accent); }
+    .play-button svg { width: 20px; height: 20px; }
+    .play-button .play-icon { margin-left: 2px; }
+    .play-button[data-playing="true"] .play-icon, .play-button[data-playing="false"] .pause-icon { display: none; }
+    .timeline-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .control-label { margin: 0; font-weight: 600; }
+    .time-actions { display: flex; align-items: center; gap: 19px; }
+    .readout { color: var(--muted); white-space: nowrap; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+    .readout span { color: var(--ink); }
+    .reset-button { padding: 3px; color: var(--muted); }
+    .reset-button:hover { color: var(--ink); }
+    .track { --progress: 0%; position: relative; height: 24px; margin-top: 6px; }
+    .track::before, .track::after { content: ""; position: absolute; top: 11px; left: 7px; height: 2px; pointer-events: none; }
+    .track::before { right: 7px; background: var(--rule); }
+    .track::after { width: calc((100% - 14px) * var(--fraction, 0)); background: var(--accent); }
+    .ticks { position: absolute; inset: 9px 7px auto; display: flex; justify-content: space-between; pointer-events: none; }
+    .ticks span { width: 6px; height: 6px; border: 1px solid var(--muted); border-radius: 50%; background: var(--paper); }
+    .ticks span:first-child { margin-left: -3px; }
+    .ticks span:last-child { margin-right: -3px; }
+    .ticks span.reached { background: var(--accent); border-color: var(--accent); }
+    #age {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    #age::-webkit-slider-runnable-track { height: 14px; background: transparent; }
+    #age::-moz-range-track { height: 14px; background: transparent; }
+    #age::-webkit-slider-thumb {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    #age::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .milestones { position: relative; height: 24px; margin-top: 1px; }
+    .milestone {
+      position: absolute;
+      left: var(--position);
+      transform: translateX(-50%);
+      padding: 5px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .milestone:first-child { transform: none; }
+    .milestone:last-child { left: auto; right: 0; transform: none; }
+    .milestone:hover, .milestone[aria-current="step"] { color: var(--ink); }
+    .milestone[aria-current="step"] { font-weight: 600; }
+    dialog {
+      width: min(500px, calc(100% - 36px));
+      padding: 34px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 16px 70px #1b211a4d;
+    }
+    dialog::backdrop { background: #1b211a80; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    dialog h2 { margin: 0; font: 400 44px/1 var(--serif); }
+    dialog p { margin: 17px 0 0; font-size: 15px; line-height: 1.65; color: var(--muted); }
+    .close-button { width: 34px; height: 34px; border: 1px solid var(--rule); border-radius: 50%; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (max-width: 1120px) {
+      .wrap { width: calc(100% - 88px); }
+      .exhibit { gap: 32px; }
+      h1 { font-size: clamp(78px, 9.42vw, 112px); }
+      .plate { height: 485px; }
+    }
+    @media (max-width: 850px) {
+      .wrap { width: calc(100% - 48px); max-width: 660px; }
+      .masthead { height: 66px; }
+      .exhibit { grid-template-columns: 1fr; gap: 29px; margin-top: 29px; }
+      .intro { padding-top: 8px; }
+      h1 { margin-top: 24px; font-size: clamp(72px, 15vw, 116px); }
+      .description { margin-top: 22px; }
+      .observation { margin-top: 24px; }
+      .plate { height: clamp(340px, 76vw, 490px); }
+      .timeline { margin-top: 26px; gap: 17px; padding: 20px 0; }
+    }
+    @media (max-width: 420px) {
+      .wrap { width: calc(100% - 36px); }
+      .figure-label, .specimen-caption { left: 26px; }
+      .live, .ruler { right: 26px; }
+      .figure-label, .live { top: 28px; }
+      .timeline { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
+      .play-button { width: 44px; height: 44px; }
+      .time-actions { gap: 8px; }
+      .milestone { font-size: 9px; letter-spacing: .07em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .play-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="paper-stains" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="masthead">
+      <div class="wordmark">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <path d="M4 21.5C8 18 14 12.6 21.4 4.7M7.3 18.5C5.4 11.1 11 5.7 21.4 4.7c.1 8.9-5.4 15.8-14.1 13.8Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m11 15-.6-4m4.2.7 4.2-.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+        <span>PATINA</span>
+      </div>
+      <button type="button" class="text-button about-button" id="about">
+        About this study
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.55" stroke="currentColor"/>
+          <path d="M8 7.2v3.6" stroke="currentColor" stroke-linecap="round"/>
+          <circle cx="8" cy="5.1" r=".65" fill="currentColor"/>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="exhibit" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow">A study in impermanence</p>
+          <h1 id="title"><span>Time leaves</span><em>a trace.</em></h1>
+          <p class="description">Watch a leaf lose its color, curl at the edges, and crumble. The paper around it grows old, too.</p>
+
+          <div class="observation" aria-live="polite">
+            <span class="phase-dot" aria-hidden="true"></span>
+            <div>
+              <p class="phase-name" id="phase-name">Fresh</p>
+              <p class="phase-copy" id="phase-copy">The leaf is green and its veins are full.</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="plate" id="plate" aria-label="Illustrated broadleaf specimen aging over time">
+          <div class="grid" aria-hidden="true"></div>
+          <canvas id="specimen" aria-hidden="true"></canvas>
+          <span class="registration tl" aria-hidden="true"></span>
+          <span class="registration tr" aria-hidden="true"></span>
+          <span class="registration bl" aria-hidden="true"></span>
+          <span class="registration br" aria-hidden="true"></span>
+          <span class="figure-label">Specimen 01</span>
+          <span class="live" id="live" data-playing="true">Aging</span>
+          <figcaption class="specimen-caption">Broadleaf</figcaption>
+          <span class="ruler" aria-hidden="true"><i class="ruler-mark"></i>2 cm</span>
+        </figure>
+      </section>
+
+      <section class="timeline" aria-labelledby="timeline-title">
+        <button class="play-button" id="play" type="button" aria-label="Pause aging" data-playing="true">
+          <svg class="pause-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7 4.5v11m6-11v11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="play-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M6 4.2a.6.6 0 0 1 .92-.51l9 5.8a.6.6 0 0 1 0 1.02l-9 5.8a.6.6 0 0 1-.92-.51Z" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <div>
+          <div class="timeline-header">
+            <h2 class="control-label" id="timeline-title">Aging timeline</h2>
+            <div class="time-actions">
+              <div class="readout"><span id="elapsed">00:00</span> / 01:36</div>
+              <button class="text-button reset-button" type="button" id="reset" aria-label="Restart aging" title="Restart aging">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3.2 8a5.85 5.85 0 1 1 .9 4.15M3.1 4.4v3.8h3.8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="track" id="track">
+            <div class="ticks" aria-hidden="true"><span class="reached"></span><span></span><span></span><span></span></div>
+            <label class="sr-only" for="age">Specimen age</label>
+            <input type="range" id="age" min="0" max="96" step="0.1" value="0" aria-valuetext="Fresh, 0 seconds">
+          </div>
+          <div class="milestones">
+            <button type="button" class="milestone" style="--position: 0%" data-seconds="0" aria-current="step">Fresh</button>
+            <button type="button" class="milestone" style="--position: 33.3333%" data-seconds="32">Fading</button>
+            <button type="button" class="milestone" style="--position: 66.6667%" data-seconds="64">Brittle</button>
+            <button type="button" class="milestone" style="--position: 100%" data-seconds="96">Dust</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="study" aria-labelledby="study-title">
+    <div class="dialog-header">
+      <h2 id="study-title">About this study</h2>
+      <form method="dialog">
+        <button type="submit" class="text-button close-button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <p>A leaf and a sheet of paper age together over 96 seconds. As the leaf dries and breaks apart, the paper yellows and stains collect at its edges.</p>
+    <p>Pause at any moment, drag the timeline, or select a stage to inspect it.</p>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const duration = 96;
+      const length = 432;
+      const resolution = 1.35;
+      const textureTop = 132;
+      const tau = Math.PI * 2;
+      const clamp = value => Math.max(0, Math.min(1, value));
+      const mix = (from, to, amount) => from + (to - from) * amount;
+      const ease = value => {
+        const t = clamp(value);
+        return t * t * (3 - 2 * t);
+      };
+
+      const root = document.documentElement;
+      const plate = document.getElementById('plate');
+      const canvas = document.getElementById('specimen');
+      const context = canvas.getContext('2d');
+      const leaf = document.createElement('canvas');
+      leaf.width = Math.ceil(length * resolution);
+      leaf.height = Math.ceil(264 * resolution);
+      const leafContext = leaf.getContext('2d');
+      const texture = leafContext.createImageData(leaf.width, leaf.height);
+      const pixels = texture.data;
+
+      const slider = document.getElementById('age');
+      const track = document.getElementById('track');
+      const playButton = document.getElementById('play');
+      const elapsed = document.getElementById('elapsed');
+      const live = document.getElementById('live');
+      const phaseName = document.getElementById('phase-name');
+      const phaseCopy = document.getElementById('phase-copy');
+      const milestones = Array.from(document.querySelectorAll('.milestone'));
+      const ticks = Array.from(document.querySelectorAll('.ticks span'));
+      const phases = [
+        { at: 0, name: 'Fresh', copy: 'The leaf is green and its veins are full.' },
+        { at: 32, name: 'Fading', copy: 'The green recedes and ochre gathers at the edge.' },
+        { at: 64, name: 'Brittle', copy: 'The edges curl inward and the dry surface splits.' },
+        { at: 96, name: 'Dust', copy: 'A few veins and flakes mark where the leaf lay.' }
+      ];
+
+      const hash = (x, y) => {
+        let value = Math.imul(x + 1381, 374761393) + Math.imul(y + 7919, 668265263);
+        value = Math.imul(value ^ (value >>> 13), 1274126177);
+        return ((value ^ (value >>> 16)) >>> 0) / 4294967295;
+      };
+
+      function noise(x, y) {
+        const left = Math.floor(x);
+        const top = Math.floor(y);
+        const fx = ease(x - left);
+        const fy = ease(y - top);
+        return mix(
+          mix(hash(left, top), hash(left + 1, top), fx),
+          mix(hash(left, top + 1), hash(left + 1, top + 1), fx),
+          fy
+        );
+      }
+
+      function center(u) {
+        return 12 * Math.sin(Math.PI * u) + 5 * Math.sin(tau * u) - 16 * u * u;
+      }
+
+      function halfWidth(u, side) {
+        const outline = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, .81))), .93);
+        const asymmetry = side < 0
+          ? 106 + 8 * Math.sin(6 * u + .3)
+          : 95 + 7 * Math.sin(8 * u + .9);
+        const edgePhase = u * 35 + .32 * Math.sin(17 * u) + (side > 0 ? .4 : 0);
+        const tooth = 1 - 2 * Math.abs(edgePhase - Math.floor(edgePhase) - .57);
+        return outline * (asymmetry * (1.13 - .23 * u) + 5.3 * tooth);
+      }
+
+      function leafPoint(u, v) {
+        return [u * length, center(u) + v * halfWidth(u, Math.sign(v))];
+      }
+
+      const surface = [];
+      for (let column = 0; column < leaf.width; column++) {
+        const x = (column + .5) / resolution;
+        const u = x / length;
+        if (u >= 1) continue;
+        const spine = center(u);
+        const upper = halfWidth(u, -1);
+        const lower = halfWidth(u, 1);
+        const firstRow = Math.max(0, Math.floor((spine - upper + textureTop - 1) * resolution));
+        const lastRow = Math.min(leaf.height - 1, Math.ceil((spine + lower + textureTop + 1) * resolution));
+
+        for (let row = firstRow; row <= lastRow; row++) {
+          const y = (row + .5) / resolution - textureTop;
+          const across = y - spine;
+          const width = across < 0 ? upper : lower;
+          const distance = width - Math.abs(across);
+          const opacity = clamp((distance + .55) * resolution);
+          if (!opacity) continue;
+
+          const v = across / width;
+          const radial = Math.min(1, Math.abs(v));
+          const broad = noise(x / 48 + 9, y / 37 + 20);
+          const mottled = noise(x / 14 + 50, y / 13 + 36);
+          const fine = noise(x / 4.1, y / 3.8 + 56);
+          const grain = hash(column, row);
+          const advance = .132 * Math.pow(radial, .77);
+          const ripple = Math.sin((u - advance - .11 + (v > 0 ? -.034 : 0)) * tau / .079);
+          const ridge = Math.pow(Math.max(0, ripple), 4);
+          const glow = 17 - u * 16 - v * 19 + 17 * Math.sin(Math.PI * u);
+          const shade = glow + (broad - .5) * 47 + (mottled - .5) * 27 + (fine - .5) * 18 +
+            (grain - .5) * 16 + ripple * 6 + ridge * 8 - radial * radial * 21;
+          const edge = ease((radial - .64) / .36);
+          const pitting = Math.pow(Math.max(0, (mottled + fine * .4 - .78) * 1.8), 1.4);
+          const resistance = (1 - radial) * .72 + broad * .29 + mottled * .18 + fine * .10 + ridge * .12;
+          surface.push({
+            index: (row * leaf.width + column) * 4,
+            opacity, shade, edge, pitting, resistance
+          });
+        }
+      }
+
+      function veinPoint(origin, reach, side, branchPosition) {
+        const u = origin + reach * (.77 * branchPosition + .23 * branchPosition * branchPosition);
+        return leafPoint(u, side * branchPosition);
+      }
+
+      function drawVeins(age) {
+        const aged = ease((age - .20) / .65);
+        leafContext.lineCap = 'round';
+        leafContext.lineJoin = 'round';
+
+        for (const side of [-1, 1]) {
+          for (let index = 0; index < 10; index++) {
+            const origin = .105 + index * .078 + (side > 0 ? .031 : 0) + (hash(index, side) - .5) * .027;
+            const reach = Math.min(.17 + .033 * hash(index, side + 6), (1 - origin) * .79);
+            const end = .86 + hash(index, side + 13) * .125;
+
+            leafContext.beginPath();
+            for (let step = 0; step <= 20; step++) {
+              const [x, y] = veinPoint(origin, reach, side, (step / 20) * end);
+              if (step === 0) leafContext.moveTo(x, y);
+              else leafContext.lineTo(x, y);
+            }
+            leafContext.strokeStyle = `rgba(36,44,19,${.34 + aged * .16})`;
+            leafContext.lineWidth = 2.1 - .07 * index;
+            leafContext.stroke();
+            leafContext.strokeStyle = `rgba(${Math.round(207 + 16 * aged)},${Math.round(218 - 51 * aged)},${Math.round(125 - 49 * aged)},${.74 - aged * .15})`;
+            leafContext.lineWidth = 1.08 - .048 * index;
+            leafContext.stroke();
+
+            leafContext.beginPath();
+            for (let twig = 0; twig < 5; twig++) {
+              const start = .27 + twig * .125;
+              if (start > end - .075) break;
+              const [x, y] = veinPoint(origin, reach, side, start);
+              const forward = .033 + .016 * hash(index * 8 + twig, side + 28);
+              const branchU = x / length + forward;
+              const branchV = Math.min(.985, start + .14 + .07 * hash(index * 8 + twig, side + 36));
+              const [tipX, tipY] = leafPoint(branchU, side * branchV);
+              leafContext.moveTo(x, y);
+              leafContext.quadraticCurveTo(mix(x, tipX, .67), mix(y, tipY, .27), tipX, tipY);
+              const [forkX, forkY] = leafPoint(Math.min(.998, branchU + .005), side * Math.min(.994, branchV + .075));
+              leafContext.moveTo(mix(x, tipX, .53), mix(y, tipY, .37));
+              leafContext.quadraticCurveTo(mix(x, tipX, .79), mix(y, forkY, .68), forkX, forkY);
+            }
+            leafContext.strokeStyle = `rgba(${aged > .6 ? '193,146,76' : '201,217,129'},.32)`;
+            leafContext.lineWidth = .46;
+            leafContext.stroke();
+          }
+        }
+
+        const midrib = leafContext.createLinearGradient(0, 0, length, 0);
+        midrib.addColorStop(0, aged > .55 ? '#ccb076' : '#cdd787');
+        midrib.addColorStop(.57, aged > .55 ? '#c29c5e' : '#bdcb71');
+        midrib.addColorStop(1, '#c4c17044');
+
+        for (let step = 0; step < 54; step++) {
+          const start = step / 54;
+          const end = (step + 1) / 54;
+          const [x1, y1] = leafPoint(start, 0);
+          const [x2, y2] = leafPoint(end, 0);
+          leafContext.beginPath();
+          leafContext.moveTo(x1, y1);
+          leafContext.lineTo(x2, y2);
+          leafContext.strokeStyle = '#29301968';
+          leafContext.lineWidth = 4.1 * (1 - start) + .25;
+          leafContext.stroke();
+          leafContext.strokeStyle = midrib;
+          leafContext.lineWidth = 2.35 * (1 - start) + .21;
+          leafContext.stroke();
+        }
+      }
+
+      function drawCracks(age) {
+        const dryness = ease((age - .43) / .49);
+        if (dryness === 0) return;
+        const count = Math.ceil(27 * dryness);
+        for (let crack = 0; crack < count; crack++) {
+          const seed = crack + 31;
+          const side = crack % 2 === 0 ? -1 : 1;
+          const origin = .10 + .83 * hash(seed, 103);
+          const depth = (.09 + hash(seed, 106) * .51) * dryness;
+          const direction = (hash(seed, 76) - .42) * .10;
+          leafContext.beginPath();
+          for (let segment = 0; segment <= 6; segment++) {
+            const part = segment / 6;
+            const u = clamp(origin + part * direction + (segment ? (hash(seed, segment) - .5) * .028 : 0));
+            const [x, y] = leafPoint(u, side * (1 - part * depth));
+            if (segment === 0) leafContext.moveTo(x, y);
+            else leafContext.lineTo(x, y);
+            if (segment === 3) {
+              const [branchX, branchY] = leafPoint(clamp(u + direction * .38 + .012), side * (1 - .65 * depth));
+              leafContext.lineTo(branchX, branchY);
+              leafContext.moveTo(x, y);
+            }
+          }
+          leafContext.strokeStyle = `rgba(48,29,16,${.2 + .53 * dryness})`;
+          leafContext.lineWidth = .48 + hash(seed, 29) * .68;
+          leafContext.stroke();
+        }
+      }
+
+      const pigments = [
+        [104, 130, 51],
+        [151, 141, 61],
+        [143, 95, 45],
+        [103, 67, 37]
+      ];
+
+      function paintLeaf(age) {
+        const colorPosition = age * (pigments.length - 1);
+        const current = Math.min(pigments.length - 2, Math.floor(colorPosition));
+        const blend = ease(colorPosition - current);
+        const color = pigments[current].map((value, channel) => mix(value, pigments[current + 1][channel], blend));
+        const oxidation = ease((age - .12) / .64);
+        const erosion = clamp((age - .54) / .46);
+        const loss = Math.pow(erosion, 1.85) * 1.05;
+
+        for (const point of surface) {
+          const { index, opacity, shade, edge, pitting, resistance } = point;
+          const spotting = pitting * (15 + 44 * oxidation);
+          const dryEdge = edge * oxidation;
+          pixels[index] = color[0] + shade + dryEdge * 18 - spotting * .44;
+          pixels[index + 1] = color[1] + shade * 1.06 - dryEdge * 31 - spotting;
+          pixels[index + 2] = color[2] + shade * .49 - dryEdge * 10 - spotting * .5;
+          const surviving = loss === 0 ? 1 : clamp((resistance - loss) * 17 + .52);
+          pixels[index + 3] = 255 * opacity * surviving;
+        }
+
+        leafContext.putImageData(texture, 0, 0);
+        leafContext.save();
+        leafContext.setTransform(resolution, 0, 0, resolution, 0, textureTop * resolution);
+        leafContext.globalCompositeOperation = 'source-atop';
+        drawVeins(age);
+        drawCracks(age);
+        leafContext.restore();
+      }
+
+      const flakes = Array.from({ length: 190 }, (_, index) => {
+        const u = hash(index, 139);
+        const v = (hash(index, 180) - .5) * 2.1;
+        const [x, y] = leafPoint(u, v);
+        return {
+          x, y,
+          onset: .63 + hash(index, 169) * .32,
+          drift: (hash(index, 10) - .54) * 99,
+          fall: 20 + hash(index, 150) * 110,
+          size: .35 + Math.pow(hash(index, 167), 3) * 4.2,
+          rotation: hash(index, 173) * tau,
+          light: hash(index, 41)
+        };
+      });
+
+      let viewportWidth = 1;
+      let viewportHeight = 1;
+      let scale = 1;
+      let density = 1;
+      let paintedAge = -1;
+
+      function drawSpecimen(age) {
+        paintedAge = age;
+        paintLeaf(age);
+        context.setTransform(density, 0, 0, density, 0, 0);
+        context.clearRect(0, 0, viewportWidth, viewportHeight);
+        context.save();
+        context.translate(viewportWidth * .504, viewportHeight * .512);
+        context.scale(scale, scale);
+        const curl = ease((age - .29) / .71);
+        context.rotate(-.70 + curl * .074);
+        context.scale(1 - curl * .085, 1 - curl * .17);
+        context.translate(-186, 0);
+
+        context.save();
+        context.shadowColor = '#090e07bd';
+        context.shadowBlur = 21 * density;
+        context.shadowOffsetX = 8 * density;
+        context.shadowOffsetY = (10 + curl * 5) * density;
+        context.drawImage(leaf, 0, -textureTop, leaf.width / resolution, leaf.height / resolution);
+        context.restore();
+
+        context.save();
+        context.globalAlpha = 1 - ease((age - .78) / .225) * .83;
+        context.lineCap = 'round';
+        context.beginPath();
+        context.moveTo(-76 + curl * 18, 13 - curl * 8);
+        context.bezierCurveTo(-44, 4, -20, -2, -1, 0);
+        context.lineWidth = 4.3;
+        context.strokeStyle = '#232815';
+        context.stroke();
+        context.lineWidth = 2.55;
+        context.strokeStyle = age > .51 ? '#aa814d' : '#a9b56b';
+        context.stroke();
+        context.lineWidth = .72;
+        context.strokeStyle = age > .51 ? '#d3a569' : '#d3db8f';
+        context.translate(0, -.48);
+        context.stroke();
+        context.restore();
+
+        for (const flake of flakes) {
+          const release = ease((age - flake.onset) / (1 - flake.onset));
+          if (release === 0) continue;
+          context.save();
+          const fall = flake.fall * release;
+          context.translate(flake.x + flake.drift * release - fall * .52, flake.y + fall * .79);
+          context.rotate(flake.rotation + release * 2);
+          context.globalAlpha = Math.min(1, release * 4) * (.32 + flake.light * .51);
+          context.fillStyle = flake.light > .57 ? '#c39356' : '#8a623a';
+          context.beginPath();
+          context.moveTo(-flake.size, flake.size * .22);
+          context.lineTo(-flake.size * .22, -flake.size * .73);
+          context.lineTo(flake.size * .88, -flake.size * .15);
+          context.lineTo(flake.size * .38, flake.size * .68);
+          context.closePath();
+          context.fill();
+          context.restore();
+        }
+
+        context.restore();
+      }
+
+      const paperColors = {
+        '--paper': [[244, 241, 231], [218, 191, 144]],
+        '--ink': [[35, 39, 30], [58, 39, 23]],
+        '--muted': [[98, 99, 83], [89, 64, 41]],
+        '--accent': [[88, 100, 54], [115, 66, 35]],
+        '--rule': [[208, 206, 190], [159, 123, 80]]
+      };
+
+      let time = 0;
+      let playing = true;
+      let timeAtStart = 0;
+      let startStamp = performance.now();
+      let currentPhase = -1;
+      let lastSecond = -1;
+      let lastUpdate = -Infinity;
+
+      function update(timeToShow, force = false) {
+        const age = timeToShow / duration;
+        const paperAge = ease(age);
+        for (const [property, [startColor, endColor]] of Object.entries(paperColors)) {
+          const channels = startColor.map((value, index) => Math.round(mix(value, endColor[index], paperAge)));
+          root.style.setProperty(property, `rgb(${channels.join(',')})`);
+        }
+        root.style.setProperty('--wash', (Math.pow(age, 1.7) * .89).toFixed(4));
+        track.style.setProperty('--fraction', age);
+        if (force || document.activeElement !== slider || playing) slider.value = timeToShow;
+
+        const phase = timeToShow >= 96 ? 3 : timeToShow >= 64 ? 2 : timeToShow >= 32 ? 1 : 0;
+        if (phase !== currentPhase) {
+          currentPhase = phase;
+          phaseName.textContent = phases[phase].name;
+          phaseCopy.textContent = phases[phase].copy;
+          milestones.forEach((button, index) => {
+            if (index === phase) button.setAttribute('aria-current', 'step');
+            else button.removeAttribute('aria-current');
+            ticks[index].classList.toggle('reached', index <= phase);
+          });
+        }
+
+        const seconds = Math.floor(timeToShow);
+        if (seconds !== lastSecond) {
+          lastSecond = seconds;
+          const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+          const remainder = String(seconds % 60).padStart(2, '0');
+          elapsed.textContent = `${minutes}:${remainder}`;
+          slider.setAttribute('aria-valuetext', `${phases[phase].name}, ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`);
+        }
+
+        if (force || Math.abs(age - paintedAge) > .0011) drawSpecimen(age);
+      }
+
+      function updatePlaybackControls() {
+        playButton.dataset.playing = String(playing);
+        playButton.setAttribute('aria-label', playing ? 'Pause aging' : time >= duration ? 'Replay aging' : 'Play aging');
+        live.dataset.playing = String(playing);
+        live.textContent = playing ? 'Aging' : time >= duration ? 'Complete' : 'Paused';
+      }
+
+      function resize() {
+        const bounds = plate.getBoundingClientRect();
+        viewportWidth = bounds.width;
+        viewportHeight = bounds.height;
+        density = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(viewportWidth * density));
+        canvas.height = Math.max(1, Math.round(viewportHeight * density));
+        scale = Math.min(viewportWidth / 610, viewportHeight / 485);
+        plate.style.setProperty('--scale-width', `${length * scale / 5}px`);
+        drawSpecimen(time / duration);
+      }
+
+      function scrub(seconds) {
+        time = seconds;
+        playing = false;
+        update(time, true);
+        updatePlaybackControls();
+      }
+
+      function startAt(seconds) {
+        time = seconds;
+        timeAtStart = seconds;
+        startStamp = performance.now();
+        playing = true;
+        update(time, true);
+        updatePlaybackControls();
+      }
+
+      function frame(now) {
+        if (playing && now - lastUpdate >= 34) {
+          lastUpdate = now;
+          time = Math.min(duration, timeAtStart + (now - startStamp) / 1000);
+          if (time >= duration) {
+            playing = false;
+            updatePlaybackControls();
+          }
+          update(time, time >= duration);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      playButton.addEventListener('click', () => {
+        if (playing) scrub(Math.min(duration, timeAtStart + (performance.now() - startStamp) / 1000));
+        else startAt(time >= duration ? 0 : time);
+      });
+      document.getElementById('reset').addEventListener('click', () => startAt(0));
+      slider.addEventListener('input', () => scrub(Number(slider.value)));
+      milestones.forEach(button => button.addEventListener('click', () => scrub(Number(button.dataset.seconds))));
+      document.getElementById('about').addEventListener('click', () => document.getElementById('study').showModal());
+
+      resize();
+      const observer = new ResizeObserver(resize);
+      observer.observe(plate);
+      update(0);
+      startStamp = performance.now();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1216">
+<title>Under the Eaves</title>
+<meta name="description" content="A bookshop one flight below Kettleman's Yard. Open on rainy days.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,600&family=Spectral:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --stone: #0e1216;
+  --recess: #141a20;
+  --mid: #1c232b;
+  --rain: #8ca0ae;
+  --muted: #96a2ac;
+  --cream: #ede3cf;
+  --amber: #f0a83c;
+  --brass: #b98a45;
+  --ink: #2a2118;
+  --link: #b98a45;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --text: "Spectral", Georgia, serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  --rule: #b98a453d;
+  --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M3 10h14' stroke='%23f0a83c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 10 10, pointer;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--stone);
+  color: var(--cream);
+  font: 400 16px/1.7 var(--text);
+  isolation: isolate;
+}
+body.open { --link: var(--amber); }
+::selection { color: var(--amber); background: var(--recess); }
+h1, h2, h3, p, figure { margin: 0; }
+a { color: var(--link); text-underline-offset: .32em; cursor: var(--cursor); }
+button { color: inherit; font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: 5px;
+}
+.wrap { width: min(1176px, 88%); margin-inline: auto; }
+.section { position: relative; padding-block: 94px 110px; scroll-margin-top: 74px; }
+.section > .wrap, .footer-inner { position: relative; z-index: 3; }
+.section::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  pointer-events: none;
+}
+.section h2 { font: 600 44px/1.05 var(--display); }
+.eyetype { font: 400 11px/1.5 var(--text); letter-spacing: .2em; text-transform: uppercase; }
+.intro-fade { animation: settle-in .8s 1.63s both; }
+@keyframes settle-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+[data-reveal].will-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .7s ease, transform .7s ease;
+  transition-delay: var(--delay, 0ms);
+}
+[data-reveal].seen { opacity: 1; transform: translateY(0); }
+
+/* Street light and weather */
+.wash, .light-wash, .rain, .vignette, .eaves, .first-dark { position: fixed; pointer-events: none; }
+.wash, .light-wash, .rain, .vignette, .first-dark { inset: 0; }
+.wash {
+  z-index: 0;
+  background: radial-gradient(ellipse at 13% 0%, #8ca0ae10, transparent 62%),
+              linear-gradient(162deg, #131a20, #0e1216 59%, #10151a);
+}
+.light-wash {
+  z-index: 1;
+  background: radial-gradient(ellipse 780px 570px at 50% 112%, #f0a83c38, #f0a83c0b 56%, transparent 100%);
+}
+.firelight { opacity: 0; }
+.open .firelight { animation: kindle .85s 2.55s both; }
+@keyframes kindle {
+  0% { opacity: 0; }
+  13%, 34% { opacity: .9; }
+  23%, 47% { opacity: .22; }
+  62% { opacity: .82; }
+  100% { opacity: 1; }
+}
+.rain { width: 100%; height: 100%; z-index: 2; animation: rain-in 1.2s .2s both; }
+.rain.near { z-index: 7; }
+@keyframes rain-in { from { opacity: 0; } to { opacity: 1; } }
+.vignette {
+  z-index: 8;
+  background: radial-gradient(ellipse at 50% 48%, transparent 55%, #0d11162e 100%);
+}
+.eaves {
+  z-index: 9;
+  inset: 0 0 auto;
+  height: 142px;
+  animation: eaves-in .7s .24s both;
+}
+.eaves svg { display: block; width: 100%; height: 100%; }
+@keyframes eaves-in { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+.first-dark { z-index: 20; background: #0b0e11; animation: uncover .44s .2s both; }
+@keyframes uncover { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+
+.depth {
+  position: fixed;
+  z-index: 10;
+  top: 140px;
+  bottom: 80px;
+  left: 64px;
+  width: 1px;
+  background: linear-gradient(#b98a4554, #b98a4524);
+  pointer-events: none;
+}
+.depth-tick { position: absolute; left: 0; top: var(--mark); white-space: nowrap; }
+.depth-tick::before { content: ""; display: block; width: 7px; height: 1px; background: #b98a4570; }
+.depth-tick span {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  font: 400 10px/1 var(--text);
+  letter-spacing: .13em;
+  color: #96a2ac9e;
+}
+.depth-dot {
+  position: absolute;
+  top: var(--depth, 0%);
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brass);
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity .4s;
+}
+.depth.descending .depth-dot { opacity: 1; }
+.open .depth-dot { background: var(--amber); box-shadow: 0 0 11px #f0a83c81; }
+
+.controls {
+  position: fixed;
+  z-index: 11;
+  right: 48px;
+  bottom: 38px;
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+}
+.rain-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #b98a4561;
+  border-radius: 2px;
+  padding: 8px 11px;
+  color: #dbbb84;
+  background: #141a20ed;
+  box-shadow: 0 3px 15px #0e12168c;
+}
+.rain-control:hover, .sound-control:hover { color: var(--cream); }
+.rain-control svg { width: 15px; height: 13px; }
+.rain-control .mode { min-width: 46px; color: var(--cream); font-size: 12px; text-align: left; }
+.sound-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: #141a20ed;
+  border-radius: 2px;
+  padding: 0 7px;
+  color: var(--muted);
+  font: 400 18px/1.3 var(--hand);
+}
+.sound-control svg { width: 14px; height: 14px; }
+.sound-control[aria-pressed="true"] { color: #dbbb84; }
+.sound-control[aria-pressed="true"] .slash { display: none; }
+
+/* The street */
+.street { min-height: 780px; height: 100svh; position: relative; }
+.masonry, .paving { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.paving { inset: auto 0 0; height: 28%; }
+.street-copy {
+  position: absolute;
+  z-index: 3;
+  left: max(6%, calc((100% - 1176px) / 2));
+  top: clamp(212px, 27.2vh, 280px);
+}
+.title {
+  color: var(--cream);
+  font: 600 clamp(58px, 7.25vw, 104px)/.92 var(--display);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.title span {
+  display: inline-block;
+  animation: title-in 1s calc(.42s + var(--word) * .09s) both;
+}
+.open .title { text-shadow: 0 8px 35px #f0a83c30, 0 -3px 20px #ffd79a14; }
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(24px); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.strapline {
+  max-width: 440px;
+  margin-top: 27px;
+  font: italic 400 19px/1.7 var(--text);
+  color: #ede3cfdb;
+}
+.address {
+  margin-top: 36px;
+  font: 400 11px/1.7 var(--text);
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  color: var(--muted);
+}
+.rig {
+  position: absolute;
+  z-index: 4;
+  right: max(6vw, calc((100% - 1120px) / 2));
+  top: -12px;
+  width: clamp(315px, 26.4vw, 380px);
+  padding-top: clamp(206px, 25.5vh, 252px);
+  transform-origin: 50% 12px;
+  animation: hang-in 1.8s .79s both;
+}
+@keyframes hang-in {
+  0% { opacity: 0; transform: rotate(4deg); }
+  28% { opacity: 1; }
+  44% { transform: rotate(-1.35deg); }
+  70% { transform: rotate(.48deg); }
+  86% { transform: rotate(-.16deg); }
+  100% { opacity: 1; transform: rotate(0); }
+}
+.suspension {
+  position: relative;
+  transform-origin: 50% calc(-1 * clamp(206px, 25.5vh, 252px));
+  transform: rotate(var(--sway, 0deg));
+  transition: transform .8s cubic-bezier(.17,.75,.26,1.2);
+}
+.chain {
+  position: absolute;
+  left: 46px;
+  bottom: calc(100% - 12px);
+  height: 300px;
+  width: 6px;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 27%, #94784f 34%, #94784f 47%, transparent 55%) center top / 6px 8px repeat-y,
+    linear-gradient(90deg, transparent 2px, #b98a455c 2px, #b98a455c 3px, transparent 3px);
+  opacity: .74;
+}
+.chain.right { left: auto; right: 46px; }
+.plate {
+  position: relative;
+  min-height: 317px;
+  padding: 27px 29px 22px;
+  border: 1px solid #8ca0ae4d;
+  border-radius: 2px;
+  background: linear-gradient(157deg, #1a2228, #141a20 72%);
+  box-shadow: 0 19px 48px #0b0f13a8, inset 0 1px #96a2ac0e;
+  text-align: center;
+}
+.plate::before {
+  position: absolute;
+  inset: 5px;
+  content: "";
+  border: 1px solid #96a2ac13;
+  pointer-events: none;
+}
+.open .plate {
+  border-color: #b98a4573;
+  background: linear-gradient(156deg, #191e21, #141a20 60%, #201b17);
+  box-shadow: 0 19px 48px #0b0f13a8, inset 0 1px #b98a4524;
+}
+.open .plate::before { border-color: #b98a4529; }
+.rivet {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 44px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #a1855f9c;
+  background: linear-gradient(139deg, #726247 0 40%, #34332e 42% 57%, #584c3b 60%);
+}
+.rivet.right { left: auto; right: 44px; }
+.plate-date { color: #b1bdc5; font-size: 10px; letter-spacing: .17em; white-space: nowrap; }
+.lamp-slot { height: 17px; margin-top: 3px; }
+.open .lamp-slot { height: 29px; }
+.lamp-slot svg { width: 63px; height: 34px; vertical-align: top; overflow: visible; }
+.status {
+  margin-top: -3px;
+  margin-bottom: 7px;
+  font: 300 76px/.86 var(--display);
+  letter-spacing: -.025em;
+  color: var(--rain);
+}
+.open .status { color: #ffd79a; }
+.status-copy { color: #d9d3c6; font: italic 400 15px/1.5 var(--text); min-height: 46px; }
+.door-details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 14px 0 12px;
+  padding: 10px 0 0;
+  border-top: 1px solid #96a2ac36;
+  align-items: baseline;
+  text-align: left;
+}
+.open .door-details { border-color: var(--rule); }
+.door-details dt { color: var(--muted); font-size: 10px; }
+.door-details dd { margin: 0; font-size: 13px; text-align: right; }
+.door-details dd:first-of-type { color: #b3c1ca; }
+.open .door-details dd:first-of-type { color: var(--amber); }
+.plate-link { font-size: 11px; text-decoration: none; }
+.plate-link:hover { text-decoration: underline; }
+.chalk {
+  position: absolute;
+  width: 100%;
+  margin-top: 13px;
+  color: #a3aeb6;
+  text-align: center;
+  font: 400 21px/1.15 var(--hand);
+  transform: rotate(-2deg);
+}
+.condensation {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 45px;
+  right: 14px;
+  width: 3px;
+  height: 8px;
+  border-radius: 60%;
+  background: linear-gradient(90deg, #8ca0ae22, #d1dde494);
+  pointer-events: none;
+}
+.open .condensation { display: block; animation: condensation 21s 4s infinite; }
+@keyframes condensation {
+  0%, 65% { opacity: 0; transform: translateY(0) scaleY(.65); }
+  70% { opacity: .8; transform: translateY(5px) scaleY(.8); }
+  75% { opacity: .55; transform: translateY(168px) scaleY(1.4); }
+  79%, 100% { opacity: 0; transform: translateY(205px) scaleY(.7); }
+}
+.floor-light {
+  position: absolute;
+  z-index: 1;
+  width: min(100%, 850px);
+  height: 480px;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 96%, #ffd79a35 0, #f0a83c32 9%, #d97a2315 35%, transparent 70%);
+  pointer-events: none;
+}
+.puddle {
+  position: absolute;
+  z-index: 1;
+  width: min(55%, 690px);
+  height: 115px;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 76%, #93adc229, #8ca0ae0b 40%, transparent 73%);
+  pointer-events: none;
+}
+.puddle::before {
+  content: "";
+  position: absolute;
+  inset: 34px 12% -26px;
+  background: repeating-linear-gradient(90deg, #ffd79a25 0 4px, #f0a83c03 5px 12px);
+  mask-image: radial-gradient(ellipse, #141a20 16%, transparent 68%);
+  transform: perspective(190px) rotateX(26deg) scaleY(-1);
+  filter: blur(3px);
+  opacity: 0;
+}
+.open .puddle::before { animation: kindle .85s 2.55s both; }
+.grating {
+  position: absolute;
+  z-index: 3;
+  bottom: 15px;
+  left: 50%;
+  width: min(360px, 74vw);
+  height: 84px;
+  transform: translateX(-50%) perspective(370px) rotateX(49deg);
+  border: 5px solid #272e33;
+  border-radius: 3px;
+  box-shadow: 0 6px 0 #101418, 0 11px 19px #0c1015cc, inset 0 0 12px #0e1216;
+  overflow: hidden;
+  background: linear-gradient(176deg, #141a20, #8ca0ae0a 43%, #12171c);
+  pointer-events: none;
+}
+.grating-coals {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #fff1ce, #ffd79a 19%, #f0a83c 43%, #743b19 78%, #30251d);
+}
+.grating::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background:
+    linear-gradient(0deg, transparent 45%, #161c1f 46% 51%, #5c6261 52% 54%, #22282c 55% 59%, transparent 60%),
+    repeating-linear-gradient(90deg, #171e22 0 4px, #505a60 4px 5px, #222a30 5px 8px, transparent 9px 17px);
+  box-shadow: inset 0 0 12px #0e1216b0;
+}
+.puddle-effects { position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none; }
+.water-ring {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 48px;
+  height: 17px;
+  border: 1px solid #abbfcd85;
+  border-radius: 50%;
+  animation: ripple 1.4s ease-out both;
+}
+.open .water-ring { border-color: #ffd79a85; }
+.water-ring.ambient { animation: ripple 3.5s var(--ring-delay, 0s) ease-out infinite; }
+@keyframes ripple {
+  0% { transform: translate(-50%, -50%) scale(.13); opacity: 0; }
+  11% { opacity: .75; }
+  68%, 100% { transform: translate(-50%, -50%) scale(2.25); opacity: 0; }
+}
+.bead {
+  position: absolute;
+  z-index: 5;
+  width: 2px;
+  height: 10px;
+  top: 76px;
+  left: var(--x);
+  background: linear-gradient(transparent, #a5bccba3);
+  border-radius: 50%;
+  animation: drip-fall .32s cubic-bezier(.55,.04,1,.65) both;
+}
+@keyframes drip-fall {
+  from { transform: translateY(0) scaleY(.4); opacity: .8; }
+  to { transform: translateY(var(--fall)) scaleY(2.8); opacity: .4; }
+}
+.scroll-cue {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 97px;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  color: var(--muted);
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: .3em;
+  animation: rain-in .55s 4s both;
+}
+.scroll-cue:hover { color: var(--cream); }
+.scroll-cue svg { width: 13px; height: 8px; animation: bob 2.4s 4s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* The ledger */
+.ledger { min-height: 700px; border-top: 1px solid #96a2ac16; }
+.ledger::before { background: linear-gradient(168deg, #171f2680, #10151bd4 78%); }
+.ledger h2 { font-style: italic; }
+.ledger-intro { max-width: 680px; margin-top: 15px; font-size: 17px; line-height: 1.85; }
+.sheet {
+  position: relative;
+  width: min(100%, 1000px);
+  margin: 40px auto 0;
+  padding: 39px clamp(22px, 7.4vw, 112px) 29px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 39px 34px at 91% 22%, transparent 80%, #49332018 84%, #4933200a 89%, transparent 96%),
+    radial-gradient(ellipse 49px 44px at 94% 26%, transparent 84%, #4933200d 88%, transparent 95%),
+    repeating-linear-gradient(99deg, #64513805 0 1px, transparent 1px 5px),
+    linear-gradient(102deg, #ded1b6, #ede3cf 15%, #ede3cf 82%, #dfd1b6);
+  box-shadow: 0 15px 40px #0d1115a8, inset 0 0 25px #6d4f312b;
+  transform: perspective(1400px) rotate(-.35deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform .32s ease-out;
+}
+.sheet::before {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #6e2f2a26;
+  content: "";
+  pointer-events: none;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 672px;
+  margin-inline: auto;
+  border-block: 1px solid #6e2f2a60;
+}
+.weather-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 83px;
+  padding: 10px 0 9px;
+  text-align: center;
+  border-right: 1px solid #2a21182b;
+}
+.weather-cell:first-child { border-left: 1px solid #2a21182b; }
+.weather-cell time { display: block; color: #2a2118bd; font-size: 10px; }
+.weather-cell .condition { display: block; font: 400 27px/1.1 var(--hand); margin-top: 10px; }
+.weather-cell.dry .condition { color: #2a21188c; }
+.weather-cell.today { background: #2a211811; }
+.weather-cell.today time { color: var(--ink); }
+.weather-cell svg { position: absolute; inset: 3px 0; width: 100%; height: calc(100% - 6px); overflow: visible; pointer-events: none; }
+.weather-cell svg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .9s .17s ease-in-out;
+}
+.sheet-wrap.seen .weather-cell svg path { stroke-dashoffset: 0; }
+.ledger-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  max-width: 672px;
+  margin: 14px auto 0;
+  font: 400 20px/1.2 var(--hand);
+}
+.month-toggle {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #6e2f2a;
+  cursor: var(--cursor);
+}
+.sheet button:focus-visible { outline-color: #6e2f2a; }
+.month-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s ease; }
+.month-panel.expanded { grid-template-rows: 1fr; }
+.month-fold { overflow: hidden; }
+.month-content { max-width: 672px; margin: 20px auto 0; }
+.month-content h3 { font: 600 26px/1.2 var(--display); margin-bottom: 8px; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 3px; }
+.calendar-head { font-size: 10px; padding: 4px 0; border-bottom: 1px solid #2a211830; }
+.calendar-day { display: flex; justify-content: center; align-items: center; gap: 5px; min-height: 29px; font-size: 12px; }
+.calendar-day.current { outline: 1px solid #6e2f2a; outline-offset: -2px; }
+.calendar-mark { display: inline-block; width: 7px; height: 7px; border: 1px solid #715e48; border-radius: 50%; }
+.calendar-mark.wet { background: #a76b28; border-color: #a76b28; }
+.legend { margin-top: 7px; font: 400 18px/1.3 var(--hand); }
+.legend span { margin-right: 14px; }
+.paper-note { max-width: 672px; margin: 16px auto 0; font: italic 400 12px/1.5 var(--text); color: #504231; }
+
+/* Finding the door */
+.finding { min-height: 900px; border-top: 1px solid #96a2ac1c; }
+.finding::before { background: linear-gradient(120deg, #141a20d9, #0e1216ba 70%); }
+.section-subhead { margin-top: 8px; font: italic 400 18px/1.55 var(--text); color: #bdc3c4; }
+.directions-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 720fr) minmax(0, 384fr);
+  gap: clamp(27px, 5vw, 72px);
+  margin-top: 33px;
+  align-items: start;
+}
+.map {
+  position: relative;
+  border: 1px solid #96a2ac53;
+  background:
+    repeating-linear-gradient(153deg, #96a2ac07 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse at 35% 30%, #222b32, #171e24 67%, #141a20);
+  transform: perspective(1600px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform .32s ease-out;
+}
+.map::before { position: absolute; z-index: 1; inset: 8px; border: 1px solid #96a2ac21; content: ""; pointer-events: none; }
+.map svg { width: 100%; height: auto; display: block; }
+.map-line { fill: none; stroke: #96a2ac; stroke-opacity: .55; stroke-width: 1; stroke-linejoin: round; }
+.map-faint { opacity: .47; }
+.map-name { fill: #b3c0c8; font: 15px var(--text); letter-spacing: 2px; }
+.map-note { fill: #a8b6bd; font: 21px var(--hand); }
+.route-mask {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 2.4s .18s ease-in-out;
+}
+.map-wrap.seen .route-mask { stroke-dashoffset: 0; }
+.pin { cursor: pointer; outline: none; }
+.pin circle { fill: #b98a45; stroke: #e3bc7b; stroke-width: .8; transition: fill .25s, opacity .25s; }
+.pin .pin-no { fill: #221a12; font: 600 19px var(--display); text-anchor: middle; pointer-events: none; }
+.pin .pin-tip { opacity: 0; transform: translateY(6px); transition: transform .25s, opacity .25s; pointer-events: none; }
+.pin .pin-tip rect { fill: #141a20; stroke: #b98a4577; }
+.pin .pin-tip text { fill: #ede3cf; font: 21px var(--hand); text-anchor: middle; }
+.pin.active circle, .pin:focus-visible circle { fill: #ffd79a; stroke: #ffd79a; stroke-width: 2; }
+.pin.active .pin-tip, .pin:focus-visible .pin-tip { transform: translateY(0); opacity: 1; }
+.has-active .pin:not(.active) circle { opacity: .53; }
+.steps { list-style: none; margin: -6px 0 0; padding: 0; }
+.steps li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  padding: 0 0 16px;
+  font: 400 16px/1.75 var(--text);
+  transition: opacity .25s;
+}
+.steps .number { color: var(--brass); font: 600 28px/1.08 var(--display); }
+.has-active .steps li:not(.active) { opacity: .4; }
+.steps li.active .number { color: #ffd79a; }
+.practical { margin: 7px 0 0; font: 400 14px/1.8 var(--text); }
+.practical div { border-top: 1px solid #b98a4533; padding: 7px 0; }
+.practical dt, .practical dd { display: inline; margin: 0; }
+.practical dt { color: #d2ae73; }
+.practical dd { color: #c6c9c7; }
+
+/* The books and the shop card */
+.shelf { min-height: 760px; border-top: 1px solid #96a2ac19; }
+.shelf::before { background: radial-gradient(ellipse at 50% 30%, #1c232bbd, #10151aa8 70%); }
+.shelf .section-subhead { font: 400 24px/1.2 var(--hand); }
+.books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 45px; margin-top: 41px; position: relative; }
+.books::before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  top: 301px;
+  width: 100%;
+  height: 5px;
+  border-top: 1px solid #b98a459c;
+  background: linear-gradient(#3a3025, #15191c);
+  box-shadow: 0 8px 14px #0e1216;
+}
+.book { text-align: center; }
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: min(210px, 100%);
+  height: 300px;
+  margin-inline: auto;
+  padding: 17px 18px 16px 27px;
+  border: 1px solid #c2a87d58;
+  border-radius: 3px 2px 2px 4px;
+  background:
+    linear-gradient(90deg, #0e121651, transparent 4%, #e9c79535 6%, #0e121662 8%, transparent 12%, transparent 96%, #e9c79522),
+    repeating-linear-gradient(43deg, #e9c7950b 0 1px, #0e12160e 1px 2px, transparent 2px 4px),
+    var(--cloth);
+  box-shadow: 6px 5px 0 -3px #a5967d, 8px 7px 0 -4px #3b352d, 10px 14px 22px #0e1216b3;
+  color: #e3cfa6;
+  transform: perspective(650px) rotateY(var(--lean));
+  transition: transform .3s, box-shadow .3s;
+}
+.cover::before { content: ""; position: absolute; inset: 10px 9px 10px 18px; border: 1px solid #e6c68b5e; pointer-events: none; }
+.cover::after { content: ""; position: absolute; inset: 14px 13px 14px 22px; border: 1px solid #e6c68b27; pointer-events: none; }
+.book:hover .cover { transform: translateY(-8px) perspective(650px) rotateY(0deg); }
+.open .book:hover .cover { box-shadow: 5px 4px 0 -3px #b3a18a, 8px 7px 0 -4px #3b352d, 9px 15px 29px #b98a4542; }
+.cover h3 { font: 600 28px/.97 var(--display); letter-spacing: .065em; }
+.cover svg { width: 59px; height: 62px; margin: 5px 0; }
+.cover p { font-size: 9px; }
+.book figcaption { max-width: 280px; margin: 25px auto 0; font-size: 15px; color: #d6d2c8; }
+.book .tag { margin-top: 9px; font: 400 20px/1.2 var(--hand); color: #aeb8bc; }
+
+.footer { min-height: 420px; padding: 37px 6% 70px; position: relative; }
+.footer::before { position: absolute; z-index: 1; inset: 0; background: #0d1217a3; content: ""; }
+.footer-inner { width: min(760px, 100%); margin-inline: auto; }
+.basement { color: var(--muted); text-align: center; margin-bottom: 13px; }
+.footer-card {
+  border-top: 1px solid #b98a458f;
+  padding: 31px clamp(20px, 4vw, 58px) 24px;
+  background: var(--recess);
+  text-align: center;
+  box-shadow: 0 18px 42px #0e121677;
+}
+.footer-card h2 { font: 600 42px/1 var(--display); }
+.footer-address { margin-top: 8px; color: #d2ae73; font-size: 15px; }
+.footer-hours { margin-top: 9px; font-size: 14px; }
+.footer-status { margin-top: 16px; font-size: 14px; color: #b8c3c7; }
+.status-pill {
+  display: inline-block;
+  margin-right: 7px;
+  border: 1px solid #8ca0ae62;
+  border-radius: 2px;
+  padding: 3px 7px;
+  color: #b9c9d3;
+}
+.open .status-pill { border-color: #b98a4579; color: #ffd79a; }
+.footer-rings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 25px;
+  margin: 21px 0 17px;
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+.fiction { font: 400 20px/1.2 var(--hand); color: #96a2acb3; }
+.weather-check { font-size: 11px; color: var(--muted); margin-top: 9px; }
+
+@media (max-width: 1200px) {
+  .depth { left: 33px; }
+  .controls { right: 28px; bottom: 27px; }
+  .strapline { max-width: 390px; }
+  .address { max-width: 440px; }
+  .title { font-size: clamp(57px, 7.25vw, 104px); }
+}
+@media (max-width: 900px) {
+  .depth { display: none; }
+  .street { min-height: 960px; }
+  .street-copy { top: 149px; left: 6%; }
+  .title { font-size: clamp(46px, 10vw, 84px); }
+  .strapline { margin-top: 16px; }
+  .address { margin-top: 21px; }
+  .rig { padding: 0; top: 428px; right: 50%; translate: 50% 0; width: min(380px, 86%); }
+  .suspension { transform-origin: 50% -42px; }
+  .chain { height: 35px; mask-image: linear-gradient(transparent, #141a20 60%); }
+  .directions-layout { grid-template-columns: 1fr; }
+  .section { padding-block: 72px 85px; }
+  .books { gap: 22px; }
+}
+@media (max-width: 650px) {
+  .controls { right: 13px; bottom: 13px; gap: 4px; }
+  .rain-control { padding: 5px 8px; }
+  .sound-control { font-size: 16px; }
+  .street { min-height: 940px; }
+  .street-copy { top: 127px; }
+  .address { letter-spacing: .17em; padding-right: 18px; }
+  .rig { top: 385px; }
+  .plate { padding-inline: 20px; }
+  .chalk { font-size: 18px; }
+  .section h2 { font-size: 40px; }
+  .sheet { padding: 29px 12px 24px; }
+  .weather-cell { min-height: 63px; }
+  .weather-cell time { font-size: 8px; letter-spacing: .09em; }
+  .weather-cell .condition { font-size: clamp(15px, 4vw, 21px); margin-top: 6px; }
+  .ledger-caption, .paper-note, .month-content { padding-inline: 6px; }
+  .books { grid-template-columns: 1fr; gap: 39px; }
+  .books::before { display: none; }
+  .book { border-bottom: 1px solid var(--rule); padding-bottom: 22px; }
+  .footer { padding-bottom: 100px; }
+  .footer-rings { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+  .title span, .intro-fade, .rig, .rain, .eaves, .scroll-cue { animation: none !important; }
+  .first-dark, .bead, .open .condensation, .water-ring { display: none; }
+  .open .firelight, .open .puddle::before { animation: none !important; opacity: 1; }
+  .suspension { transform: none; }
+  [data-reveal].will-reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="wash" aria-hidden="true"></div>
+<div class="light-wash firelight" aria-hidden="true"></div>
+<canvas class="rain" id="rain" aria-hidden="true"></canvas>
+<canvas class="rain near" id="near-rain" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="eaves" aria-hidden="true">
+  <svg viewBox="0 0 1440 142" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="eaves-face" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#171c1f"/><stop offset=".64" stop-color="#101418"/><stop offset="1" stop-color="#0c1014"/>
+      </linearGradient>
+      <linearGradient id="eaves-shadow" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#0b0e12" stop-opacity=".81"/><stop offset="1" stop-color="#0b0e12" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="wood" width="265" height="40" patternUnits="userSpaceOnUse">
+        <path d="M0 8Q50 6 121 8T264 8M0 16Q95 12 170 17T265 16M0 25H265M0 39H265M118 1L117 24" fill="none" stroke="#8ca0ae" stroke-opacity=".1"/>
+      </pattern>
+    </defs>
+    <path d="M0 57H1440V142H0Z" fill="url(#eaves-shadow)"/>
+    <path d="M0 0H1440V73Q1410 82 1378 77Q1343 72 1303 79T1215 78T1120 81T1005 78T906 80T785 77T669 81T544 78T441 82T335 78T235 81T120 78T0 80Z" fill="url(#eaves-face)"/>
+    <path d="M0 0H1440V65H0Z" fill="url(#wood)" opacity=".65"/>
+    <path d="M0 47Q350 46 697 47T1440 46 M0 51Q350 50 697 51T1440 50 M0 72Q350 70 697 73T1440 71" fill="none" stroke="#80929b" stroke-opacity=".14"/>
+    <path d="M0 56H1440" stroke="#0b0e12" stroke-opacity=".85" stroke-width="4"/>
+    <path d="M74 46l-8 31m273-31-7 32m275-32-7 32m276-32-7 33m275-33-7 32m275-32-7 32" stroke="#252b2e" stroke-width="2"/>
+  </svg>
+</div>
+<div class="first-dark" aria-hidden="true"></div>
+
+<div class="depth" id="depth" aria-hidden="true">
+  <div class="depth-tick" style="--mark:0%"><span>0 m</span></div>
+  <div class="depth-tick" style="--mark:19%"><span>−1.5 m</span></div>
+  <div class="depth-tick" style="--mark:38%"><span>−2.5 m</span></div>
+  <div class="depth-tick" style="--mark:57%"><span>−4 m</span></div>
+  <div class="depth-tick" style="--mark:76%"><span>−5 m</span></div>
+  <div class="depth-tick" style="--mark:100%"><span>−6.5 m</span></div>
+  <span class="depth-dot"></span>
+</div>
+
+<div class="controls" aria-label="Rain controls">
+  <button type="button" class="rain-control" id="rain-control" aria-label="Rain intensity: steady. Change rain intensity">
+    <svg viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M5 2 2 7m7-5L5 10m8-7-5 10m7-6-3 6"/></svg>
+    <span class="eyetype">Rain</span><span aria-hidden="true">·</span><span class="mode" id="rain-mode">steady</span>
+  </button>
+  <button type="button" class="sound-control" id="sound-control" aria-pressed="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 6h2.5L8 3v10l-3.5-3H2zM10 6c1.5 1 1.5 3 0 4m2-6c2.4 1.8 2.4 6.2 0 8"/>
+      <path class="slash" d="M2 2l12 12"/>
+    </svg>
+    <span>rain on the yard</span>
+  </button>
+</div>
+
+<main>
+  <section class="street" id="street" aria-labelledby="shop-title">
+    <svg class="masonry" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="ashlar" width="350" height="164" patternUnits="userSpaceOnUse" patternTransform="rotate(-1)">
+          <path d="M0 2 85 1l85 2 88-1 92 1M0 42l57 1 141-2 72 1 80-1M0 83l124-1 81 2 145-1M0 125l72 1 95-1 79 2 104-2M73 2l-1 40m153-40 1 40M145 42l-2 42m153-42 1 41M52 83l-1 42m184-42-1 43M111 126l1 38m180-38-2 38" fill="none" stroke="#090d11" stroke-opacity=".37" stroke-width="2"/>
+          <path d="M0 4l171 1 87-1 92 1M0 44l198-1 152 1M0 85l124-1 81 2 145-1M0 127l167-1 79 2 104-2" fill="none" stroke="#91aab8" stroke-opacity=".10"/>
+          <path d="M75 4v29m153-27v18m-80 23v18m151-17v30M54 89v23m183-24-1 20m-121 24v24m178-26v25" fill="none" stroke="#91aab8" stroke-opacity=".1"/>
+        </pattern>
+        <radialGradient id="stone-shade" cx=".45" cy=".2" r=".82">
+          <stop stop-color="#18232b" stop-opacity=".06"/><stop offset=".69" stop-color="#10161b" stop-opacity=".43"/><stop offset="1" stop-color="#0b1015" stop-opacity=".72"/>
+        </radialGradient>
+        <linearGradient id="side-wall"><stop stop-color="#0a0e12" stop-opacity=".65"/><stop offset="1" stop-color="#1b232b" stop-opacity=".15"/></linearGradient>
+        <filter id="stone-grain">
+          <feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+      </defs>
+      <path d="M0 74H1440V765H0Z" fill="url(#ashlar)" opacity=".58"/>
+      <path d="M0 0H1440V900H0Z" fill="url(#stone-shade)"/>
+      <path d="M0 62 80 73 115 721 0 774Z M1440 57l-54 22-36 661 90 36z" fill="url(#side-wall)"/>
+      <path d="M81 76l30 637m-21-639 30 638m1269-631-35 645m46-649-36 654" fill="none" stroke="#607582" stroke-opacity=".10"/>
+      <path d="M0 694q269-21 518-13t463 7 459-12M0 701q269-21 518-13t463 7 459-12" fill="none" stroke="#8096a6" stroke-opacity=".1"/>
+      <path d="M0 0H1440V900H0Z" filter="url(#stone-grain)" opacity=".047"/>
+    </svg>
+
+    <svg class="paving" viewBox="0 0 1440 252" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wet-floor" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#0e1216" stop-opacity="0"/><stop offset=".48" stop-color="#10171d" stop-opacity=".87"/><stop offset="1" stop-color="#1a232a"/>
+        </linearGradient>
+        <radialGradient id="wet-flags"><stop stop-color="#839ba8" stop-opacity=".2"/><stop offset="1" stop-color="#839ba8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path d="M0 0H1440V252H0Z" fill="url(#wet-floor)"/>
+      <path d="M72 219q76-25 257-18t168 17q-19 16-184 17t-241-16zm864-24q86-22 223-12t179 13q55 15-173 19t-229-20zM504 224q76-28 230-24t197 18q22 18-196 22t-231-16z" fill="url(#wet-flags)"/>
+      <g fill="none" stroke="#8196a4" stroke-opacity=".15">
+        <path d="M0 121Q340 113 735 120T1440 121M0 150q561-8 792-1t648-1M0 191q216-6 409-5t401 7 630-5M0 236q460-12 752 0t688-1"/>
+        <path d="M143 121 0 165m288-16-246 89m321-114-74 24m209 1-126 40m-1 0-128 48m294-116-38 28m194 0-17 40m-1 3-22 42m205-114 41 30m18 42 47 44m100-114 70 26m6 1 107 41m3 3 115 46m22-117 95 27"/>
+      </g>
+      <g fill="none" stroke="#a8c0cc" stroke-opacity=".12" stroke-linecap="round">
+        <path d="M132 216q52-7 118-8m-81 15 102-4m57 12 72-1m636-32q50 5 149 0m-67 11 59-1m-640 30q74-4 167 0"/>
+      </g>
+    </svg>
+
+    <div class="floor-light firelight" aria-hidden="true"></div>
+    <div class="puddle" aria-hidden="true"></div>
+    <div class="grating" aria-hidden="true"><div class="grating-coals firelight"></div></div>
+    <div class="puddle-effects" id="puddle-effects" aria-hidden="true">
+      <i class="water-ring ambient" style="--x:42%;--y:97%;--ring-delay:0s"></i>
+      <i class="water-ring ambient" style="--x:56%;--y:95%;--ring-delay:1.1s"></i>
+      <i class="water-ring ambient" style="--x:51%;--y:98%;--ring-delay:2.1s"></i>
+    </div>
+
+    <div class="street-copy">
+      <h1 class="title" id="shop-title"><span style="--word:0">Under</span> <span style="--word:1">the</span> <span style="--word:2">Eaves</span></h1>
+      <div class="intro-fade">
+        <p class="strapline">We open when it rains. Come in out of the weather — down here the paper is dry.</p>
+        <p class="address">No. 9 Kettleman's Yard · Old Town · one flight below the street</p>
+      </div>
+    </div>
+
+    <div class="rig">
+      <div class="suspension" id="suspension">
+        <i class="chain" aria-hidden="true"></i><i class="chain right" aria-hidden="true"></i>
+        <div class="plate" id="plate">
+          <i class="rivet" aria-hidden="true"></i><i class="rivet right" aria-hidden="true"></i>
+          <p class="plate-date eyetype" id="plate-date"></p>
+          <div class="lamp-slot" id="lamp-slot" aria-hidden="true"></div>
+          <p class="status" id="status" aria-live="polite"></p>
+          <p class="status-copy" id="status-copy"></p>
+          <dl class="door-details">
+            <dt class="eyetype">Door</dt><dd id="door"></dd>
+            <dt class="eyetype">Next open day</dt><dd id="next-day"></dd>
+          </dl>
+          <a class="plate-link eyetype" href="#finding">How to find the door <span aria-hidden="true">→</span></a>
+          <i class="condensation" aria-hidden="true"></i>
+        </div>
+        <p class="chalk" id="chalk" hidden>the stair is dark — but you may look through the grating.</p>
+      </div>
+    </div>
+
+    <a class="scroll-cue eyetype" href="#ledger">six steps down
+      <svg viewBox="0 0 13 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 1 5.5 5.5L12 1"/></svg>
+    </a>
+  </section>
+
+  <section class="section ledger" id="ledger" aria-labelledby="ledger-title">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 id="ledger-title">The rule of the house</h2>
+        <p class="ledger-intro">Our grandfather kept the first ledger and wrote only weather in it — one line a day, nothing else about anybody. When a line ended with the word <em>rain</em>, we unlocked the door. When it ended with anything else, we did not. We have never once argued about it.</p>
+      </div>
+      <div class="sheet-wrap" data-reveal style="--delay:80ms">
+        <div class="sheet" data-tilt>
+          <div class="week" id="week" aria-label="Seven days in the weather ledger"></div>
+          <div class="ledger-caption">
+            <p>The last page of the ledger. Today is circled.</p>
+            <button class="month-toggle" type="button" id="month-toggle" aria-expanded="false" aria-controls="month-panel">see the month as written</button>
+          </div>
+          <div class="month-panel" id="month-panel" inert>
+            <div class="month-fold">
+              <div class="month-content">
+                <h3 id="month-name"></h3>
+                <div class="calendar" id="calendar" aria-labelledby="month-name"></div>
+                <p class="legend"><span>● rain</span><span>○ dry</span></p>
+              </div>
+            </div>
+          </div>
+          <p class="paper-note">* A ledger is not a forecast. It is only what it says.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section finding" id="finding" aria-labelledby="finding-title">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 id="finding-title">Finding the door</h2>
+        <p class="section-subhead">The street looks like an ordinary street until it doesn't.</p>
+      </div>
+      <div class="directions-layout" id="directions">
+        <div class="map-wrap" data-reveal style="--delay:80ms">
+          <figure class="map" data-tilt>
+            <svg viewBox="0 0 720 540" role="group" aria-labelledby="map-title map-desc">
+              <title id="map-title">The walk from Amberwell Cathedral to Under the Eaves</title>
+              <desc id="map-desc">A dashed path leads from the north door, past the dry-goods stall and the green door, to the stair behind the tannery wall. The numbered pins match the written directions.</desc>
+              <defs>
+                <pattern id="map-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(27)">
+                  <path d="M0 0v8" stroke="#96a2ac" stroke-opacity=".34" stroke-width="1"/>
+                </pattern>
+                <pattern id="alley-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+                  <path d="M0 0v7" stroke="#96a2ac" stroke-opacity=".28" stroke-width="1"/>
+                </pattern>
+                <path id="route-line" d="M241 326C237 301 250 275 285 258S357 232 402 222C434 214 454 202 474 204 494 211 505 244 526 272S549 327 566 353L590 382"/>
+                <mask id="route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="540">
+                  <use href="#route-line" pathLength="100" class="route-mask" fill="none" stroke="#f4ede1" stroke-width="6"/>
+                </mask>
+              </defs>
+
+              <g class="map-line map-faint">
+                <path d="M37 73 114 66 113 101 38 108zM42 81l60-5M133 64l77-6 2 19-78 7zM223 58l83-6 5 24-84 6zM331 54l80-3 5 46-84 4zM344 61l52-3 3 31-52 4z"/>
+                <path d="M48 224l87-3 3 56-86 4zM56 234l71-3 3 37-71 5zM49 294l66-4 7 49-68 8zM58 354l54-5 8 63-59 7zM36 447l75-13 10 45-84 14z"/>
+                <path d="M441 45l61 15-16 64-61-10zM451 53l39 11-11 45-42-6zM515 62l57 18-18 69-57-18zM585 86l49 14-16 61-48-15zM645 104l37 11-19 72-33-14z"/>
+                <path d="M376 294l75-25 43 76-40 17-16-26-50 21zM390 302l55-19 19 38-53 20zM405 378l92-21 22 54-24 11-14-17-69 13zM414 432l79-8 35 48-95 18z"/>
+                <path d="M644 438l37-7 7 52-41 7zM44 492l71-11m211 16 64-8m144 9 84-9"/>
+              </g>
+
+              <path d="M75 113 353 91l24 99L89 218z" fill="url(#map-hatch)" class="map-line"/>
+              <path d="M83 119 347 99l20 85L95 210z" class="map-line map-faint"/>
+              <path d="M91 222q116 3 220-22t149-34c23-6 39-3 53 8" class="map-line"/>
+              <path d="M92 230q116 3 220-22t149-34c22-6 35-4 48 4M137 280q109 4 193-29t132-27M141 286q104 4 193-28t127-28" class="map-line map-faint"/>
+              <text class="map-name" x="220" y="161" text-anchor="middle" transform="rotate(-5 220 161)">AMBERWELL SQUARE</text>
+
+              <g class="map-line">
+                <path d="M229 326h-15v40h-38v24h-42v28h43v36h38v22h66v-22h35v-36h41v-28h-41v-24h-38v-41l-26 1m-23 0v9h23v-9"/>
+                <path d="M220 342v30h-37v24h-41v15h42v36h38v21h51v-21h36v-36h40v-15h-40v-24h-38v-39h-19m-23 0h-9"/>
+                <path d="M229 351h33v102h-33zM187 399h32m53 0h33"/>
+                <circle cx="245" cy="407" r="13" fill="#1c232b"/>
+                <circle cx="245" cy="407" r="8"/>
+                <path d="M245 397v20m-10-10h20"/>
+              </g>
+              <text class="map-name" x="245" y="502" text-anchor="middle">CATHEDRAL</text>
+              <text class="map-note" x="158" y="313">north door</text>
+              <path d="M217 317l12 11" class="map-line"/>
+
+              <path d="M371 199l25-9 8 15-27 8zM376 198l21-5m-14 4 2 8m4-10 3 8m3-10 3 7M402 202l27-9" class="map-line"/>
+              <text class="map-note" x="389" y="157">dry-goods stall</text>
+              <path d="m430 162-19 26" class="map-line"/>
+
+              <path d="M457 196l38-15 34 33 16 38 21 49 39 73-32 32-25-47-22-44-20-52z" fill="url(#alley-hatch)" class="map-line"/>
+              <path d="M496 189l30 34 34 84 45 76M458 203l46 67 23 46 44 88" class="map-line"/>
+              <text class="map-name" x="483" y="298" transform="rotate(62 483 298)">KETTLEMAN'S YARD</text>
+
+              <path d="M545 240l30-14 27 54 47-17 34 85-24 9 8 35-44 23-79-163z" class="map-line map-faint"/>
+              <path d="M552 254 572 298 593 336 619 390 642 414M546 258l20 43 21 40 25 53 25 24" class="map-line" style="stroke-width:2"/>
+              <text class="map-name" x="609" y="329" transform="rotate(64 609 329)">TANNERY WALL</text>
+              <path d="m533 251 11 23 7-4-11-23z" fill="#4e6b4f" stroke="#9aa18a" stroke-opacity=".77"/>
+              <path d="m545 249 16-20" class="map-line"/>
+              <text class="map-note" x="559" y="224">no handle</text>
+
+              <g transform="translate(578 381) rotate(-28)">
+                <path d="M-5 0h23v34H-5zM-4 6h21M-4 12h21M-4 18h21M-4 24h21M-4 30h21" class="map-line"/>
+              </g>
+              <path d="M576 420l-22 31h-25" class="map-line"/>
+              <text class="map-note" x="523" y="456" text-anchor="end">the stair</text>
+
+              <g transform="translate(650 62)">
+                <circle r="14" class="map-line map-faint"/>
+                <path d="M0-23 4 1 0 5-4 1z" fill="#b98a45" fill-opacity=".85"/>
+                <path d="M0 21V4M-18 0h14m8 0h14" class="map-line"/>
+                <text class="map-name" x="0" y="-29" text-anchor="middle" style="font-size:12px">N</text>
+              </g>
+              <g transform="translate(48 498)">
+                <path d="M0 0v7h82V0M20 7V3m21 4V0m20 7V3" class="map-line"/>
+                <text class="map-note" x="41" y="26" text-anchor="middle" style="font-size:17px">twenty paces</text>
+              </g>
+
+              <use href="#route-line" fill="none" stroke="#d3ab69" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" mask="url(#route-reveal)"/>
+
+              <g class="pin" transform="translate(285 258)" role="button" tabindex="0" aria-label="Step 1: ninety paces" aria-pressed="false" data-pin="1">
+                <circle r="13"/><text class="pin-no" y="6">1</text>
+                <g class="pin-tip"><rect x="-61" y="-53" width="122" height="29" rx="2"/><text y="-33">ninety paces</text></g>
+              </g>
+              <g class="pin" transform="translate(402 222)" role="button" tabindex="0" aria-label="Step 2: the blank board" aria-pressed="false" data-pin="2">
+                <circle r="13"/><text class="pin-no" y="6">2</text>
+                <g class="pin-tip"><rect x="-68" y="-53" width="136" height="29" rx="2"/><text y="-33">the blank board</text></g>
+              </g>
+              <g class="pin" transform="translate(474 204)" role="button" tabindex="0" aria-label="Step 3: the gap on the left" aria-pressed="false" data-pin="3">
+                <circle r="13"/><text class="pin-no" y="6">3</text>
+                <g class="pin-tip"><rect x="-70" y="-53" width="140" height="29" rx="2"/><text y="-33">the gap on the left</text></g>
+              </g>
+              <g class="pin" transform="translate(526 272)" role="button" tabindex="0" aria-label="Step 4: nine more paces" aria-pressed="false" data-pin="4">
+                <circle r="13"/><text class="pin-no" y="6">4</text>
+                <g class="pin-tip"><rect x="-70" y="-53" width="140" height="29" rx="2"/><text y="-33">nine more paces</text></g>
+              </g>
+              <g class="pin" transform="translate(590 382)" role="button" tabindex="0" aria-label="Step 5: ring once" aria-pressed="false" data-pin="5">
+                <circle r="13"/><text class="pin-no" y="6">5</text>
+                <g class="pin-tip"><rect x="-51" y="-53" width="102" height="29" rx="2"/><text y="-33">ring once</text></g>
+              </g>
+            </svg>
+          </figure>
+        </div>
+        <div data-reveal style="--delay:160ms">
+          <ol class="steps">
+            <li data-step="1"><span class="number" aria-hidden="true">1</span><p>Come out of the north door of the cathedral and walk away from it until the sound of the square stops. Ninety paces.</p></li>
+            <li data-step="2"><span class="number" aria-hidden="true">2</span><p>At the dry-goods stall, look for a sign that says nothing at all: a board whose letters have been sanded off.</p></li>
+            <li data-step="3"><span class="number" aria-hidden="true">3</span><p>Turn into the gap on its left. It is Kettleman's Yard, and it is narrower than it looks from the street.</p></li>
+            <li data-step="4"><span class="number" aria-hidden="true">4</span><p>Halfway down you will pass a green door with no handle. Keep going. Nine more paces.</p></li>
+            <li data-step="5"><span class="number" aria-hidden="true">5</span><p>The stair is behind the tannery wall: iron steps, a brass plate the size of a hand, and a lamp that only works in wet weather. Ring once. Then wait for the smell to arrive before you knock again.</p></li>
+          </ol>
+          <dl class="practical">
+            <div><dt>From the cathedral</dt><dd> — four minutes on foot</dd></div>
+            <div><dt>Best approach</dt><dd> — any door, in any rain</dd></div>
+            <div><dt>If you lose your nerve</dt><dd> — Kettleman's Yard smells of tallow and old glue. Follow it downhill.</dd></div>
+            <div><dt>Last bus</dt><dd> — the No. 12 stops at Amberwell Square until half past eleven.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section shelf" id="shelf" aria-labelledby="shelf-title">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 id="shelf-title">On the shelf this week</h2>
+        <p class="section-subhead">chosen by whoever is downstairs</p>
+      </div>
+      <div class="books">
+        <figure class="book" data-reveal style="--delay:80ms">
+          <div class="cover" style="--cloth:#1c232b;--lean:-8deg">
+            <h3>The Rain<br>Ledger</h3>
+            <svg viewBox="0 0 64 66" fill="none" stroke="currentColor" stroke-opacity=".75" aria-hidden="true">
+              <path d="M32 4 55 33 32 62 9 33zM32 9l19 24-19 24-19-24z"/>
+              <path d="M30 20c-1 4-7 10-7 15a9 9 0 0 0 18 0c0-5-6-11-7-15l-2-4zM26 37c1 3 3 5 6 5M18 25l-3 5m33-5-3 5M22 45l-3 5m27-5-3 5"/>
+            </svg>
+            <p class="eyetype">M. Alderwey · 1931</p>
+          </div>
+          <figcaption>
+            <p>Sixty-one years of weather written down by a man who never mentioned anybody else.</p>
+            <p class="tag">Blue spine. Not for lending.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="book" data-reveal style="--delay:160ms">
+          <div class="cover" style="--cloth:#4e6b4f;--lean:4deg">
+            <h3>A Small History<br>of Damp</h3>
+            <svg viewBox="0 0 64 66" fill="none" stroke="currentColor" stroke-opacity=".8" aria-hidden="true">
+              <circle cx="32" cy="33" r="24"/><circle cx="32" cy="33" r="20"/>
+              <path d="M13 29q9-7 19 0t19 0M13 35q9-7 19 0t19 0m-34 6q7-6 15 0t15 0M24 19l-3 5m16-7-3 5m8 1-2 4"/>
+            </svg>
+            <p class="eyetype">T. Rourke</p>
+          </div>
+          <figcaption>
+            <p>Mould, tide-marks and the people who came to love them.</p>
+            <p class="tag">Chapters smell faintly of the cellar. Sorry about that.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="book" data-reveal style="--delay:240ms">
+          <div class="cover" style="--cloth:#6e2f2a;--lean:9deg">
+            <h3>Letters Found<br>in a Roof Cavity</h3>
+            <svg viewBox="0 0 64 66" fill="none" stroke="currentColor" stroke-opacity=".78" aria-hidden="true">
+              <path d="M6 29 32 9l26 20M11 31l21-16 21 16M12 34h40v23H12zM12 34l20 15 20-15m-40 23 15-12m25 12L37 45"/>
+              <path d="M32 22v7m-4-3h8"/>
+            </svg>
+            <p class="eyetype">ed. H. Sennet</p>
+          </div>
+          <figcaption>
+            <p>Two hundred and four notes posted with no address; none of them later than Tuesday.</p>
+            <p class="tag">Someone has underlined page 61 twice.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner" data-reveal>
+    <p class="basement eyetype">−6.5 m · the basement</p>
+    <div class="footer-card">
+      <h2>Under the Eaves</h2>
+      <p class="footer-address">No. 9 Kettleman's Yard · one flight down · behind the tannery wall</p>
+      <p class="footer-hours">Open on rainy days only — from a few minutes after the rain starts until it stops or we run out of lamp oil.</p>
+      <p class="footer-status"><span class="status-pill eyetype" id="footer-status"></span> · next open day: <span id="footer-next"></span></p>
+      <div class="footer-rings eyetype">
+        <p>Ring once at the brass plate. We will come down.</p>
+        <p>Ring again and we will pretend not to hear.</p>
+      </div>
+      <p class="fiction">* A fiction kept warm for wet days. The rain on your screen is yours; the weather in here is only what today's date decides.</p>
+      <p class="weather-check" id="weather-check"></p>
+    </div>
+  </div>
+</footer>
+
+<template id="lamp-template">
+  <svg viewBox="0 0 63 34" class="firelight" aria-hidden="true">
+    <defs><radialGradient id="bulb-glow">
+      <stop stop-color="#f0a83c" stop-opacity=".63"/><stop offset="1" stop-color="#f0a83c" stop-opacity="0"/>
+    </radialGradient></defs>
+    <ellipse cx="31.5" cy="15" rx="30" ry="19" fill="url(#bulb-glow)"/>
+    <g fill="none" stroke="#ffd79a" stroke-width=".9" stroke-linecap="round">
+      <path d="M28 21c0-3-3-4.2-3-8a6.5 6.5 0 0 1 13 0c0 3.8-3 5-3 8zM29 23h5m-4 2h3M31.5 4V2m11.5 11h3M17 13h3m3-6-2-2m19 2 2-2"/>
+      <path d="m29 15 2.5 3 2.5-3m-2.5 3v3"/>
+    </g>
+    <ellipse cx="31.5" cy="13" rx="3" ry="3.8" fill="#fff1ce" opacity=".56"/>
+  </svg>
+</template>
+
+<script>
+(() => {
+  "use strict";
+  const get = id => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(pointer: fine)");
+  const street = get("street");
+  const effects = get("puddle-effects");
+  const weekdays = new Intl.DateTimeFormat("en-US", { weekday: "long" });
+  const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
+  const nextLabel = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
+  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+  const shortDay = new Intl.DateTimeFormat("en-US", { weekday: "short", day: "2-digit" });
+  const clockLabel = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const states = ["clear", "haze", "drizzle", "rain", "downpour", "haze"];
+  const wet = new Set(["drizzle", "rain", "downpour"]);
+  let lastDate = "";
+
+  function dateKey(date) {
+    return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  }
+  function shiftDate(date, days) {
+    const shifted = new Date(date);
+    shifted.setHours(12, 0, 0, 0);
+    shifted.setDate(shifted.getDate() + days);
+    return shifted;
+  }
+  function weather(date) {
+    const key = dateKey(date);
+    let hash = 0;
+    for (const char of key) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0;
+    const value = Math.abs(hash);
+    const condition = states[value % states.length];
+    let mm = 0;
+    if (condition === "drizzle") mm = 1.2 + (value % 5) / 10;
+    if (condition === "rain") mm = 4 + ((value >>> 3) % 7);
+    if (condition === "downpour") mm = 18 + ((value >>> 2) % 9);
+    return { condition, open: wet.has(condition), mm };
+  }
+  function text(id, content) { get(id).textContent = content; }
+
+  function writeWeek(today) {
+    const cells = [];
+    for (let offset = -1; offset <= 5; offset++) {
+      const date = shiftDate(today, offset);
+      const day = weather(date);
+      const cell = document.createElement("div");
+      cell.className = "weather-cell" + (day.open ? "" : " dry") + (offset === 0 ? " today" : "");
+      if (offset === 0) cell.setAttribute("aria-current", "date");
+      const stamp = document.createElement("time");
+      stamp.className = "eyetype";
+      stamp.dateTime = dateKey(date);
+      stamp.textContent = shortDay.formatToParts(date).map(part => part.type === "literal" ? " " : part.value).join("");
+      const condition = document.createElement(offset === 0 && day.condition === "rain" ? "strong" : day.condition === "downpour" ? "em" : "span");
+      condition.className = "condition";
+      condition.textContent = day.condition;
+      cell.append(stamp, condition);
+      if (offset === 0) {
+        cell.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 96 76" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M83 17C69 4 28 3 14 16 2 26 4 54 19 64 37 78 75 70 87 55 96 42 93 24 83 17 78 13 75 12 70 11" fill="none" stroke="#6e2f2a" stroke-width="1.5" stroke-linecap="round"/></svg>');
+      }
+      cells.push(cell);
+    }
+    get("week").replaceChildren(...cells);
+  }
+
+  function writeMonth(today) {
+    const first = shiftDate(today, 1 - today.getDate());
+    const last = new Date(first);
+    last.setMonth(last.getMonth() + 1, 0);
+    const cells = [];
+    text("month-name", monthLabel.format(today));
+    for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+      const head = document.createElement("span");
+      head.className = "calendar-head eyetype";
+      head.textContent = day;
+      cells.push(head);
+    }
+    for (let i = 0; i < (first.getDay() + 6) % 7; i++) {
+      const blank = document.createElement("span");
+      blank.setAttribute("aria-hidden", "true");
+      cells.push(blank);
+    }
+    for (let i = 1; i <= last.getDate(); i++) {
+      const date = shiftDate(first, i - 1);
+      const day = weather(date);
+      const cell = document.createElement("time");
+      cell.dateTime = dateKey(date);
+      cell.className = "calendar-day";
+      cell.textContent = i;
+      cell.setAttribute("aria-label", `${dateLabel.format(date)}, ${day.condition}`);
+      cell.title = day.condition;
+      if (i === today.getDate()) {
+        cell.classList.add("current");
+        cell.setAttribute("aria-current", "date");
+      }
+      const mark = document.createElement("span");
+      mark.className = "calendar-mark" + (day.open ? " wet" : "");
+      mark.setAttribute("aria-hidden", "true");
+      cell.append(mark);
+      cells.push(cell);
+    }
+    get("calendar").replaceChildren(...cells);
+  }
+
+  function checkWeather() {
+    const today = new Date();
+    text("weather-check", `Weather check run at ${clockLabel.format(today)} on your clock.`);
+    const key = dateKey(today);
+    if (key === lastDate) return;
+    lastDate = key;
+    const day = weather(today);
+    let next = null;
+    let wait = 0;
+    for (let i = 1; i <= 14; i++) {
+      const candidate = shiftDate(today, i);
+      if (weather(candidate).open) {
+        next = candidate;
+        wait = i;
+        break;
+      }
+    }
+    const nextDate = next ? `${weekdays.format(next)}, ${nextLabel.format(next)}` : "soon";
+    document.body.classList.toggle("open", day.open);
+    text("plate-date", `${weekdays.format(today)} · ${dateLabel.format(today)} · ${day.mm.toFixed(1)} mm since dawn`);
+    text("status", day.open ? "Open." : "Closed.");
+    const nextSentence = next
+      ? `The ledger has rain coming again in ${wait} ${wait === 1 ? "day" : "days"} — ${weekdays.format(next)}.`
+      : "The ledger has rain coming again soon.";
+    text("status-copy", day.open
+      ? "It is raining on Kettleman's Yard, so we are unlocked from a few minutes after the rain starts until seven in the evening."
+      : `No rain fell here today, and so the door stays barred. ${nextSentence}`);
+    text("door", day.open ? "unlocked until seven" : "barred");
+    text("next-day", nextDate);
+    text("footer-status", day.open ? "Open today" : "Closed today");
+    text("footer-next", nextDate);
+    get("chalk").hidden = day.open;
+    get("lamp-slot").replaceChildren();
+    if (day.open) get("lamp-slot").append(get("lamp-template").content.cloneNode(true));
+    writeWeek(today);
+    writeMonth(today);
+  }
+  checkWeather();
+  setInterval(checkWeather, 30000);
+
+  const monthButton = get("month-toggle");
+  monthButton.addEventListener("click", () => {
+    const panel = get("month-panel");
+    const expand = monthButton.getAttribute("aria-expanded") !== "true";
+    monthButton.setAttribute("aria-expanded", String(expand));
+    monthButton.textContent = expand ? "close the month" : "see the month as written";
+    panel.inert = !expand;
+    panel.classList.toggle("expanded", expand);
+  });
+
+  const reveal = [...document.querySelectorAll("[data-reveal]")];
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < .15) continue;
+        entry.target.classList.add("seen");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .15 });
+    for (const element of reveal) {
+      element.classList.add("will-reveal");
+      observer.observe(element);
+    }
+  } else {
+    reveal.forEach(element => element.classList.add("seen"));
+  }
+
+  const directions = get("directions");
+  const pins = [...directions.querySelectorAll("[data-pin]")];
+  const steps = [...directions.querySelectorAll("[data-step]")];
+  let selectedPin = "";
+  let hoveredPin = "";
+  let focusedPin = "";
+
+  function highlightPin() {
+    const active = hoveredPin || focusedPin || selectedPin;
+    directions.classList.toggle("has-active", Boolean(active));
+    for (const pin of pins) {
+      pin.classList.toggle("active", pin.dataset.pin === active);
+      pin.setAttribute("aria-pressed", String(pin.dataset.pin === selectedPin));
+    }
+    for (const step of steps) step.classList.toggle("active", step.dataset.step === active);
+  }
+  function choosePin(pin) {
+    selectedPin = selectedPin === pin.dataset.pin ? "" : pin.dataset.pin;
+    highlightPin();
+  }
+  for (const pin of pins) {
+    pin.addEventListener("pointerenter", () => { hoveredPin = pin.dataset.pin; highlightPin(); });
+    pin.addEventListener("pointerleave", () => { hoveredPin = ""; highlightPin(); });
+    pin.addEventListener("focus", () => { focusedPin = pin.dataset.pin; highlightPin(); });
+    pin.addEventListener("blur", () => { focusedPin = ""; highlightPin(); });
+    pin.addEventListener("click", () => choosePin(pin));
+    pin.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        choosePin(pin);
+      }
+      if (event.key === "Escape") {
+        selectedPin = "";
+        pin.blur();
+        highlightPin();
+      }
+    });
+  }
+
+  const depth = get("depth");
+  function measureDepth() {
+    const scroll = window.scrollY;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    depth.style.setProperty("--depth", `${Math.max(0, Math.min(100, scroll / maxScroll * 100))}%`);
+    depth.classList.toggle("descending", scroll > 300);
+  }
+  window.addEventListener("scroll", measureDepth, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(measureDepth).observe(document.body);
+  measureDepth();
+
+  const suspension = get("suspension");
+  const plate = get("plate");
+  let windTarget = 0;
+  window.addEventListener("pointermove", event => {
+    windTarget = (event.clientX / Math.max(1, innerWidth) - .5) * .7;
+    if (reduce.matches || !finePointer.matches || window.scrollY > street.offsetHeight) return;
+    const bounds = plate.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    const angle = Math.abs(x) < .8 && Math.abs(y) < .8 ? Math.max(-2, Math.min(2, x * 3.4)) : 0;
+    suspension.style.setProperty("--sway", `${angle}deg`);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => {
+    windTarget = 0;
+    suspension.style.setProperty("--sway", "0deg");
+  });
+  for (const panel of document.querySelectorAll("[data-tilt]")) {
+    panel.addEventListener("pointermove", event => {
+      if (reduce.matches || !finePointer.matches) return;
+      const rect = panel.getBoundingClientRect();
+      const horizontal = (event.clientX - rect.left) / rect.width - .5;
+      const vertical = (event.clientY - rect.top) / rect.height - .5;
+      panel.style.setProperty("--tilt-x", `${Math.max(-1.2, Math.min(1.2, -vertical * 2.4))}deg`);
+      panel.style.setProperty("--tilt-y", `${Math.max(-1.2, Math.min(1.2, horizontal * 2.4))}deg`);
+    }, { passive: true });
+    panel.addEventListener("pointerleave", () => {
+      panel.style.removeProperty("--tilt-x");
+      panel.style.removeProperty("--tilt-y");
+    });
+  }
+
+  const modes = [
+    { name: "drizzle", count: 165, near: 8, volume: .15 },
+    { name: "steady", count: 340, near: 14, volume: .25 },
+    { name: "heavy", count: 460, near: 20, volume: .36 }
+  ];
+  let modeIndex = 1;
+  const rainControl = get("rain-control");
+  rainControl.addEventListener("click", () => {
+    modeIndex = (modeIndex + 1) % modes.length;
+    const mode = modes[modeIndex];
+    text("rain-mode", mode.name);
+    rainControl.setAttribute("aria-label", `Rain intensity: ${mode.name}. Change rain intensity`);
+    if (reduce.matches) drawStatic();
+    setSoundLevel();
+  });
+
+  const backgroundCanvas = get("rain");
+  const nearCanvas = get("near-rain");
+  const back = backgroundCanvas.getContext("2d");
+  const near = nearCanvas.getContext("2d");
+  const random = (min, max) => min + Math.random() * (max - min);
+  let width = 1;
+  let height = 1;
+  let backDrops = [];
+  let nearDrops = [];
+  let wind = 0;
+  let frame = 0;
+  let lastFrame = 0;
+
+  function makeDrop(isNear) {
+    return {
+      x: random(-width * .25, width * 1.25),
+      y: random(-45, height),
+      length: isNear ? random(39, 77) : random(14, 34),
+      speed: random(700, 1250),
+      alpha: isNear ? .08 : random(.10, .32),
+      weight: isNear ? random(2, 4.8) : random(.65, 1.05)
+    };
+  }
+  function sizeRain() {
+    width = Math.max(1, innerWidth);
+    height = Math.max(1, innerHeight);
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    for (const [canvas, context] of [[backgroundCanvas, back], [nearCanvas, near]]) {
+      if (!context) continue;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    backDrops = Array.from({ length: 460 }, () => makeDrop(false));
+    nearDrops = Array.from({ length: 20 }, () => makeDrop(true));
+    if (reduce.matches) drawStatic();
+  }
+  function drawStatic() {
+    if (!back || !near) return;
+    back.clearRect(0, 0, width, height);
+    near.clearRect(0, 0, width, height);
+    back.lineWidth = .75;
+    for (const drop of backDrops.slice(0, 40)) {
+      back.beginPath();
+      back.strokeStyle = `rgba(196,214,228,${drop.alpha * (.59 + modeIndex * .16)})`;
+      back.moveTo(drop.x, drop.y);
+      back.lineTo(drop.x + drop.length * .12, drop.y + drop.length);
+      back.stroke();
+    }
+  }
+  function paintRain(context, drops, count, dt, soft) {
+    context.clearRect(0, 0, width, height);
+    context.lineCap = "round";
+    if (soft) context.filter = "blur(1.5px)";
+    for (let index = 0; index < count; index++) {
+      const drop = drops[index];
+      const distance = drop.speed * dt;
+      drop.x += wind * distance;
+      drop.y += distance;
+      if (drop.y > height + 40 || drop.x < -width * .3 || drop.x > width * 1.3) {
+        drop.y = random(-105, -35);
+        drop.x = random(-width * .24, width * 1.24);
+      }
+      context.lineWidth = drop.weight;
+      context.strokeStyle = `rgba(196,214,228,${drop.alpha})`;
+      context.beginPath();
+      context.moveTo(drop.x - wind * drop.length, drop.y - drop.length);
+      context.lineTo(drop.x, drop.y);
+      context.stroke();
+    }
+  }
+  function rainFrame(now) {
+    frame = 0;
+    if (document.hidden || reduce.matches || !back || !near) return;
+    frame = requestAnimationFrame(rainFrame);
+    if (lastFrame && now - lastFrame < 1000 / 62) return;
+    const dt = lastFrame ? Math.min(.035, (now - lastFrame) / 1000) : 1 / 60;
+    lastFrame = now;
+    wind += (windTarget - wind) * .065;
+    const mode = modes[modeIndex];
+    paintRain(back, backDrops, mode.count, dt, false);
+    paintRain(near, nearDrops, mode.near, dt, true);
+  }
+  function resumeRain() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    lastFrame = 0;
+    if (reduce.matches) drawStatic();
+    else if (!document.hidden) frame = requestAnimationFrame(rainFrame);
+  }
+  sizeRain();
+  resumeRain();
+  window.addEventListener("resize", sizeRain, { passive: true });
+
+  function ripple(x, y) {
+    if (reduce.matches || document.hidden) return;
+    const ring = document.createElement("i");
+    ring.className = "water-ring";
+    ring.style.setProperty("--x", `${x}px`);
+    ring.style.setProperty("--y", `${y}px`);
+    effects.append(ring);
+    setTimeout(() => ring.remove(), 1450);
+  }
+  street.addEventListener("pointerdown", event => {
+    const rect = street.getBoundingClientRect();
+    const y = event.clientY - rect.top;
+    if (y > rect.height - 102 && !event.target.closest("a, button")) ripple(event.clientX - rect.left, y);
+  });
+  const dripPositions = [20.5, 50.9, 77.7];
+  let dripTimers = [];
+  function scheduleDrip(x) {
+    return setTimeout(() => {
+      if (reduce.matches || document.hidden) return;
+      if (window.scrollY < 190) {
+        const bead = document.createElement("i");
+        bead.className = "bead";
+        bead.style.setProperty("--x", `${x}%`);
+        const puddleY = street.clientHeight - random(12, 32);
+        bead.style.setProperty("--fall", `${puddleY - 76}px`);
+        effects.append(bead);
+        setTimeout(() => {
+          bead.remove();
+          ripple(street.clientWidth * x / 100, puddleY);
+        }, 320);
+      }
+      dripTimers[dripPositions.indexOf(x)] = scheduleDrip(x);
+    }, random(4000, 9000));
+  }
+  function resetDrips() {
+    dripTimers.forEach(clearTimeout);
+    dripTimers = document.hidden || reduce.matches ? [] : dripPositions.map(scheduleDrip);
+  }
+  resetDrips();
+  reduce.addEventListener("change", () => { resumeRain(); resetDrips(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkWeather();
+    resumeRain();
+    resetDrips();
+  });
+
+  const soundControl = get("sound-control");
+  let audio = null;
+  let master = null;
+  let soundOn = false;
+  let soundDrip = 0;
+  function createSound() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audio = new Audio();
+    master = audio.createGain();
+    master.gain.value = 0;
+    master.connect(audio.destination);
+
+    const noise = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let index = 0; index < data.length; index++) data[index] = Math.random() * 2 - 1;
+    const source = audio.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    const low = audio.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.value = 1950;
+    low.Q.value = .35;
+    const high = audio.createBiquadFilter();
+    high.type = "highpass";
+    high.frequency.value = 250;
+    high.Q.value = .45;
+    source.connect(low).connect(high).connect(master);
+    source.start();
+  }
+  function setSoundLevel() {
+    if (!audio || !master) return;
+    master.gain.setTargetAtTime(soundOn ? modes[modeIndex].volume : 0, audio.currentTime, .14);
+  }
+  function queueSoundDrip() {
+    clearTimeout(soundDrip);
+    if (!soundOn || !audio) return;
+    soundDrip = setTimeout(() => {
+      if (!soundOn) return;
+      const t = audio.currentTime;
+      const oscillator = audio.createOscillator();
+      const envelope = audio.createGain();
+      const pitch = random(430, 690);
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(pitch * 1.2, t);
+      oscillator.frequency.exponentialRampToValueAtTime(pitch * .63, t + .08);
+      envelope.gain.setValueAtTime(.0001, t);
+      envelope.gain.exponentialRampToValueAtTime(.14, t + .008);
+      envelope.gain.exponentialRampToValueAtTime(.0001, t + .15);
+      oscillator.connect(envelope).connect(master);
+      oscillator.start(t);
+      oscillator.stop(t + .16);
+      queueSoundDrip();
+    }, random(2700, 8200));
+  }
+  soundControl.addEventListener("click", async () => {
+    try {
+      if (!audio) createSound();
+      if (!audio) return;
+      soundOn = !soundOn;
+      soundControl.setAttribute("aria-pressed", String(soundOn));
+      setSoundLevel();
+      if (soundOn) await audio.resume();
+      queueSoundDrip();
+    } catch {
+      soundOn = false;
+      soundControl.setAttribute("aria-pressed", "false");
+      setSoundLevel();
+      clearTimeout(soundDrip);
+    }
+  });
+})();
+</script>
+</body>
+</html>

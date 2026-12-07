@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Under the Eaves — a basement bookshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141009;
+    --ink-2:#1d1710;
+    --ink-3:#262014;
+    --cream:#efe4cf;
+    --cream-dim:#c9bda4;
+    --amber:#e9b268;
+    --amber-soft:#f2cd90;
+    --amber-glow:rgba(233,178,104,.55);
+    --green:#6d7f5e;
+    --green-deep:#3d4a35;
+    --line:rgba(239,228,207,.16);
+    --serif:'Cormorant Garamond', Georgia, serif;
+    --body:'EB Garamond', Georgia, serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:var(--body);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--amber);color:var(--ink)}
+
+  /* ---------- atmosphere layers ---------- */
+  #sky{
+    position:fixed;inset:0;z-index:0;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #2b2118 0%, #1c150f 45%, #110d08 100%);
+  }
+  #rainCanvas{position:fixed;inset:0;z-index:1;pointer-events:none}
+  #lampGlow{
+    position:fixed;width:760px;height:760px;left:0;top:0;z-index:2;
+    pointer-events:none;
+    background:radial-gradient(circle, rgba(238,183,105,.16) 0%, rgba(238,183,105,.06) 34%, rgba(238,183,105,0) 66%);
+    transform:translate(-50%,-50%);
+    transition:opacity .6s;
+    mix-blend-mode:screen;
+  }
+  .bokeh{
+    position:fixed;border-radius:50%;filter:blur(14px);z-index:1;pointer-events:none;
+    background:radial-gradient(circle, rgba(255,214,150,.75) 0%, rgba(255,190,110,.28) 45%, rgba(255,180,100,0) 72%);
+    animation:flicker 5s ease-in-out infinite;
+  }
+  .bokeh.b2{animation-duration:6.4s;animation-delay:1.2s}
+  .bokeh.b3{animation-duration:4.2s;animation-delay:.5s}
+  .bokeh.b4{animation-duration:7.1s;animation-delay:2s}
+  .bokeh.b5{animation-duration:5.7s;animation-delay:.8s}
+  @keyframes flicker{
+    0%,100%{opacity:.85;transform:scale(1)}
+    42%{opacity:.62;transform:scale(.94)}
+    63%{opacity:.95;transform:scale(1.05)}
+    80%{opacity:.7;transform:scale(.97)}
+  }
+  #vignette{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    background:radial-gradient(115% 90% at 50% 42%, rgba(0,0,0,0) 46%, rgba(5,4,2,.62) 82%, rgba(3,2,1,.9) 100%);
+  }
+  #puddle{
+    position:fixed;left:0;right:0;bottom:0;height:84px;z-index:1;pointer-events:none;
+    background:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(20,14,7,.85) 55%, rgba(10,8,5,.95) 100%);
+  }
+
+  main, header.site, footer{position:relative;z-index:5}
+
+  /* ---------- header ---------- */
+  header.site{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px clamp(20px,4vw,54px);
+    background:linear-gradient(to bottom, rgba(12,9,6,.82), rgba(12,9,6,0));
+    backdrop-filter:blur(2px);
+  }
+  .wordmark{
+    font-family:var(--serif);font-weight:600;font-size:1.05rem;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--cream);text-decoration:none;display:flex;align-items:center;gap:.6rem;
+  }
+  .wordmark .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber-glow);animation:pulseDot 2.4s ease-in-out infinite}
+  nav.top{display:flex;gap:clamp(14px,2.4vw,30px)}
+  nav.top a{
+    color:var(--cream-dim);text-decoration:none;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;
+    transition:color .3s;position:relative;
+  }
+  nav.top a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:1px;background:var(--amber);transition:width .35s}
+  nav.top a:hover{color:var(--amber-soft)}
+  nav.top a:hover::after{width:100%}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:110px 22px 60px;position:relative;
+  }
+  .lamp{display:flex;flex-direction:column;align-items:center;margin-bottom:26px;animation:sway 7s ease-in-out infinite;transform-origin:top center}
+  @keyframes sway{0%,100%{transform:rotate(1.4deg)}50%{transform:rotate(-1.4deg)}}
+  .lamp .cord{width:2px;height:56px;background:linear-gradient(#3a3125,#57493a)}
+  .lamp .shade{
+    width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;
+    border-bottom:30px solid #2c241a;position:relative;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));
+  }
+  .lamp .shade::after{
+    content:"";position:absolute;left:-44px;top:22px;width:88px;height:9px;border-radius:0 0 44px 44px;
+    background:radial-gradient(ellipse at 50% 0%, #f6cf90 0%, #d89a4e 55%, #6e4c22 100%);
+  }
+  .lamp .bulbGlow{
+    width:190px;height:60px;margin-top:-4px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 0%, rgba(248,208,140,.85) 0%, rgba(240,180,95,.28) 45%, rgba(240,180,95,0) 75%);
+    filter:blur(6px);animation:flicker 4.6s ease-in-out infinite;
+  }
+  .eyebrow{
+    font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:var(--amber);
+    display:flex;align-items:center;gap:14px;margin-bottom:22px;
+  }
+  .eyebrow::before,.eyebrow::after{content:"";height:1px;width:52px;background:linear-gradient(90deg,transparent,var(--amber));opacity:.6}
+  .eyebrow::after{background:linear-gradient(90deg,var(--amber),transparent)}
+  h1{
+    font-family:var(--serif);font-weight:500;font-size:clamp(3.1rem,7.2vw,5.6rem);line-height:.98;
+    letter-spacing:.01em;color:var(--cream);
+    text-shadow:0 4px 40px rgba(0,0,0,.65);
+  }
+  h1 em{font-style:italic;color:var(--amber-soft)}
+  .tagline{
+    margin-top:18px;font-style:italic;font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--cream-dim);max-width:560px;
+  }
+  .status-chip{
+    margin-top:34px;display:inline-flex;align-items:center;gap:12px;
+    padding:13px 26px;border:1px solid rgba(233,178,104,.4);border-radius:999px;
+    background:linear-gradient(180deg, rgba(54,40,22,.55), rgba(30,22,13,.55));
+    box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 12px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,220,160,.12);
+  }
+  .status-chip .lamp-dot{width:11px;height:11px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber-glow);animation:pulseDot 1.8s ease-in-out infinite}
+  @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.72)}}
+  .status-chip .txt{font-family:var(--serif);letter-spacing:.14em;text-transform:uppercase;font-size:.86rem;color:var(--amber-soft)}
+  .status-chip .txt small{display:block;letter-spacing:.08em;text-transform:none;font-family:var(--body);font-style:italic;font-size:.8rem;color:var(--cream-dim);margin-top:2px}
+  .sensory{
+    margin-top:30px;font-size:.92rem;letter-spacing:.06em;color:#a99c83;font-style:italic;
+    display:flex;gap:18px;flex-wrap:wrap;justify-content:center;
+  }
+  .sensory span{display:flex;align-items:center;gap:8px}
+  .sensory i{width:4px;height:4px;border-radius:50%;background:#6f6350;display:inline-block}
+  .scroll-hint{margin-top:44px;color:#8d8069;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scroll-hint .line{width:1px;height:44px;background:linear-gradient(var(--cream-dim),transparent);animation:hintDrop 2.2s ease-in-out infinite}
+  @keyframes hintDrop{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .mote{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(246,214,150,.7);filter:blur(.6px);animation:drift 11s linear infinite}
+  @keyframes drift{
+    0%{transform:translate(0,40px);opacity:0}
+    18%{opacity:.85}
+    82%{opacity:.5}
+    100%{transform:translate(26px,-330px);opacity:0}
+  }
+
+  /* ---------- sections ---------- */
+  section{max-width:1120px;margin:0 auto;padding:70px clamp(20px,4vw,40px)}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:38px;flex-wrap:wrap}
+  .sec-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.7rem,3vw,2.3rem);letter-spacing:.02em}
+  .sec-head h2 em{font-style:italic;color:var(--amber-soft)}
+  .sec-head .kicker{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:#8d8069}
+
+  .find-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;align-items:start}
+  .steps{display:flex;flex-direction:column;gap:26px}
+  .step{display:flex;gap:20px;align-items:flex-start}
+  .step .num{
+    font-family:var(--serif);font-style:italic;font-size:2rem;color:var(--amber);
+    width:58px;height:58px;flex:0 0 58px;border:1px solid rgba(233,178,104,.35);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;background:rgba(40,30,18,.5);
+    box-shadow:inset 0 1px 0 rgba(255,220,160,.1);
+  }
+  .step h3{font-family:var(--serif);font-weight:600;font-size:1.22rem;letter-spacing:.03em;margin-bottom:5px}
+  .step p{color:var(--cream-dim);font-size:.98rem;line-height:1.6}
+  .step p strong{color:var(--amber-soft);font-weight:500}
+
+  .map-card{
+    background:linear-gradient(170deg, rgba(43,33,21,.72), rgba(26,20,13,.78));
+    border:1px solid var(--line);border-radius:14px;padding:22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,230,180,.08);
+  }
+  .map-card svg{width:100%;height:auto;display:block}
+  .map-note{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;border-top:1px dashed var(--line);padding-top:13px}
+  .map-note span{font-style:italic;color:var(--cream-dim);font-size:.92rem}
+  .map-note b{font-family:var(--serif);letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;color:var(--amber)}
+
+  /* door card */
+  .door-wrap{margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;
+    background:linear-gradient(150deg, rgba(52,38,20,.6), rgba(22,17,11,.72));
+    border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .door-illo{position:relative;width:150px;flex:0 0 150px}
+  .door-illo svg{width:100%;display:block}
+  .knock-rings{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+  .knock-ring{position:absolute;width:64px;height:64px;border:2px solid rgba(240,200,130,.8);border-radius:50%;opacity:0}
+  .knock-ring.go{animation:ring 1.05s ease-out forwards}
+  .knock-ring.go.d2{animation-delay:.18s}
+  @keyframes ring{0%{opacity:.8;transform:scale(.35)}100%{opacity:0;transform:scale(2.4)}}
+  .door-copy h3{font-family:var(--serif);font-weight:600;font-size:1.35rem;margin-bottom:8px}
+  .door-copy p{color:var(--cream-dim);line-height:1.65;font-size:.98rem;max-width:430px}
+  .knock-btn{
+    margin-top:14px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+    font-family:var(--serif);letter-spacing:.16em;text-transform:uppercase;font-size:.78rem;
+    color:var(--amber-soft);background:linear-gradient(180deg, rgba(88,62,32,.5), rgba(56,40,20,.5));
+    border:1px solid rgba(233,178,104,.45);border-radius:8px;padding:12px 22px;
+    transition:transform .18s, box-shadow .18s, background .3s;
+  }
+  .knock-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  .knock-btn:active{transform:translateY(0) scale(.97)}
+  .knock-msg{
+    margin-top:13px;font-style:italic;color:var(--amber-soft);font-size:.95rem;min-height:1.4em;
+    opacity:0;transform:translateY(6px);transition:opacity .45s, transform .45s;
+  }
+  .knock-msg.show{opacity:1;transform:translateY(0)}
+
+  /* shelf */
+  .shelf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .book{
+    background:linear-gradient(165deg, rgba(40,30,19,.65), rgba(24,18,11,.75));
+    border:1px solid var(--line);border-radius:12px;padding:28px 24px 24px;text-align:center;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1), border-color .4s, box-shadow .4s;cursor:default;
+  }
+  .book:hover{transform:translateY(-8px);border-color:rgba(233,178,104,.45);box-shadow:0 22px 44px rgba(0,0,0,.55)}
+  .spine{
+    width:70px;height:158px;margin:0 auto 18px;border-radius:4px 6px 6px 4px;
+    display:flex;align-items:center;justify-content:center;position:relative;
+    box-shadow:inset -8px 0 12px rgba(0,0,0,.45), inset 6px 0 10px rgba(255,235,190,.14), 0 12px 22px rgba(0,0,0,.55);
+    padding:12px 8px;
+  }
+  .spine::before{content:"";position:absolute;top:10px;bottom:10px;left:9px;width:1px;background:rgba(255,230,180,.28)}
+  .spine::after{content:"";position:absolute;top:10px;bottom:10px;right:9px;width:1px;background:rgba(0,0,0,.3)}
+  .spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--serif);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.82rem;line-height:1.3;text-align:center}
+  .s1{background:linear-gradient(160deg,#6d4632,#3f2718);color:#f0d9ac}
+  .s2{background:linear-gradient(160deg,#3f5138,#222d1e);color:#e6ddb0}
+  .s3{background:linear-gradient(160deg,#43334f,#241a2c);color:#e4cfc8}
+  .book h3{font-family:var(--serif);font-size:1.05rem;font-weight:600;letter-spacing:.02em}
+  .book .by{font-style:italic;color:var(--cream-dim);font-size:.9rem;margin:4px 0 12px}
+  .book .note{font-size:.86rem;color:#a99c83;line-height:1.55;border-top:1px dashed var(--line);padding-top:11px}
+
+  /* hours strip */
+  .hours{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:26px;
+  }
+  .hours div{background:rgba(27,21,13,.92);padding:26px 22px;text-align:center}
+  .hours .big{font-family:var(--serif);font-size:1.5rem;color:var(--amber-soft);letter-spacing:.03em}
+  .hours .small{margin-top:6px;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:#8d8069}
+
+  /* footer */
+  footer{
+    border-top:1px solid var(--line);padding:34px clamp(20px,4vw,54px) 44px;text-align:center;
+  }
+  footer .f-title{font-family:var(--serif);font-size:1.3rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cream)}
+  footer p{margin-top:10px;color:#8d8069;font-style:italic;font-size:.92rem;line-height:1.7}
+  footer .fine{margin-top:16px;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:#6a6049}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  @media (max-width:900px){
+    .find-grid{grid-template-columns:1fr}
+    .door-wrap{grid-template-columns:1fr;text-align:center;justify-items:center}
+    .door-copy p{margin:0 auto}
+    .shelf-row{grid-template-columns:1fr}
+    .hours{grid-template-columns:1fr}
+    nav.top{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  }
+</style>
+</head>
+<body>
+
+<div id="sky"></div>
+<div id="puddle"></div>
+
+<!-- street lamps bokeh -->
+<div class="bokeh" style="width:120px;height:120px;left:8%;top:38%"></div>
+<div class="bokeh b2" style="width:76px;height:76px;left:22%;top:56%"></div>
+<div class="bokeh b3" style="width:96px;height:96px;left:47%;top:44%"></div>
+<div class="bokeh b4" style="width:60px;height:60px;left:66%;top:58%"></div>
+<div class="bokeh b5" style="width:110px;height:110px;left:84%;top:40%"></div>
+<div class="bokeh b2" style="width:48px;height:48px;left:37%;top:66%"></div>
+
+<canvas id="rainCanvas"></canvas>
+<div id="lampGlow"></div>
+<div id="vignette"></div>
+
+<header class="site">
+  <a class="wordmark" href="#top"><span class="dot"></span>Under the Eaves</a>
+  <nav class="top">
+    <a href="#find">Find it</a>
+    <a href="#shelf">Today's shelf</a>
+    <a href="#hours">Hours</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="motes" id="motes"></div>
+
+    <div class="lamp">
+      <div class="cord"></div>
+      <div class="shade"></div>
+      <div class="bulbGlow"></div>
+    </div>
+
+    <p class="eyebrow reveal">A basement bookshop · Old Town</p>
+    <h1 class="reveal">Under<br>the <em>Eaves</em></h1>
+    <p class="tagline reveal">Books for the damp hour. Shelves by lamplight, a green door behind the eaves, and quiet walls that remember every rain.</p>
+
+    <div class="status-chip reveal">
+      <span class="lamp-dot"></span>
+      <span class="txt">Open today — it's raining
+        <small>The shop wakes only while the sky does</small>
+      </span>
+    </div>
+
+    <div class="sensory reveal">
+      <span><i></i>sound of rain on zinc</span>
+      <span><i></i>wet wool &amp; brass</span>
+      <span><i></i>the smell of old paper</span>
+      <span><i></i>pages turning, far away</span>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Step inside</span>
+      <span class="line"></span>
+    </div>
+  </section>
+
+  <!-- FIND IT -->
+  <section id="find">
+    <div class="sec-head reveal">
+      <h2>How to <em>find it</em></h2>
+      <span class="kicker">Below the eaves</span>
+    </div>
+
+    <div class="find-grid">
+      <div class="steps">
+        <div class="step reveal">
+          <div class="num">i</div>
+          <div>
+            <h3>Look for the green door</h3>
+            <p>At number <strong>14 Wicker Lane</strong>, just inside the Old Town gate — behind the stairwell, tucked under the eaves of the old hall. A brass plate reads only: <strong>Under the Eaves</strong>.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="num">ii</div>
+          <div>
+            <h3>Knock twice</h3>
+            <p>Don't push. The door opens <strong>only while it rains</strong>. Knock twice — the latch answers with a warm little click.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="num">iii</div>
+          <div>
+            <h3>Follow the lamplight</h3>
+            <p>Down the back stairs, past the umbrella stand and the shelf of "returned" books. The shop is <strong>the warm room with too many lamps</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="map-card reveal">
+          <svg viewBox="0 0 420 250" role="img" aria-label="Hand-drawn route map to the shop">
+            <rect x="0.5" y="0.5" width="419" height="249" rx="10" fill="rgba(0,0,0,.25)" stroke="rgba(239,228,207,.14)"/>
+            <!-- street hints -->
+            <path d="M-10 210 C 110 190, 220 226, 430 200" stroke="rgba(239,228,207,.14)" stroke-width="1.5" fill="none" stroke-dasharray="2 7"/>
+            <path d="M40 -10 C 60 80, 30 160, 90 260" stroke="rgba(239,228,207,.1)" stroke-width="1.5" fill="none" stroke-dasharray="2 7"/>
+            <path d="M330 -10 C 310 80, 360 170, 330 260" stroke="rgba(239,228,207,.1)" stroke-width="1.5" fill="none" stroke-dasharray="2 7"/>
+            <!-- square landmark -->
+            <circle cx="70" cy="72" r="26" fill="none" stroke="rgba(239,228,207,.28)" stroke-width="1.5"/>
+            <circle cx="70" cy="72" r="4" fill="#e9b268"/>
+            <text x="70" y="34" text-anchor="middle" fill="#c9bda4" font-family="EB Garamond, serif" font-size="12" letter-spacing="2">OLD TOWN SQUARE</text>
+            <!-- hall -->
+            <rect x="300" y="40" width="34" height="34" fill="none" stroke="rgba(239,228,207,.3)" stroke-width="1.5"/>
+            <path d="M296 40 L317 26 L338 40 Z" fill="none" stroke="rgba(239,228,207,.3)" stroke-width="1.5"/>
+            <text x="318" y="94" text-anchor="middle" fill="#8d8069" font-family="EB Garamond, serif" font-size="10" letter-spacing="1.5">OLD HALL</text>
+            <!-- route -->
+            <path id="route" d="M70 96 C 78 150, 150 170, 196 158 C 244 145, 262 96, 318 84" fill="none" stroke="#e9b268" stroke-width="2" stroke-dasharray="7 8" stroke-linecap="round" opacity=".85"/>
+            <!-- shop marker -->
+            <circle cx="318" cy="80" r="7" fill="#e9b268"/>
+            <circle cx="318" cy="80" r="7" fill="none" stroke="#e9b268" stroke-width="1.5">
+              <animate attributeName="r" values="7;20" dur="2.4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".8;0" dur="2.4s" repeatCount="indefinite"/>
+            </circle>
+            <text x="318" y="132" text-anchor="middle" fill="#f2cd90" font-family="Cormorant Garamond, serif" font-size="15" font-weight="600" letter-spacing="1.5">UNDER THE EAVES</text>
+            <text x="318" y="148" text-anchor="middle" fill="#8d8069" font-family="EB Garamond, serif" font-size="10" font-style="italic">14 Wicker Lane · below the eaves</text>
+            <!-- compass -->
+            <g transform="translate(382,222)">
+              <circle r="13" fill="none" stroke="rgba(239,228,207,.3)" stroke-width="1"/>
+              <path d="M0 -8 L4 5 L0 2 L-4 5 Z" fill="#e9b268"/>
+              <text y="-17" text-anchor="middle" fill="#8d8069" font-family="EB Garamond, serif" font-size="9">N</text>
+            </g>
+            <text x="22" y="234" fill="#6a6049" font-family="EB Garamond, serif" font-size="9" font-style="italic" letter-spacing="1.5">not to scale — the lane winds when it wants to</text>
+          </svg>
+          <div class="map-note">
+            <span>About nine minutes on foot, if you don't hurry</span>
+            <b>Old Town</b>
+          </div>
+        </div>
+
+        <!-- knock door -->
+        <div class="door-wrap reveal">
+          <div class="door-illo">
+            <svg viewBox="0 0 120 168" aria-hidden="true">
+              <rect x="14" y="6" width="92" height="156" rx="6" fill="#2b2015" stroke="rgba(239,228,207,.2)"/>
+              <rect x="22" y="14" width="76" height="140" rx="4" fill="#37452f" stroke="#24301f" stroke-width="2"/>
+              <rect x="30" y="24" width="60" height="36" rx="3" fill="none" stroke="#24301f" stroke-width="2"/>
+              <rect x="30" y="70" width="60" height="26" rx="3" fill="none" stroke="#24301f" stroke-width="2"/>
+              <rect x="30" y="104" width="60" height="36" rx="3" fill="none" stroke="#24301f" stroke-width="2"/>
+              <circle cx="86" cy="88" r="4" fill="#e9b268" stroke="#6e4c22" stroke-width="1.5"/>
+              <rect x="40" y="-1" width="40" height="8" rx="2" fill="#e9b268" opacity=".9"/>
+            </svg>
+            <div class="knock-rings" id="knockRings">
+              <span class="knock-ring"></span>
+              <span class="knock-ring d2"></span>
+            </div>
+          </div>
+          <div class="door-copy">
+            <h3>The door, before you knock</h3>
+            <p>It looks as though it's been sealed for a hundred years. It hasn't. It's just waiting for rain — and for a certain number of knocks.</p>
+            <button class="knock-btn" id="knockBtn">Knock twice</button>
+            <p class="knock-msg" id="knockMsg">A warm click from within. The latch is open — come in before the rain stops.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHELF -->
+  <section id="shelf">
+    <div class="sec-head reveal">
+      <h2>Today's <em>shelf</em></h2>
+      <span class="kicker">Fresh from the damp</span>
+    </div>
+    <div class="shelf-row">
+      <article class="book reveal">
+        <div class="spine s1"><span>The Quiet Hours</span></div>
+        <h3>The Quiet Hours</h3>
+        <p class="by">M. Ellsworth</p>
+        <p class="note">A novel about a lighthouse keeper who reads aloud to the storm. Perfect weather for it.</p>
+      </article>
+      <article class="book reveal">
+        <div class="spine s2"><span>Letters from the Flood</span></div>
+        <h3>Letters from the Flood</h3>
+        <p class="by">E. Marchetti</p>
+        <p class="note">Rain-swollen postcards from a town that floods once a century. Part memoir, part lullaby.</p>
+      </article>
+      <article class="book reveal">
+        <div class="spine s3"><span>A Field Guide to Moss</span></div>
+        <h3>A Field Guide to Moss</h3>
+        <p class="by">T. Okafor</p>
+        <p class="note">Sixty pages of soft green things. Best read by lamplight, preferably in socks.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- HOURS -->
+  <section id="hours">
+    <div class="sec-head reveal">
+      <h2>The <em>rules</em></h2>
+      <span class="kicker">No slips of paper</span>
+    </div>
+    <div class="hours reveal">
+      <div><div class="big">Open while it rains</div><div class="small">Open today</div></div>
+      <div><div class="big">Closed when it clears</div><div class="small">No exceptions, no apologies</div></div>
+      <div><div class="big">Hours: whenever you arrive</div><div class="small">Bring wet shoes · stay for tea</div></div>
+    </div>
+    <p class="reveal" style="text-align:center;font-style:italic;color:#a99c83;font-size:1.02rem">The forecast says rain all afternoon. It has not cleared in eleven days.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="f-title">Under the Eaves</div>
+  <p>14 Wicker Lane, Old Town · below the eaves · behind the green door.<br>
+  The shop closes when the sky clears. We close early, and we never, ever refuse a reader.</p>
+  <div class="fine">Est. 1911 · A basement bookshop · No till, no bell, one lamp per table</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- rain canvas ---------- */
+  const canvas = document.getElementById('rainCanvas');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, dpr = 1;
+  let drops = [], droplets = [];
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seed();
+  }
+  function seed(){
+    drops = [];
+    const count = Math.min(170, Math.floor(W * H / 9000));
+    for(let i = 0; i < count; i++){
+      drops.push({
+        x: Math.random() * (W + 200) - 100,
+        y: Math.random() * H,
+        len: 14 + Math.random() * 22,
+        speed: 9 + Math.random() * 9,
+        drift: 2.2 + Math.random() * 1.8,
+        alpha: 0.12 + Math.random() * 0.3,
+        w: 0.7 + Math.random() * 0.9
+      });
+    }
+    droplets = [];
+    for(let i = 0; i < 16; i++){
+      droplets.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.2 + Math.random() * 2.2,
+        speed: 0.25 + Math.random() * 0.55,
+        life: Math.random() * 100
+      });
+    }
+  }
+  function frame(){
+    ctx.clearRect(0, 0, W, H);
+
+    // rain streaks
+    ctx.lineCap = 'round';
+    for(const d of drops){
+      ctx.strokeStyle = 'rgba(214, 226, 235,' + d.alpha + ')';
+      ctx.lineWidth = d.w;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.drift * 1.6, d.y - d.len);
+      ctx.stroke();
+      d.y += d.speed; d.x += d.drift * 0.28;
+      if(d.y - d.len > H){ d.y = -30; d.x = Math.random() * (W + 200) - 100; }
+      if(d.x > W + 120){ d.x = -80; }
+    }
+
+    // slow droplets on glass
+    for(const dr of droplets){
+      dr.y += dr.speed; dr.life += 0.016;
+      if(dr.y > H + 10){ dr.y = -12; dr.x = Math.random() * W; dr.life = 0; }
+      const wobble = Math.sin(dr.life * 1.7 + dr.x) * 3;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(228, 236, 242, 0.16)';
+      ctx.ellipse(dr.x + wobble, dr.y, dr.r * 0.75, dr.r * 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(228, 236, 242, 0.05)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(dr.x + wobble, dr.y - dr.r * 1.5);
+      ctx.lineTo(dr.x + wobble, dr.y - dr.r * 7);
+      ctx.stroke();
+    }
+
+    if(!reduceMotion) requestAnimationFrame(frame);
+  }
+  function startRain(){ if(reduceMotion){ drawStatic(); } else { requestAnimationFrame(frame); } }
+  function drawStatic(){
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    for(const d of drops){
+      ctx.strokeStyle = 'rgba(214, 226, 235,' + (d.alpha * 0.8) + ')';
+      ctx.lineWidth = d.w;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.drift * 1.6, d.y - d.len);
+      ctx.stroke();
+    }
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); if(reduceMotion) drawStatic(); });
+  startRain();
+
+  /* ---------- lamp glow follows cursor ---------- */
+  const glow = document.getElementById('lampGlow');
+  let gx = window.innerWidth / 2, gy = window.innerHeight * 0.36, tx = gx, ty = gy;
+  window.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; });
+  if(!reduceMotion){
+    (function lerp(){
+      gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
+      glow.style.left = gx + 'px'; glow.style.top = gy + 'px';
+      requestAnimationFrame(lerp);
+    })();
+  } else {
+    glow.style.left = gx + 'px'; glow.style.top = gy + 'px';
+  }
+
+  /* ---------- dust motes in the hero light ---------- */
+  const motes = document.getElementById('motes');
+  if(!reduceMotion){
+    for(let i = 0; i < 14; i++){
+      const m = document.createElement('span');
+      m.className = 'mote';
+      m.style.left = (18 + Math.random() * 64) + '%';
+      m.style.bottom = (-10 + Math.random() * 30) + 'px';
+      m.style.animationDuration = (8 + Math.random() * 9) + 's';
+      m.style.animationDelay = (Math.random() * 10) + 's';
+      m.style.opacity = '0';
+      motes.appendChild(m);
+    }
+  }
+
+  /* ---------- scroll reveal ---------- */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  // reveal above-the-fold items shortly after load
+  setTimeout(() => document.querySelectorAll('.hero .reveal').forEach(el => el.classList.add('in')), 250);
+
+  /* ---------- knock interaction ---------- */
+  const btn = document.getElementById('knockBtn');
+  const rings = document.querySelectorAll('.knock-ring');
+  const msg = document.getElementById('knockMsg');
+  let knocks = 0;
+  btn.addEventListener('click', () => {
+    knocks++;
+    rings.forEach(r => {
+      r.classList.remove('go');
+      void r.offsetWidth;
+      r.classList.add('go');
+    });
+    msg.classList.remove('show');
+    setTimeout(() => msg.classList.add('show'), 120 + (knocks % 2 === 0 ? 420 : 0));
+    if(knocks > 1){
+      msg.textContent = knocks % 2 === 0
+        ? 'A warm click from within. The latch is open — come in before the rain stops.'
+        : 'Just the umbrella stand and the smell of old paper — right past the green door.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

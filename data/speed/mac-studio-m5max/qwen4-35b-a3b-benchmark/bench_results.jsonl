@@ -1,0 +1,56 @@
+{"config": "no-mtp", "prompt": "code-write", "rep": 0, "tps": 85.44, "tokens": 600}
+{"config": "no-mtp", "prompt": "code-write", "rep": 1, "tps": 85.95, "tokens": 600}
+{"config": "no-mtp", "prompt": "code-refactor", "rep": 0, "tps": 85.83, "tokens": 600}
+{"config": "no-mtp", "prompt": "code-refactor", "rep": 1, "tps": 85.72, "tokens": 600}
+{"config": "no-mtp", "prompt": "code-tests", "rep": 0, "tps": 85.62, "tokens": 600}
+{"config": "no-mtp", "prompt": "code-tests", "rep": 1, "tps": 85.73, "tokens": 600}
+{"config": "no-mtp", "prompt": "chat", "rep": 0, "tps": 85.66, "tokens": 600}
+{"config": "no-mtp", "prompt": "chat", "rep": 1, "tps": 85.65, "tokens": 600}
+{"config": "mtp max2", "prompt": "code-write", "rep": 0, "tps": 114.12, "tokens": 600}
+{"config": "mtp max2", "prompt": "code-write", "rep": 1, "tps": 117.44, "tokens": 600}
+{"config": "mtp max2", "prompt": "code-refactor", "rep": 0, "tps": 107.1, "tokens": 600}
+{"config": "mtp max2", "prompt": "code-refactor", "rep": 1, "tps": 102.55, "tokens": 600}
+{"config": "mtp max2", "prompt": "code-tests", "rep": 0, "tps": 94.23, "tokens": 600}
+{"config": "mtp max2", "prompt": "code-tests", "rep": 1, "tps": 89.43, "tokens": 600}
+{"config": "mtp max2", "prompt": "chat", "rep": 0, "tps": 90.95, "tokens": 600}
+{"config": "mtp max2", "prompt": "chat", "rep": 1, "tps": 90.48, "tokens": 600}
+{"config": "mtp max3", "prompt": "code-write", "rep": 0, "tps": 102.68, "tokens": 600}
+{"config": "mtp max3", "prompt": "code-write", "rep": 1, "tps": 107.29, "tokens": 600}
+{"config": "mtp max3", "prompt": "code-refactor", "rep": 0, "tps": 84.92, "tokens": 600}
+{"config": "mtp max3", "prompt": "code-refactor", "rep": 1, "tps": 106.44, "tokens": 600}
+{"config": "mtp max3", "prompt": "code-tests", "rep": 0, "tps": 75.0, "tokens": 600}
+{"config": "mtp max3", "prompt": "code-tests", "rep": 1, "tps": 79.91, "tokens": 600}
+{"config": "mtp max3", "prompt": "chat", "rep": 0, "tps": 82.18, "tokens": 600}
+{"config": "mtp max3", "prompt": "chat", "rep": 1, "tps": 81.36, "tokens": 600}
+{"config": "mtp max4", "prompt": "code-write", "rep": 0, "tps": 96.66, "tokens": 600}
+{"config": "mtp max4", "prompt": "code-write", "rep": 1, "tps": 102.51, "tokens": 600}
+{"config": "mtp max4", "prompt": "code-refactor", "rep": 0, "tps": 74.92, "tokens": 600}
+{"config": "mtp max4", "prompt": "code-refactor", "rep": 1, "tps": 76.26, "tokens": 600}
+{"config": "mtp max4", "prompt": "code-tests", "rep": 0, "tps": 73.54, "tokens": 600}
+{"config": "mtp max4", "prompt": "code-tests", "rep": 1, "tps": 73.86, "tokens": 600}
+{"config": "mtp max4", "prompt": "chat", "rep": 0, "tps": 76.09, "tokens": 600}
+{"config": "mtp max4", "prompt": "chat", "rep": 1, "tps": 77.88, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "code-write", "rep": 0, "tps": 113.58, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "code-write", "rep": 1, "tps": 110.87, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "code-refactor", "rep": 0, "tps": 91.35, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "code-refactor", "rep": 1, "tps": 100.3, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "code-tests", "rep": 0, "tps": 83.79, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "code-tests", "rep": 1, "tps": 87.12, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "chat", "rep": 0, "tps": 90.41, "tokens": 600}
+{"config": "mtp max2 p0.6", "prompt": "chat", "rep": 1, "tps": 85.67, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "code-write", "rep": 0, "tps": 102.14, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "code-write", "rep": 1, "tps": 105.61, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "code-refactor", "rep": 0, "tps": 84.13, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "code-refactor", "rep": 1, "tps": 83.39, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "code-tests", "rep": 0, "tps": 81.02, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "code-tests", "rep": 1, "tps": 84.39, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "chat", "rep": 0, "tps": 82.82, "tokens": 600}
+{"config": "mtp max2 p0.9", "prompt": "chat", "rep": 1, "tps": 82.87, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "code-write", "rep": 0, "tps": 106.74, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "code-write", "rep": 1, "tps": 95.13, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "code-refactor", "rep": 0, "tps": 92.52, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "code-refactor", "rep": 1, "tps": 94.45, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "code-tests", "rep": 0, "tps": 82.32, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "code-tests", "rep": 1, "tps": 91.89, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "chat", "rep": 0, "tps": 85.27, "tokens": 600}
+{"config": "mtp max3 p0.6", "prompt": "chat", "rep": 1, "tps": 87.25, "tokens": 600}

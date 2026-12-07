@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121b29">
+  <title>24 Hours in a City | The Lanmere Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --night: #121b29;
+      --cream: #f5efe3;
+      --paper: #f5f0e5;
+      --ink: #20262b;
+      --muted: #605e57;
+      --rail: #87e0c3;
+      --power: #ffc17f;
+      --noise: #c1bbff;
+      --dark-rule: #ffffff26;
+      --light-rule: #22282226;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "DM Sans", sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    a { color: inherit; }
+    button { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+    ::selection { background: var(--rail); color: var(--night); }
+    svg { display: block; }
+
+    .shell { width: min(1240px, calc(100% - 128px)); margin-inline: auto; }
+    .mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .105em; }
+    .opening {
+      color: var(--cream);
+      background: radial-gradient(ellipse at 72% 44%, #202e41 0%, var(--night) 60%, #101824 100%);
+    }
+
+    .masthead {
+      height: 77px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--dark-rule);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-mark { width: 27px; height: 27px; color: var(--rail); }
+    .brand-text { font-size: 11px; font-weight: 600; letter-spacing: .15em; }
+    .masthead-link {
+      color: #c9cdd1;
+      text-decoration: none;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .masthead-link:hover { color: var(--rail); }
+
+    .hero {
+      min-height: 752px;
+      display: grid;
+      grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+      align-items: center;
+      gap: 36px;
+      padding-block: 24px 44px;
+    }
+    .hero-copy { padding: 0 0 8px 4px; }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 28px;
+      color: var(--rail);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .hero-kicker::before { content: ""; width: 25px; height: 1px; background: currentColor; }
+    h1 {
+      margin: 0 0 27px -4px;
+      font-family: var(--serif);
+      font-size: clamp(76px, 8.7vw, 128px);
+      font-weight: 400;
+      line-height: .84;
+      letter-spacing: -.039em;
+    }
+    h1 span, h1 em { display: block; }
+    h1 em { color: #e2e9d9; font-weight: 400; }
+    .subtitle {
+      margin: 0 0 12px;
+      color: var(--cream);
+      font-size: clamp(17px, 1.6vw, 22px);
+      font-weight: 500;
+      letter-spacing: -.028em;
+    }
+    .standfirst { max-width: 400px; margin: 0; color: #bfc7ce; font-size: 16px; line-height: 1.65; }
+    .start-link {
+      width: fit-content;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 31px;
+      text-decoration: none;
+      color: var(--cream);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .start-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid #87e0c36e;
+      border-radius: 50%;
+      color: var(--rail);
+      transition: background .2s, color .2s;
+    }
+    .start-link:hover .start-icon { background: var(--rail); color: var(--night); }
+
+    .clock-figure { min-width: 0; width: min(100%, 602px); margin: 0 auto; }
+    .clock-wrap, .plot-wrap { position: relative; }
+    .clock-graphic { width: 100%; height: auto; overflow: visible; }
+    .clock-graphic text, .plot-graphic text { user-select: none; }
+    .clock-grid { fill: none; stroke: #d2dfed20; }
+    .clock-guide { fill: none; stroke: #d2dfed30; }
+    .clock-axis {
+      fill: #a7b3c2;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .025em;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .clock-axis.major { fill: var(--cream); font-weight: 600; }
+    .clock-number { fill: var(--cream); font-family: var(--serif); font-size: 69px; text-anchor: middle; }
+    .clock-center-label {
+      fill: #adb9c6;
+      font: 500 9.5px var(--mono);
+      letter-spacing: .15em;
+      text-anchor: middle;
+    }
+    .clock-point { cursor: crosshair; outline: none; }
+    .clock-point .clock-track { fill: var(--point-color); opacity: .083; }
+    .clock-point .clock-cap { fill: none; stroke: var(--point-color); stroke-width: 1.55; opacity: .92; }
+    .clock-point.is-inspected .clock-track { opacity: .25; }
+    .clock-point.is-inspected .clock-fill { fill: var(--point-color); }
+    .clock-point.is-inspected .clock-cap { stroke: var(--cream); stroke-width: 2.4; }
+    .clock-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      border-top: 1px solid var(--dark-rule);
+      margin: 0 19px;
+      padding-top: 15px;
+    }
+    .legend-item { display: flex; gap: 10px; align-items: flex-start; }
+    .legend-mark {
+      width: 15px;
+      height: 9px;
+      margin-top: 6px;
+      flex: none;
+      border-radius: 2px;
+      background: var(--swatch);
+    }
+    .legend-item strong { display: block; color: var(--cream); font-size: 13px; font-weight: 600; }
+    .legend-item small { display: block; color: #abb7c4; font: 10px var(--mono); margin-top: 4px; }
+    .clock-help { margin: 12px 19px 0; color: #aab6c3; font-size: 11px; }
+
+    .tip {
+      position: absolute;
+      z-index: 5;
+      min-width: 126px;
+      padding: 9px 12px 10px;
+      border: 1px solid #566071;
+      border-radius: 6px;
+      color: var(--cream);
+      background: #101824;
+      box-shadow: 0 7px 20px #070c1450;
+      pointer-events: none;
+      transform: translate(-50%, calc(-100% - 13px));
+      white-space: nowrap;
+    }
+    .tip[hidden] { display: none; }
+    .tip-time { color: #b8c3d1; font: 10px var(--mono); }
+    .tip-value { display: block; margin-top: 3px; font-size: 17px; font-weight: 700; }
+    .tip-name { color: #b8c3d1; font-size: 11px; }
+
+    .chapter-bar { border-block: 1px solid var(--light-rule); }
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(24px, 4.6vw, 66px);
+      min-height: 70px;
+    }
+    .chapter-nav-title { flex: none; font-size: 10px; font-weight: 600; color: #535852; }
+    .chapter-links {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      align-self: stretch;
+      gap: 8px;
+    }
+    .chapter-links a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 12px var(--mono);
+      color: #575e57;
+      text-decoration: none;
+    }
+    .chapter-links a:hover, .chapter-links a[aria-current="location"] { color: #173f32; }
+    .chapter-links a[aria-current="location"]::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      width: 37px;
+      height: 3px;
+      background: #347a62;
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+      gap: clamp(36px, 6.3vw, 91px);
+      padding-block: 82px 98px;
+    }
+    .chapters { min-width: 0; }
+    .step {
+      min-height: max(520px, 76vh);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 45px 0 65px;
+      scroll-margin-top: 45px;
+      border-bottom: 1px solid var(--light-rule);
+    }
+    .step:first-child { justify-content: flex-start; padding-top: 67px; min-height: max(480px, 67vh); }
+    .step:last-child { border-bottom: 0; min-height: max(480px, 66vh); }
+    .step-time {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      color: #356652;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .step-time::before { content: ""; width: 19px; height: 1px; background: currentColor; }
+    .step h2 {
+      max-width: 440px;
+      margin: 0 0 18px;
+      font: 400 clamp(47px, 5vw, 72px)/.95 var(--serif);
+      letter-spacing: -.03em;
+    }
+    .step > p:not(.step-time) {
+      max-width: 420px;
+      margin: 0 0 14px;
+      color: #41443d;
+      font-size: 16px;
+      line-height: 1.76;
+    }
+    .step > p:last-child { margin-bottom: 0; }
+    .step strong { color: #222b26; font-weight: 700; }
+
+    .chart-panel { position: sticky; top: 38px; align-self: start; min-width: 0; }
+    .data-card {
+      --metric-color: var(--noise);
+      margin: 0;
+      padding: 26px 26px 21px;
+      border: 1px solid #273447;
+      border-radius: 12px;
+      color: var(--cream);
+      background: linear-gradient(140deg, #202c3c, #141e2c 76%);
+      box-shadow: 0 16px 42px #20282b15;
+    }
+    .metric-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--dark-rule); }
+    .metric-tabs button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      border: 0;
+      background: none;
+      color: #b3bfcc;
+      padding: 3px 5px 13px;
+      text-align: left;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .metric-tabs button:hover, .metric-tabs button[aria-pressed="true"] { color: var(--cream); }
+    .metric-tabs button[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--swatch);
+    }
+    .metric-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--swatch); flex: none; }
+    .readout { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 21px 4px 11px; }
+    .readout-label { margin: 0 0 4px; color: #bcc7d1; font-size: 12px; }
+    .readout-line { display: flex; align-items: baseline; gap: 9px; }
+    .readout-value { font: 400 54px/.9 var(--serif); letter-spacing: -.025em; }
+    .readout-unit { color: var(--metric-color); font: 12px var(--mono); }
+    .readout-time { margin: 0 0 3px; font-size: 11px; color: #d8dce0; white-space: nowrap; }
+    .plot-graphic { width: 100%; height: auto; overflow: visible; }
+    .plot-grid { stroke: #d0def028; stroke-width: 1; }
+    .plot-label { fill: #aebbc9; font: 11px var(--mono); }
+    .plot-band { fill: var(--metric-color); opacity: .075; }
+    .plot-guide { stroke: var(--metric-color); opacity: .58; stroke-width: 1; stroke-dasharray: 3 4; }
+    .plot-line {
+      fill: none;
+      stroke: var(--metric-color);
+      stroke-width: 2.25;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      transition: stroke .28s ease;
+    }
+    .plot-point { cursor: crosshair; outline: none; }
+    .plot-dot { fill: var(--metric-color); opacity: .72; }
+    .plot-point.is-inspected .plot-dot { r: 5; opacity: 1; stroke: #f8f1df; stroke-width: 1.5; }
+    .active-dot { fill: var(--metric-color); stroke: #16212f; stroke-width: 2.5; }
+    .active-halo { fill: none; stroke: var(--metric-color); stroke-width: 1; opacity: .7; }
+    .event-guide { stroke: var(--power); stroke-width: 1; stroke-dasharray: 2 3; opacity: .75; }
+    .event-dot { fill: #192433; stroke: var(--power); stroke-width: 1.5; }
+    .event-text { fill: var(--power); font: 11px var(--mono); }
+    .chart-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--dark-rule);
+      margin-top: 7px;
+      padding: 12px 3px 0;
+      color: #aebbc8;
+      font-size: 11px;
+    }
+
+    .method { border-top: 1px solid var(--light-rule); background: #ede6d8; padding: 64px 0 49px; }
+    .method-inner { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: clamp(36px, 6.3vw, 91px); }
+    .method h2 { margin: 0 0 14px; font: 400 60px/.97 var(--serif); letter-spacing: -.026em; }
+    .method p { max-width: 385px; margin: 0; color: #484b42; font-size: 15px; line-height: 1.65; }
+    .definitions { margin: 0; border-top: 1px solid var(--light-rule); }
+    .definitions div {
+      display: grid;
+      grid-template-columns: minmax(140px, .65fr) minmax(0, 1fr);
+      gap: 14px;
+      padding-block: 13px;
+      border-bottom: 1px solid var(--light-rule);
+    }
+    .definitions dt { font-size: 13px; font-weight: 700; }
+    .definitions dd { margin: 0; color: #484b42; font-size: 13px; line-height: 1.55; }
+    .footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 49px; color: #56594e; font-size: 10px; }
+    .footer a { text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1150px) {
+      .shell { width: calc(100% - 84px); }
+      .hero { min-height: 660px; gap: 23px; }
+      h1 { font-size: clamp(70px, 9vw, 106px); }
+      .story-layout { gap: 44px; }
+      .data-card { padding-inline: 19px; }
+    }
+    @media (max-width: 840px) {
+      .shell { width: calc(100% - 52px); }
+      .hero { min-height: 0; grid-template-columns: 1fr; gap: 20px; padding-block: 52px 35px; }
+      .hero-copy { padding: 0; }
+      h1 { font-size: clamp(78px, 14vw, 118px); }
+      .clock-figure { width: min(100%, 550px); }
+      .story-layout { gap: 25px; }
+      .step h2 { font-size: 48px; }
+      .chart-caption { flex-wrap: wrap; gap: 3px; }
+      .chart-panel { top: 20px; }
+      .data-card { padding: 15px 13px 13px; }
+      .metric-tabs button { font-size: 11px; }
+      .readout-value { font-size: 45px; }
+    }
+    @media (max-width: 640px) {
+      .shell { width: calc(100% - 36px); }
+      .masthead { height: 61px; }
+      .brand { gap: 7px; }
+      .brand-text { font-size: 9px; }
+      .brand-mark { width: 23px; height: 23px; }
+      .masthead-link { font-size: 9px; gap: 4px; }
+      .hero { padding-top: 41px; }
+      h1 { font-size: clamp(70px, 16.5vw, 100px); }
+      .standfirst { font-size: 15px; }
+      .clock-legend { margin-inline: 0; gap: 6px; }
+      .legend-item { gap: 5px; }
+      .legend-mark { width: 9px; height: 7px; }
+      .legend-item strong { font-size: 11px; }
+      .legend-item small { font-size: 9px; }
+      .clock-help { margin-inline: 0; }
+      .chapter-nav { min-height: 55px; gap: 0; }
+      .chapter-nav-title { display: none; }
+      .chapter-links { gap: 0; }
+      .chapter-links a { font-size: 11px; }
+      .story-layout { display: flex; flex-direction: column; gap: 12px; padding-block: 21px 35px; }
+      .chart-panel { order: -1; z-index: 4; top: 8px; align-self: stretch; }
+      .readout { padding-block: 12px 4px; }
+      .readout-value { font-size: 39px; }
+      .metric-tabs button { padding-bottom: 8px; }
+      .plot-graphic { max-height: 190px; }
+      .chart-caption { margin-top: 1px; padding-top: 7px; font-size: 10px; }
+      .step, .step:first-child, .step:last-child { min-height: 465px; justify-content: flex-start; padding: 43px 0 50px; scroll-margin-top: 320px; }
+      .step h2 { font-size: 51px; }
+      .method { padding-block: 41px 30px; }
+      .method-inner { grid-template-columns: 1fr; gap: 22px; }
+      .method h2 { font-size: 53px; }
+      .definitions div { grid-template-columns: minmax(115px, .65fr) minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="opening">
+    <div class="masthead shell">
+      <a class="brand" href="#top" aria-label="The Lanmere Ledger, back to top">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="12.5" stroke="currentColor"/>
+          <path d="M6 18.5h16M8 15.5h12M10.5 13a3.5 3.5 0 0 1 7 0M14 7v1.5M7.9 9.6 9 10.7M20.1 9.6 19 10.7" stroke="currentColor" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text mono">The Lanmere Ledger</span>
+      </a>
+      <a class="masthead-link mono" href="#methodology">Methodology
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6h7M6 3l3 3-3 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="hero shell">
+      <div class="hero-copy">
+        <p class="hero-kicker mono">Lanmere · One weekday in data</p>
+        <h1><span>24 Hours</span> <em>in a City</em></h1>
+        <p class="subtitle">The daily rhythms of Lanmere.</p>
+        <p class="standfirst">Train rides, electricity demand and street noise rise and fall together across one weekday. In the quietest part of the night, one of them breaks the pattern.</p>
+        <a class="start-link mono" href="#midnight">
+          <span class="start-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+              <path d="M7.5 2.75v9M3.75 8l3.75 3.75L11.25 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Start at midnight
+        </a>
+      </div>
+
+      <figure class="clock-figure" aria-label="Hourly subway entries, electricity load and ambient noise">
+        <div class="clock-wrap" id="clock-wrap">
+          <svg class="clock-graphic" id="clock" viewBox="0 0 600 600" role="group" aria-labelledby="clock-title clock-description">
+            <title id="clock-title">Lanmere’s 24-hour clock</title>
+            <desc id="clock-description">Hours advance clockwise from midnight at the top. Longer bars indicate higher values within each ring. Use the left and right arrow keys to explore hours in a ring.</desc>
+          </svg>
+          <div class="tip" id="clock-tip" aria-hidden="true" hidden></div>
+        </div>
+        <figcaption>
+          <div class="clock-legend">
+            <div class="legend-item" style="--swatch:var(--rail)">
+              <span class="legend-mark" aria-hidden="true"></span>
+              <div><strong>Subway entries</strong><small>Outer · riders</small></div>
+            </div>
+            <div class="legend-item" style="--swatch:var(--power)">
+              <span class="legend-mark" aria-hidden="true"></span>
+              <div><strong>Electricity load</strong><small>Middle · MW</small></div>
+            </div>
+            <div class="legend-item" style="--swatch:var(--noise)">
+              <span class="legend-mark" aria-hidden="true"></span>
+              <div><strong>Ambient noise</strong><small>Inner · dB</small></div>
+            </div>
+          </div>
+          <p class="clock-help">Each bar is one hour. Hover or focus to see its value.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <main>
+    <div class="chapter-bar">
+      <nav class="chapter-nav shell" aria-label="Chapters by hour">
+        <span class="chapter-nav-title mono">Follow the day</span>
+        <div class="chapter-links">
+          <a href="#midnight" aria-current="location">00:00</a>
+          <a href="#first-light">05:00</a>
+          <a href="#morning">08:00</a>
+          <a href="#noon">12:00</a>
+          <a href="#evening">18:00</a>
+          <a href="#late">22:00</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="story-layout shell">
+      <article class="chapters" aria-label="A day in Lanmere">
+        <section class="step" id="midnight" data-hour="0" data-metric="noise">
+          <p class="step-time mono"><time datetime="00:00">00:00</time></p>
+          <h2>The city goes quiet</h2>
+          <p>The last crowd has spilled out of the cinemas, and on the avenue above Central Station there is enough space between buses to hear the pedestrian signals.</p>
+          <p>Average street noise is down to <strong>43 dB</strong>. Over the next three hours it falls another five decibels, reaching the quietest point of the day.</p>
+        </section>
+
+        <section class="step" id="first-light" data-hour="5" data-metric="power">
+          <p class="step-time mono"><time datetime="05:00">05:00</time></p>
+          <h2>The spike before sunrise</h2>
+          <p>At five, the first bakery shifts and early trains are starting to lift electricity demand. But a smaller rise has already come and gone. At <strong>03:00</strong>, the city drew <strong>572 MW</strong>, up 35 MW from the previous hour.</p>
+          <p>The increase came from the refrigerated freight district. Several cold stores finished a scheduled defrost at about the same time, and their compressors kicked back in together. By four, citywide load had fallen to 540 MW.</p>
+        </section>
+
+        <section class="step" id="morning" data-hour="8" data-metric="rail">
+          <p class="step-time mono"><time datetime="08:00">08:00</time></p>
+          <h2>Everyone onto the platform</h2>
+          <p>At Central, the queues at the fare gates reach the stairs. Across Lanmere, <strong>48,760 riders</strong> enter the subway between eight and nine, the busiest hour of the day.</p>
+          <p>That is more than four times the number who entered at six. Street noise and electricity demand reach their morning peaks in the same hour.</p>
+        </section>
+
+        <section class="step" id="noon" data-hour="12" data-metric="noise">
+          <p class="step-time mono"><time datetime="12:00">12:00</time></p>
+          <h2>A second pulse at noon</h2>
+          <p>Doors open onto the sidewalks as the lunch crowd moves out. Delivery vans pull up to kitchens, and the food stalls under Market Street station fill the passage with voices.</p>
+          <p>Average ambient noise rises to <strong>60 dB</strong>, up five decibels from the previous hour. Subway entries and electricity demand register smaller rebounds of their own.</p>
+        </section>
+
+        <section class="step" id="evening" data-hour="18" data-metric="power">
+          <p class="step-time mono"><time datetime="18:00">18:00</time></p>
+          <h2>Work and home overlap</h2>
+          <p>Office lights are still on as people arrive home and switch on their ovens. Electricity demand reaches <strong>836 MW</strong>, the highest hourly load of the day.</p>
+          <p>Above the subway, traffic and the dinner crowd bring average noise to its daily high of 66 dB. Below ground, nearly 46,000 riders pass through the gates.</p>
+        </section>
+
+        <section class="step" id="late" data-hour="22" data-metric="noise">
+          <p class="step-time mono"><time datetime="22:00">22:00</time></p>
+          <h2>The space between trains</h2>
+          <p>At ten, station announcements carry farther down the platforms. On the street, the sound level has dropped to <strong>50 dB</strong>.</p>
+          <p>There are still 8,100 subway entries this hour. By eleven, that falls below 5,000 as the last diners and late-shift workers make their way home.</p>
+        </section>
+      </article>
+
+      <aside class="chart-panel" aria-label="Interactive hourly data">
+        <figure class="data-card" id="data-card">
+          <div class="metric-tabs" role="group" aria-label="Choose a metric">
+            <button type="button" data-metric="rail" aria-pressed="false" style="--swatch:var(--rail)"><span class="metric-dot" aria-hidden="true"></span>Subway</button>
+            <button type="button" data-metric="power" aria-pressed="false" style="--swatch:var(--power)"><span class="metric-dot" aria-hidden="true"></span>Electricity</button>
+            <button type="button" data-metric="noise" aria-pressed="true" style="--swatch:var(--noise)"><span class="metric-dot" aria-hidden="true"></span>Ambient noise</button>
+          </div>
+
+          <div class="readout">
+            <div>
+              <p class="readout-label" id="readout-label">Average ambient noise</p>
+              <div class="readout-line">
+                <span class="readout-value" id="readout-value">43</span>
+                <span class="readout-unit" id="readout-unit">dB</span>
+              </div>
+            </div>
+            <p class="readout-time mono" id="readout-time">00:00 local</p>
+          </div>
+
+          <div class="plot-wrap" id="plot-wrap">
+            <svg class="plot-graphic" id="plot" viewBox="0 0 620 288" role="group" aria-labelledby="plot-title plot-description">
+              <title id="plot-title">Average ambient noise over 24 hours</title>
+              <desc id="plot-description">The vertical guide marks the hour in the current chapter. Use the left and right arrow keys to inspect individual hours.</desc>
+            </svg>
+            <div class="tip" id="plot-tip" aria-hidden="true" hidden></div>
+          </div>
+          <figcaption class="chart-caption"><span>Hour beginning · local time</span><span>Hover or focus for exact values</span></figcaption>
+        </figure>
+      </aside>
+    </div>
+
+    <section class="method" id="methodology" aria-labelledby="method-heading">
+      <div class="method-inner shell">
+        <div>
+          <h2 id="method-heading">Methodology</h2>
+          <p>Lanmere, its events and all 72 data values are fictional. Each point describes the hour beginning at the time shown, in local time.</p>
+        </div>
+        <dl class="definitions">
+          <div><dt>Subway entries (riders)</dt><dd>Entries through subway fare gates across all stations during the hour. Transfers inside the paid area are excluded.</dd></div>
+          <div><dt>Electricity load (MW)</dt><dd>Average power drawn from the citywide grid during the hour, measured in megawatts.</dd></div>
+          <div><dt>Ambient noise (dB)</dt><dd>Average of hourly sound levels from outdoor monitoring sites across the city, expressed in decibels.</dd></div>
+        </dl>
+      </div>
+      <div class="footer shell mono"><span>The Lanmere Ledger</span><a href="#top">Back to the clock ↑</a></div>
+    </section>
+  </main>
+
+  <script>
+    const subwayEntries = [
+      2900, 1450, 840, 680, 1180, 3850, 11200, 31400,
+      48760, 38900, 23500, 19800, 24300, 22200, 20300, 21600,
+      29500, 42200, 45920, 32600, 19000, 12700, 8100, 4900
+    ];
+    const electricityLoad = [
+      578, 552, 537, 572, 540, 568, 626, 708,
+      772, 758, 721, 705, 731, 721, 707, 724,
+      754, 799, 836, 803, 746, 683, 630, 598
+    ];
+    const ambientNoise = [
+      43, 41, 39, 38, 39, 43, 49, 56,
+      64, 61, 57, 55, 60, 58, 55, 56,
+      59, 63, 66, 63, 58, 54, 50, 46
+    ];
+
+    const metrics = {
+      rail: {
+        values: subwayEntries, name: "Subway entries", unit: "riders", color: "#87e0c3",
+        min: 0, max: 50000, ticks: [0, 10000, 20000, 30000, 40000, 50000],
+        radius: 200, height: 48
+      },
+      power: {
+        values: electricityLoad, name: "Electricity load", unit: "MW", color: "#ffc17f",
+        min: 500, max: 900, ticks: [500, 600, 700, 800, 900],
+        radius: 145, height: 43
+      },
+      noise: {
+        values: ambientNoise, name: "Average ambient noise", unit: "dB", color: "#c1bbff",
+        min: 35, max: 70, ticks: [35, 40, 50, 60, 70],
+        radius: 89, height: 38
+      }
+    };
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const formatter = new Intl.NumberFormat("en-US");
+    const clockTime = hour => `${String(hour).padStart(2, "0")}:00`;
+    const get = id => document.getElementById(id);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function svg(tag, attrs = {}, content) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function fraction(value, metric) {
+      return Math.max(0, Math.min(1, (value - metric.min) / (metric.max - metric.min)));
+    }
+
+    function svgPosition(graphic, wrapper, x, y) {
+      const point = graphic.createSVGPoint();
+      point.x = x;
+      point.y = y;
+      const transform = graphic.getScreenCTM();
+      if (!transform) return { x: 0, y: 0 };
+      const position = point.matrixTransform(transform);
+      const bounds = wrapper.getBoundingClientRect();
+      return { x: position.x - bounds.left, y: position.y - bounds.top };
+    }
+
+    function showTip(tip, wrapper, graphic, point, hour, metric) {
+      const time = document.createElement("span");
+      time.className = "tip-time";
+      time.textContent = `${clockTime(hour)} local`;
+
+      const value = document.createElement("strong");
+      value.className = "tip-value";
+      value.textContent = `${formatter.format(metric.values[hour])} ${metric.unit}`;
+
+      const name = document.createElement("span");
+      name.className = "tip-name";
+      name.textContent = metric.name;
+
+      tip.replaceChildren(time, value, name);
+      tip.hidden = false;
+      const position = svgPosition(graphic, wrapper, point.x, point.y);
+      const halfWidth = tip.offsetWidth / 2 + 4;
+      const left = Math.max(halfWidth, Math.min(wrapper.clientWidth - halfWidth, position.x));
+      const top = Math.max(tip.offsetHeight + 7, position.y);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    function enableArrowKeys(points, first = 0) {
+      points.forEach((point, index) => {
+        point.setAttribute("tabindex", index === first ? "0" : "-1");
+        point.addEventListener("focus", () => {
+          points.forEach(item => item.setAttribute("tabindex", item === point ? "0" : "-1"));
+        });
+        point.addEventListener("keydown", event => {
+          let next;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % points.length;
+          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + points.length - 1) % points.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = points.length - 1;
+          else return;
+          event.preventDefault();
+          points[next].focus();
+        });
+      });
+    }
+
+    const clock = get("clock");
+    const clockWrap = get("clock-wrap");
+    const clockTip = get("clock-tip");
+    const clockCenter = 300;
+
+    function polar(radius, angle) {
+      return {
+        x: clockCenter + radius * Math.sin(angle),
+        y: clockCenter - radius * Math.cos(angle)
+      };
+    }
+
+    function arc(radius, start, end) {
+      const from = polar(radius, start);
+      const to = polar(radius, end);
+      return `M${from.x} ${from.y} A${radius} ${radius} 0 0 1 ${to.x} ${to.y}`;
+    }
+
+    function sector(inner, outer, start, end) {
+      const innerStart = polar(inner, start);
+      const innerEnd = polar(inner, end);
+      return `${arc(outer, start, end)} L${innerEnd.x} ${innerEnd.y} A${inner} ${inner} 0 0 0 ${innerStart.x} ${innerStart.y} Z`;
+    }
+
+    function drawClock() {
+      const definitions = svg("defs");
+      clock.append(definitions);
+      const grid = svg("g", { "aria-hidden": "true" });
+      [72, 89, 127, 145, 188, 200, 248, 261].forEach(radius => {
+        grid.append(svg("circle", { class: "clock-grid", cx: clockCenter, cy: clockCenter, r: radius }));
+      });
+
+      for (let hour = 0; hour < 24; hour += 1) {
+        const angle = hour * Math.PI / 12;
+        const major = hour % 6 === 0;
+        const inner = polar(major ? 251 : 255, angle);
+        const outer = polar(261, angle);
+        grid.append(svg("line", { class: "clock-guide", x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y }));
+        if (hour % 3 === 0) {
+          const label = polar(hour === 6 || hour === 18 ? 285 : 282, angle);
+          grid.append(svg("text", {
+            class: `clock-axis${major ? " major" : ""}`,
+            x: label.x, y: label.y
+          }, String(hour).padStart(2, "0")));
+        }
+      }
+      grid.append(svg("text", { class: "clock-number", x: 298, y: 315 }, "24h"));
+      grid.append(svg("text", { class: "clock-center-label", x: 300, y: 337 }, "LOCAL TIME"));
+      clock.append(grid);
+
+      let inspectedPoint;
+      function dismiss(point) {
+        if (point !== inspectedPoint) return;
+        point.classList.remove("is-inspected");
+        clockTip.hidden = true;
+        inspectedPoint = null;
+      }
+
+      Object.entries(metrics).forEach(([key, metric]) => {
+        const outer = metric.radius + metric.height;
+        const gradient = svg("radialGradient", {
+          id: `clock-fill-${key}`, gradientUnits: "userSpaceOnUse",
+          cx: clockCenter, cy: clockCenter, r: outer
+        });
+        gradient.append(
+          svg("stop", { offset: metric.radius / outer, "stop-color": metric.color, "stop-opacity": ".23" }),
+          svg("stop", { offset: "1", "stop-color": metric.color, "stop-opacity": ".86" })
+        );
+        definitions.append(gradient);
+
+        const ring = svg("g", { role: "group", "aria-label": metric.name });
+        const points = metric.values.map((value, hour) => {
+          const angle = hour * Math.PI / 12;
+          const start = angle - .091;
+          const end = angle + .091;
+          const reach = metric.radius + 3 + (metric.height - 3) * fraction(value, metric);
+          const point = svg("g", {
+            class: "clock-point",
+            role: "img",
+            "aria-label": `${clockTime(hour)}, ${metric.name}, ${formatter.format(value)} ${metric.unit}`,
+            style: `--point-color:${metric.color}`
+          });
+          point.append(
+            svg("path", { class: "clock-track", d: sector(metric.radius, outer, start, end) }),
+            svg("path", { class: "clock-fill", fill: `url(#clock-fill-${key})`, d: sector(metric.radius, reach, start, end) }),
+            svg("path", { class: "clock-cap", d: arc(reach, start, end) }),
+            svg("path", { d: sector(metric.radius - 2, outer + 1, angle - .128, angle + .128), fill: "transparent" })
+          );
+
+          function inspect() {
+            if (inspectedPoint) inspectedPoint.classList.remove("is-inspected");
+            inspectedPoint = point;
+            point.classList.add("is-inspected");
+            showTip(clockTip, clockWrap, clock, polar(reach, angle), hour, metric);
+          }
+
+          point.addEventListener("pointerenter", inspect);
+          point.addEventListener("pointerleave", () => {
+            if (document.activeElement !== point) dismiss(point);
+          });
+          point.addEventListener("focus", inspect);
+          point.addEventListener("blur", () => dismiss(point));
+          point.addEventListener("click", () => point.focus());
+          ring.append(point);
+          return point;
+        });
+        clock.append(ring);
+        enableArrowKeys(points);
+      });
+    }
+
+    drawClock();
+
+    const plot = get("plot");
+    const plotWrap = get("plot-wrap");
+    const plotTip = get("plot-tip");
+    const card = get("data-card");
+    const tabs = Array.from(card.querySelectorAll("button[data-metric]"));
+    const steps = Array.from(document.querySelectorAll(".step"));
+    const chapterLinks = Array.from(document.querySelectorAll(".chapter-links a"));
+    const frame = { left: 52, right: 594, top: 24, bottom: 249 };
+    const xAt = hour => frame.left + hour * (frame.right - frame.left) / 23;
+    const yAt = (value, metric) => frame.bottom - fraction(value, metric) * (frame.bottom - frame.top);
+
+    const plotDefs = svg("defs");
+    const areaGradient = svg("linearGradient", { id: "plot-fill", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    areaGradient.append(
+      svg("stop", { offset: "0%", style: "stop-color:var(--metric-color)", "stop-opacity": ".27" }),
+      svg("stop", { offset: "100%", style: "stop-color:var(--metric-color)", "stop-opacity": ".015" })
+    );
+    plotDefs.append(areaGradient);
+    const yGrid = svg("g", { "aria-hidden": "true" });
+    const xLabels = svg("g", { "aria-hidden": "true" });
+    const band = svg("rect", { class: "plot-band", width: 23, y: frame.top, height: frame.bottom - frame.top, rx: 3 });
+    const area = svg("path", { fill: "url(#plot-fill)" });
+    const guide = svg("line", { class: "plot-guide", y1: frame.top, y2: frame.bottom });
+    const line = svg("path", { class: "plot-line" });
+    const eventMarker = svg("g", { "aria-hidden": "true", visibility: "hidden", "pointer-events": "none" });
+    const eventLine = svg("line", { class: "event-guide", x1: xAt(3), x2: xAt(3) });
+    const eventDot = svg("circle", { class: "event-dot", cx: xAt(3), r: 4.8 });
+    const eventText = svg("text", { class: "event-text", x: xAt(3) + 8 }, "03:00 · Cold stores restart");
+    eventMarker.append(eventLine, eventDot, eventText);
+
+    const halo = svg("circle", { class: "active-halo", r: 9.5 });
+    const marker = svg("circle", { class: "active-dot", r: 6.7 });
+    const hitLayer = svg("g", { role: "group", "aria-label": "Hourly readings" });
+    plot.append(plotDefs, yGrid, xLabels, band, area, guide, line, eventMarker, halo, marker, hitLayer);
+
+    [0, 3, 6, 9, 12, 15, 18, 21, 23].forEach(hour => {
+      xLabels.append(svg("text", {
+        class: "plot-label", x: xAt(hour), y: 271, "text-anchor": "middle"
+      }, clockTime(hour)));
+    });
+
+    let selectedMetric = "noise";
+    let selectedHour = 0;
+    let activeStep = -1;
+    let plottedHour = 0;
+    let plottedY = ambientNoise.map(value => yAt(value, metrics.noise));
+    let animationFrame = 0;
+    let inspectedHour = null;
+
+    const plotPoints = Array.from({ length: 24 }, (_, hour) => {
+      const point = svg("g", { class: "plot-point", role: "img" });
+      point.append(
+        svg("circle", { class: "plot-dot", r: 2.6, "pointer-events": "none" }),
+        svg("rect", { x: -11.7, y: frame.top, width: 23.4, height: frame.bottom - frame.top, fill: "transparent" })
+      );
+      hitLayer.append(point);
+
+      function inspect() {
+        clearPlotTip();
+        inspectedHour = hour;
+        point.classList.add("is-inspected");
+        showTip(plotTip, plotWrap, plot, { x: xAt(hour), y: plottedY[hour] }, hour, metrics[selectedMetric]);
+      }
+
+      point.addEventListener("pointerenter", inspect);
+      point.addEventListener("pointerleave", () => {
+        if (document.activeElement !== point && inspectedHour === hour) clearPlotTip();
+      });
+      point.addEventListener("focus", inspect);
+      point.addEventListener("blur", () => {
+        if (inspectedHour === hour) clearPlotTip();
+      });
+      point.addEventListener("click", () => point.focus());
+      return point;
+    });
+    enableArrowKeys(plotPoints);
+
+    function clearPlotTip() {
+      if (inspectedHour !== null) plotPoints[inspectedHour].classList.remove("is-inspected");
+      inspectedHour = null;
+      plotTip.hidden = true;
+    }
+
+    function drawAxis(metric) {
+      yGrid.replaceChildren();
+      metric.ticks.forEach(tick => {
+        const y = yAt(tick, metric);
+        const label = tick >= 1000 ? `${tick / 1000}k` : tick;
+        yGrid.append(
+          svg("line", { class: "plot-grid", x1: frame.left, x2: frame.right, y1: y, y2: y }),
+          svg("text", { class: "plot-label", x: frame.left - 10, y: y + 3.5, "text-anchor": "end" }, label)
+        );
+      });
+    }
+
+    function drawPlot(positions, hour) {
+      plottedY = positions;
+      plottedHour = hour;
+      const trace = positions.map((y, index) => `${index ? "L" : "M"}${xAt(index)} ${y}`).join(" ");
+      line.setAttribute("d", trace);
+      area.setAttribute("d", `${trace} L${frame.right} ${frame.bottom} L${frame.left} ${frame.bottom} Z`);
+
+      const index = Math.floor(hour);
+      const y = positions[index] + (positions[Math.min(index + 1, 23)] - positions[index]) * (hour - index);
+      const x = xAt(hour);
+      band.setAttribute("x", x - 11.5);
+      guide.setAttribute("x1", x);
+      guide.setAttribute("x2", x);
+      [halo, marker].forEach(dot => {
+        dot.setAttribute("cx", x);
+        dot.setAttribute("cy", y);
+      });
+
+      plotPoints.forEach((point, pointHour) => {
+        point.setAttribute("transform", `translate(${xAt(pointHour)} 0)`);
+        point.firstElementChild.setAttribute("cy", positions[pointHour]);
+      });
+
+      const anomalyY = positions[3];
+      eventDot.setAttribute("cy", anomalyY);
+      eventLine.setAttribute("y1", anomalyY - 5);
+      eventLine.setAttribute("y2", anomalyY - 33);
+      eventText.setAttribute("y", anomalyY - 35);
+    }
+
+    function setChart(key, hour, animate = true) {
+      const metric = metrics[key];
+      const previousPositions = plottedY.slice();
+      const previousHour = plottedHour;
+      const nextPositions = metric.values.map(value => yAt(value, metric));
+
+      cancelAnimationFrame(animationFrame);
+      clearPlotTip();
+      selectedMetric = key;
+      selectedHour = hour;
+      card.style.setProperty("--metric-color", metric.color);
+      tabs.forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.metric === key)));
+      get("readout-label").textContent = metric.name;
+      get("readout-value").textContent = formatter.format(metric.values[hour]);
+      get("readout-unit").textContent = metric.unit;
+      get("readout-time").textContent = `${clockTime(hour)} local`;
+      get("plot-title").textContent = `${metric.name} over 24 hours`;
+      plotPoints.forEach((point, pointHour) => {
+        point.setAttribute("aria-label", `${clockTime(pointHour)}, ${metric.name}, ${formatter.format(metric.values[pointHour])} ${metric.unit}`);
+      });
+      if (!plotPoints.includes(document.activeElement)) {
+        plotPoints.forEach((point, pointHour) => point.setAttribute("tabindex", pointHour === hour ? "0" : "-1"));
+      }
+      drawAxis(metric);
+      eventMarker.setAttribute("visibility", "hidden");
+
+      function finish() {
+        drawPlot(nextPositions, hour);
+        eventMarker.setAttribute("visibility", key === "power" && hour === 5 ? "visible" : "hidden");
+      }
+
+      if (!animate || reducedMotion.matches) {
+        finish();
+        return;
+      }
+
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min(1, (now - start) / 480);
+        if (progress >= 1) {
+          finish();
+          return;
+        }
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const positions = previousPositions.map((value, index) => value + (nextPositions[index] - value) * eased);
+        drawPlot(positions, previousHour + (hour - previousHour) * eased);
+        animationFrame = requestAnimationFrame(tick);
+      }
+      animationFrame = requestAnimationFrame(tick);
+    }
+
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+      if (tab.dataset.metric !== selectedMetric) setChart(tab.dataset.metric, selectedHour);
+    }));
+
+    let scrollFrame = 0;
+    function syncChapter(animate = true) {
+      scrollFrame = 0;
+      const layout = document.querySelector(".story-layout");
+      const mobile = window.matchMedia("(max-width: 640px)").matches;
+      const panel = document.querySelector(".chart-panel");
+      const readingLine = mobile
+        ? Math.min(window.innerHeight * .78, panel.offsetHeight + 165)
+        : window.innerHeight * .54;
+      let index = 0;
+      if (layout.getBoundingClientRect().top < readingLine) {
+        for (let i = 1; i < steps.length; i += 1) {
+          if (steps[i].getBoundingClientRect().top <= readingLine) index = i;
+          else break;
+        }
+      }
+      if (index === activeStep) return;
+      activeStep = index;
+      chapterLinks.forEach((link, linkIndex) => {
+        if (linkIndex === index) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+      setChart(steps[index].dataset.metric, Number(steps[index].dataset.hour), animate);
+    }
+
+    function scheduleChapterSync() {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(() => syncChapter());
+    }
+
+    syncChapter(false);
+    window.addEventListener("scroll", scheduleChapterSync, { passive: true });
+    window.addEventListener("resize", () => {
+      clockTip.hidden = true;
+      clearPlotTip();
+      scheduleChapterSync();
+    });
+  </script>
+</body>
+</html>

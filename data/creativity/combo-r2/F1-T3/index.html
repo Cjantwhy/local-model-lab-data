@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10161a">
+<title>Understory Bookroom — Open When It Rains</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,WONK@9..144,400,1;9..144,700,1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --slate:#10161a; --asphalt:#1b2429; --concrete:#2c383d;
+  --fog:#8fa3a8; --cyan:#cfe7ec; --amber:#f2b45a; --brass:#c67b2c;
+  --brick:#6e3b2e; --green:#2f5d58; --moss:#4e7a63; --paper:#ede6d6; --ink:#1c3a6e;
+  --serif:"Fraunces",Georgia,serif; --mono:"IBM Plex Mono",monospace;
+  --rail:88px; --edge:clamp(28px,8.333vw,120px);
+}
+* { box-sizing:border-box; }
+html { background:var(--slate); }
+body { margin:0; color:var(--paper); font:400 17px/1.65 var(--serif); font-variation-settings:"WONK" 1; }
+button,input { font:inherit; }
+button { cursor:pointer; }
+button:focus-visible,input:focus-visible { outline:2px solid var(--amber); outline-offset:4px; }
+h1,h2,h3,p { margin:0; }
+h1,h2,h3 { line-height:1; }
+svg,canvas { display:block; }
+.page { margin-right:var(--rail); transition:filter 650ms ease; }
+body[data-weather="shut"] .page { filter:saturate(.77); }
+.inner { width:min(1144px,calc(100% - var(--edge) - 40px)); margin-left:max(var(--edge),calc((100% - 1112px)/2)); }
+.label { font:500 12px/1.4 var(--mono); letter-spacing:.16em; text-transform:uppercase; }
+.sign { font-variant-caps:small-caps; letter-spacing:-.02em; }
+.enamel { color:var(--paper); text-shadow:2px 2px 0 var(--brick); }
+.js .reveal { opacity:0; transform:translateY(24px); transition:opacity 640ms ease,transform 640ms cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--order,0) * 60ms); }
+.js .reveal.seen { opacity:1; transform:none; }
+
+.street { height:100svh; min-height:690px; position:relative; isolation:isolate; overflow:hidden; background:#222e33; }
+.street-art { position:absolute; inset:0; width:100%; height:100%; z-index:-4; }
+.topbar {
+  position:relative; z-index:5; height:56px; display:flex; align-items:center; gap:clamp(22px,3.4vw,54px);
+  border-bottom:1px solid #a8c2ca24; background:#10161aeb;
+}
+.identity { margin-right:auto; min-width:0; }
+.identity strong { display:block; font-size:22px; font-weight:700; line-height:1; }
+.identity small { display:block; margin-top:4px; color:#a2b4b8; font:400 8px/1.25 var(--mono); letter-spacing:.14em; }
+.weather { position:relative; display:flex; align-items:center; gap:10px; white-space:nowrap; }
+.weather-dot { width:9px; height:9px; border-radius:100%; background:var(--amber); box-shadow:0 0 11px #f2b45a76; animation:signal 2s ease-in-out infinite; }
+.weather-text { color:var(--cyan); font:500 11px/1.3 var(--mono); letter-spacing:.08em; }
+.countdown { position:absolute; top:29px; right:0; color:#b5c5c8; font:400 10px/1.4 var(--mono); font-variant-numeric:tabular-nums; padding:5px 8px; background:#10161ac9; border:1px solid #8fa3a82a; }
+@keyframes signal { 50% { opacity:.64; box-shadow:0 0 4px #f2b45a54; } }
+.valve { display:flex; align-items:center; gap:10px; padding:4px 0; border:0; background:none; color:var(--paper); white-space:nowrap; }
+.valve .label { font-size:10px; letter-spacing:.13em; }
+.valve-plate { width:44px; height:28px; position:relative; display:grid; place-items:center; border:1px solid #e2ad63; border-radius:14px; background:linear-gradient(155deg,#e6b376 0%,#c67b2c 53%,#74461e 100%); box-shadow:0 2px 4px #0009,inset 0 0 0 2px #56351d63; }
+.valve-plate::before,.valve-plate::after { content:""; position:absolute; width:3px; height:3px; border-radius:50%; background:#69502e; box-shadow:0 1px #f9d6a0a0; }
+.valve-plate::before { left:4px; } .valve-plate::after { right:4px; }
+.valve-handle { width:27px; height:7px; border-radius:5px; background:linear-gradient(#fae2ab,#cd9554 58%,#70451e); border:1px solid #784b29; box-shadow:0 2px 2px #422912a0; transform-origin:center; transition:transform 520ms cubic-bezier(.2,.8,.2,1); }
+.valve:hover .valve-plate { filter:brightness(1.14); }
+body[data-weather="shut"] .valve-handle { transform:rotate(-65deg); }
+body[data-weather="shut"] .weather-dot { background:#8a9a9d; box-shadow:none; animation:none; }
+
+.wall-title { position:absolute; top:21.8%; left:51.18%; width:94%; transform:translateX(-50%); text-align:center; font-weight:700; font-size:clamp(52px,7.5vw,108px); line-height:.89; white-space:nowrap; z-index:1; }
+.wall-title .line { display:block; }
+.wall-title .letter { display:inline-block; transform:translateY(var(--lift)); }
+.door {
+  position:absolute; top:47.78%; bottom:12.22%; left:51.18%; width:170px; transform:translateX(-50%);
+  z-index:0; perspective:430px;
+}
+.door::before {
+  content:""; position:absolute; inset:-13px -16px -5px; border:1px solid #607478; border-bottom-color:#121b1b;
+  background:repeating-linear-gradient(169deg,transparent 0 25px,#abc4c510 26px,transparent 27px 41px),linear-gradient(105deg,#455759,#29363a 14%,#3d4a49 84%,#172224);
+  box-shadow:0 0 0 4px #141d20,9px 10px 25px #05090ab5,inset 0 2px #a4bdbb47;
+}
+.door-light { position:absolute; inset:0; overflow:hidden; background:linear-gradient(90deg,#3b2a1a 5%,#a86429 72%,#f2b45a 97%); box-shadow:inset 0 0 0 2px #191c15,0 0 27px #f2b45a40; transition:opacity 550ms ease; }
+.door-light::before { content:""; position:absolute; inset:5% 6px 0 26%; border-right:2px solid #ffe4ac; background:repeating-linear-gradient(0deg,#62381c5c 0 2px,transparent 2px 31px); box-shadow:6px 0 23px #ffe1a2; }
+.door-leaf {
+  position:absolute; inset:0; width:100%; transform-origin:left center; transform:rotateY(-14deg);
+  background:repeating-linear-gradient(91deg,#a9e3d606 0 1px,transparent 2px 6px),radial-gradient(ellipse at 86% 66%,#47706a90,transparent 57%),linear-gradient(118deg,#345e58,#244642 75%,#1d3936);
+  border:2px solid #162e2c; border-top-color:#62857b; border-left-color:#62857b;
+  box-shadow:inset -2px 0 #91ada051,3px 2px 6px #110f0bbb; transition:transform 670ms cubic-bezier(.2,.8,.2,1);
+}
+.door-leaf::before { content:""; position:absolute; inset:15px 13px 27px; border:1px solid #9ab3a63e; box-shadow:0 0 0 3px #173d3a5e,inset 1px 1px 7px #142c2a85; }
+.door-leaf::after { content:""; position:absolute; left:3px; right:3px; bottom:3px; height:22px; background:repeating-linear-gradient(94deg,#84a19825 0 1px,transparent 1px 8px),#1a3431; border-top:1px solid #80a09365; }
+.door-plate { position:absolute; top:19%; width:37%; height:19px; left:31.5%; border:1px solid #8b9a8170; background:linear-gradient(#52675a,#2b4138); box-shadow:0 2px #18322f; }
+.door-lock { position:absolute; top:53%; right:10px; width:10px; height:34px; border-radius:2px; background:linear-gradient(90deg,#30352b,#9b9674,#545639); box-shadow:0 2px 3px #090e0db0; }
+.door-lock::before { content:""; position:absolute; right:2px; top:7px; width:24px; height:5px; border-radius:3px; background:linear-gradient(#c6bb8f,#676346); box-shadow:0 2px 3px #171d16; }
+.door-threshold { position:absolute; bottom:-6px; left:-14px; right:-14px; height:8px; background:linear-gradient(#9e8c65,#394443 28%,#182222 80%); }
+.shutter { opacity:0; position:absolute; inset:0; display:grid; place-items:center; background:repeating-linear-gradient(0deg,#1c2b2b 0 2px,#3f5454 3px,#526663 4px,#2b3c3c 13px); transform:scaleY(0); transform-origin:top; transition:transform 670ms cubic-bezier(.2,.8,.2,1),opacity 370ms; }
+.shutter span { background:#10161a; border:1px solid #748385; color:var(--paper); padding:10px 8px; text-align:center; font:500 10px/1.5 var(--mono); letter-spacing:.06em; }
+body[data-weather="shut"] .door-leaf { transform:rotateY(0); }
+body[data-weather="shut"] .door-light,body[data-weather="shut"] .spill,body[data-weather="shut"] .motes { opacity:0; }
+body[data-weather="shut"] .shutter { opacity:1; transform:scaleY(1); }
+.spill {
+  position:absolute; z-index:-1; left:51.18%; top:86.5%; width:520px; height:190px; transform:translateX(-50%);
+  filter:blur(30px); pointer-events:none; transition:opacity 650ms ease;
+}
+.spill::before { content:""; position:absolute; inset:0; background:linear-gradient(#f2b45a90,#f2b45a43 67%,#f2b45a02); clip-path:polygon(34% 0,66% 0,100% 100%,0 100%); animation:bulb 6s linear infinite; }
+@keyframes bulb { 24%,28%,74% { opacity:1; } 26%,72% { opacity:.99; } }
+.spill-reflection { position:absolute; z-index:-1; top:87.7%; left:51.18%; width:360px; height:110px; transform:translateX(-50%); pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 5px,#f5bc6e4a 6px,transparent 7px 10px),radial-gradient(ellipse at 57% 0,#dc8e4277,transparent 69%); mask-image:radial-gradient(ellipse at 51% 4%,#000,transparent 70%); transition:opacity 650ms ease; }
+body[data-weather="shut"] .spill-reflection { opacity:0; }
+.motes { position:absolute; inset:0; pointer-events:none; transition:opacity 500ms; }
+.mote { position:absolute; left:var(--x); top:var(--y); width:2px; height:2px; border-radius:50%; background:#ffe8b0; box-shadow:0 0 5px #f2b45a; animation:mote 12s var(--delay) linear infinite; }
+@keyframes mote { 0% { opacity:0; transform:translate(0,16px); } 25% { opacity:.65; } 80% { opacity:.3; } 100% { opacity:0; transform:translate(var(--drift),-72px); } }
+.street-caption { position:absolute; z-index:2; top:92.5%; left:51.18%; width:90%; transform:translateX(-50%); text-align:center; font:400 13px/1.6 var(--mono); color:#b3c2c3; text-shadow:0 1px 5px #10161a,0 0 9px #10161a; }
+.puddles { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.puddle { fill:none; stroke:var(--cyan); stroke-width:1; transform-origin:center; transform-box:fill-box; animation:puddle 900ms ease-out forwards; }
+@keyframes puddle { from { opacity:.5; transform:scale(.02); } to { opacity:0; transform:scale(1); } }
+
+.threshold {
+  height:760px; position:relative; isolation:isolate; padding-top:143px; overflow:hidden;
+  background:radial-gradient(ellipse at 28% 30%,#45565a,#29363b 54%,#1c2427 90%);
+  border-top:1px solid #718b9058;
+}
+.threshold::before { content:""; position:absolute; z-index:-1; inset:0; opacity:.55; background:repeating-linear-gradient(0deg,#0c13175c 0 2px,#7a95961c 3px,transparent 4px 95px),repeating-linear-gradient(90deg,transparent 0 224px,#121a1f4f 225px 227px,transparent 228px 450px); mask-image:linear-gradient(#000 70%,transparent); }
+.threshold-grid { display:grid; grid-template-columns:560fr 504fr; gap:80px; align-items:center; }
+.rules { border:1px solid #ede6d6a3; padding:35px 41px 32px; background:rgba(43,56,61,.6); box-shadow:0 12px 24px #12161936,inset 0 0 0 5px #ede6d610; }
+.rules h2 { color:var(--paper); padding-bottom:16px; border-bottom:1px solid #ede6d64a; }
+.rules p { margin-top:15px; max-width:43ch; }
+.rules b { font-weight:700; color:#fff0d2; }
+.stats { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #b7c3bd38; border-left:1px solid #b7c3bd38; }
+.stat { min-height:146px; padding:22px 19px 20px 25px; border-right:1px solid #b7c3bd38; border-bottom:1px solid #b7c3bd38; }
+.stat strong { display:block; font:400 48px/1.13 var(--mono); letter-spacing:-.075em; color:var(--amber); }
+.stat small { font-size:.56em; letter-spacing:-.05em; }
+.stat span { display:block; margin-top:9px; color:#bdccca; }
+
+.descent { position:relative; height:1200px; overflow:hidden; isolation:isolate; background:linear-gradient(#202a2d,#252d2d 31%,#342c29 75%,#432a23); }
+.descent-art { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.clay-a { transform:translateY(var(--clay-a,0px)); }
+.clay-b { transform:translateY(var(--clay-b,0px)); }
+.clay-c { transform:translateY(var(--clay-c,0px)); }
+.root-layer { transform:translateY(var(--roots,0px)); }
+.descent-copy { padding-top:402px; padding-left:46%; }
+.descent-copy h2 { color:#d1a878; margin-bottom:27px; }
+.descent-copy p { width:min(435px,100%); font-size:clamp(22px,2.15vw,31px); line-height:1.45; margin-bottom:26px; color:#ebe1d0; text-shadow:0 2px 12px #161a19; }
+.descent-copy p em { color:#f2c789; }
+.umbrella-drop { animation:umbrella-drip var(--period,4s) var(--delay,0s) linear infinite; }
+@keyframes umbrella-drip { 0%,66% { opacity:0; transform:translateY(0); } 70% { opacity:.85; } 95% { opacity:0; transform:translateY(43px); } 100% { opacity:0; } }
+
+.reading { height:900px; position:sticky; top:min(0px,calc(100svh - 900px)); z-index:1; isolation:isolate; background:#271b19; }
+.vault-art { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.vault-head { height:130px; padding-top:47px; text-align:center; }
+.vault-head h2 { font-size:clamp(32px,4.2vw,60px); }
+.shelves {
+  display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); position:relative; height:717px;
+  padding:7px 7px 10px; gap:7px; perspective:850px; border:1px solid #b481534f;
+  background:linear-gradient(90deg,#261912,#48301e 24%,#50311e 52%,#20150f);
+  box-shadow:0 19px 38px #080504c9,0 0 0 5px #21150f,inset 0 2px #b07b4c70;
+}
+.bay { display:grid; grid-template-rows:repeat(4,minmax(0,1fr)); min-width:0; }
+.shelf-row {
+  min-width:0; display:flex; align-items:flex-end; gap:2px; padding:8px 4px 0; position:relative;
+  background:radial-gradient(ellipse at 47% 103%,#372822 0%,#221917 55%,#130f0e 100%);
+  border-bottom:9px solid #4a2c1b; box-shadow:0 1px #140b08,inset 0 -1px #bb8a5d64,inset 0 7px 15px #070504a0;
+}
+.shelf-row::after { content:""; position:absolute; bottom:-8px; left:0; right:0; height:6px; pointer-events:none; background:linear-gradient(#a8784b4f,transparent); }
+.book-wrap { position:relative; flex:0 1 var(--w); min-width:0; height:min(var(--h),100%); perspective:760px; }
+.book {
+  position:relative; display:block; width:100%; height:100%; border:1px solid #100d0c96; border-radius:2px 3px 1px 1px;
+  padding:0; overflow:hidden; color:#fbdfad; background:linear-gradient(90deg,#ffffff25,transparent 17%,#0001 50%,#0007),repeating-linear-gradient(98deg,#f9e7c008 0 1px,transparent 1px 3px),var(--book);
+  box-shadow:1px 0 3px #110a08,inset 0 1px #efd5a262; transform-origin:left center;
+  transition:transform 320ms cubic-bezier(.2,.8,.2,1),box-shadow 320ms; 
+}
+.book::before,.book::after { content:""; position:absolute; inset:var(--band,12px) 2px auto; height:7px; border-block:1px solid #e9bd7869; }
+.book::after { inset:auto 2px 13px; height:4px; }
+.book-wrap:nth-child(3n) .book::after { height:12px; border-bottom:none; }
+.book-wrap:nth-child(3n + 2) .book::before { opacity:.35; }
+button.book { border-color:#e1ad5c9e; }
+button.book span { position:absolute; inset:24px 0 21px; display:flex; align-items:center; margin:auto; writing-mode:vertical-rl; font:500 8px/1.05 var(--mono); letter-spacing:.05em; text-align:center; text-wrap:balance; }
+.book-wrap:focus-within,.book-wrap:hover { z-index:3; }
+.book-wrap:hover > button,.book-wrap:focus-within > button { transform:translateZ(26px) rotateY(6deg) translateY(-3px); box-shadow:3px 3px 9px #070504cd; }
+.book-note {
+  position:absolute; z-index:-1; left:calc(100% + 7px); bottom:11px; width:236px; pointer-events:none; opacity:0;
+  padding:15px 17px; color:#2d241b; background:var(--paper); border-left:2px solid var(--brass); box-shadow:0 5px 22px #110904b8;
+  transform:translateX(-25px); transition:transform 320ms cubic-bezier(.2,.8,.2,1),opacity 320ms; font-size:14px; line-height:1.35;
+}
+.book-note.flip { right:calc(100% + 8px); left:auto; border-left:0; border-right:2px solid var(--brass); transform:translateX(25px); }
+.book-note b,.book-note span,.book-note em { display:block; }
+.book-note b { font-size:17px; line-height:1.1; } 
+.book-note span { font:400 10px/1.4 var(--mono); margin:5px 0 8px; }
+.book-wrap:hover .book-note,.book-wrap:focus-within .book-note { opacity:1; transform:translateX(0); }
+
+.ledger,.drip,.footer { position:relative; z-index:2; }
+.ledger { height:820px; padding-top:72px; background:radial-gradient(ellipse at 25% 4%,#4b352d 0%,#302523 48%,#241e1c 100%); border-top:1px solid #8e573c; }
+.ledger-head { margin-bottom:28px; font-size:clamp(32px,4vw,55px); }
+.ledger-grid { display:grid; grid-template-columns:560fr 504fr; gap:80px; align-items:start; }
+.chart-card { margin:0; background:#e5ddc9; color:var(--ink); border:1px solid #f9ecd0; box-shadow:0 10px 22px #150c0a70,inset 0 0 22px #b48a583e; padding:15px 0 7px; }
+.chart-card canvas { width:100%; aspect-ratio:560/240; }
+.chart-card figcaption { border-top:1px solid #1c3a6e33; margin:2px 22px 0; padding:8px 0; font:400 10px/1.5 var(--mono); letter-spacing:.035em; }
+.records { border-collapse:collapse; width:100%; color:#e2d5c3; font:400 14px/1.4 var(--mono); font-variant-numeric:tabular-nums; }
+.records td,.records th { border-bottom:1px solid #c67b2c33; text-align:left; padding:8px 7px 8px 0; vertical-align:top; }
+.records th { white-space:nowrap; font-weight:400; color:#e8b97f; }
+.records td:nth-child(2),.records td:nth-child(3) { white-space:nowrap; }
+.records tr:first-child > * { border-top:1px solid #c67b2c33; }
+.records tfoot td { color:#d6c4ae; padding-bottom:10px; font-size:12px; }
+.kettle { display:table; position:relative; margin:20px 0 0 auto; padding:7px 15px 6px; transform:rotate(-2deg); color:#483025; background:#d9c5a2; box-shadow:1px 4px 8px #170d0c67; font:700 12px/1.3 var(--serif); letter-spacing:.02em; }
+.kettle::after { content:""; position:absolute; width:56px; height:13px; background:#e3cd9576; top:-6px; left:38%; transform:rotate(5deg); }
+.forecast { margin-top:34px; }
+.forecast h3 { color:#e4bf93; margin-bottom:11px; }
+.forecast-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:9px; }
+.day { display:grid; grid-template-columns:1fr 14px; grid-template-rows:auto 1fr auto; column-gap:10px; min-height:105px; padding:11px 13px 10px; border:1px solid #b9835557; background:#272322; color:#cdbfae; font:400 12px/1.3 var(--mono); }
+.day strong { align-self:center; font-size:25px; font-weight:400; color:var(--paper); line-height:1; }
+.day > span:last-child { grid-column:1; }
+.day-meter { grid-area:1/2/4/3; position:relative; width:100%; height:100%; align-self:end; overflow:hidden; border:1px solid #e2cbb338; background:#101619; }
+.day-meter::after { content:""; position:absolute; inset:auto 0 0; height:var(--chance); background:linear-gradient(#97b0b1,#365a5a); }
+.day.rainy .day-meter::after { background:linear-gradient(#f2b45a,#9c5a2c); }
+.day.rainy { border-color:#a66e3d; }
+.forecast-grid.is-visible .rainy { animation:forecast-glow 1.2s ease-in-out 2; }
+@keyframes forecast-glow { 50% { border-color:#f2b45a; box-shadow:0 0 14px #f2b45a45,inset 0 0 12px #f2b45a20; } }
+
+.brickwork {
+  background-color:#382724;
+  background-image:radial-gradient(ellipse at 50% 36%,#754a357a,transparent 70%),linear-gradient(335deg,#211c1bee 8%,transparent 75%),
+  repeating-linear-gradient(0deg,#221d1b 0 3px,#a0664934 3px 4px,transparent 5px 49px),
+  repeating-linear-gradient(90deg,#271c1c7c 0 2px,transparent 3px 159px);
+}
+.drip { height:620px; display:grid; place-items:center; padding:35px; border-top:1px solid #87513858; }
+.slip {
+  width:min(620px,100%); padding:49px 49px 32px; position:relative; color:#302820;
+  background:radial-gradient(ellipse at 50% 19%,#f8efd9,#e5d8bb 83%); box-shadow:2px 17px 37px #110b0abd,inset 0 0 28px #ad78402b;
+}
+.slip::before { content:""; position:absolute; width:13px; height:13px; border-radius:50%; left:calc(50% - 7px); top:13px; background:radial-gradient(circle at 36% 30%,#ffd99b,#9f5d28 64%,#3a241b); box-shadow:1px 3px 4px #3e231b90; }
+.slip::after { content:""; position:absolute; bottom:13px; left:16px; right:16px; border-bottom:1px dashed #987f5b79; }
+.slip h2 { font-size:36px; letter-spacing:-.02em; }
+.slip p { margin:12px 0 22px; max-width:39ch; }
+.drip-fields { display:flex; align-items:end; gap:8px; }
+.field { display:grid; gap:5px; flex:1; min-width:0; }
+.field .label { font-size:10px; }
+.field input { width:100%; min-width:0; height:45px; padding:0 11px; border:1px solid #586568; border-radius:0; background:var(--asphalt); color:var(--paper); caret-color:var(--paper); font:400 13px/1 var(--mono); }
+.field input::placeholder { color:#a4b4b5; }
+.submit-slot { position:relative; background:#513820; box-shadow:inset 0 -3px 3px #1b130e9c; padding-bottom:8px; margin-bottom:-8px; }
+.submit-slot button { min-height:45px; border:1px solid #8a582f; background:#ba7a3c; color:#1b1815; padding:0 13px; font:500 10px/1.3 var(--mono); letter-spacing:.07em; white-space:nowrap; transition:transform 300ms cubic-bezier(.2,.8,.2,1),background 180ms; }
+.submit-slot button:hover { background:#e5a759; }
+.signed .submit-slot button { transform:translateY(8px); }
+.receipt-line { min-height:41px; margin-top:13px; }
+.stamp { display:inline-block; border:2px solid currentColor; padding:5px 8px; color:#874331; transform:rotate(-4deg); font:500 10px/1.35 var(--mono); letter-spacing:.08em; }
+.signup-stamp { opacity:0; transform:translateY(-5px) scale(1.10) rotate(-4deg); transition:transform 210ms 180ms,opacity 150ms 180ms; }
+.signed .signup-stamp { opacity:1; transform:rotate(-4deg); }
+
+.footer { height:300px; background:#1a1e20; border-top:1px solid #a477524d; }
+.footer-info { height:179px; display:grid; grid-template-columns:1fr 1.12fr .85fr; gap:34px; align-items:start; padding-top:29px; color:var(--fog); font:400 12px/1.65 var(--mono); }
+.footer-info h2 { color:#c7d2ce; font-size:10px; margin-bottom:7px; }
+.footer-info address { font-style:normal; }
+.hours { border-collapse:collapse; }
+.hours td { padding:0 6px 0 0; white-space:nowrap; }
+.hours td:last-child { padding-right:0; }
+.flood { height:120px; position:relative; overflow:hidden; background:radial-gradient(ellipse at center top,#29383c,#10161a 65%); border-top:1px solid #67818455; }
+.flood::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 7px,#b2dbe312 8px,transparent 9px 13px); mask-image:radial-gradient(ellipse at center top,#000,transparent 75%); }
+.reflection { text-align:center; color:#e1dfcb; font-size:clamp(52px,10vw,143px); line-height:.78; font-weight:700; opacity:.18; filter:blur(4px); transform:scaleY(-1); transform-origin:center; animation:water 11s ease-in-out infinite; user-select:none; }
+@keyframes water { 0%,100% { transform:scaleY(-1) skewX(-3deg); } 50% { transform:scaleY(-1) skewX(4deg); } }
+.bucket { position:absolute; left:0; top:0; width:194px; height:120px; }
+.bucket-drop { animation:bucket-drop 4s linear infinite; }
+.bucket-splash { animation:splash 4s steps(2,end) infinite; }
+@keyframes bucket-drop { 0%,72% { opacity:0; transform:translateY(0); } 73% { opacity:1; } 91% { opacity:1; transform:translateY(55px); } 92%,100% { opacity:0; transform:translateY(55px); } }
+@keyframes splash { 0%,90% { opacity:0; } 91% { opacity:1; } 97%,100% { opacity:0; } }
+
+.depth { position:fixed; z-index:15; top:0; right:0; bottom:0; width:var(--rail); display:grid; grid-template-rows:56px 1fr 81px; color:var(--fog); background:var(--asphalt); border-left:1px solid #c67b2c4d; font-family:var(--mono); }
+.depth-title { display:grid; place-items:center; border-bottom:1px solid #a8c2ca24; color:#d3dcd8; font-size:10px; }
+.ticks { display:grid; grid-template-rows:repeat(48,minmax(0,1fr)); padding:10px 0; min-height:0; }
+.tick { position:relative; display:flex; align-items:center; padding:0 0 0 12px; width:100%; border:0; background:transparent; color:#a5b5b8; font:400 9px/1 var(--mono); white-space:nowrap; }
+.tick i { display:block; width:9px; height:1px; background:#697e827d; margin-right:5px; pointer-events:none; }
+.tick.major i { width:17px; background:#a4b8ba99; }
+.tick:hover,.tick:focus-visible,.tick[aria-current="location"] { color:var(--amber); background:#f2b45a0b; }
+.tick:focus-visible { outline-offset:-2px; }
+.tick[aria-current="location"] i { width:20px; height:2px; background:var(--amber); box-shadow:0 0 7px #f2b45a8c; }
+.depth-live { border-top:1px solid #c67b2c4d; padding:13px 8px 0; text-align:center; }
+.depth-live output { display:block; color:var(--amber); font:500 16px/1.2 var(--mono); white-space:nowrap; }
+.depth-live span { display:block; margin-top:7px; color:#a9b9bb; font:400 8px/1.35 var(--mono); letter-spacing:.08em; }
+.rain,.static-rain { position:fixed; inset:0; z-index:20; width:100%; height:100%; pointer-events:none; }
+.static-rain { display:none; opacity:.22; }
+.click-ring { position:fixed; z-index:30; width:160px; height:160px; margin:-80px 0 0 -80px; border:1px solid var(--cyan); border-radius:50%; pointer-events:none; animation:click-ring 700ms ease-out forwards; }
+@keyframes click-ring { from { opacity:.58; transform:scale(.25); } to { opacity:0; transform:scale(1); } }
+
+.first-page { position:fixed; inset:0; width:min(520px,calc(100% - 32px)); min-height:340px; margin:auto; padding:37px 36px 29px; border:0; overflow:visible; color:#2b2722; background:var(--paper); box-shadow:0 24px 90px #000b; }
+.first-page::before { content:""; position:absolute; left:0; right:0; top:-8px; height:9px; background:var(--paper); clip-path:polygon(0 65%,2% 26%,5% 68%,8% 34%,11% 61%,14% 20%,18% 58%,22% 37%,25% 74%,29% 37%,31% 57%,34% 21%,38% 72%,43% 42%,46% 59%,49% 22%,54% 68%,59% 37%,62% 56%,67% 24%,73% 66%,77% 33%,83% 69%,88% 29%,91% 63%,94% 22%,97% 59%,100% 43%,100% 100%,0 100%); }
+.first-page::backdrop { background:#10161acb; backdrop-filter:blur(4px); }
+.first-page h2 { font:700 29px/1.08 var(--serif); max-width:15ch; letter-spacing:-.02em; }
+.byline { margin:9px 0 18px; font:500 11px/1.45 var(--mono); color:#614f3c; }
+.first-line { font-size:19px; min-height:69px; margin-bottom:22px; line-height:1.38; }
+.first-line::first-letter { float:left; font:700 62px/.8 var(--serif); color:var(--ink); margin:3px 7px 0 0; }
+.close-page { position:absolute; right:13px; top:10px; border:1px solid #79634759; background:none; color:#3c342b; width:31px; height:31px; font:400 20px/1 var(--mono); }
+.close-page:hover { background:#d8c8aa; }
+
+@media (max-width:1100px) {
+  :root { --edge:40px; }
+  .inner { margin-left:var(--edge); }
+  .threshold-grid,.ledger-grid { gap:35px; }
+  .stat { padding-left:16px; }
+  .records { font-size:12px; }
+}
+@media (max-width:760px) {
+  :root { --rail:58px; --edge:20px; }
+  .inner { width:calc(100% - 2 * var(--edge)); }
+  .topbar { gap:15px; }
+  .identity small { max-width:25ch; font-size:7px; }
+  .weather-text { font-size:9px; }
+  .valve .label { letter-spacing:.06em; font-size:9px; }
+  .valve { gap:6px; }
+  .depth-live { padding-inline:2px; }
+  .depth-live output { font-size:13px; }
+  .depth-live span { font-size:7px; }
+  .tick { padding-left:5px; }
+  .tick.major i { width:11px; }
+  .tick[aria-current="location"] i { width:13px; }
+  .wall-title { font-size:clamp(34px,9.4vw,68px); }
+  .threshold,.ledger { height:auto; min-height:760px; padding-block:85px; }
+  .threshold-grid,.ledger-grid { grid-template-columns:1fr; gap:26px; }
+  .rules { padding:26px; }
+  .stat { min-height:105px; padding-block:14px; }
+  .stat strong { font-size:39px; }
+  .descent-copy { padding-left:31%; padding-top:445px; }
+  .descent-art { width:150%; max-width:none; left:-26%; }
+  .reading { position:relative; top:auto; height:860px; }
+  .vault-head { height:112px; }
+  .shelves { height:700px; gap:3px; padding-inline:3px; }
+  .shelf-row { gap:1px; padding-inline:1px; }
+  .book-note { width:min(190px,47vw); padding:10px; }
+  .day { padding:8px 5px; column-gap:4px; grid-template-columns:1fr 6px; font-size:10px; }
+  .day strong { font-size:19px; }
+  .forecast-grid { gap:4px; }
+  .drip { padding:20px; }
+  .slip { padding:42px 24px 26px; }
+  .drip-fields { flex-wrap:wrap; }
+  .field { flex:1 0 100%; }
+  .footer { height:auto; }
+  .footer-info { height:auto; padding-block:26px; grid-template-columns:1fr; gap:16px; }
+}
+@media (max-width:500px) {
+  .topbar { height:73px; align-items:start; padding-top:9px; justify-content:space-between; gap:4px; }
+  .identity strong { font-size:19px; }
+  .weather { position:absolute; left:0; bottom:8px; gap:6px; }
+  .weather-dot { width:6px; height:6px; }
+  .countdown { top:20px; right:auto; left:0; width:max-content; }
+  .valve { align-items:center; flex-direction:column; padding:0; }
+  .wall-title { top:25%; }
+  .street-caption { font-size:10px; }
+  .door { width:136px; }
+  .stat span,.day .label { font-size:9px; }
+  .stat strong { font-size:33px; }
+  .forecast-grid { grid-template-columns:repeat(3,1fr); }
+  .records td,.records th { padding-right:4px; }
+  .records { font-size:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; transition-delay:0ms !important; }
+  .rain,.puddles,.motes,.click-ring,.umbrella-drop,.bucket-drop,.bucket-splash { display:none; }
+  .static-rain { display:block; }
+  body[data-weather="shut"] .static-rain { opacity:.09; }
+  .js .reveal { opacity:1; transform:none; }
+  .clay-a,.clay-b,.clay-c,.root-layer { transform:none; }
+}
+</style>
+</head>
+<body data-weather="open">
+<main class="page">
+  <section class="street" id="street" aria-labelledby="street-title">
+    <svg class="street-art" viewBox="0 0 1352 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="tiles" width="224" height="100" patternUnits="userSpaceOnUse">
+          <rect width="224" height="100" fill="#29383d"/>
+          <path d="M1 2h109v46H1z" fill="#3a4b50"/><path d="M113 2h109v46H113z" fill="#35464b"/>
+          <path d="M1 52h53v46H1zM170 52h53v46h-53z" fill="#3c4d52"/><path d="M57 52h110v46H57z" fill="#34454a"/>
+          <path d="M2 3h107m5 0h107M2 53h51m5 0h108m5 0h51" fill="none" stroke="#7a9297" opacity=".27"/>
+          <path d="M2 47h107m5 0h107M2 97h51m5 0h108m5 0h51" fill="none" stroke="#11191d" opacity=".64"/>
+          <path d="M19 5v18l-2 10m174 21v20l-4 12M82 56v14" fill="none" stroke="#a1b6b8" opacity=".10"/>
+        </pattern>
+        <pattern id="baseTiles" width="152" height="64" patternUnits="userSpaceOnUse">
+          <rect width="152" height="64" fill="#233236"/>
+          <path d="M0 1h151v62H0z" fill="none" stroke="#131c21" stroke-width="2"/>
+          <path d="M2 3h147" stroke="#586f74" opacity=".38"/>
+        </pattern>
+        <radialGradient id="wallWash" cx=".51" cy=".34" r=".68" gradientTransform="matrix(1 0 0 1.08 0 -.03)">
+          <stop stop-color="#a3b9b8" stop-opacity=".31"/><stop offset=".44" stop-color="#577477" stop-opacity=".12"/><stop offset="1" stop-color="#050a0e" stop-opacity=".91"/>
+        </radialGradient>
+        <linearGradient id="wallWet" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#0b1217" stop-opacity=".6"/><stop offset=".29" stop-color="#536a6d" stop-opacity="0"/>
+          <stop offset=".76" stop-color="#1c282a" stop-opacity=".12"/><stop offset="1" stop-color="#0a1113" stop-opacity=".85"/>
+        </linearGradient>
+        <linearGradient id="ground" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#10181b"/><stop offset=".24" stop-color="#344649"/><stop offset=".49" stop-color="#253539"/><stop offset="1" stop-color="#10161a"/>
+        </linearGradient>
+        <linearGradient id="pipeMetal" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#161e22"/><stop offset=".34" stop-color="#62767b"/><stop offset=".53" stop-color="#3a4b50"/><stop offset="1" stop-color="#141e21"/>
+        </linearGradient>
+        <radialGradient id="lampHalo"><stop stop-color="#c4e0df" stop-opacity=".34"/><stop offset=".35" stop-color="#9cbec4" stop-opacity=".15"/><stop offset="1" stop-color="#9cbec4" stop-opacity="0"/></radialGradient>
+        <radialGradient id="edgeShade"><stop offset=".49" stop-color="#0b1115" stop-opacity="0"/><stop offset="1" stop-color="#0b1115" stop-opacity=".76"/></radialGradient>
+        <filter id="streetGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" seed="14" stitchTiles="stitch"/></filter>
+        <filter id="groundBlur"><feGaussianBlur stdDeviation="3 1.25"/></filter>
+      </defs>
+      <rect width="1352" height="900" fill="#1b2429"/>
+      <rect y="55" width="1352" height="746" fill="url(#tiles)"/>
+      <rect y="609" width="1352" height="188" fill="url(#baseTiles)"/>
+      <path d="M0 605H1352v9H0z" fill="#283539"/><path d="M0 606H1352" stroke="#759196" opacity=".37"/>
+      <rect y="55" width="1352" height="749" fill="url(#wallWash)"/>
+      <rect y="55" width="1352" height="749" fill="url(#wallWet)"/>
+      <g fill="none" stroke="#172328">
+        <path d="M73 0v253q0 31-26 39L0 310M1289 0v338q0 25 25 36l38 17" stroke-width="20"/>
+        <path d="M73 0v253q0 31-26 39L0 310M1289 0v338q0 25 25 36l38 17" stroke="#495c61" stroke-width="7" opacity=".6"/>
+        <path d="M15 110h392q21 0 21 19v21M1352 130h-322q-22 0-22 21v7" stroke-width="10"/>
+        <path d="M15 108h392q21 0 21 19v21M1352 128h-322q-22 0-22 21v7" stroke="#667d81" stroke-width="2" opacity=".42"/>
+      </g>
+      <g fill="#233237" stroke="#778d8e" stroke-opacity=".42">
+        <rect x="62" y="193" width="22" height="9" rx="2"/><rect x="1278" y="226" width="22" height="9" rx="2"/>
+        <rect x="174" y="102" width="8" height="16" rx="1"/><rect x="350" y="102" width="8" height="16" rx="1"/>
+        <rect x="1132" y="122" width="8" height="16" rx="1"/><rect x="1230" y="122" width="8" height="16" rx="1"/>
+      </g>
+      <path d="M0 747 451 760 558 781h269l114-21 411-23v163H0z" fill="url(#ground)"/>
+      <path d="m0 740 451 15 110 22h263l115-22 413-23v7l-411 23-114 21H558l-107-21L0 750z" fill="#10181b"/>
+      <path d="m0 749 451 13 107 21h269l114-21 411-23M0 821l339-15 137 7m370 5 169-15 337 10M31 851l233-14m800 7 235 3M254 887l197-17m465 3 326 11" fill="none" stroke="#78949a" stroke-opacity=".31"/>
+      <g stroke="#93b1b6" opacity=".27" fill="none" filter="url(#groundBlur)">
+        <path d="M0 778q174-11 364 6m-289 20 258-13 136 13m-414 45 266-13m-286 38 480-7m365-78 460-13m-336 29 196 6m-211 28 347 5m-187 19 187 9" stroke-width="3"/>
+        <path d="M366 828h159m405-1h100m-760 65h237m353-3h208" stroke-width="5"/>
+      </g>
+      <g fill="#121c20" stroke="#6d8387" stroke-opacity=".5">
+        <rect x="164" y="647" width="76" height="82" rx="2"/><rect x="1112" y="647" width="76" height="82" rx="2"/>
+      </g>
+      <path d="M173 658h59m-59 10h59m-59 10h59m-59 10h59m-59 10h59m-59 10h59m-59 10h59m889-60h59m-59 10h59m-59 10h59m-59 10h59m-59 10h59m-59 10h59m-59 10h59" stroke="#546a70" opacity=".41"/>
+      <g>
+        <ellipse cx="421" cy="544" rx="147" ry="131" fill="url(#lampHalo)"/>
+        <ellipse cx="963" cy="544" rx="147" ry="131" fill="url(#lampHalo)"/>
+        <g id="wallLamp">
+          <rect x="405" y="516" width="32" height="54" rx="9" fill="#172328" stroke="#6e8588"/>
+          <rect x="411" y="523" width="20" height="38" rx="6" fill="#aac6c7"/>
+          <path d="M409 530h24m-24 12h24m-24 12h24m-12-31v38" stroke="#506567" stroke-width="2"/>
+          <path d="M420 525v30" stroke="#edf4df" opacity=".6"/>
+        </g>
+        <use href="#wallLamp" x="542"/>
+      </g>
+      <rect y="56" width="1352" height="844" filter="url(#streetGrain)" opacity=".26" style="mix-blend-mode:soft-light"/>
+      <rect y="56" width="1352" height="844" fill="url(#edgeShade)"/>
+    </svg>
+    <header class="topbar">
+      <div class="inner" style="display:flex;align-items:center;gap:inherit">
+        <div class="identity">
+          <strong class="sign">UNDERSTORY</strong>
+          <small>BOOKROOM · UNDER THE NORTHGATE CAR PARK</small>
+        </div>
+        <div class="weather">
+          <span class="weather-dot" aria-hidden="true"></span>
+          <span class="weather-text" id="weather-text" role="status">GAUGE 3.4 mm/h — OPEN NOW</span>
+          <span class="countdown" id="countdown">The shower will last <span id="remaining">01:00</span>.</span>
+        </div>
+        <button class="valve" id="valve" type="button" aria-pressed="true">
+          <span class="valve-plate" aria-hidden="true"><span class="valve-handle"></span></span>
+          <span class="label">RAIN, PLEASE</span>
+        </button>
+      </div>
+    </header>
+    <h1 class="wall-title sign enamel" id="street-title" aria-label="Open when it rains">
+      <span class="line" aria-hidden="true">OPEN WHEN</span>
+      <span class="line" aria-hidden="true">IT RAINS</span>
+    </h1>
+    <div class="spill" aria-hidden="true"></div>
+    <div class="spill-reflection" aria-hidden="true"></div>
+    <div class="door" aria-hidden="true">
+      <div class="door-light"></div>
+      <div class="door-leaf"><span class="door-plate"></span><span class="door-lock"></span></div>
+      <div class="shutter"><span>CLOSED — WAIT FOR WEATHER</span></div>
+      <div class="door-threshold"></div>
+    </div>
+    <div class="motes" id="motes" aria-hidden="true"></div>
+    <svg class="puddles" id="puddles" aria-hidden="true"></svg>
+    <p class="street-caption">We do not open on dry days. There is no phone number. Please do not knock.</p>
+  </section>
+
+  <section class="threshold" id="threshold" aria-labelledby="rules-title">
+    <div class="inner threshold-grid">
+      <div class="rules reveal">
+        <h2 class="label" id="rules-title">House rules</h2>
+        <p><b>One.</b> Leave your umbrella at the second step. We keep them there; they can drip so you don't have to.</p>
+        <p><b>Two.</b> Nothing in this room dries out. Not the tables, not the paperbacks, not the argument you are having.</p>
+        <p><b>Three.</b> If it stops while you are reading, stay until it starts again. That is what the chairs are for.</p>
+      </div>
+      <div class="stats reveal" style="--order:1">
+        <div class="stat"><strong>1,412</strong><span class="label">Titles never fully dry</span></div>
+        <div class="stat"><strong>47</strong><span class="label">Steps down</span></div>
+        <div class="stat"><strong>1</strong><span class="label">Door</span></div>
+        <div class="stat"><strong>9<small> yrs</small></strong><span class="label">Since the leak became a feature</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="descent" id="descent" aria-labelledby="descent-title">
+    <svg class="descent-art" viewBox="0 0 1352 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="stairTile" width="47" height="27" patternUnits="userSpaceOnUse">
+          <rect width="47" height="27" fill="#283639"/><path d="M0 0h47v27H0z" fill="none" stroke="#151e22" stroke-width="2"/>
+          <path d="M2 2h43" stroke="#839a9b" opacity=".18"/>
+        </pattern>
+        <linearGradient id="sewer" x1="0" x2="0" y1="0" y2="1">
+          <stop stop-color="#10191b"/><stop offset=".23" stop-color="#536563"/><stop offset=".42" stop-color="#304341"/><stop offset=".79" stop-color="#263634"/><stop offset="1" stop-color="#101818"/>
+        </linearGradient>
+        <linearGradient id="lowerShade" x1="0" x2="0" y1="0" y2="1">
+          <stop stop-color="#121e21"/><stop offset=".4" stop-color="#141917" stop-opacity=".05"/><stop offset="1" stop-color="#3b211b" stop-opacity=".9"/>
+        </linearGradient>
+        <filter id="clayGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".28 .75" numOctaves="3" seed="6"/></filter>
+      </defs>
+      <g class="clay-a">
+        <path d="M0-190H1352V265l-301-22-285 67-277 27L0 315Z" fill="#2c383d"/>
+        <path d="M0 108q309 51 561-5t791-46v43q-503 12-771 53T0 155z" fill="#465357" opacity=".46"/>
+        <path d="M0 170q305 43 573 2t779-46" fill="none" stroke="#6c7b78" stroke-opacity=".29"/>
+      </g>
+      <g class="clay-b">
+        <path d="M0 329 273 369 555 322 830 327 1100 271 1352 300v388l-320-28-274 55-267-30-278 33L0 689Z" fill="#253034"/>
+        <path d="M0 425q310 55 679-18t673-19v66q-361-34-675 24T0 469Z" fill="#344144" opacity=".75"/>
+        <path d="M0 504q305 33 531-8t821-16m-1352 43q305 33 531-8t821-16" fill="none" stroke="#7c8276" stroke-opacity=".19"/>
+      </g>
+      <g class="clay-c">
+        <path d="M0 677 299 636 560 689 839 616 1124 637 1352 583v880H0Z" fill="#1f292d"/>
+        <path d="M0 830q403-80 655-11t697-91v134q-387 72-647 46T0 926Z" fill="#514139" opacity=".49"/>
+        <path d="M0 973q337-96 675-33t677-39v430H0Z" fill="#634437" opacity=".6"/>
+        <path d="M0 1007q325-87 675-39t677-37m-1352 103q325-87 675-39t677-37m-1352 100q325-87 675-39t677-37" fill="none" stroke="#b18a61" stroke-opacity=".2"/>
+      </g>
+      <g class="root-layer" fill="none" stroke-linecap="round">
+        <path d="M1068-72q-16 189-80 262t-30 215q20 146-79 231t-125 195M1070 22q68 141 149 177t133 157M1000 173q-79-22-132 50t-155 109M963 388q55 109 108 192t66 173M953 477q-60-1-127 52t-146 45M890 621q36 72 20 149t35 130M1190 174q51-42 162-24" stroke="#6e3b2e" stroke-width="15"/>
+        <path d="M1068-72q-16 189-80 262t-30 215q20 146-79 231t-125 195M1070 22q68 141 149 177t133 157M963 388q55 109 108 192t66 173" stroke="#9c5b43" stroke-width="3" opacity=".48"/>
+        <g id="root-fibers"></g>
+      </g>
+      <rect width="1352" height="1200" fill="url(#lowerShade)" opacity=".59"/>
+      <rect width="1352" height="1200" filter="url(#clayGrain)" opacity=".25" style="mix-blend-mode:soft-light"/>
+      <g>
+        <rect x="-10" y="182" width="1372" height="62" rx="26" fill="url(#sewer)" stroke="#111a1b" stroke-width="3"/>
+        <path d="M0 197h1352M0 205h1352" stroke="#849d94" stroke-opacity=".26"/>
+        <path d="M0 236h1352" stroke="#080f11" stroke-opacity=".8" stroke-width="3"/>
+        <g fill="url(#sewer)" stroke="#121d1e" stroke-width="2">
+          <rect x="70" y="176" width="19" height="75" rx="4"/><rect x="523" y="176" width="19" height="75" rx="4"/>
+          <rect x="848" y="176" width="19" height="75" rx="4"/><rect x="1201" y="176" width="19" height="75" rx="4"/>
+        </g>
+        <g fill="#add0ce">
+          <ellipse class="umbrella-drop" style="--period:5s;--delay:-1s" cx="533" cy="251" rx="1.8" ry="3.4"/>
+          <ellipse class="umbrella-drop" style="--period:6s;--delay:-4s" cx="856" cy="251" rx="1.7" ry="3.2"/>
+          <ellipse class="umbrella-drop" style="--period:4.8s;--delay:-2s" cx="1210" cy="250" rx="1.7" ry="3"/>
+        </g>
+      </g>
+      <path d="M97 0h374v1018l-74 128H98Z" fill="url(#stairTile)" stroke="#10191b" stroke-width="7"/>
+      <path d="M115 0v1128M453 0v1015l-62 113" fill="none" stroke="#6b7773" stroke-opacity=".45" stroke-width="2"/>
+      <path d="M123 228 422 606 142 1025v58M123 228v-19m299 397v-30m-280 449v-25" fill="none" stroke="#101716" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M123 220 422 598 142 1017v57" fill="none" stroke="#7e7a61" stroke-width="2"/>
+      <g id="treads"></g>
+      <g stroke="#8b9791" stroke-width="3" fill="none">
+        <path d="M149 55h231"/><path d="M149 51v13m231-13v13" stroke="#3b4543" stroke-width="8"/>
+      </g>
+      <g id="umbrellas"></g>
+    </svg>
+    <div class="inner descent-copy">
+      <h2 class="label reveal" id="descent-title">The descent</h2>
+      <p class="reveal" style="--order:1">The car park has a door marked PLANT ROOM. It is not the plant room.</p>
+      <p class="reveal" style="--order:2">Behind it: forty-seven steps, no lift by choice, and a smell that visitors describe as <em>old rain</em>.</p>
+      <p class="reveal" style="--order:3">We move stock down at night with a hand truck and a torch. Nothing here has been in sunlight since 2016.</p>
+    </div>
+  </section>
+
+  <section class="reading" id="reading-room" aria-labelledby="reading-title">
+    <svg class="vault-art" viewBox="0 0 1352 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="vaultBrick" width="140" height="58" patternUnits="userSpaceOnUse">
+          <rect width="140" height="58" fill="#33201b"/>
+          <path d="M2 2h65v25H2zm69 0h67v25H71zM2 31h31v25H2zm35 0h65v25H37zm69 0h32v25h-32z" fill="#6e3b2e"/>
+          <path d="M3 3h63m6 0h64M3 32h29m6 0h63m6 0h30" stroke="#cb9060" opacity=".24"/>
+        </pattern>
+        <radialGradient id="vaultGlow" cx=".5" cy=".19" r=".66">
+          <stop stop-color="#cf8547" stop-opacity=".63"/><stop offset=".53" stop-color="#884824" stop-opacity=".16"/><stop offset="1" stop-color="#110c0e" stop-opacity=".94"/>
+        </radialGradient>
+        <radialGradient id="vaultLantern">
+          <stop stop-color="#ffd091" stop-opacity=".55"/><stop offset="1" stop-color="#f2b45a" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="vaultGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" seed="27"/></filter>
+      </defs>
+      <rect width="1352" height="900" fill="url(#vaultBrick)"/>
+      <g id="vault-ribs" fill="none"></g>
+      <rect width="1352" height="900" fill="url(#vaultGlow)"/>
+      <rect width="1352" height="900" filter="url(#vaultGrain)" opacity=".32" style="mix-blend-mode:soft-light"/>
+      <g>
+        <ellipse cx="62" cy="282" rx="155" ry="175" fill="url(#vaultLantern)"/><ellipse cx="1290" cy="282" rx="155" ry="175" fill="url(#vaultLantern)"/>
+        <g id="vault-sconce">
+          <path d="M51 250h23l5 9H46zM48 303h28l-6 9H54z" fill="#23170e" stroke="#a87342"/>
+          <path d="M48 259h29l-4 44H52z" fill="#e2a45d" stroke="#4f331d" stroke-width="2"/>
+          <path d="M57 262v38m10-38v38" stroke="#59371d" stroke-width="2"/>
+          <path d="M61 270v21" stroke="#ffe1a1" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <use href="#vault-sconce" x="1228"/>
+      </g>
+    </svg>
+    <div class="vault-head inner">
+      <h2 class="sign enamel reveal" id="reading-title">The Reading Room</h2>
+    </div>
+    <div class="shelves inner" id="shelves" aria-label="Bookshelves"></div>
+  </section>
+
+  <section class="ledger" id="ledger" aria-labelledby="ledger-title">
+    <div class="inner">
+      <h2 class="ledger-head sign enamel reveal" id="ledger-title">The Rain Ledger</h2>
+      <div class="ledger-grid">
+        <figure class="chart-card reveal" style="--order:1">
+          <canvas id="chart" width="560" height="240" role="img" aria-label="Bar chart of thirty days of precipitation from March 3 to April 1. Opening days are marked with a check at readings over two millimetres per hour."></canvas>
+          <figcaption>✓ Opened above 2 mm/h</figcaption>
+        </figure>
+        <div class="reveal" style="--order:2">
+          <table class="records" aria-label="Recorded openings and reader counts">
+            <tbody>
+              <tr><th scope="row">14 MAR</th><td>6.4 mm/h</td><td>opened 09:12</td><td>61 readers</td></tr>
+              <tr><th scope="row">02 APR</th><td>3.1 mm/h</td><td>opened 16:40</td><td>28 readers</td></tr>
+              <tr><th scope="row">09 APR</th><td>11.8 mm/h</td><td>opened 07:55</td><td>104 readers — standing room only</td></tr>
+              <tr><th scope="row">12 APR</th><td>2.8 mm/h</td><td>opened 13:25</td><td>34 readers</td></tr>
+              <tr><th scope="row">17 APR</th><td>4.2 mm/h</td><td>opened 10:08</td><td>52 readers</td></tr>
+              <tr><th scope="row">21 APR</th><td>5.7 mm/h</td><td>opened 08:47</td><td>67 readers</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="4"><em>Dry spell since 21 April. The kettle is still on.</em></td></tr></tfoot>
+          </table>
+          <p class="kettle">THE KETTLE IS ON US. THE MIND WILL KEEP.</p>
+        </div>
+      </div>
+      <div class="forecast reveal" style="--order:3">
+        <h3 class="label">Forecast</h3>
+        <div class="forecast-grid" id="forecast">
+          <div class="day" style="--chance:20%"><span class="label">Mon</span><span class="day-meter" aria-hidden="true"></span><strong>20%</strong><span>dry</span></div>
+          <div class="day" style="--chance:65%"><span class="label">Tue</span><span class="day-meter" aria-hidden="true"></span><strong>65%</strong><span>drizzle</span></div>
+          <div class="day rainy" style="--chance:85%"><span class="label">Wed</span><span class="day-meter" aria-hidden="true"></span><strong>85%</strong><span>proper rain</span></div>
+          <div class="day" style="--chance:40%"><span class="label">Thu</span><span class="day-meter" aria-hidden="true"></span><strong>40%</strong><span>drizzle</span></div>
+          <div class="day" style="--chance:15%"><span class="label">Fri</span><span class="day-meter" aria-hidden="true"></span><strong>15%</strong><span>dry</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="drip brickwork" id="drip-line" aria-labelledby="drip-title">
+    <div class="slip reveal">
+      <h2 id="drip-title">We post when we open.</h2>
+      <p>One message per wet day. Date, hours, what came up from the vault. No newsletter voice.</p>
+      <form id="signup">
+        <div class="drip-fields">
+          <label class="field">
+            <span class="label">Email address</span>
+            <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </label>
+          <div class="submit-slot"><button type="submit">ADD ME TO THE DRIP LINE</button></div>
+        </div>
+        <div class="receipt-line" role="status">
+          <span class="stamp signup-stamp" id="receipt" hidden>ON THE DRIP LINE — WET WEATHER AHEAD</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer" id="footer">
+    <div class="inner footer-info">
+      <div class="reveal">
+        <h2 class="label">Address</h2>
+        <address>9c Marchmont Stairs, beneath the Northgate Car Park<br>look for the green door<br>no phone, no sign above ground</address>
+      </div>
+      <div class="reveal" style="--order:1">
+        <h2 class="label">Hours</h2>
+        <table class="hours" aria-label="Opening hours by weather"><tbody>
+          <tr><td>drizzle</td><td>→ open</td></tr>
+          <tr><td>steady rain</td><td>→ open all day</td></tr>
+          <tr><td>downpour</td><td>→ open, bring a coat</td></tr>
+          <tr><td>anything dry</td><td>→ closed</td></tr>
+        </tbody></table>
+      </div>
+      <div class="reveal" style="--order:2">
+        <h2 class="label">Colophon</h2>
+        <p>Set in Fraunces &amp; IBM Plex Mono. Rain drawn in code.</p>
+      </div>
+    </div>
+    <div class="flood" aria-hidden="true">
+      <div class="reflection sign">UNDERSTORY</div>
+      <svg class="bucket" viewBox="0 0 194 120">
+        <path d="M0 8h119q13 0 13 13v10" fill="none" stroke="#101619" stroke-width="14"/>
+        <path d="M0 6h119q13 0 13 13v10" fill="none" stroke="#4b6366" stroke-width="7"/>
+        <path d="M0 4h119q13 0 13 13v12" fill="none" stroke="#8da4a2" stroke-opacity=".45"/>
+        <path d="M123 29h18v6h-18z" fill="#26373a" stroke="#587277"/>
+        <path d="M109 92h46l-7 24h-32Z" fill="#2d474a" stroke="#6d8d8d"/>
+        <ellipse cx="132" cy="92" rx="23" ry="5" fill="#14282d" stroke="#6e9598"/>
+        <path d="M111 94q18-18 42 0" fill="none" stroke="#a0b2ad" opacity=".6"/>
+        <ellipse class="bucket-drop" cx="132" cy="36" rx="1.8" ry="3.3" fill="#cee7ec"/>
+        <path class="bucket-splash" d="m131 92-7-8m10 8 8-9m-10 7v-11" fill="none" stroke="#a8d5df" stroke-width="1.2"/>
+      </svg>
+    </div>
+  </footer>
+</main>
+
+<nav class="depth" aria-label="Depth gauge">
+  <div class="depth-title label">Depth</div>
+  <div class="ticks" id="ticks"></div>
+  <div class="depth-live"><output id="depth-current" aria-live="off">0 m</output><span id="zone">STREET LEVEL</span></div>
+</nav>
+<canvas class="rain" id="rain" aria-hidden="true"></canvas>
+<svg class="static-rain" aria-hidden="true">
+  <defs><pattern id="static-streaks" width="137" height="117" patternUnits="userSpaceOnUse">
+    <path d="m14 12 1 16m34 9 1 11m66 14 1 18m-43-66 1 8m20 58 1 18m-84-22 1 13m40 8 1 17m67-108 1 9m-92 45 1 9m48 49 1 7" fill="none" stroke="#cfe7ec" stroke-width=".7"/>
+  </pattern></defs>
+  <rect width="100%" height="100%" fill="url(#static-streaks)"/>
+</svg>
+
+<dialog class="first-page" id="first-page" aria-labelledby="book-title">
+  <button class="close-page" type="button" aria-label="Close first page">×</button>
+  <h2 id="book-title"></h2>
+  <p class="byline" id="book-author"></p>
+  <p class="first-line" id="book-line"></p>
+  <p class="stamp">DUE BACK WHEN IT STOPS RAINING</p>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  document.documentElement.classList.add('js');
+  const byId = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  function svgElement(name, attributes, parent) {
+    const element = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    parent.append(element);
+    return element;
+  }
+
+  let seed = 470314;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  const offsets = [-1.1,.8,-.5,1.3,-.7,.2,1.1,-1.4,.5];
+  document.querySelectorAll('.wall-title .line').forEach((line, row) => {
+    const letters = [...line.textContent];
+    line.replaceChildren(...letters.map((letter, index) => {
+      if (letter === ' ') return document.createTextNode(' ');
+      const span = document.createElement('span');
+      span.className = 'letter';
+      span.style.setProperty('--lift', `${offsets[(index + row * 3) % offsets.length]}px`);
+      span.textContent = letter;
+      return span;
+    }));
+  });
+
+  for (let i = 0; i < 9; i++) {
+    const mote = document.createElement('i');
+    mote.className = 'mote';
+    mote.style.setProperty('--x', `${52 + random() * 6}%`);
+    mote.style.setProperty('--y', `${73 + random() * 17}%`);
+    mote.style.setProperty('--delay', `${-i * 1.28}s`);
+    mote.style.setProperty('--drift', `${random() * 38 - 19}px`);
+    byId('motes').append(mote);
+  }
+
+  const nodes = [[1054,71],[1017,151],[998,204],[958,290],[959,368],[965,459],[940,513],[916,590],[880,643],[852,677],[832,721],[1188,166],[1230,217],[1071,578],[1092,621],[914,741]];
+  nodes.forEach(([x,y], index) => {
+    const direction = index % 2 ? -1 : 1;
+    const dx = direction * (36 + random() * 130);
+    const dy = 45 + random() * 120;
+    const xEnd = x + dx;
+    const yEnd = y + dy;
+    svgElement('path', {
+      d:`M${x} ${y}q${dx * .74} ${dy * .21} ${dx * .77} ${dy * .56}t${dx * .23} ${dy * .44}m${-dx * .23} ${-dy * .44}q${dx * .25} ${dy * .02} ${dx * .44} ${dy * .31}`,
+      stroke:index % 3 ? '#6e3b2e' : '#8c513a',
+      'stroke-width':1.3 + random() * 3.2,
+      opacity:.64
+    }, byId('root-fibers'));
+    svgElement('path', {d:`M${xEnd} ${yEnd}q${dx * .16} 12 ${dx * .2} 34`, stroke:'#79523b','stroke-width':1,opacity:.57}, byId('root-fibers'));
+  });
+
+  const marks = new Map([[7,'DRAINAGE'],[14,'CLAY'],[21,'ROOTS'],[28,'COLD'],[35,'BRICK'],[42,'VAULT'],[47,'US']]);
+  for (let step = 1; step <= 47; step++) {
+    const first = step <= 24;
+    const progress = first ? (step - 1) / 23 : (step - 25) / 22;
+    const x = first ? 122 + 250 * progress : 372 - 243 * progress;
+    const y = first ? 238 + 365 * progress : 621 + 393 * progress;
+    const group = svgElement('g', {transform:`translate(${x} ${y})`}, byId('treads'));
+    svgElement('path', {d:'M0 0h64l-7 8H-5Z',fill:'#63706a',stroke:'#171e1c','stroke-width':1.6}, group);
+    svgElement('path', {d:'M-5 8h62v6H-5Z',fill:'#28332f'}, group);
+    if (step === 24 || step === 47) svgElement('path', {d:'M-5 8h62v11H-5Z',fill:'#364139'}, group);
+    if (marks.has(step)) {
+      const plate = svgElement('g', {transform:`translate(${first ? 70 : 56} ${first ? -3 : 4})`}, group);
+      svgElement('rect', {width:105,height:17,rx:1,fill:'#6e482d',stroke:'#c99051','stroke-width':.7}, plate);
+      svgElement('circle', {cx:4,cy:8.5,r:1,fill:'#ebbd7f'}, plate);
+      const type = svgElement('text', {x:9,y:12,fill:'#f4d7a0','font-family':'IBM Plex Mono, monospace','font-size':10}, plate);
+      type.textContent = `−${step} m · ${marks.get(step)}`;
+    }
+  }
+
+  ['#405957','#555b4e','#6e4c40','#47575e','#38534e'].forEach((color, index) => {
+    const x = 171 + index * 43;
+    const length = 128 + (index * 13) % 28;
+    const umbrella = svgElement('g', {transform:`translate(${x} 52) rotate(${index % 2 ? 6 : -5})`}, byId('umbrellas'));
+    svgElement('path', {d:`M0 32V9q0-13 8-13t4 10M0 ${length - 3}v12`,fill:'none',stroke:'#81928d','stroke-width':2.5}, umbrella);
+    svgElement('path', {d:`M0 27q-3 12-10 26l9 ${length - 54} 10-75Q5 38 0 27Z`,fill:color,stroke:'#182322','stroke-width':1.2}, umbrella);
+    svgElement('path', {d:`M0 34v${length - 38}m-7-47 14-1`,fill:'none',stroke:'#9aa89b','stroke-opacity':.45}, umbrella);
+    svgElement('ellipse', {class:'umbrella-drop',style:`--period:${3.4 + index * .47}s;--delay:${-index * .76}s`,cx:0,cy:length + 12,rx:1.3,ry:2.5,fill:'#b0d1d1'}, umbrella);
+  });
+
+  for (let offset = 0; offset <= 504; offset += 84) {
+    const arch = `M${-150 - offset} 660Q${-45 - offset} ${18 - offset} 676 ${12 - offset}Q${1397 + offset} ${18 - offset} ${1502 + offset} 660`;
+    svgElement('path', {d:arch,stroke:'#291714','stroke-width':18}, byId('vault-ribs'));
+    svgElement('path', {d:arch,stroke:'#9e6141','stroke-width':8,'stroke-dasharray':'42 3',opacity:.67}, byId('vault-ribs'));
+  }
+
+  const features = [
+    ['The Weather Bureau at the End of the Line','M. Okonjo-Fields','Every town keeps one street that floods. Ours kept three.',0,1,2],
+    ['Forty Seven Metres of Clay','Ines Halvard','My grandmother measured her house in rain, and found it wanting.',1,2,1],
+    ['A Field Guide to Damp Ceilings','T. Brandt-Lowe','Look up. The stain is the story; the paint is only the caption.',2,0,3],
+    ['The Umbrella Repairman','Yuki Sorrel','He could tell a Tuesday from the sound of a closed shop.',3,2,2],
+    ['Low Cloud, Long Winter','A. Deem','Nine months of grey and one afternoon that I still think about.',4,1,3],
+    ['Salt, Mildew, Vellum','ed. by the staff of Understory','A conservation manual for people whose ceiling has opinions.',6,2,1]
+  ];
+  const palette = ['#6e3b2e','#2f5d58','#4e7a63','#87704e','#743f32','#3e4a4f','#635b45','#8e673d','#44362e','#485955','#aa8d62','#582f28','#796953','#3e4a4f'];
+  const dialog = byId('first-page');
+  function openBook(feature) {
+    byId('book-title').textContent = feature[0];
+    byId('book-author').textContent = feature[1];
+    byId('book-line').textContent = feature[2];
+    dialog.showModal();
+  }
+  dialog.querySelector('.close-page').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+
+  for (let bay = 0; bay < 7; bay++) {
+    const caseElement = document.createElement('div');
+    caseElement.className = 'bay';
+    for (let row = 0; row < 4; row++) {
+      const shelf = document.createElement('div');
+      shelf.className = 'shelf-row';
+      for (let index = 0; index < 5 + ((bay + row) % 2); index++) {
+        const feature = features.find(item => item[3] === bay && item[4] === row && item[5] === index);
+        const wrap = document.createElement('div');
+        const book = document.createElement(feature ? 'button' : 'span');
+        wrap.className = 'book-wrap';
+        wrap.style.setProperty('--w', `${feature ? 39 : 18 + Math.floor(random() * 23)}px`);
+        wrap.style.setProperty('--h', `${150 + Math.floor(random() * 41)}px`);
+        book.className = 'book';
+        book.style.setProperty('--book', feature ? ['#6e3b2e','#86603b','#2f5d58'][bay % 3] : palette[Math.floor(random() * palette.length)]);
+        book.style.setProperty('--band', `${8 + Math.floor(random() * 12)}px`);
+        wrap.append(book);
+        if (feature) {
+          book.type = 'button';
+          book.setAttribute('aria-label', `Read the first page of ${feature[0]}`);
+          book.setAttribute('aria-haspopup', 'dialog');
+          const spine = document.createElement('span');
+          spine.textContent = feature[0];
+          book.append(spine);
+          book.addEventListener('click', () => openBook(feature));
+          const note = document.createElement('span');
+          note.className = `book-note${bay > 3 ? ' flip' : ''}`;
+          note.setAttribute('aria-hidden', 'true');
+          [document.createElement('b'),document.createElement('span'),document.createElement('em')].forEach((part, partIndex) => {
+            part.textContent = partIndex === 2 ? `“${feature[partIndex]}”` : feature[partIndex];
+            note.append(part);
+          });
+          wrap.append(note);
+        } else {
+          wrap.setAttribute('aria-hidden','true');
+        }
+        shelf.append(wrap);
+      }
+      caseElement.append(shelf);
+    }
+    byId('shelves').append(caseElement);
+  }
+
+  let weatherOpen = true;
+  let showerEnds = Date.now() + 60000;
+  const valve = byId('valve');
+  const countdown = byId('countdown');
+  function setWeather(open) {
+    weatherOpen = open;
+    showerEnds = open ? Date.now() + 60000 : 0;
+    document.body.dataset.weather = open ? 'open' : 'shut';
+    valve.setAttribute('aria-pressed', String(open));
+    byId('weather-text').textContent = open ? 'GAUGE 3.4 mm/h — OPEN NOW' : 'GAUGE 0.0 mm/h — SHUT';
+    countdown.hidden = !open;
+    updateShower();
+  }
+  function updateShower() {
+    if (!weatherOpen) return;
+    const seconds = Math.max(0, Math.ceil((showerEnds - Date.now()) / 1000));
+    if (!seconds) {
+      setWeather(false);
+      return;
+    }
+    const text = `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
+    if (byId('remaining').textContent !== text) byId('remaining').textContent = text;
+  }
+  valve.addEventListener('click', () => setWeather(!weatherOpen));
+  setInterval(updateShower, 200);
+
+  const descent = byId('descent');
+  const depthOutput = byId('depth-current');
+  const zoneOutput = byId('zone');
+  const tickElements = [];
+  let activeDepth = -1;
+  let stops = [];
+  let navigationFrame = 0;
+  let scrollFrame = 0;
+  const depthName = metre => metre ? `−${metre} m` : '0 m';
+
+  function measureDepth() {
+    const top = node => node.getBoundingClientRect().top + window.scrollY;
+    const entrance = top(byId('threshold'));
+    const shaft = top(descent);
+    const vault = descent.offsetHeight + shaft;
+    stops = [[0,0],[2,entrance * .88],[5,shaft - 95],[7,shaft + 90],[14,shaft + 278],[28,shaft + 690],[42,vault - 220],[47,vault - 36]];
+  }
+  function chartDepth(value, from, to) {
+    const upper = stops.findIndex(point => point[from] >= value);
+    if (upper < 0) return stops.at(-1)[to];
+    if (upper === 0) return stops[0][to];
+    const a = stops[upper - 1], b = stops[upper];
+    return a[to] + (b[to] - a[to]) * (value - a[from]) / (b[from] - a[from]);
+  }
+  function reflectDepth() {
+    scrollFrame = 0;
+    const position = Math.max(0,window.scrollY);
+    const metre = Math.round(chartDepth(position,1,0));
+    if (metre !== activeDepth) {
+      if (activeDepth >= 0) tickElements[activeDepth].removeAttribute('aria-current');
+      tickElements[metre].setAttribute('aria-current','location');
+      depthOutput.value = depthName(metre);
+      zoneOutput.textContent = metre === 0 ? 'STREET LEVEL' : metre < 5 ? 'THRESHOLD' : metre < 13 ? 'DRAINAGE' : metre < 26 ? 'CLAY' : metre < 38 ? 'ROOT SYSTEM' : 'THE VAULT';
+      activeDepth = metre;
+    }
+    const rect = descent.getBoundingClientRect();
+    if (!reduced.matches && rect.bottom > 0 && rect.top < innerHeight) {
+      const travel = Math.max(-innerHeight,Math.min(descent.offsetHeight,-rect.top));
+      descent.style.setProperty('--clay-a', `${travel * .15}px`);
+      descent.style.setProperty('--clay-b', `${travel * .30}px`);
+      descent.style.setProperty('--clay-c', `${travel * .45}px`);
+      descent.style.setProperty('--roots', `${travel * .15}px`);
+    }
+  }
+  function cancelNavigation() {
+    if (navigationFrame) cancelAnimationFrame(navigationFrame);
+    navigationFrame = 0;
+  }
+  function navigateDepth(metre) {
+    cancelNavigation();
+    const from = scrollY;
+    const target = chartDepth(metre,0,1);
+    if (reduced.matches) {
+      scrollTo(0,target);
+      return;
+    }
+    const start = performance.now();
+    function step(now) {
+      const amount = Math.min(1,(now - start) / 700);
+      const ease = amount * amount * (3 - 2 * amount);
+      scrollTo(0,from + (target - from) * ease);
+      navigationFrame = amount < 1 ? requestAnimationFrame(step) : 0;
+    }
+    navigationFrame = requestAnimationFrame(step);
+  }
+  for (let metre = 0; metre <= 47; metre++) {
+    const tick = document.createElement('button');
+    const major = metre % 5 === 0 || metre === 47;
+    tick.type = 'button';
+    tick.className = `tick${major ? ' major' : ''}`;
+    tick.setAttribute('aria-label', `Go to ${depthName(metre)}`);
+    tick.innerHTML = `<i aria-hidden="true"></i>${major ? depthName(metre) : ''}`;
+    tick.addEventListener('click', () => navigateDepth(metre));
+    byId('ticks').append(tick);
+    tickElements.push(tick);
+  }
+  addEventListener('wheel',cancelNavigation,{passive:true});
+  addEventListener('touchstart',cancelNavigation,{passive:true});
+  addEventListener('scroll',() => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(reflectDepth);
+  },{passive:true});
+  measureDepth();
+  reflectDepth();
+
+  const street = byId('street');
+  const puddles = byId('puddles');
+  const thinDrop = () => !weatherOpen && Math.random() > .4;
+  setInterval(() => {
+    if (document.hidden || reduced.matches || thinDrop() || street.getBoundingClientRect().bottom < 0) return;
+    const x = Math.random() * street.clientWidth;
+    const y = street.clientHeight * (.953 + Math.random() * .048);
+    const group = svgElement('g',{transform:`translate(${x} ${y}) scale(1 .22)`},puddles);
+    const circle = svgElement('circle',{r:46,class:'puddle'},group);
+    circle.addEventListener('animationend',() => group.remove(),{once:true});
+    setTimeout(() => group.remove(),1000);
+  },420);
+
+  document.addEventListener('click', event => {
+    if (!event.detail || reduced.matches) return;
+    const ring = document.createElement('span');
+    ring.className = 'click-ring';
+    ring.setAttribute('aria-hidden','true');
+    ring.style.left = `${event.clientX}px`;
+    ring.style.top = `${event.clientY}px`;
+    (dialog.open ? dialog : document.body).append(ring);
+    ring.addEventListener('animationend',() => ring.remove(),{once:true});
+    setTimeout(() => ring.remove(),800);
+  });
+
+  const rainCanvas = byId('rain');
+  const rain = rainCanvas.getContext('2d');
+  let rainWidth = 0, rainHeight = 0;
+  let rainClock = 0, nextGust = 18 + Math.random() * 12;
+  let density = 1;
+  const layers = [
+    {count:510,speed:320,opacity:.18,width:.7,length:9},
+    {count:285,speed:520,opacity:.34,width:1,length:14},
+    {count:105,speed:900,opacity:.70,width:1.35,length:23}
+  ];
+  const drops = layers.map(layer => Array.from({length:layer.count * 2},() => ({
+    x:Math.random(),y:Math.random(),speed:.79 + Math.random() * .42, length:.64 + Math.random() * .72
+  })));
+  function sizeRain() {
+    if (!rain || reduced.matches || document.hidden) return;
+    rainWidth = innerWidth;
+    rainHeight = innerHeight;
+    const ratio = Math.min(devicePixelRatio || 1,2);
+    rainCanvas.width = Math.round(rainWidth * ratio);
+    rainCanvas.height = Math.round(rainHeight * ratio);
+    rain.setTransform(ratio,0,0,ratio,0,0);
+  }
+  function drawRain(delta) {
+    if (!rainWidth || !rainHeight) return;
+    rainClock += delta;
+    if (rainClock > nextGust + 2.5) nextGust = rainClock + 18 + Math.random() * 12;
+    const gust = rainClock >= nextGust ? Math.sin((rainClock - nextGust) / 2.5 * Math.PI) : 0;
+    const wind = Math.tan((.5 + 3.5 * Math.sin(rainClock * Math.PI / 10)) * Math.PI / 180);
+    density += ((weatherOpen ? 1 : .4) - density) * Math.min(1,delta * 3);
+    rain.clearRect(0,0,rainWidth,rainHeight);
+    layers.forEach((layer,index) => {
+      const count = Math.floor(layer.count * density * (1 + gust));
+      rain.beginPath();
+      rain.lineWidth = layer.width;
+      rain.strokeStyle = `rgba(190,224,232,${layer.opacity * (1 - gust * .2)})`;
+      for (let n = 0; n < count; n++) {
+        const drop = drops[index][n];
+        const dy = layer.speed * drop.speed * delta;
+        drop.x = (drop.x + dy * wind / rainWidth + 1) % 1;
+        drop.y += dy / rainHeight;
+        if (drop.y * rainHeight > rainHeight + 30) {
+          drop.y = -30 / rainHeight;
+          drop.x = Math.random();
+        }
+        const x = drop.x * rainWidth, y = drop.y * rainHeight;
+        const length = layer.length * drop.length;
+        rain.moveTo(x,y);
+        rain.lineTo(x - wind * length,y - length);
+      }
+      rain.stroke();
+      if (index === 2) {
+        rain.beginPath();
+        rain.lineWidth = 2;
+        rain.strokeStyle = `rgba(207,231,236,${.23 * (1 - gust * .2)})`;
+        for (let n = 0; n < count; n++) {
+          const {x,y} = drops[index][n];
+          rain.moveTo(x * rainWidth,y * rainHeight);
+          rain.lineTo(x * rainWidth - wind * 2,y * rainHeight - 2);
+        }
+        rain.stroke();
+      }
+    });
+  }
+
+  const chart = byId('chart');
+  const pen = chart.getContext('2d');
+  const readings = [.4,0,1.2,3.7,5.1,.8,0,.5,2.7,4.8,1.5,6.4,4.1,.9,0,0,1.4,2.2,1.8,0,3.4,5.6,4.4,.7,.3,0,1.2,2.8,.4,.2];
+  const chartDuration = 900 + (readings.length - 1) * 18;
+  let chartStarted = false, chartTime = 0;
+  function drawChart(elapsed) {
+    if (!pen || document.hidden) return;
+    const ratio = Math.min(devicePixelRatio || 1,2);
+    if (chart.width !== 560 * ratio) {
+      chart.width = Math.round(560 * ratio);
+      chart.height = Math.round(240 * ratio);
+    }
+    pen.setTransform(chart.width/560,0,0,chart.height/240,0,0);
+    pen.clearRect(0,0,560,240);
+    const base = 205, left = 41, step = 16.45, unit = 23;
+    pen.font = '11px "IBM Plex Mono",monospace';
+    pen.fillStyle = '#1c3a6e';
+    pen.textAlign = 'left';
+    pen.fillText('MM/H',20,19);
+    [0,2,4,6].forEach(tick => {
+      const y = base - tick * unit;
+      pen.fillStyle = '#1c3a6e';
+      pen.fillText(String(tick),21,y + 4);
+      pen.beginPath();
+      pen.strokeStyle = tick === 2 ? '#9a683d75' : '#1c3a6e38';
+      pen.setLineDash(tick === 2 ? [4,3] : []);
+      pen.moveTo(left,y + .5); pen.lineTo(540,y + .5); pen.stroke();
+    });
+    pen.setLineDash([]);
+    readings.forEach((value,index) => {
+      const percent = Math.max(0,Math.min(1,(elapsed - 18 * index) / 900));
+      const height = value * unit * (1 - Math.pow(1 - percent,3));
+      if (!height) return;
+      const x = left + 3 + index * step;
+      pen.fillStyle = '#1c3a6e';
+      pen.fillRect(x,base - height,10,height);
+      if (value > 2) {
+        pen.save();
+        pen.shadowColor = '#e8a548';
+        pen.shadowBlur = 7;
+        pen.fillStyle = '#bd702b';
+        pen.fillRect(x,base - height,10,Math.min(3,height));
+        pen.restore();
+        if (percent > .67) {
+          pen.fillStyle = '#834315';
+          pen.textAlign = 'center';
+          pen.fillText('✓',x + 5,base - height - 6);
+        }
+      }
+    });
+    pen.fillStyle = '#1c3a6e';
+    pen.textAlign = 'left';
+    pen.fillText('MAR 03',left,227);
+    pen.textAlign = 'center';
+    pen.fillText('MAR 17',285,227);
+    pen.textAlign = 'right';
+    pen.fillText('APR 01',540,227);
+  }
+
+  let animation = 0, previous = 0;
+  function wake() {
+    if (!document.hidden && !animation && ((!reduced.matches && rain) || (chartStarted && chartTime < chartDuration))) {
+      previous = 0;
+      animation = requestAnimationFrame(animate);
+    }
+  }
+  function animate(now) {
+    animation = 0;
+    if (document.hidden) return;
+    const delta = previous ? Math.min(.05,(now - previous) / 1000) : 0;
+    previous = now;
+    if (rain && !reduced.matches) drawRain(delta);
+    if (chartStarted && chartTime < chartDuration) {
+      chartTime = reduced.matches ? chartDuration : Math.min(chartDuration,chartTime + delta * 1000);
+      drawChart(chartTime);
+    }
+    if ((!reduced.matches && rain) || (chartStarted && chartTime < chartDuration)) animation = requestAnimationFrame(animate);
+  }
+  function pause() {
+    cancelAnimationFrame(animation);
+    animation = 0;
+    previous = 0;
+  }
+
+  const reveals = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .15) continue;
+      entry.target.classList.add('seen');
+      reveals.unobserve(entry.target);
+    }
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(element => reveals.observe(element));
+  const ledgerObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .15) continue;
+      if (entry.target === chart) {
+        chartStarted = true;
+        if (reduced.matches) chartTime = chartDuration;
+        drawChart(chartTime);
+        wake();
+      } else {
+        entry.target.classList.add('is-visible');
+      }
+      ledgerObserver.unobserve(entry.target);
+    }
+  },{threshold:.15});
+  ledgerObserver.observe(chart);
+  ledgerObserver.observe(byId('forecast'));
+
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) {
+      pause();
+    } else {
+      updateShower();
+      if (!rainWidth) sizeRain();
+      if (chartStarted) drawChart(chartTime);
+      wake();
+    }
+  });
+  reduced.addEventListener('change',() => {
+    if (reduced.matches) {
+      pause();
+      if (chartStarted) {
+        chartTime = chartDuration;
+        drawChart(chartTime);
+      }
+    } else {
+      sizeRain();
+      wake();
+    }
+    reflectDepth();
+  });
+  addEventListener('resize',() => {
+    measureDepth();
+    reflectDepth();
+    sizeRain();
+    if (chartStarted) drawChart(chartTime);
+  });
+  sizeRain();
+  wake();
+
+  const form = byId('signup');
+  const receipt = byId('receipt');
+  form.addEventListener('submit',event => {
+    event.preventDefault();
+    const email = new FormData(form).get('email').trim();
+    try {
+      const stored = JSON.parse(localStorage.getItem('understory-drip-line') || '[]');
+      const addresses = Array.isArray(stored) ? stored : [];
+      if (!addresses.includes(email)) localStorage.setItem('understory-drip-line',JSON.stringify([...addresses,email]));
+    } catch {
+      // The stamp still works in browsers with storage disabled.
+    }
+    receipt.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => form.classList.add('signed')));
+  });
+  form.addEventListener('input',() => {
+    form.classList.remove('signed');
+    receipt.hidden = true;
+  });
+})();
+</script>
+</body>
+</html>

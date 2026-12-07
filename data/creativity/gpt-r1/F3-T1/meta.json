@@ -1,0 +1,19 @@
+{
+  "attempts": 1,
+  "extract_status": "ok",
+  "finish_reason": "completed",
+  "finished_at": "2026-12-05 10:40:57",
+  "html_bytes": 51521,
+  "id": "F3-T1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "runner": "codex exec",
+  "seconds_total": 460.5,
+  "tokens_per_second": 49.1,
+  "tool_calls": 0,
+  "usage": {
+    "completion_tokens": 22629,
+    "prompt_tokens": 20149,
+    "reasoning_tokens": 4575
+  }
+}

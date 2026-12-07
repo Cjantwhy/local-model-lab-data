@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C1017">
+<title>One Tuesday, 1,440 Minutes. | Kestrel City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,ital,wght@6..72,0,400;6..72,1,400&display=swap" rel="stylesheet">
+<style>
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c8cf8;
+}
+:root {
+  color-scheme: dark;
+  --ink: #0c1017;
+  --panel: #141a25;
+  --text: #f3eee6;
+  --muted: #9aa5b4;
+  --rule: rgba(255,255,255,.12);
+  --indigo: #7c8cf8;
+  --gold: #ffc84a;
+  --teal: #3fd0c9;
+  --rose: #e9608a;
+  --serif: "Fraunces", Georgia, serif;
+  --body: "Newsreader", Georgia, serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--body);
+  transition: --accent 800ms ease;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+[hidden] { display: none !important; }
+.wrap { width: min(1180px, calc(100% - 96px)); margin-inline: auto; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.progress {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: 3px;
+  pointer-events: none;
+}
+.progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.solar-glow {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 38% 65%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 66%);
+}
+.hero, main, footer { position: relative; }
+.hero {
+  min-height: max(770px, 100svh);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ink);
+}
+.scene, .hero-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scene { z-index: -3; transition: opacity 900ms ease; }
+.hero-shade {
+  z-index: -2;
+  background:
+    linear-gradient(0deg, #0c1017 0%, rgba(12,16,23,.53) 13%, transparent 36%),
+    radial-gradient(ellipse at 15% 33%, rgba(5,7,15,.55), transparent 67%),
+    linear-gradient(90deg, rgba(5,7,15,.55), rgba(5,7,15,.13) 65%, transparent);
+}
+.hero.finished .scene { opacity: .14; }
+.hero-inner { position: relative; min-height: inherit; padding-top: 35px; padding-bottom: 136px; }
+.hero-bar {
+  min-height: 52px;
+  border-bottom: 1px solid rgba(243,238,230,.24);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  font: 500 11px/19px var(--mono);
+  letter-spacing: .16em;
+}
+.kicker, .hero-time { display: flex; align-items: center; gap: 12px; }
+.kicker svg { width: 19px; height: 19px; color: #aeb9ff; flex: none; }
+.hero-time { color: #d6dae7; letter-spacing: .1em; white-space: nowrap; }
+.hero-time time { color: var(--text); min-width: 5ch; }
+.hero-time .light, .clock-light {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 11px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.hero-copy { padding-top: clamp(67px, 9.5vh, 110px); }
+h1, h2, p, figure, blockquote { margin: 0; }
+h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.058em; }
+h1 {
+  font-size: clamp(66px, 8.35vw, 122px);
+  line-height: .91;
+  max-width: 1050px;
+  text-shadow: 0 3px 36px rgba(3,5,10,.18);
+}
+h1 span { display: block; }
+.hero-deck {
+  max-width: 560px;
+  margin-top: 32px;
+  font-size: clamp(22px, 2.02vw, 29px);
+  line-height: 1.19;
+  color: #dddce3;
+  text-shadow: 0 2px 14px #10131b;
+}
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 11px;
+  row-gap: 6px;
+  margin-top: 27px;
+  color: #e5e3ec;
+  font: 500 11px/1.6 var(--mono);
+  letter-spacing: .09em;
+}
+.hero-stats b { color: #a6afff; font-weight: 500; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.control {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 10px 15px;
+  border: 1px solid rgba(243,238,230,.29);
+  border-radius: 2px;
+  background: rgba(12,16,23,.6);
+  color: var(--text);
+  font: 500 11px/1.4 var(--mono);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 200ms, border-color 200ms, color 200ms;
+}
+.control:hover { border-color: var(--accent); background: #1b2436; }
+.control .arrow { color: #aeb9ff; font-size: 16px; line-height: 1; }
+.cue {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  text-decoration: none;
+  color: #d2d7e4;
+  font: 400 10px/1 var(--mono);
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+.cue i {
+  width: 1px;
+  height: 30px;
+  background: #abb7fc;
+  transform-origin: top;
+  animation: cue-line 2.4s ease-in-out 100;
+}
+@keyframes cue-line {
+  0%, 100% { transform: scaleY(.25); opacity: .46; }
+  48% { transform: scaleY(1); opacity: .95; }
+}
+.hero.finished .hero-deck { animation: settle 900ms both; }
+.hero.finished .cue span { animation: settle 900ms both; }
+@keyframes settle { from { opacity: .65; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+.chapter { --phase: var(--gold); }
+.chapter[data-phase="teal"] { --phase: var(--teal); }
+.chapter[data-phase="rose"] { --phase: var(--rose); }
+.chapter[data-phase="indigo"] { --phase: var(--indigo); }
+.chapter-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 90px;
+  padding-block: 150px 170px;
+  border-top: 1px solid var(--rule);
+}
+.rail {
+  align-self: start;
+  position: sticky;
+  top: 88px;
+  color: var(--phase);
+  padding-top: 3px;
+}
+.rail time {
+  display: block;
+  font: 600 66px/.95 var(--serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.065em;
+}
+.js .rail time { opacity: .45; transform: translateY(24px); transition: transform 650ms ease, opacity 650ms ease; }
+.js .chapter.entered .rail time { opacity: 1; transform: translateY(0); }
+.ladder { display: grid; gap: 5px; margin-top: 27px; width: 36px; }
+.ladder i { height: 1px; width: 10px; background: #4c5566; }
+.ladder i:nth-child(6n + 1) { width: 17px; background: #768295; }
+.ladder i.active { width: 32px; background: var(--phase); box-shadow: 0 0 7px color-mix(in srgb, var(--phase) 46%, transparent); transform: scaleY(2); }
+.chapter-content { min-width: 0; }
+h2 { font-size: clamp(49px, 5.35vw, 78px); line-height: .99; text-wrap: balance; }
+.prose {
+  max-width: 690px;
+  margin-top: 25px;
+  color: #ddd9d4;
+  font-size: 25px;
+  line-height: 1.34;
+}
+.prose p + p { margin-top: 12px; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+  margin-block: 38px 27px;
+  border-block: 1px solid var(--rule);
+}
+.stat { padding: 20px 20px 18px 0; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--rule); padding-left: 20px; }
+.stat-num {
+  display: inline-grid;
+  color: var(--phase);
+  font: 500 clamp(25px, 3.2vw, 44px)/1.08 var(--mono);
+  letter-spacing: -.08em;
+  white-space: nowrap;
+}
+.stat-num::before { content: attr(data-final); visibility: hidden; grid-area: 1 / 1; }
+.stat-num span { grid-area: 1 / 1; font-variant-numeric: tabular-nums; }
+.stat-label { display: block; color: var(--muted); margin-top: 7px; font: 400 11px/1.55 var(--mono); }
+.chart-card {
+  position: relative;
+  margin: 0;
+  padding: 24px 27px 0;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.chart-card::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 1px;
+  background: var(--phase);
+}
+.js .chart-card::before { transform: scaleX(0); transition: transform 750ms ease; }
+.js .chart-card.in-view::before { transform: scaleX(1); }
+.chart-meta, .chart-caption {
+  color: var(--muted);
+  font: 400 11px/1.6 var(--mono);
+}
+.chart-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 17px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.chart-caption { margin: 12px 0 16px; }
+.plot { display: block; width: 100%; height: auto; overflow: visible; }
+.plot text { fill: var(--muted); font: 11px var(--mono); }
+.plot .strong-label { fill: var(--text); }
+.plot .axis { stroke: rgba(255,255,255,.13); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plot .soft-axis { stroke: rgba(255,255,255,.085); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plot [data-tip] { cursor: crosshair; }
+.plot .hit { fill: transparent; stroke: transparent; stroke-width: 1; }
+.plot .hit:hover, .plot .hit:focus { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.24); outline: none; }
+.bar { transform-box: fill-box; transform-origin: center bottom; }
+.js .bar { transform: scaleY(0); }
+.js .in-view .bar { animation: bar-enter 154ms cubic-bezier(.2,.64,.36,1) both; animation-delay: calc(var(--i) * 12ms); }
+@keyframes bar-enter { to { transform: scaleY(1); } }
+.series-key { display: flex; flex-wrap: wrap; column-gap: 17px; row-gap: 8px; }
+.series-key span, .series-chip { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 10px; height: 3px; background: var(--series); display: inline-block; flex: none; }
+.dot-swatch { height: 7px; width: 7px; border-radius: 100%; }
+.stream-outline { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.js .stream-outline { stroke-dashoffset: 1; }
+.js .in-view .stream-outline { animation: draw 900ms ease forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.js .stream-fill { opacity: 0; }
+.js .in-view .stream-fill { animation: fill-band 360ms ease 760ms forwards; }
+@keyframes fill-band { to { opacity: .77; } }
+.temperature-card .chart-meta { gap: 16px; }
+.segmented { display: inline-flex; gap: 3px; padding: 3px; background: var(--ink); border: 1px solid var(--rule); border-radius: 4px; }
+.segmented button, .series-chip {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 500 11px/1.4 var(--mono);
+  padding: 7px 9px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { color: var(--text); background: #222e3e; }
+.segmented button:hover, .series-chip:hover { color: var(--text); }
+.heat-legend { display: grid; grid-template-columns: auto 91px auto; align-items: center; gap: 8px; white-space: nowrap; }
+.heat-ramp { position: relative; width: 91px; height: 5px; border-radius: 1px; background: linear-gradient(90deg,#7fb6d9,#e0cdb0,#ff6b4a); }
+.heat-ramp::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms;
+  background: linear-gradient(90deg,#141a25,#6bd98a);
+}
+.heat-ramp.canopy::after { opacity: 1; }
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+.cell {
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 2px;
+  background-color: var(--cell-color);
+  color: var(--cell-text);
+  font: 500 clamp(5px, .56vw, 8px)/1.08 var(--mono);
+  overflow-wrap: anywhere;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 2px;
+  cursor: crosshair;
+  transition: background-color 600ms, color 600ms;
+}
+.cell:hover { box-shadow: inset 0 0 0 1px #fff; }
+.cell.landmark { box-shadow: inset 0 0 0 1px rgba(255,255,255,.36); }
+.js .cell { opacity: 0; transform: scale(.69); }
+.js .in-view .cell { animation: cell-enter 255ms ease-out both; animation-delay: calc(var(--i) * 25ms); }
+@keyframes cell-enter { to { opacity: 1; transform: scale(1); } }
+blockquote { border-left: 1px solid var(--phase); padding: 4px 0 4px 21px; margin-top: 30px; max-width: 680px; }
+blockquote p { font-size: 32px; line-height: 1.14; font-style: italic; color: var(--text); }
+blockquote cite { display: block; margin-top: 10px; color: var(--muted); font: 400 11px/1.5 var(--mono); font-style: normal; }
+.noise-stem { transform-box: fill-box; transform-origin: left; }
+.js .noise-stem { transform: scaleX(0); }
+.js .in-view .noise-stem { animation: extend 370ms ease-out both; animation-delay: calc(var(--i) * 60ms); }
+.js .noise-end { opacity: 0; translate: var(--dx) 0; }
+.js .in-view .noise-end { animation: noise-dot 370ms ease-out both; animation-delay: calc(var(--i) * 60ms); }
+@keyframes extend { to { transform: scaleX(1); } }
+@keyframes noise-dot { to { translate: 0 0; opacity: 1; } }
+.bus-note { display: flex; align-items: center; gap: 10px; }
+.bus-note i { flex: none; width: 13px; height: 1px; background: var(--indigo); }
+
+.numbers { border-top: 1px solid var(--rule); margin-top: 16px; color: var(--muted); font: 400 11px/1.5 var(--mono); }
+.numbers summary, .method summary { cursor: pointer; padding: 13px 0; color: #c6cdd9; width: fit-content; }
+.numbers summary:hover, .method summary:hover { color: var(--text); }
+.table-scroll { overflow: auto; max-height: 380px; padding-bottom: 13px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: 6px 0 9px; color: var(--muted); }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th { color: var(--text); font-weight: 500; }
+th[scope="row"] { font-weight: 400; }
+
+.drive {
+  padding-block: 150px 165px;
+  background: linear-gradient(180deg,#111522,#121827 55%,#10141e);
+  border-block: 1px solid var(--rule);
+}
+.drive-heading { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-bottom: 32px; }
+.drive-kicker { margin-bottom: 13px; color: var(--phase); font: 500 11px/1.5 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.drive h2, .closing h2 { text-wrap: initial; }
+.drive .prose { margin-top: 15px; max-width: 780px; font-size: 22px; }
+.play { background: #d9deff; color: #141a25; border-color: #d9deff; }
+.play:hover { background: #f3eee6; color: var(--ink); }
+.scrub-card { padding-inline: 24px; }
+.scrub-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.scrub-tools time { color: var(--text); font: 500 34px/1 var(--mono); letter-spacing: -.07em; }
+.scrub-key { display: flex; flex-wrap: wrap; gap: 5px; }
+.series-chip { border-color: var(--rule); color: var(--text); }
+.series-chip[aria-pressed="false"] { color: var(--muted); }
+.series-chip[aria-pressed="false"] .swatch { opacity: .25; }
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 17px 0 23px;
+  border-block: 1px solid var(--rule);
+}
+.readout { padding: 11px 12px; min-width: 0; font: 500 10px/1.45 var(--mono); }
+.readout:first-child { padding-left: 0; }
+.readout + .readout { border-left: 1px solid var(--rule); }
+.readout span { display: block; color: var(--muted); }
+.readout strong { color: var(--series, var(--text)); display: block; margin-top: 4px; font-size: clamp(15px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.045em; }
+.readout:last-child strong { font-size: clamp(11px, 1.25vw, 17px); padding-top: 4px; line-height: 1.2; }
+.scrub-target { cursor: ew-resize; touch-action: none; border-radius: 3px; }
+.scrub-series { transition: opacity 200ms ease; }
+.series-muted { opacity: .12; }
+.closing { padding-block: 150px 154px; }
+.closing-inner { max-width: 870px; margin-inline: auto; }
+.closing .prose { max-width: 720px; }
+.local-reveal {
+  display: block;
+  margin: 49px 0 22px;
+  color: var(--text);
+  font-size: clamp(32px, 4vw, 59px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.local-reveal time { color: var(--indigo); font: 500 .82em var(--mono); letter-spacing: -.08em; }
+.footer { padding-bottom: 41px; }
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1fr minmax(150px, auto);
+  column-gap: 32px;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  color: var(--muted);
+  font: 400 11px/1.65 var(--mono);
+}
+.footer-inner > p { max-width: 790px; }
+.method summary { padding: 0; }
+.method[open] { grid-column: 1 / -1; margin-top: 17px; }
+.method ul { max-width: 810px; padding-left: 20px; margin: 10px 0 0; }
+.method li + li { margin-top: 5px; }
+.clock {
+  position: fixed;
+  right: 28px;
+  bottom: 25px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  min-width: 132px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, #252c38);
+  border-radius: 4px;
+  background: rgba(17,23,34,.95);
+  box-shadow: 0 6px 30px rgba(0,0,0,.28);
+  color: var(--text);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 250ms, transform 250ms, visibility 250ms;
+  pointer-events: none;
+}
+.clock.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.clock-label { display: block; color: var(--muted); font: 400 8px/1.4 var(--mono); letter-spacing: .12em; }
+.clock-face { display: grid; width: 5ch; font: 500 23px/1 var(--mono); letter-spacing: -.055em; }
+.clock-face time { grid-area: 1 / 1; }
+.clock-face .ghost { opacity: 0; }
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  padding: 9px 12px;
+  max-width: min(300px, calc(100vw - 24px));
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #1b2436;
+  color: var(--text);
+  box-shadow: 0 5px 20px #080a11aa;
+  pointer-events: none;
+  font: 400 11px/1.55 var(--mono);
+  white-space: pre-line;
+}
+@media (max-width: 1120px) {
+  .chapter-layout { grid-template-columns: 150px minmax(0,1fr); gap: 45px; }
+  .rail time { font-size: 56px; }
+}
+@media (max-width: 750px) {
+  .wrap { width: calc(100% - 36px); }
+  .hero-inner { padding-top: 21px; }
+  .hero-bar { font-size: 9px; letter-spacing: .07em; gap: 8px; }
+  .kicker, .hero-time { gap: 6px; }
+  .hero-time .time-label { display: none; }
+  .hero-copy { padding-top: 83px; }
+  h1 { font-size: clamp(47px, 11.3vw, 76px); }
+  .hero-stats { max-width: 430px; font-size: 9px; gap: 5px 7px; }
+  .chapter-layout { display: block; padding-block: 86px 99px; }
+  .rail { position: static; display: flex; align-items: center; gap: 18px; margin-bottom: 25px; }
+  .rail time { font-size: 35px; }
+  .ladder { display: flex; align-items: center; width: auto; gap: 4px; margin: 0; }
+  .ladder i, .ladder i:nth-child(6n + 1) { width: 1px; height: 5px; }
+  .ladder i.active { width: 2px; height: 12px; transform: none; }
+  h2 { font-size: clamp(40px, 8vw, 59px); }
+  .prose { font-size: 22px; }
+  .stat { padding: 12px 7px 12px 0; }
+  .stat + .stat { padding-left: 8px; }
+  .stat-num { font-size: clamp(19px, 5vw, 32px); }
+  .stat-label { font-size: 9px; }
+  .chart-card { padding-inline: 12px; }
+  .chart-meta { font-size: 9px; }
+  .heat-grid { gap: 3px; }
+  .cell { font-size: clamp(4px, 1vw, 7px); }
+  .drive, .closing { padding-block: 86px 102px; }
+  .drive-heading { grid-template-columns: 1fr; justify-items: start; }
+  .readouts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .readout, .readout:first-child { padding-left: 8px; }
+  .readout + .readout { border-left: 0; }
+  .readout:nth-child(even) { border-left: 1px solid var(--rule); }
+  .readout:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .readout:last-child { grid-column: 1 / -1; }
+  .footer-inner { grid-template-columns: 1fr; row-gap: 12px; }
+  .clock { right: 12px; bottom: 12px; }
+  .plot text { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0s !important; transition-duration: 0s !important; }
+  .js .rail time { opacity: 1; transform: none; }
+  .js .chart-card::before { transform: none; }
+  .js .bar, .js .cell, .js .noise-stem { transform: none; opacity: 1; }
+  .js .noise-end { opacity: 1; translate: none; }
+  .js .stream-outline { stroke-dashoffset: 0; }
+  .js .stream-fill { opacity: .77; }
+}
+</style>
+</head>
+<body>
+<div class="solar-glow" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+<header class="hero" id="hero">
+  <svg id="scene" class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop id="sky-top" stop-color="#05070f"/>
+        <stop id="sky-bottom" offset="1" stop-color="#171b36"/>
+      </linearGradient>
+      <radialGradient id="airglow" cx="76%" cy="68%" r="53%">
+        <stop offset="0" stop-color="#aba0f4" stop-opacity=".36"/>
+        <stop offset=".46" stop-color="#8071b5" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#8071b5" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonlight">
+        <stop offset="0" stop-color="#b9c1ff" stop-opacity=".42"/>
+        <stop offset=".25" stop-color="#929dee" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#7c8cf8" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="sunlight">
+        <stop offset="0" stop-color="#ffca78" stop-opacity=".74"/>
+        <stop offset="1" stop-color="#ff9d71" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="orbit-ink">
+        <stop offset=".31" stop-color="#aebdff" stop-opacity="0"/>
+        <stop offset=".68" stop-color="#bdc8ff" stop-opacity=".49"/>
+        <stop offset="1" stop-color="#bdc8ff" stop-opacity=".10"/>
+      </linearGradient>
+      <linearGradient id="water-fill" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#10192b"/>
+        <stop offset="1" stop-color="#080d17"/>
+      </linearGradient>
+      <filter id="soft-haze" x="-.3" width="1.6" y="-1" height="3">
+        <feGaussianBlur stdDeviation="23"/>
+      </filter>
+    </defs>
+    <rect width="1440" height="900" fill="url(#sky)"/>
+    <rect id="air" width="1440" height="900" fill="url(#airglow)"/>
+    <g id="stars"></g>
+    <path d="M120 760 Q720 -480 1320 760" fill="none" stroke="url(#orbit-ink)" stroke-width="1" stroke-dasharray="2 7"/>
+    <g id="moon">
+      <circle r="89" fill="url(#moonlight)"/>
+      <circle r="24" fill="#d9dafa"/>
+      <circle cx="-7" cy="5" r="8" fill="#aeb6dc" opacity=".24"/>
+      <circle cx="6" cy="-8" r="5" fill="#aeb6dc" opacity=".35"/>
+      <circle cx="9" cy="8" r="4" fill="#aeb6dc" opacity=".2"/>
+      <circle cx="-9" cy="-11" r="3" fill="#f1efff" opacity=".4"/>
+      <path d="M-21 11A24 24 0 0 1 10-22" fill="none" stroke="#f4edff" opacity=".6"/>
+    </g>
+    <g id="sun" opacity="0">
+      <circle r="117" fill="url(#sunlight)"/>
+      <circle id="sun-disc" r="31" fill="#ffe2a1"/>
+    </g>
+    <path id="haze" d="M-80 687 Q342 637 760 680 T1510 629" fill="none" opacity=".23" stroke="#aea1d9" stroke-width="35" filter="url(#soft-haze)"/>
+    <g id="far-city"></g>
+    <g id="middle-city"></g>
+    <g id="near-city"></g>
+    <g id="river">
+      <path d="M0 818 370 823 693 810 1069 818 1440 808V900H0Z" fill="url(#water-fill)"/>
+      <g id="ripples"></g>
+      <path d="M0 821L370 825 693 812 1069 820 1440 810" stroke="#93a6e2" opacity=".2" fill="none"/>
+    </g>
+    <g id="bridge"></g>
+    <g id="tram"></g>
+    <g id="steam" fill="none" stroke="#e0dbff" stroke-linecap="round"></g>
+    <g id="ferry" opacity="0">
+      <path d="M-49 0Q-24 3-4 0M-30 4H-8" fill="none" stroke="#c9dcfb" stroke-width="1" opacity=".66"/>
+      <circle r="2.6" fill="#ffe0a7"/>
+    </g>
+    <g id="aircraft" opacity="0">
+      <path d="M-31 2L-4 0" stroke="#d4e1fe" opacity=".48"/>
+      <circle r="1.8" fill="#fff0d7"/>
+      <circle cx="-5" cy="2" r="1.1" fill="#e9608a"/>
+    </g>
+    <g id="rain" opacity="0"></g>
+  </svg>
+  <div class="hero-shade"></div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-bar mono">
+      <div class="kicker">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor"/><path d="M4 12.5h12M6.5 12.5V10h2.25v2.5m1.25 0V7h2.25v5.5m1.25 0V9.5h2v3" stroke="currentColor" stroke-width=".85"/></svg>
+        KESTREL CITY · ONE TUESDAY IN MAY
+      </div>
+      <div class="hero-time"><i class="light" aria-hidden="true"></i><span class="time-label">CITY TIME</span><time id="hero-hour" datetime="02:00">02:00</time></div>
+    </div>
+    <div class="hero-copy">
+      <h1><span>One Tuesday,</span><span>1,440 Minutes.</span></h1>
+      <p class="hero-deck">We followed a city of 1,284,000 from the first tap-in at 03:58 to the last ferry at 01:46 — in five data sets.</p>
+      <div class="hero-stats mono">
+        <span>1,284,000 PEOPLE</span><b aria-hidden="true">·</b><span>96 DISTRICTS</span><b aria-hidden="true">·</b><span>2,520,000 METRO TAPS</span><b aria-hidden="true">·</b><span>01:46 LAST FERRY</span>
+      </div>
+      <div class="hero-actions">
+        <a class="control" href="#morning">Skip to the story <span class="arrow" aria-hidden="true">↓</span></a>
+        <button class="control" id="replay" type="button" hidden><span class="arrow" aria-hidden="true">↻</span> Run the day again</button>
+      </div>
+    </div>
+    <a class="cue" href="#morning"><span>Scroll to begin</span><i aria-hidden="true"></i></a>
+  </div>
+</header>
+
+<main id="story">
+  <section class="chapter tracked" id="morning" data-minute="300" data-phase="gold" aria-labelledby="morning-title">
+    <div class="wrap chapter-layout">
+      <aside class="rail" aria-label="05:00"><time datetime="05:00">05:00</time><div class="ladder" aria-hidden="true"></div></aside>
+      <div class="chapter-content">
+        <h2 id="morning-title">The city wakes on a schedule it sets for itself</h2>
+        <div class="prose">
+          <p>Between 03:00 and 04:00, Kestrel City's metro carries 4,120 people. Four hours later the same system moves a crowd twice the size of the city's entire population-adjacent commute…</p>
+          <p>Before dawn, those taps are scattered across an almost empty network. By breakfast, the stations are on the same clock. The step is not gradual. It happens at 06:00 and it does not stop until 09:00.</p>
+        </div>
+        <div class="stats" style="--columns:3">
+          <div class="stat"><strong class="stat-num" data-count="238" data-format="time" data-final="03:58"><span>03:58</span></strong><span class="stat-label">first tap-in, Ferry Steps gate</span></div>
+          <div class="stat"><strong class="stat-num" data-count="49" data-suffix="×" data-final="49×"><span>49×</span></strong><span class="stat-label">how much busier the evening peak is than 3 a.m.</span></div>
+          <div class="stat"><strong class="stat-num" data-count="78" data-suffix="%" data-final="78%"><span>78%</span></strong><span class="stat-label">of all daily trips fall inside four hours</span></div>
+        </div>
+        <figure class="chart-card" aria-labelledby="metro-label">
+          <div class="chart-meta" id="metro-label"><span>Metro tap-ins</span><span>Hourly count</span></div>
+          <svg class="plot" id="metro-chart" viewBox="0 0 800 318" role="group" aria-label="Metro tap-ins by hour"></svg>
+          <figcaption class="chart-caption">Metro tap-ins per hour. Hover any bar for the exact count.</figcaption>
+          <details class="numbers"><summary>Read the numbers as a table</summary><div class="table-scroll" id="metro-table"></div></details>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter tracked" id="crush" data-minute="492" data-phase="gold" aria-labelledby="crush-title">
+    <div class="wrap chapter-layout">
+      <aside class="rail" aria-label="08:12"><time datetime="08:12">08:12</time><div class="ladder" aria-hidden="true"></div></aside>
+      <div class="chapter-content">
+        <h2 id="crush-title">Ninety seconds of crush</h2>
+        <div class="prose"><p>Each band is one line; its width is riders, not time. Watch the commuter lines swell at 08:00 and drain by ten — and watch Canal Line, the sightseeing route, fill up only after they leave.</p></div>
+        <div class="stats">
+          <div class="stat"><strong class="stat-num" data-count="182000" data-final="182,000"><span>182,000</span></strong><span class="stat-label">riders across five lines in the 08:00 hour</span></div>
+          <div class="stat"><strong class="stat-num" data-count="0.3" data-decimals="1" data-suffix=" m²" data-final="0.3 m²"><span>0.3 m²</span></strong><span class="stat-label">personal space per person on Quay Street platform at 08:14</span></div>
+        </div>
+        <figure class="chart-card" aria-labelledby="stream-label">
+          <div class="chart-meta"><span id="stream-label">Riders by line</span><div class="series-key" id="line-key"></div></div>
+          <svg class="plot" id="stream-chart" viewBox="0 0 800 330" role="group" aria-label="Morning ridership across five metro lines"></svg>
+          <details class="numbers"><summary>Read the numbers as a table</summary><div class="table-scroll" id="stream-table"></div></details>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter tracked" id="weather" data-minute="800" data-phase="teal" aria-labelledby="weather-title">
+    <div class="wrap chapter-layout">
+      <aside class="rail" aria-label="13:20"><time datetime="13:20">13:20</time><div class="ladder" aria-hidden="true"></div></aside>
+      <div class="chapter-content">
+        <h2 id="weather-title">A city with its own weather</h2>
+        <div class="prose"><p>Walk nine minutes from Alderwood Park to the Fenwick Rail Yards and you cross 9.2 °C. Tree cover, not distance, explains almost all of it.</p></div>
+        <div class="stats">
+          <div class="stat"><strong class="stat-num" data-count="34.1" data-decimals="1" data-suffix=" °C" data-final="34.1 °C"><span>34.1 °C</span></strong><span class="stat-label">hottest surface reading, Fenwick Rail Yards</span></div>
+          <div class="stat"><strong class="stat-num" data-count="24.9" data-decimals="1" data-suffix=" °C" data-final="24.9 °C"><span>24.9 °C</span></strong><span class="stat-label">coolest, Alderwood Park</span></div>
+        </div>
+        <figure class="chart-card temperature-card" aria-label="Surface temperature and tree canopy across 96 districts">
+          <div class="chart-meta">
+            <div class="segmented" role="group" aria-label="Map measure">
+              <button id="temp-mode" type="button" aria-pressed="true">Surface temperature</button>
+              <button id="tree-mode" type="button" aria-pressed="false">Tree cover</button>
+            </div>
+            <div class="heat-legend"><span id="heat-min">24 °C</span><i class="heat-ramp" id="heat-ramp" aria-hidden="true"></i><span id="heat-max">35 °C</span></div>
+          </div>
+          <div class="heat-grid" id="heat-grid" role="group" aria-label="District surface temperatures"></div>
+          <details class="numbers"><summary>Read the numbers as a table</summary><div class="table-scroll" id="heat-table"></div></details>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter tracked" id="noise" data-minute="1065" data-phase="rose" aria-labelledby="noise-title">
+    <div class="wrap chapter-layout">
+      <aside class="rail" aria-label="17:45"><time datetime="17:45">17:45</time><div class="ladder" aria-hidden="true"></div></aside>
+      <div class="chapter-content">
+        <h2 id="noise-title">Where the noise lives</h2>
+        <blockquote><p>“We treat quiet as a luxury because we budget it that way.”</p><cite>— Dr Ines Alvara, Kestrel City Institute of Acoustics.</cite></blockquote>
+        <div class="stats">
+          <div class="stat"><strong class="stat-num" data-count="25" data-suffix=" dB" data-final="25 dB"><span>25 dB</span></strong><span class="stat-label">biggest day-to-night drop, Prewett Viaduct</span></div>
+          <div class="stat"><strong class="stat-num" data-count="10" data-suffix=" dB" data-final="10 dB"><span>10 dB</span></strong><span class="stat-label">roughly half the perceived loudness</span></div>
+        </div>
+        <figure class="chart-card" aria-labelledby="noise-label">
+          <div class="chart-meta">
+            <span id="noise-label">Road noise · dBA</span>
+            <div class="series-key"><span><i class="swatch dot-swatch" style="--series:#8e9bff"></i>03:15</span><span><i class="swatch dot-swatch" style="--series:#e9608a"></i>17:45</span></div>
+          </div>
+          <svg class="plot" id="noise-chart" viewBox="0 0 800 375" role="group" aria-label="Road noise across eight locations, day and night"></svg>
+          <details class="numbers"><summary>Read the numbers as a table</summary><div class="table-scroll" id="noise-table"></div></details>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter tracked" id="awake" data-minute="1356" data-phase="indigo" aria-labelledby="awake-title">
+    <div class="wrap chapter-layout">
+      <aside class="rail" aria-label="22:36"><time datetime="22:36">22:36</time><div class="ladder" aria-hidden="true"></div></aside>
+      <div class="chapter-content">
+        <h2 id="awake-title">Nobody said the city sleeps</h2>
+        <div class="prose"><p>42% of all movement between midnight and 05:00 is healthcare, logistics, cleaning or hospitality. The ribbon below is the whole population; the thin band at the bottom is those people.</p></div>
+        <div class="stats">
+          <div class="stat"><strong class="stat-num" data-count="9" data-prefix="1 in " data-final="1 in 9"><span>1 in 9</span></strong><span class="stat-label">residents awake after midnight</span></div>
+          <div class="stat"><strong class="stat-num" data-count="38400" data-final="38,400"><span>38,400</span></strong><span class="stat-label">still moving at 04:12</span></div>
+        </div>
+        <figure class="chart-card" aria-labelledby="awake-label">
+          <div class="chart-meta">
+            <span id="awake-label">Share of residents</span>
+            <div class="series-key"><span><i class="swatch" style="--series:#313a50"></i>Asleep</span><span><i class="swatch" style="--series:#a0adc6"></i>Awake</span><span><i class="swatch" style="--series:#7c8cf8"></i>Essential services</span></div>
+          </div>
+          <svg class="plot" id="awake-chart" viewBox="0 0 800 282" role="group" aria-label="Share of residents awake over 24 hours"></svg>
+          <figcaption class="chart-caption bus-note"><i aria-hidden="true"></i>N9 every 40 min after 23:30 · 1,900 boardings</figcaption>
+          <details class="numbers"><summary>Read the numbers as a table</summary><div class="table-scroll" id="awake-table"></div></details>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter drive tracked" id="drive" data-phase="indigo" aria-labelledby="drive-title">
+    <div class="wrap">
+      <div class="drive-heading">
+        <div>
+          <p class="drive-kicker">Drive the day</p>
+          <h2 id="drive-title">Scrub all 1,440 minutes</h2>
+          <p class="prose" id="drive-help">Drag across the chart. Arrow keys move 15 minutes; hold Shift for an hour; press Space to play.</p>
+        </div>
+        <button class="control play" id="play" type="button">▶ Play the day</button>
+      </div>
+      <figure class="chart-card scrub-card" aria-label="Interactive chart of a day in Kestrel City">
+        <div class="scrub-tools">
+          <time id="scrub-time" datetime="08:12">08:12</time>
+          <div class="scrub-key" id="scrub-key" role="group" aria-label="Visible series"></div>
+        </div>
+        <div class="readouts">
+          <div class="readout" style="--series:#ff7a5c"><span>METRO TAPS/HR</span><strong id="r-metro">182,000</strong></div>
+          <div class="readout" style="--series:#ffc84a"><span>BUS BOARDINGS/HR</span><strong id="r-bus">120,840</strong></div>
+          <div class="readout" style="--series:#3fd0c9"><span>ROAD NOISE dBA</span><strong id="r-noise">69</strong></div>
+          <div class="readout" style="--series:#8e9bff"><span>GRID LOAD MW</span><strong id="r-grid">793</strong></div>
+          <div class="readout"><span>SUN ELEVATION</span><strong id="r-sun">SUN 34° UP</strong></div>
+        </div>
+        <div class="chart-meta"><span>Within-series range</span><span>Shaded area · Daylight</span></div>
+        <div class="scrub-target" id="scrub-target" role="slider" tabindex="0" aria-label="Time of day" aria-describedby="drive-help" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="492" aria-valuetext="08:12">
+          <svg id="scrub-chart" class="plot" viewBox="0 0 1100 323" aria-hidden="true"></svg>
+        </div>
+        <details class="numbers"><summary>Read the numbers as a table</summary><div class="table-scroll" id="scrub-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="closing tracked" id="closing" data-phase="indigo" aria-labelledby="closing-title">
+    <div class="wrap"><div class="closing-inner">
+      <h2 id="closing-title">What a day adds up to</h2>
+      <p class="prose">The same Tuesday gave one street a canopy and another nine extra degrees. It gave some bedrooms quiet while a viaduct carried noise through the night. Where the city puts its trees, routes and overnight work shapes who gets to cool down or fall asleep. The next day starts with those choices still in place.</p>
+      <p class="local-reveal">It is <time id="local-time">00:00</time> where you are.</p>
+      <a class="control" href="#morning"><span class="arrow" aria-hidden="true">↑</span> Back to morning</a>
+    </div></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>Figures are illustrative, built to demonstrate data-journalism form; they are modelled on the shape of open transit, land-surface-temperature and noise-monitoring feeds and do not describe a real city.</p>
+    <details class="method">
+      <summary>About this page</summary>
+      <ul>
+        <li>Metro and line ridership are modeled on fare-gate logs. The four busiest hourly buckets account for 739,000 modeled tap-ins, about 29% of the daily metro total. The story’s 78% callout differs from the hourly series.</li>
+        <li>Surface temperatures are modeled on satellite thermal readings. Tree cover is modeled on an aerial canopy survey. The grid uses seeded variation around named districts.</li>
+        <li>Noise comparisons are modeled on roadside acoustic sensors. The awake ribbon is modeled on time-use diaries and overnight work schedules. The N9 figure represents a modeled bus farebox count.</li>
+        <li>The scrubber derives bus boardings from metro taps, models continuous noise and electrical load from roadside and grid monitors, and estimates solar elevation from the day’s sunrise and sunset.</li>
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<div class="clock" id="clock" aria-hidden="true">
+  <i class="clock-light"></i>
+  <div><span class="clock-label" id="clock-label">KESTREL CITY</span><span class="clock-face"><time id="clock-time" datetime="05:00">05:00</time><time class="ghost" id="clock-ghost">05:00</time></span></div>
+</div>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  const $ = (id) => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const between = (value, start, end) => clamp((value - start) / (end - start), 0, 1);
+  const pad = (v) => String(v).padStart(2, '0');
+  const integer = new Intl.NumberFormat('en-US');
+  const decimal = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  function timeText(minutes) {
+    const minute = Math.floor(minutes);
+    return `${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`;
+  }
+
+  function setTime(element, text) {
+    element.textContent = text;
+    element.setAttribute('datetime', text === '24:00' ? '00:00' : text);
+  }
+
+  function colorParts(hex) {
+    return [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+  }
+
+  function colorAt(a, b, t) {
+    const first = colorParts(a);
+    const last = colorParts(b);
+    return `#${first.map((channel, i) => Math.round(mix(channel, last[i], t)).toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  function seeded(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  function svgNode(tag, attributes, parent) {
+    const element = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+    if (parent) parent.append(element);
+    return element;
+  }
+
+  const metro = [12,7,5,4,6,28,96,164,182,140,131,138,152,139,133,144,161,188,201,168,131,97,61,32];
+  const lines = [
+    { name: 'Quay', color: '#ff7a5c', values: [24,45,49,33,27,28] },
+    { name: 'Fenwick', color: '#ffc84a', values: [21,38,42,30,26,27] },
+    { name: 'Loop', color: '#3fd0c9', values: [18,31,33,24,21,22] },
+    { name: 'Alderwood', color: '#8e9bff', values: [17,28,30,25,23,24] },
+    { name: 'Canal', color: '#6bd98a', values: [16,22,28,28,34,37] }
+  ];
+  const sites = [
+    ['Halberd Row',81,59], ['Vellum Street',78,54], ['Ordnance Bridge',76,52], ['Ferry Steps',73,48],
+    ['Kestrel Loop',71,47], ['Prewett Viaduct',69,44], ['Canal Quay',66,41], ['Sallow Lane',58,33]
+  ];
+  const awake = [22,14,9,7,8,16,38,64,79,84,86,87,88,88,87,87,88,89,90,89,86,78,58,34];
+  const essential = 2.6;
+  const sunrise = 292;
+  const sunset = 1238;
+
+  // A day in the skyline.
+  const heroRandom = seeded(3013);
+  const skyFrames = [
+    [120, '#05070f', '#181e38', '#ffe8be'],
+    [240, '#0a1020', '#22183a', '#ffb798'],
+    [sunrise, '#2b2545', '#c4614f', '#ffc498'],
+    [440, '#7fb6d9', '#cfe3ec', '#fff1bc'],
+    [1055, '#7fb6d9', '#cfe3ec', '#fff1bc'],
+    [sunset, '#2b2545', '#c4614f', '#ffac82'],
+    [1350, '#0a1020', '#22183a', '#ffc498'],
+    [1560, '#0c1017', '#0c1017', '#ffe8be']
+  ];
+  const windows = [];
+  const facadeFaces = [];
+  const steamWisps = [];
+  const skyLayers = [$('far-city'), $('middle-city'), $('near-city')];
+  let pointerX = 0;
+  let pointerY = 0;
+  let driftX = 0;
+  let driftY = 0;
+  let heroRunning = false;
+  let shownHeroMinute = -1;
+
+  function building(parent, x, base, width, height, layer, style) {
+    const top = base - height;
+    const depth = Math.min(width * .24, 17);
+    const shoulder = style === 2 ? Math.min(26, height * .17) : style === 1 ? 8 : 0;
+    const inset = shoulder ? width * .19 : 0;
+    const shape = `M${x} ${base}V${top + shoulder}H${x + inset}V${top}H${x + width - depth - inset * .4}V${top + shoulder * .54}H${x + width - depth}V${base}Z`;
+    const dark = ['#242a48','#181f36','#101725'][layer];
+    const light = ['#8199b0','#596d84','#354759'][layer];
+    const face = svgNode('path', { d: shape, fill: dark, stroke: layer === 2 ? '#52617d' : '#7481ac', 'stroke-opacity': layer === 2 ? '.25' : '.27' }, parent);
+    const side = svgNode('path', { d: `M${x + width - depth} ${top + shoulder * .54}l${depth} 6V${base}h${-depth}Z`, fill: '#080e1b', opacity: layer === 2 ? '.8' : '.64' }, parent);
+    facadeFaces.push({ face, side, dark, light });
+    if (layer !== 0) {
+      svgNode('path', { d: `M${x + 3} ${top + shoulder + 3}V${base}M${x + width - depth - 3} ${top + shoulder + 4}V${base}`, fill: 'none', stroke: '#7d8cb9', 'stroke-opacity': '.17' }, parent);
+      if (style === 2 || (width > 39 && heroRandom() > .65)) {
+        const antennaX = x + (width - depth) * .56;
+        const antennaH = style === 2 ? 15 + heroRandom() * 23 : 5 + heroRandom() * 9;
+        svgNode('path', { d: `M${antennaX} ${top}v${-antennaH}m-4 7h8`, fill: 'none', stroke: '#a3aed6', 'stroke-opacity': '.52' }, parent);
+        svgNode('circle', { cx: antennaX, cy: top - antennaH, r: style === 2 ? 1.5 : 1, fill: '#e58c9b', opacity: '.76' }, parent);
+      }
+    }
+    const columns = Math.max(1, Math.floor((width - depth - 7) / (layer === 2 ? 12 : 9)));
+    const rowGap = layer === 2 ? 12 : 9;
+    const columnGap = (width - depth - 5) / columns;
+    for (let row = 0; top + shoulder + 9 + row * rowGap < base - 7; row++) {
+      for (let col = 0; col < columns; col++) {
+        if (heroRandom() < (layer === 0 ? .64 : layer === 2 ? .42 : .25)) continue;
+        const wx = x + 4 + col * columnGap;
+        const wy = top + shoulder + 9 + row * rowGap;
+        const brightness = .39 + heroRandom() * .58;
+        const pane = svgNode('rect', { x: wx.toFixed(1), y: wy.toFixed(1), width: layer === 0 ? 2 : layer === 1 ? 3.1 : 4.3, height: layer === 2 ? 4.6 : 3.3, rx: '.35', fill: '#ffd9a0', opacity: 0 }, parent);
+        windows.push({ pane, brightness, permanent: false, key: heroRandom(), start: 1040 + heroRandom() * 320, stop: 1410 + heroRandom() * 150, layer });
+      }
+    }
+  }
+
+  const stars = $('stars');
+  for (let n = 0; n < 157; n++) {
+    const x = heroRandom() * 1440;
+    const y = 55 + heroRandom() * 571;
+    const size = .28 + Math.pow(heroRandom(), 3) * 1.35;
+    svgNode('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: size.toFixed(2), fill: n % 5 ? '#c5d0fb' : '#ffdfc5', opacity: ((.18 + heroRandom() * .56) * (x < 730 ? .48 : 1)).toFixed(2) }, stars);
+  }
+  [
+    { base: 747, width: 36, gap: 5, height: 146, layer: 0 },
+    { base: 786, width: 57, gap: 5, height: 211, layer: 1 }
+  ].forEach(({base, width, gap, height, layer}) => {
+    for (let x = -35; x < 1470;) {
+      const w = (width * .52 + heroRandom() * width);
+      const skyline = x < 520 ? .61 : x < 835 ? .82 : 1;
+      const h = 33 + (height - 33) * Math.pow(heroRandom(), .88) * skyline;
+      building(skyLayers[layer], x, base, w, h, layer, heroRandom() > .78 ? 1 : 0);
+      x += w + gap + heroRandom() * 8;
+    }
+  });
+  [
+    [657,61,163,1], [747,65,192,0], [839,85,229,2], [929,52,131,1],
+    [984,70,264,1], [1066,89,316,2], [1195,69,243,2], [1272,62,205,1], [1371,68,190,2]
+  ].forEach(([x,w,h,s]) => building(skyLayers[1], x, 782, w, h, 1, s));
+
+  for (let x = -27; x < 1470;) {
+    const w = 34 + heroRandom() * 70;
+    const h = 22 + heroRandom() * (x < 510 ? 126 : 103);
+    building(skyLayers[2], x, 827, w, h, 2, heroRandom() > .74 ? 1 : 0);
+    if (x > 620 && heroRandom() > .32) {
+      const ventX = x + w * .34;
+      const ventY = 827 - h;
+      svgNode('path', { d: `M${ventX-3} ${ventY}v-7h6v7`, fill: '#273044', stroke: '#596780', 'stroke-opacity': '.45' }, skyLayers[2]);
+      steamWisps.push({ path: svgNode('path', { 'stroke-width': '3.4' }, $('steam')), x: ventX, y: ventY - 6, delay: heroRandom() * 5 });
+    }
+    x += w + 8 + heroRandom() * 16;
+  }
+  const middlePanes = windows.filter((window) => window.layer === 1).sort((a, b) => a.key - b.key);
+  middlePanes.slice(0, Math.round(middlePanes.length * .08)).forEach((window) => { window.permanent = true; });
+
+  for (let i = 0; i < 98; i++) {
+    const x = heroRandom() * 1440;
+    const y = 821 + heroRandom() * 75;
+    const width = 3 + heroRandom() * 70;
+    const reflection = x > 785 && x < 1240 && i % 4 === 0;
+    svgNode('path', { d: `M${x} ${y}h${width}`, stroke: reflection ? '#e6af85' : '#8092be', opacity: (.028 + heroRandom() * (reflection ? .29 : .19)).toFixed(2), 'stroke-width': i % 8 === 0 ? 2 : 1 }, $('ripples'));
+  }
+
+  const bridge = $('bridge');
+  bridge.innerHTML = '<path d="M-10 781H659L813 795H-10Z" fill="#0a111f"/><path d="M-10 780H657l156 15M-10 786H653l150 13" fill="none" stroke="#6a7a9d" opacity=".53"/><path d="M-10 802H653l130 10" fill="none" stroke="#171f30" stroke-width="4"/>';
+  for (let x = 14; x < 795; x += 29) {
+    const y = 787 + Math.max(0, x - 653) * .09;
+    svgNode('path', { d: `M${x} ${y}v${x % 3 ? 12 : 27}m0-12 15-10`, fill: 'none', stroke: '#28364f', 'stroke-width': x % 3 ? 1 : 3, opacity: '.84' }, bridge);
+  }
+  $('tram').innerHTML = '<rect y="-8" width="47" height="8" rx="2" fill="#7184a6"/><path d="M3-6h7m3 0h6m3 0h6m3 0h6m3 0h4" stroke="#ffe1ac" stroke-width="2.8"/><circle cx="48" cy="-3" r="2" fill="#fff0c2"/>';
+  for (let i = 0; i < 116; i++) {
+    const x = heroRandom() * 1460;
+    const y = heroRandom() * 900;
+    const length = 9 + heroRandom() * 17;
+    svgNode('path', { d: `M${x} ${y}l${-length * .45} ${length}`, stroke: '#a7bbec', opacity: '.51', 'stroke-width': '.75' }, $('rain'));
+  }
+
+  function orbit(fraction) {
+    return [120 + 1200 * fraction, 760 - 2480 * fraction * (1 - fraction)];
+  }
+
+  function drawHero(simMinute, elapsed, still = false) {
+    const minute = simMinute % 1440;
+    const litSky = between(minute, sunrise - 30, sunrise + 127) * (1 - between(minute, sunset - 114, sunset + 36));
+    const frameIndex = skyFrames.findIndex((frame, i) => i > 0 && simMinute <= frame[0]);
+    const next = skyFrames[frameIndex < 0 ? skyFrames.length - 1 : frameIndex];
+    const prev = skyFrames[skyFrames.indexOf(next) - 1];
+    const blend = between(simMinute, prev[0], next[0]);
+    $('sky-top').setAttribute('stop-color', colorAt(prev[1], next[1], blend));
+    $('sky-bottom').setAttribute('stop-color', colorAt(prev[2], next[2], blend));
+    $('sun-disc').setAttribute('fill', colorAt(prev[3], next[3], blend));
+    $('stars').setAttribute('opacity', ((1 - litSky) * (1 - between(simMinute, 1515, 1560))).toFixed(3));
+    $('air').setAttribute('opacity', (1 - litSky * .74).toFixed(3));
+    const daylight = minute >= sunrise && minute < sunset;
+    const sunPosition = orbit(between(minute, sunrise, sunset));
+    $('sun').setAttribute('transform', `translate(${sunPosition.join(' ')})`);
+    $('sun').setAttribute('opacity', daylight ? '1' : '0');
+    const nightMinute = minute < sunrise ? minute + 1440 : minute;
+    const moonPosition = orbit(between(nightMinute, sunset, sunrise + 1440));
+    $('moon').setAttribute('transform', `translate(${moonPosition.join(' ')})`);
+    $('moon').setAttribute('opacity', daylight ? '0' : '1');
+
+    facadeFaces.forEach(({face, side, dark, light}) => {
+      face.setAttribute('fill', colorAt(dark, light, litSky * .91));
+      side.setAttribute('fill', colorAt('#080e1b', '#2d4356', litSky * .87));
+    });
+    windows.forEach(({pane, permanent, start, stop, brightness, layer}) => {
+      const on = between(minute, start, start + 8) * (1 - between(minute, stop - 8, stop));
+      const reflected = layer === 0 ? .07 : .025;
+      const output = permanent ? brightness * mix(.86, .39, litSky) : Math.max(on * brightness, reflected + litSky * .095);
+      pane.setAttribute('opacity', output.toFixed(2));
+    });
+
+    if (!still) {
+      driftX = mix(driftX, pointerX, .07);
+      driftY = mix(driftY, pointerY, .07);
+      skyLayers.forEach((layer, index) => {
+        const weight = (index + 1) / 3;
+        layer.setAttribute('transform', `translate(${(driftX * weight).toFixed(2)} ${(driftY * weight).toFixed(2)})`);
+      });
+      const tramPhase = (elapsed % 6) / 6;
+      const tramX = -65 + 882 * tramPhase;
+      $('tram').setAttribute('transform', `translate(${tramX.toFixed(2)} ${779 + Math.max(0, tramX - 640) * .074})`);
+      steamWisps.forEach(({path, x, y, delay}) => {
+        const f = ((elapsed + delay) % 5) / 5;
+        const lift = f * 30;
+        path.setAttribute('d', `M${x + f * 8} ${y-lift}q-7-6 3-11t7-12`);
+        path.setAttribute('opacity', (Math.sin(Math.PI * f) * .26).toFixed(2));
+      });
+      const ferryStart = minute >= 1050 ? 1050 : 660;
+      const ferryProgress = (minute - ferryStart) / 57;
+      const ferryVisible = ferryProgress >= 0 && ferryProgress <= 1;
+      $('ferry').setAttribute('opacity', ferryVisible ? String(Math.sin(ferryProgress * Math.PI)) : '0');
+      if (ferryVisible) $('ferry').setAttribute('transform', `translate(${920 + ferryProgress * 435} ${839 + ferryProgress * 7})`);
+      const airProgress = (minute - 1240) / 70;
+      const airVisible = airProgress >= 0 && airProgress <= 1;
+      $('aircraft').setAttribute('opacity', airVisible ? String(Math.sin(airProgress * Math.PI)) : '0');
+      if (airVisible) $('aircraft').setAttribute('transform', `translate(${697 + airProgress * 682} ${277 - 89 * airProgress})`);
+      const rainTime = elapsed - 2;
+      $('rain').setAttribute('opacity', rainTime >= 0 && rainTime <= 1 ? String(.7 * Math.sin(rainTime * Math.PI)) : '0');
+      $('rain').setAttribute('transform', `translate(${-18 * (elapsed % .2)} ${70 * (elapsed % .2)})`);
+    }
+
+    const wholeMinute = Math.floor(minute);
+    if (wholeMinute !== shownHeroMinute) {
+      shownHeroMinute = wholeMinute;
+      setTime($('hero-hour'), timeText(wholeMinute));
+    }
+  }
+
+  $('hero').addEventListener('pointermove', (event) => {
+    if (!heroRunning) return;
+    const rect = $('hero').getBoundingClientRect();
+    pointerX = (between(event.clientX, rect.left, rect.right) * 2 - 1) * 8;
+    pointerY = (between(event.clientY, rect.top, rect.bottom) * 2 - 1) * 8;
+  });
+  $('hero').addEventListener('pointerleave', () => { pointerX = 0; pointerY = 0; });
+
+  function runHero() {
+    if (heroRunning || reduced) return;
+    heroRunning = true;
+    $('hero').classList.remove('finished');
+    if (document.activeElement === $('replay')) document.querySelector('.hero-actions a').focus({ preventScroll: true });
+    $('replay').hidden = true;
+    const start = performance.now();
+    let lastPaint = -Infinity;
+    function frame(now) {
+      const elapsed = Math.min(36, (now - start) / 1000);
+      if (now - lastPaint >= 27 || elapsed === 36) {
+        drawHero(120 + elapsed * 40, elapsed);
+        lastPaint = now;
+      }
+      if (elapsed < 36) {
+        requestAnimationFrame(frame);
+      } else {
+        heroRunning = false;
+        $('hero').classList.add('finished');
+        $('replay').hidden = false;
+      }
+    }
+    drawHero(120, 0);
+    requestAnimationFrame(frame);
+  }
+
+  $('replay').addEventListener('click', runHero);
+  if (reduced) drawHero(720, 0, true);
+  else runHero();
+
+  // The article's charts and their equivalent tables.
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  }
+
+  function makeTable(id, caption, headers, rows) {
+    const head = headers.map((item) => `<th scope="col">${escapeText(item)}</th>`).join('');
+    const body = rows.map(([label, ...values]) => `<tr><th scope="row">${escapeText(label)}</th>${values.map((value) => `<td>${escapeText(value)}</td>`).join('')}</tr>`).join('');
+    $(id).innerHTML = `<table><caption>${escapeText(caption)}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  function label(x, y, text, anchor = 'start', extraClass = '') {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${extraClass}">${escapeText(text)}</text>`;
+  }
+
+  function horizontal(x1, x2, y, className = 'axis') {
+    return `<path class="${className}" d="M${x1} ${y}H${x2}"/>`;
+  }
+
+  function vertical(x, y1, y2, className = 'axis') {
+    return `<path class="${className}" d="M${x} ${y1}V${y2}"/>`;
+  }
+
+  function hit(x, y, width, height, text) {
+    const safe = escapeText(text).replace(/\n/g, '&#10;');
+    return `<rect class="hit" x="${x}" y="${y}" width="${width}" height="${height}" tabindex="0" role="img" aria-label="${safe}" data-tip="${safe}"/>`;
+  }
+
+  function smoothSegments(points) {
+    const value = (i) => points[clamp(i, 0, points.length - 1)];
+    let path = '';
+    for (let i = 0; i < points.length - 1; i++) {
+      const previous = value(i - 1);
+      const current = value(i);
+      const next = value(i + 1);
+      const following = value(i + 2);
+      const c1 = current.map((v, axis) => v + (next[axis] - previous[axis]) / 6);
+      const c2 = next.map((v, axis) => v - (following[axis] - current[axis]) / 6);
+      path += `C${c1.join(' ')} ${c2.join(' ')} ${next.join(' ')}`;
+    }
+    return path;
+  }
+
+  function curve(points) {
+    return `M${points[0].join(' ')}${smoothSegments(points)}`;
+  }
+
+  function area(top, bottom) {
+    const reversed = [...bottom].reverse();
+    return `${curve(top)}L${reversed[0].join(' ')}${smoothSegments(reversed)}Z`;
+  }
+
+  function drawMetro() {
+    const left = 50;
+    const right = 792;
+    const floor = 281;
+    const column = (right - left) / 24;
+    const y = (k) => floor - 250 * k / 210;
+    let grid = '';
+    for (const k of [0, 50, 100, 150, 200]) grid += horizontal(left, right, y(k)) + label(left - 9, y(k) + 4, k ? `${k}k` : '0', 'end');
+    const bars = metro.map((count, hour) => {
+      const x = left + column * hour;
+      return `<rect class="bar" x="${x+4}" y="${y(count)}" width="${column-8}" height="${floor-y(count)}" rx="1" fill="${count === 201 ? '#ffc84a' : '#7787aa'}" style="--i:${hour}"/>`;
+    }).join('');
+    const ticks = [0, 3, 6, 9, 12, 15, 18, 21, 23].map((hour) => label(left + column * (hour + .5), 307, timeText(hour * 60), 'middle')).join('');
+    const targets = metro.map((count, hour) => hit(left + column * hour, y(210), column, floor - y(210), `${timeText(hour * 60)} · ${integer.format(count * 1000)} tap-ins`)).join('');
+    $('metro-chart').innerHTML = grid + bars + ticks + targets;
+    makeTable('metro-table', 'Metro tap-ins by hour', ['Hour', 'Tap-ins'], metro.map((k, hour) => [timeText(hour * 60), integer.format(k * 1000)]));
+  }
+
+  function drawStream() {
+    const left = 58;
+    const right = 778;
+    const step = (right - left) / 5;
+    const middle = 147;
+    const scale = 1.37;
+    const totals = lines[0].values.map((_, hour) => lines.reduce((total, line) => total + line.values[hour], 0));
+    let bounds = totals.map((total, hour) => [left + step * hour, middle + total * scale / 2]);
+    const paths = lines.map((line) => {
+      const next = bounds.map(([x, y], i) => [x, y - line.values[i] * scale]);
+      const fill = area(next, bounds);
+      bounds = next;
+      return `<path class="stream-fill" d="${fill}" fill="${line.color}" opacity=".77"/><path class="stream-outline" d="${curve(next)}" fill="none" stroke="${line.color}" stroke-width="1.2" pathLength="1"/>`;
+    }).join('');
+    const marks = totals.map((total, i) => {
+      const x = left + i * step;
+      const hour = timeText((i + 6) * 60);
+      const detail = lines.map((line) => `${line.name} · ${integer.format(line.values[i] * 1000)}`).join('\n');
+      return {
+        grid: vertical(x, 16, 293, 'soft-axis') + label(x, 318, hour, 'middle'),
+        mark: hit(x - (i ? step / 2 : 13), 16, (i === 0 || i === 5) ? step / 2 + 13 : step, 277, `${hour} · ${integer.format(total * 1000)} riders\n${detail}`)
+      };
+    });
+    $('stream-chart').innerHTML = marks.map((item) => item.grid).join('') + paths + marks.map((item) => item.mark).join('');
+    $('line-key').innerHTML = lines.map((line) => `<span><i class="swatch" style="--series:${line.color}"></i>${line.name}</span>`).join('');
+    makeTable('stream-table', 'Morning metro riders by line', ['Hour', ...lines.map((line) => line.name), 'Total'], totals.map((total, i) => [
+      timeText((i + 6) * 60), ...lines.map((line) => integer.format(line.values[i] * 1000)), integer.format(total * 1000)
+    ]));
+  }
+
+  const landmarks = [
+    [8,2,'Fenwick Rail Yards',34.1], [6,3,'Central Station',32.6], [10,5,'Ordnance Bridge',31.9],
+    [3,4,'Canal Quay'], [5,6,'Kell Water'], [1,3,'Alderwood Park',24.9], [9,1,'Prewett Viaduct'], [7,5,'Vellum Street']
+  ];
+  const districtRandom = seeded(492800);
+  const districts = Array.from({length: 96}, (_, index) => {
+    const column = index % 12;
+    const row = Math.floor(index / 12);
+    const place = landmarks.find(([x,y]) => x === column && y === row);
+    const distance = (x, y) => Math.hypot(column - x, row - y);
+    const park = Math.exp(-Math.pow(distance(1,3) / 2.08, 2));
+    const canal = Math.exp(-Math.pow((row - (2.72 + .48 * column)) / 1.05, 2));
+    const hot = landmarks.filter(([, , , temperature]) => temperature > 30).map(([x,y,,temperature]) => (temperature - 28.8) * Math.exp(-Math.pow(distance(x,y) / 2.65, 2)));
+    const rawTemp = 28.8 + Math.max(...hot) - 3.9 * park - 1.13 * canal + districtRandom() * .8 - .4;
+    const rawCover = 10 + park * 31 + canal * 13 - Math.max(...hot) * 2.4 + districtRandom() * 7 - 3.5;
+    return {
+      id: `K-${pad(index + 1)}`, name: place ? place[2] : '',
+      temperature: place && place[3] != null ? place[3] : Math.round(clamp(rawTemp, 25, 33.9) * 10) / 10,
+      trees: Math.round(clamp(rawCover, 0, 38)),
+      row, column
+    };
+  });
+
+  const grid = $('heat-grid');
+  const cellButtons = districts.map((district, index) => {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.tabIndex = index === 0 ? 0 : -1;
+    cell.className = district.name ? 'cell landmark' : 'cell';
+    cell.style.setProperty('--i', district.row + district.column);
+    cell.textContent = district.name;
+    grid.append(cell);
+    return cell;
+  });
+
+  function heatMode(canopy) {
+    $('temp-mode').setAttribute('aria-pressed', String(!canopy));
+    $('tree-mode').setAttribute('aria-pressed', String(canopy));
+    $('heat-min').textContent = canopy ? '0%' : '24 °C';
+    $('heat-max').textContent = canopy ? '38%' : '35 °C';
+    $('heat-ramp').classList.toggle('canopy', canopy);
+    grid.setAttribute('aria-label', canopy ? 'District tree cover' : 'District surface temperatures');
+    districts.forEach((district, index) => {
+      const button = cellButtons[index];
+      const position = clamp((district.temperature - 24) / 11, 0, 1);
+      const color = canopy ? colorAt('#141a25', '#6bd98a', district.trees / 38) :
+        position < .5 ? colorAt('#7fb6d9', '#e0cdb0', position * 2) : colorAt('#e0cdb0', '#ff6b4a', position * 2 - 1);
+      button.style.setProperty('--cell-color', color);
+      button.style.setProperty('--cell-text', canopy && district.trees < 21 ? '#f3eee6' : '#0c1017');
+      const reading = canopy ? `${district.trees}%` : `${decimal.format(district.temperature)} °C`;
+      button.dataset.tip = `${district.id} · ${reading}${district.name ? `\n${district.name}` : ''}`;
+      button.setAttribute('aria-label', button.dataset.tip);
+    });
+  }
+
+  $('temp-mode').addEventListener('click', () => heatMode(false));
+  $('tree-mode').addEventListener('click', () => heatMode(true));
+  grid.addEventListener('keydown', (event) => {
+    const index = cellButtons.indexOf(event.target);
+    if (index < 0) return;
+    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -12, ArrowDown: 12 };
+    if (!Object.hasOwn(moves, event.key)) return;
+    event.preventDefault();
+    const next = clamp(index + moves[event.key], 0, 95);
+    cellButtons[index].tabIndex = -1;
+    cellButtons[next].tabIndex = 0;
+    cellButtons[next].focus();
+  });
+  grid.addEventListener('focusin', (event) => {
+    if (!cellButtons.includes(event.target)) return;
+    cellButtons.forEach((cell) => { cell.tabIndex = cell === event.target ? 0 : -1; });
+  });
+  heatMode(false);
+  makeTable('heat-table', 'Surface temperature and canopy by district', ['District', 'Landmark', 'Surface (°C)', 'Tree cover'], districts.map((district) => [
+    district.id, district.name || '—', decimal.format(district.temperature), `${district.trees}%`
+  ]));
+
+  function drawNoise() {
+    const left = 153;
+    const right = 783;
+    const x = (value) => left + (right - left) * (value - 30) / 55;
+    const grid = [30,40,50,60,70,80,85].map((n) => vertical(x(n), 12, 335, n === 85 ? 'soft-axis' : 'axis') + label(x(n), 358, String(n), 'middle')).join('');
+    const rows = sites.map(([name, day, night], index) => {
+      const y = 31 + index * 40;
+      return `${label(0, y + 4, name, 'start', 'strong-label')}
+        <path class="noise-stem" d="M${x(night)} ${y}H${x(day)}" stroke="#929ab5" stroke-opacity=".65" stroke-width="2" style="--i:${index}"/>
+        <circle cx="${x(night)}" cy="${y}" r="4.8" fill="#8e9bff"/>
+        <circle class="noise-end" cx="${x(day)}" cy="${y}" r="5.6" fill="#e9608a" style="--i:${index};--dx:${x(night)-x(day)}px"/>
+        ${hit(0, y - 16, 789, 32, `${name}\n17:45 · ${day} dBA\n03:15 · ${night} dBA\nDrop · ${day-night} dB`)}`;
+    }).join('');
+    $('noise-chart').innerHTML = grid + horizontal(left, right, 335) + rows;
+    makeTable('noise-table', 'Roadside readings at 17:45 and 03:15', ['Location','17:45 (dBA)','03:15 (dBA)','Drop (dB)'], sites.map(([name, day, night]) => [name, day, night, day - night]));
+  }
+
+  function drawAwake() {
+    const left = 48;
+    const right = 786;
+    const floor = 247;
+    const top = 15;
+    const x = (hour) => mix(left, right, hour / 24);
+    const y = (percent) => mix(floor, top, percent / 100);
+    const points = [...awake, awake[0]].map((n, i) => [x(i), y(n)]);
+    const bottom = [[left, y(essential)], [right, y(essential)]];
+    const ticks = [0,25,50,75,100].map((n) => horizontal(left,right,y(n),'soft-axis') + label(left-8,y(n)+4,`${n}%`,'end')).join('');
+    const hours = [0,4,8,12,16,20,24].map((hour) => label(x(hour), 272, timeText(hour * 60), 'middle')).join('');
+    const targets = awake.map((n, i) => hit(x(i), top, x(i + 1) - x(i), floor - top, `${timeText(i * 60)} · ${n}% awake\n${essential}% in essential services`)).join('');
+    $('awake-chart').innerHTML = `<defs><linearGradient id="awake-fill" x2="0" y2="1"><stop stop-color="#a0adc6" stop-opacity=".73"/><stop offset="1" stop-color="#627595" stop-opacity=".40"/></linearGradient></defs>
+      <rect x="${left}" y="${top}" width="${right-left}" height="${floor-top}" fill="#313a50" opacity=".44"/>
+      ${ticks}<path d="${area(points, bottom)}" fill="url(#awake-fill)"/><path d="${curve(points)}" fill="none" stroke="#aebbd5" stroke-width="1.3"/>
+      <rect x="${left}" y="${y(essential)}" width="${right-left}" height="${floor-y(essential)}" fill="#7c8cf8"/>
+      ${hours}${targets}`;
+    makeTable('awake-table', 'Hourly share of all residents', ['Hour','Awake','In essential services'], awake.map((n, i) => [timeText(i * 60), `${n}%`, `${essential}%`]));
+  }
+  drawMetro();
+  drawStream();
+  drawNoise();
+  drawAwake();
+
+  // Keep tooltips with the pointer, or beside the focused mark for keyboard users.
+  const tooltip = $('tooltip');
+  let tipNode = null;
+  let tooltipX = 0;
+  let tooltipY = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let tipFrame = 0;
+  let tipTime = 0;
+
+  function positionTooltip(now) {
+    tipFrame = 0;
+    const fraction = reduced ? 1 : 1 - Math.exp(-Math.min(now - tipTime, 50) / 40);
+    tipTime = now;
+    tooltipX = mix(tooltipX, targetX, fraction);
+    tooltipY = mix(tooltipY, targetY, fraction);
+    tooltip.style.transform = `translate(${tooltipX.toFixed(1)}px,${tooltipY.toFixed(1)}px)`;
+    if (Math.abs(tooltipX - targetX) + Math.abs(tooltipY - targetY) > .55) tipFrame = requestAnimationFrame(positionTooltip);
+  }
+
+  function showTooltip(node, x, y) {
+    const first = tooltip.hidden;
+    tooltip.hidden = false;
+    if (tipNode !== node || tooltip.textContent !== node.dataset.tip) {
+      tipNode = node;
+      tooltip.textContent = node.dataset.tip;
+    }
+    targetX = clamp(x + 14, 9, innerWidth - tooltip.offsetWidth - 9);
+    targetY = y + tooltip.offsetHeight + 18 < innerHeight ? y + 15 : Math.max(9, y - tooltip.offsetHeight - 13);
+    if (first || reduced) {
+      tooltipX = targetX;
+      tooltipY = targetY;
+      tooltip.style.transform = `translate(${tooltipX}px,${tooltipY}px)`;
+    }
+    if (!tipFrame) {
+      tipTime = performance.now();
+      tipFrame = requestAnimationFrame(positionTooltip);
+    }
+  }
+
+  function hideTooltip() {
+    tooltip.hidden = true;
+    tipNode = null;
+    if (tipFrame) cancelAnimationFrame(tipFrame);
+    tipFrame = 0;
+  }
+
+  document.addEventListener('pointermove', (event) => {
+    const mark = event.target.closest('[data-tip]');
+    if (mark) showTooltip(mark, event.clientX, event.clientY);
+    else if (tipNode && !tipNode.matches(':focus-visible')) hideTooltip();
+  });
+  document.addEventListener('focusin', (event) => {
+    const mark = event.target.closest('[data-tip]');
+    if (!mark) return;
+    const rect = mark.getBoundingClientRect();
+    showTooltip(mark, rect.left + rect.width / 2, rect.top + Math.min(18, rect.height));
+  });
+  document.addEventListener('focusout', (event) => { if (event.target === tipNode) hideTooltip(); });
+  window.addEventListener('blur', hideTooltip);
+  window.addEventListener('scroll', () => { if (tipNode) hideTooltip(); }, { passive: true });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && tipNode) hideTooltip(); });
+
+  // Scrubber data, chart, and input.
+  const noiseAnchors = [[0,52],[120,46],[240,41],[330,45],[480,67],[555,72],[730,69],[875,71],[1050,78],[1180,71],[1320,60],[1440,52]];
+  const gridAnchors = [[0,650],[120,535],[235,480],[330,510],[480,780],[605,900],[770,995],[900,1040],[1010,1090],[1140,1190],[1270,1010],[1440,650]];
+  const scrubSeries = [
+    { name: 'Metro', color: '#ff7a5c', min: 4000, max: 201000 },
+    { name: 'Bus', color: '#ffc84a', min: 10480, max: 132620 },
+    { name: 'Road noise', color: '#3fd0c9', min: 41, max: 78 },
+    { name: 'Grid load', color: '#8e9bff', min: 480, max: 1190 }
+  ];
+
+  function interpolateAnchors(anchors, minutes) {
+    const end = anchors.findIndex(([minute], i) => i > 0 && minute >= minutes);
+    const [a, low] = anchors[end - 1];
+    const [b, high] = anchors[end];
+    const f = between(minutes, a, b);
+    return mix(low, high, f * f * (3 - 2 * f));
+  }
+
+  function sample(minutes) {
+    const hour = minutes / 60;
+    const index = Math.floor(hour);
+    const taps = mix(metro[index % 24], metro[(index + 1) % 24], hour - index) * 1000;
+    return [taps, taps * .62 + 8000, interpolateAnchors(noiseAnchors, minutes), interpolateAnchors(gridAnchors, minutes)];
+  }
+
+  function sunElevation(minutes) {
+    if (minutes < sunrise || minutes > sunset) return null;
+    return 55 * Math.sin(Math.PI * between(minutes, sunrise, sunset));
+  }
+
+  const scrubBounds = { left: 51, right: 1083, top: 19, bottom: 281 };
+  const scrubSvg = $('scrub-chart');
+  const scrubTarget = $('scrub-target');
+  const scrubX = (minutes) => mix(scrubBounds.left, scrubBounds.right, minutes / 1440);
+  const scrubY = (fraction) => mix(scrubBounds.bottom, scrubBounds.top, fraction);
+  const range = (value, series) => (value - series.min) / (series.max - series.min);
+  let scrubMinute = 492;
+  let currentSection = null;
+  let playFrame = 0;
+  let paused = false;
+  let pointerId = null;
+
+  function drawScrub() {
+    const {left, right, top, bottom} = scrubBounds;
+    const day = `<rect x="${scrubX(sunrise)}" y="${top}" width="${scrubX(sunset)-scrubX(sunrise)}" height="${bottom-top}" fill="#ffc84a" opacity=".055"/>`;
+    const yTicks = [0,.25,.5,.75,1].map((n) => horizontal(left, right, scrubY(n), 'soft-axis') + label(left-9, scrubY(n)+4, `${Math.round(n*100)}%`, 'end')).join('');
+    const xTicks = [0,3,6,9,12,15,18,21,24].map((h) => vertical(scrubX(h*60), top, bottom, 'soft-axis') + label(scrubX(h*60), 307, timeText(h*60), 'middle')).join('');
+    const series = scrubSeries.map((item, index) => {
+      const points = Array.from({length: 145}, (_, i) => [scrubX(i * 10), scrubY(range(sample(i * 10)[index], item))]);
+      return `<path class="scrub-series" id="scrub-series-${index}" d="${curve(points)}" fill="none" stroke="${item.color}" stroke-width="2.2" vector-effect="non-scaling-stroke" clip-path="url(#scrub-clip)"/>`;
+    }).join('');
+    const dots = scrubSeries.map((item, index) => `<circle class="scrub-series" id="scrub-dot-${index}" r="4.8" fill="${item.color}" stroke="#141a25" stroke-width="1.6"/>`).join('');
+    scrubSvg.innerHTML = `<defs><clipPath id="scrub-clip"><rect x="${left}" y="${top-2}" width="${right-left}" height="${bottom-top+4}"/></clipPath></defs>${day}${yTicks}${xTicks}${series}<path id="scrub-playhead" stroke="#f3eee6" stroke-width="1" opacity=".78"/>${dots}`;
+    $('scrub-key').innerHTML = scrubSeries.map((item, index) => `<button class="series-chip" type="button" data-series="${index}" aria-pressed="true"><i class="swatch" style="--series:${item.color}"></i>${item.name}</button>`).join('');
+    makeTable('scrub-table', 'Hourly sample of the scrubber’s continuous readings', ['Hour', 'Metro taps/hr', 'Bus boardings/hr', 'Road noise (dBA)', 'Grid load (MW)', 'Sun elevation'], Array.from({length: 25}, (_, i) => {
+      const minute = i * 60;
+      const sun = sunElevation(minute);
+      return [timeText(minute), ...sample(minute).map((n) => integer.format(Math.round(n))), sun == null ? 'Below horizon' : `${Math.round(sun)}°`];
+    }));
+  }
+
+  function paintScrub(minutes) {
+    scrubMinute = clamp(Math.round(minutes), 0, 1440);
+    const time = timeText(scrubMinute);
+    const values = sample(scrubMinute);
+    const sun = sunElevation(scrubMinute);
+    setTime($('scrub-time'), time);
+    scrubTarget.setAttribute('aria-valuenow', scrubMinute);
+    scrubTarget.setAttribute('aria-valuetext', time);
+    const readoutIds = ['r-metro','r-bus','r-noise','r-grid'];
+    const x = scrubX(scrubMinute);
+    $('scrub-playhead').setAttribute('d', `M${x} ${scrubBounds.top}V${scrubBounds.bottom}`);
+    values.forEach((value, i) => {
+      $(readoutIds[i]).textContent = integer.format(Math.round(value));
+      const dot = $(`scrub-dot-${i}`);
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', scrubY(range(value, scrubSeries[i])));
+    });
+    $('r-sun').textContent = sun == null ? 'SUN BELOW HORIZON' : `SUN ${Math.round(sun)}° UP`;
+    if (currentSection && currentSection.id === 'drive') {
+      applyAccent(solarPhase(scrubMinute));
+      showClock(time, 'KESTREL CITY', false);
+    }
+  }
+
+  function stopPlay(keepPosition = false) {
+    if (playFrame) cancelAnimationFrame(playFrame);
+    playFrame = 0;
+    paused = keepPosition;
+    $('play').textContent = paused ? '▶ Resume the day' : '▶ Play the day';
+  }
+
+  function togglePlay() {
+    if (playFrame) {
+      stopPlay(true);
+      return;
+    }
+    const initial = paused ? scrubMinute : 0;
+    paused = false;
+    paintScrub(initial);
+    $('play').textContent = 'Ⅱ Pause the day';
+    const start = performance.now() - initial / .12;
+    const step = (now) => {
+      const minute = Math.min(1440, (now - start) * .12);
+      if (Math.round(minute) !== scrubMinute) paintScrub(minute);
+      if (minute < 1440) playFrame = requestAnimationFrame(step);
+      else stopPlay();
+    };
+    playFrame = requestAnimationFrame(step);
+  }
+
+  function scrubFromPointer(event) {
+    const matrix = scrubSvg.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    paintScrub(1440 * between(point.x, scrubBounds.left, scrubBounds.right));
+  }
+
+  $('play').addEventListener('click', togglePlay);
+  scrubTarget.addEventListener('pointerdown', (event) => {
+    if (pointerId !== null || event.button !== 0) return;
+    stopPlay();
+    pointerId = event.pointerId;
+    scrubTarget.focus({preventScroll:true});
+    scrubTarget.setPointerCapture(event.pointerId);
+    scrubFromPointer(event);
+  });
+  scrubTarget.addEventListener('pointermove', (event) => {
+    if (pointerId === event.pointerId) scrubFromPointer(event);
+  });
+  scrubTarget.addEventListener('pointerup', (event) => {
+    if (pointerId === event.pointerId) scrubFromPointer(event);
+  });
+  scrubTarget.addEventListener('lostpointercapture', () => { pointerId = null; });
+  scrubTarget.addEventListener('keydown', (event) => {
+    if (event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) togglePlay();
+      return;
+    }
+    const step = event.shiftKey ? 60 : 15;
+    const moves = {ArrowLeft: -step, ArrowDown: -step, ArrowRight: step, ArrowUp: step, Home: -scrubMinute, End: 1440 - scrubMinute};
+    if (!Object.hasOwn(moves, event.key)) return;
+    event.preventDefault();
+    stopPlay();
+    paintScrub(scrubMinute + moves[event.key]);
+  });
+  $('scrub-key').addEventListener('click', (event) => {
+    const chip = event.target.closest('button[data-series]');
+    if (!chip) return;
+    const mute = chip.getAttribute('aria-pressed') === 'true';
+    chip.setAttribute('aria-pressed', String(!mute));
+    $(`scrub-series-${chip.dataset.series}`).classList.toggle('series-muted', mute);
+    $(`scrub-dot-${chip.dataset.series}`).classList.toggle('series-muted', mute);
+  });
+  drawScrub();
+  paintScrub(scrubMinute);
+
+  // Scroll follows the story's anchor times. The final section uses the device clock.
+  const accents = { indigo: '#7c8cf8', gold: '#ffc84a', teal: '#3fd0c9', rose: '#e9608a' };
+  const tracked = [...document.querySelectorAll('.tracked')];
+  const clock = $('clock');
+  const clockTime = $('clock-time');
+  const clockGhost = $('clock-ghost');
+  let activeAccent = '';
+  let activeClock = '';
+  let clockMode = '';
+  let clockAnimations = [];
+  let scrollFrame = 0;
+  let localText = '';
+
+  function applyAccent(phase) {
+    if (activeAccent === phase) return;
+    activeAccent = phase;
+    document.body.style.setProperty('--accent', accents[phase]);
+  }
+
+  function solarPhase(minutes) {
+    if (minutes < 300 || minutes >= 1320) return 'indigo';
+    if (minutes < 720) return 'gold';
+    return minutes < 1065 ? 'teal' : 'rose';
+  }
+
+  function showClock(text, mode, fade) {
+    if (activeClock === text && clockMode === mode) return;
+    const previous = activeClock || text;
+    activeClock = text;
+    clockMode = mode;
+    clockAnimations.forEach((animation) => animation.cancel());
+    clockAnimations = [];
+    $('clock-label').textContent = mode;
+    setTime(clockTime, text);
+    clock.setAttribute('aria-label', `${mode}, ${text}`);
+    if (fade && !reduced && previous !== text) {
+      setTime(clockGhost, previous);
+      clockAnimations = [
+        clockTime.animate([{opacity:0},{opacity:1}], {duration:400, easing:'ease-out'}),
+        clockGhost.animate([{opacity:1},{opacity:0}], {duration:400, easing:'ease-out'})
+      ];
+    }
+  }
+
+  function updateLocal() {
+    const now = new Date();
+    localText = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    if ($('local-time').textContent !== localText) setTime($('local-time'), localText);
+    if (currentSection && currentSection.id === 'closing') showClock(localText, 'YOUR LOCAL TIME', false);
+  }
+
+  function syncScroll() {
+    scrollFrame = 0;
+    const maxScroll = document.documentElement.scrollHeight - innerHeight;
+    $('progress').style.transform = `scaleX(${maxScroll > 0 ? clamp(scrollY / maxScroll, 0, 1) : 0})`;
+    const trigger = innerHeight * .48;
+    let section = null;
+    for (const item of tracked) {
+      if (item.getBoundingClientRect().top <= trigger) section = item;
+    }
+    currentSection = section;
+    clock.classList.toggle('show', !!section);
+    if (!section) {
+      applyAccent('indigo');
+      clock.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    clock.removeAttribute('aria-hidden');
+    if (section.id === 'closing') {
+      applyAccent('indigo');
+      showClock(localText, 'YOUR LOCAL TIME', true);
+    } else if (section.id === 'drive') {
+      applyAccent(solarPhase(scrubMinute));
+      showClock(timeText(scrubMinute), 'KESTREL CITY', true);
+    } else {
+      applyAccent(section.dataset.phase);
+      showClock(timeText(Number(section.dataset.minute)), 'KESTREL CITY', true);
+    }
+  }
+
+  function queueScroll() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(syncScroll);
+  }
+
+  function countStats(group) {
+    if (reduced) return;
+    const stats = [...group.querySelectorAll('.stat-num')];
+    const start = performance.now();
+    const frame = (now) => {
+      const progress = between(now, start, start + 700);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      stats.forEach((stat) => {
+        const { count, format, prefix = '', suffix = '', decimals } = stat.dataset;
+        const value = Number(count) * eased;
+        let reading = decimals ? decimal.format(value) : integer.format(Math.round(value));
+        if (format === 'time') reading = timeText(value);
+        stat.firstElementChild.textContent = progress < 1 ? `${prefix}${reading}${suffix}` : stat.dataset.final;
+      });
+      if (progress < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  tracked.filter((section) => section.dataset.minute).forEach((section) => {
+    const active = Math.floor(Number(section.dataset.minute) / 60);
+    const ladder = section.querySelector('.ladder');
+    ladder.innerHTML = Array.from({length:24}, (_, hour) => `<i${active === hour ? ' class="active"' : ''}></i>`).join('');
+  });
+
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach(({target, isIntersecting}) => {
+      if (!isIntersecting) return;
+      if (target.matches('.stats')) countStats(target);
+      else if (target.matches('h2')) target.closest('.chapter').classList.add('entered');
+      else target.classList.add('in-view');
+      reveal.unobserve(target);
+    });
+  }, {rootMargin: '0px 0px -45px', threshold: .08});
+  document.querySelectorAll('.chart-card, .stats, .chapter h2').forEach((element) => reveal.observe(element));
+
+  updateLocal();
+  setInterval(updateLocal, 1000);
+  syncScroll();
+  addEventListener('scroll', queueScroll, { passive: true });
+  addEventListener('resize', queueScroll);
+  document.querySelectorAll('details').forEach((detail) => detail.addEventListener('toggle', queueScroll));
+  if (document.fonts) document.fonts.ready.then(queueScroll);
+})();
+</script>
+</body>
+</html>

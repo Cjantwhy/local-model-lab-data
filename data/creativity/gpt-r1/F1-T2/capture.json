@@ -1,0 +1,15 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F1-T2",
+  "notes": [
+    "page height 903px, 2 scroll shots",
+    "no control found for /rain|clear|sun|weather|toggle|open today|switch/",
+    "clicked \"Walking directions    open-map directions\" for /Walking directions/"
+  ],
+  "pageErrors": [],
+  "seconds": 10
+}

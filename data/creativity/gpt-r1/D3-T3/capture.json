@@ -1,0 +1,23 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "empty": 60,
+    "trees32": 60,
+    "trees8": 61
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D3-T3",
+  "notes": [
+    "no control found for /spring/",
+    "no control found for /summer/",
+    "no control found for /autumn|fall/",
+    "no control found for /winter/",
+    "no control found for /summer/",
+    "clicked 32 positions in total (some may miss the ground)",
+    "clicked \"Reset grove    reset reset\" for /Reset grove/"
+  ],
+  "pageErrors": [],
+  "seconds": 53
+}

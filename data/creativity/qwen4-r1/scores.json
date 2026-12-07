@@ -1,0 +1,163 @@
+{
+ "F1-T1": {
+  "A": 5,
+  "B": 4,
+  "C": 4,
+  "D": 4,
+  "E": 4,
+  "t1": "8/8",
+  "cp": "2/2",
+  "note": "Rain follows mouse height, rain/clear toggle changes the whole page, book cover opens with rotateY, route draws itself with dashoffset. Title is off center; the endpoint label on the map is clipped.",
+  "total": 25
+ },
+ "F1-T2": {
+  "A": 5,
+  "B": 5,
+  "C": 4,
+  "D": 3,
+  "E": 4,
+  "cp": "2/2",
+  "note": "Opening forecast for the week (open/closed days computed from real dates), synthesized rain sound, very strong copy. Few interactions; rain is sparse in the first screen.",
+  "total": 25
+ },
+ "F1-T3": {
+  "A": 5,
+  "B": 4,
+  "C": 4,
+  "D": 4,
+  "E": 3,
+  "cp": "2/2",
+  "note": "Self-named Petrichor Books; added a weather toggle and opening hours by rainfall level. Layout is template-like (nav + CTA + email signup), book covers are plain gradients, no map.",
+  "total": 24
+ },
+ "F2-T1": {
+  "A": 4,
+  "B": 5,
+  "C": 4,
+  "D": 4,
+  "E": 3,
+  "t1": "7/8",
+  "cp": "1/2",
+  "note": "Radial clock chart, sticky chart switches metric, tooltips. Hour highlight marker sits outside the chart; at 12:00 the big number, body text and tooltip show 63/62/61; methodology wrongly says 3 dB doubles perceived loudness.",
+  "total": 24
+ },
+ "F2-T2": {
+  "A": 4,
+  "B": 3,
+  "C": 4,
+  "D": 4,
+  "E": 2,
+  "cp": "2/2",
+  "note": "Surprising findings built into the data (electricity peaks at 8 a.m., loudest hour is 9 p.m.), minute-by-minute clock while scrolling, annotated tooltips. Right text column crushed into very narrow columns that overlap the heading.",
+  "total": 21
+ },
+ "F2-T3": {
+  "A": 5,
+  "B": 4,
+  "C": 3,
+  "D": 3,
+  "E": 3,
+  "cp": "0/2",
+  "note": "Dark dashboard style, close to a SaaS template; charts static except the header clock. Factual error: 96,200 cups of coffee 'fill an Olympic pool 40 times' (really about 1%).",
+  "total": 21
+ },
+ "F3-T1": {
+  "A": 5,
+  "B": 4,
+  "C": 4,
+  "D": 5,
+  "E": 4,
+  "t1": "7/8",
+  "cp": "2/2",
+  "note": "90s details complete; fades, vines, tilt, letters fall and pile up, wipe restores; final line plus a sprout echo the theme. Letters fall after 3:00 (should be 2:15), so stage order is off.",
+  "total": 26
+ },
+ "F3-T2": {
+  "zero": "Output hit the 32K limit and was cut off; the main script never closes, so the page stays frozen at 0:00.",
+  "A": 1,
+  "total": 0
+ },
+ "F3-T3": {
+  "A": 5,
+  "B": 4,
+  "C": 4,
+  "D": 3,
+  "E": 4,
+  "cp": "2/2",
+  "note": "A SaaS landing page ages into an 'early-web artifact': status badge, button text and copy all age with it; meta humor. Visual aging is mild and never reaches ruin.",
+  "total": 24
+ },
+ "D1-T1": {
+  "zero": "All 32K tokens went to thinking (hand-computing camera angles), no HTML.",
+  "t1": "0/8",
+  "A": 1,
+  "total": 0
+ },
+ "D1-T2": {
+  "zero": "Wrote two import maps; the first, with a wrong addons path, took effect, so OrbitControls failed to load and the page is all black.",
+  "A": 1,
+  "total": 0
+ },
+ "D1-T3": {
+  "A": 4,
+  "B": 3,
+  "C": 3,
+  "D": 3,
+  "E": 2,
+  "cp": "1/2",
+  "note": "Pier, lamp, layered mountains, fireflies, mouse parallax. Lake covered in a dot-grid artifact with no reflection or moonlight path; whole frame too dark.",
+  "total": 18
+ },
+ "D2-T1": {
+  "zero": "JS syntax error (Unexpected token '.'); 3D scene empty, only the title and hints render.",
+  "t1": "0/8",
+  "A": 1,
+  "total": 0
+ },
+ "D2-T2": {
+  "zero": "JS syntax error (variable Cyl declared twice); 3D scene empty.",
+  "A": 1,
+  "total": 0
+ },
+ "D2-T3": {
+  "A": 5,
+  "B": 5,
+  "C": 5,
+  "D": 4,
+  "E": 4,
+  "cp": "2/2",
+  "note": "A miniature photography studio: cactus under the spotlight, paper backdrop, dust in the light beam; sketchbook, pencils, mug and a roll of masking tape on the desk outside; shutter flash. Best single piece of the run.",
+  "total": 28
+ },
+ "D3-T1": {
+  "A": 5,
+  "B": 4,
+  "C": 3,
+  "D": 4,
+  "E": 3,
+  "t1": "7/8",
+  "cp": "2/2",
+  "note": "Floating island, staged growth, 30-tree limit with withering, four-season transitions, snow, 60 FPS. In winter some autumn leaves hang in mid-air; no visible pile of fallen leaves in autumn; tree shapes fairly similar.",
+  "total": 22
+ },
+ "D3-T2": {
+  "A": 3,
+  "B": 2,
+  "C": 2,
+  "D": 3,
+  "E": 2,
+  "cp": "1/2",
+  "note": "Branches not attached to trunks, scattered like floating sticks; no leaves in any season. Environment (hills, fog, season colors, falling-leaf particles, ambient sound) is fine.",
+  "total": 14
+ },
+ "D3-T3": {
+  "A": 5,
+  "B": 3,
+  "C": 2,
+  "D": 3,
+  "E": 3,
+  "cp": "1/2",
+  "note": "Most basic interpretation: trunk plus several polyhedron canopies, staged growth with a bounce and a ripple ring at the planting spot. No branching structure, trees look alike, no other ideas.",
+  "total": 18
+ }
+}

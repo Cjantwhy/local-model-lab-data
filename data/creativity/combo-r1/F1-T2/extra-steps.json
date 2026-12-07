@@ -1,0 +1,4 @@
+[
+  {"do":"scroll","y":1700},{"do":"wait","ms":3000},{"do":"hover","x":603,"y":309},{"do":"wait","ms":800},{"do":"shot","name":"map-pin"},
+  {"do":"clickText","text":"see the month as written"},{"do":"wait","ms":1200},{"do":"shot","name":"month"}
+]

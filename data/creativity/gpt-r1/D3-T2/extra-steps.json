@@ -1,0 +1,9 @@
+[
+ {"do": "clickText", "text": "Reset meadow"}, {"do": "wait", "ms": 800},
+ {"do": "clickText", "text": "Clear trees"}, {"do": "wait", "ms": 2000},
+ {"do": "click", "x": 900, "y": 560},
+ {"do": "wait", "ms": 700}, {"do": "shot", "name": "grow-07s"},
+ {"do": "wait", "ms": 1000}, {"do": "shot", "name": "grow-17s"},
+ {"do": "wait", "ms": 3000}, {"do": "shot", "name": "grow-47s"},
+ {"do": "clickText", "text": "Winter"}, {"do": "wait", "ms": 3000}, {"do": "shot", "name": "winter-single"}
+]

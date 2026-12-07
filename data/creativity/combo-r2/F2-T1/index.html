@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <title>24 Hours in a City — Lanmere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,300&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #0B1220;
+      --surface: #101A2C;
+      --ink: #E8EDF5;
+      --body: #B8C4D4;
+      --muted: #7C8AA0;
+      --rule: rgba(255,255,255,.10);
+      --metro: #FFB43D;
+      --grid: #2FD6BE;
+      --noise: #B794F6;
+      --lime: #C8F04A;
+      --accent: #6D8CFF;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Inter", Arial, sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+      --ease: cubic-bezier(.4,0,.2,1);
+    }
+
+    @property --panel-glow {
+      syntax: "<color>";
+      inherits: false;
+      initial-value: rgba(109,140,255,.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body { margin: 0; color: var(--ink); font: 400 16px/1.6 var(--sans); }
+    ::selection { background: rgba(255,180,61,.25); color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    .mono, .eyebrow, .datum, .pull-stat, .instrument, dt, .footer {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .progress {
+      position: fixed;
+      z-index: 5;
+      inset: 0 0 auto;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: background-color .7s var(--ease);
+      pointer-events: none;
+    }
+    .story {
+      width: min(1280px, calc(100% - 80px));
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 520fr) minmax(0, 720fr);
+      column-gap: 40px;
+      align-items: start;
+    }
+    .narrative { min-width: 0; }
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: max(760px, 100svh);
+      padding: clamp(77px, 15.35vh, 138px) 0 106px;
+    }
+    .eyebrow {
+      margin: 0;
+      color: var(--chapter-accent, var(--muted));
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+    .hero .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--metro);
+    }
+    .hero .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
+    h1 {
+      margin: 20px 0 27px;
+      font-size: clamp(61px, 5.28vw, 76px);
+      line-height: .95;
+      letter-spacing: -.025em;
+    }
+    .title-line { display: block; overflow: hidden; padding: 0 .075em .035em 0; }
+    .title-line + .title-line { margin-top: -.035em; }
+    .title-line > span { display: block; }
+    .subtitle {
+      max-width: 390px;
+      margin: 0 0 29px;
+      color: var(--ink);
+      font: italic 300 24px/1.4 var(--serif);
+    }
+    .standfirst {
+      max-width: 44ch;
+      margin: 0;
+      color: var(--body);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+    .byline { margin: 32px 0 4px; font-size: 12px; color: var(--ink); }
+    .disclaimer { margin: 0; font-size: 11px; color: var(--muted); }
+    .scroll-cue {
+      position: absolute;
+      bottom: 48px;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+      color: var(--body);
+      font-size: 11px;
+      letter-spacing: .075em;
+      text-decoration: none;
+    }
+    .scroll-cue::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      margin: -4px 2px 0 2px;
+      border: solid var(--metro);
+      border-width: 0 1px 1px 0;
+      transform: rotate(45deg);
+      animation: nudge 2s ease-in-out 2.4s 4;
+    }
+    @keyframes nudge { 50% { transform: translateY(6px) rotate(45deg); } }
+    .hero-intro { animation: rise .78s var(--ease) both; animation-delay: var(--delay,0s); }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chapter {
+      min-height: 120vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-top: 1px solid var(--rule);
+      padding: 80px 0;
+    }
+    .chapter:first-of-type { --chapter-accent: #6D8CFF; }
+    #ch-02 { --chapter-accent: #FF8A5B; }
+    #ch-03 { --chapter-accent: #FFD166; }
+    #ch-04 { --chapter-accent: #A9E7F2; }
+    #ch-05 { --chapter-accent: #FF7EA1; }
+    #ch-06 { --chapter-accent: #5AA7E8; }
+    #ch-01 { min-height: 200vh; padding: 0; }
+    .beat {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 64px 0;
+    }
+    .copy { width: 100%; max-width: 478px; }
+    .copy h2, .copy h3 {
+      margin: 13px 0 22px;
+      font-size: clamp(34px, 3.3vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -.023em;
+      text-wrap: balance;
+    }
+    .copy > p:not(.eyebrow) {
+      max-width: 46ch;
+      margin: 0 0 20px;
+      color: var(--body);
+      font-size: 18px;
+      line-height: 1.72;
+    }
+    .copy > p:last-child { margin-bottom: 0; }
+    .datum {
+      --metric: var(--ink);
+      color: var(--ink);
+      font-size: .94em;
+      border-bottom: 1px solid color-mix(in srgb, var(--metric) 40%, transparent);
+      white-space: nowrap;
+    }
+    .metro { --metric: var(--metro); }
+    .grid { --metric: var(--grid); }
+    .noise { --metric: var(--noise); }
+    .pull-stat {
+      display: grid;
+      gap: 8px;
+      margin: 32px 0 0;
+      padding: 4px 0 5px 19px;
+      border-left: 2px solid var(--chapter-accent);
+    }
+    .pull-stat strong {
+      color: var(--metric);
+      font-size: clamp(43px, 4.5vw, 56px);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1;
+    }
+    .pull-stat span { color: var(--muted); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+
+    .instrument {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 80px minmax(0,1fr) 200px;
+      background:
+        radial-gradient(ellipse at 50% 43%, var(--panel-glow), transparent 66%),
+        linear-gradient(180deg, #0f192a 0%, #0d1727 72%, #0d1625 100%);
+      box-shadow: inset 1px 0 var(--rule), inset -1px 0 var(--rule);
+      transition: --panel-glow .9s var(--ease);
+    }
+    .instrument-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .figure-name { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .075em; }
+    .figure-name span { color: var(--muted); }
+    .scene-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+      color: var(--body);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .scene-label::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 50%, transparent);
+      transition: background-color .7s var(--ease);
+    }
+    .plot { display: grid; place-items: center; min-height: 0; position: relative; }
+    .dial {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 620px;
+      max-height: 620px;
+      overflow: visible;
+      transform: scale(1);
+      transition: transform .9s ease-out;
+    }
+    .dial:focus-visible { outline-offset: -7px; border-radius: 9px; }
+    .instrument.end .dial { transform: scale(.94); }
+    .orbit { fill: none; stroke: #E8EDF5; stroke-opacity: .10; }
+    .spoke { stroke: #E8EDF5; stroke-opacity: .045; }
+    .spoke.major { stroke-opacity: .09; }
+    .base { fill: none; stroke: #E8EDF5; stroke-opacity: .06; }
+    .tick-line { stroke: #D9E4F3; stroke-opacity: .25; }
+    .tick-line.major { stroke-opacity: .54; }
+    .tick-label { fill: var(--muted); font: 400 18px var(--mono); }
+    .tick-label.quarter { fill: var(--body); font-size: 13px; letter-spacing: .055em; }
+    .tick-in { animation: tick-in .34s var(--ease) both; animation-delay: calc(.9s + var(--i) * 24ms); transform-origin: 380px 380px; }
+    @keyframes tick-in { from { opacity: 0; transform: scale(.92); } }
+    .wedge { fill: var(--accent); fill-opacity: .12; transition: fill .7s var(--ease); }
+    .wedge-group { opacity: 1; transition: opacity .5s var(--ease); }
+    .wedge-group.hidden { opacity: 0; }
+    .wedge-group.end.hidden { transition-duration: .9s; }
+    .band-stroke { opacity: var(--line-alpha,1); transition: opacity .7s var(--ease); }
+    .band-fill { opacity: var(--fill-alpha,1); transition: opacity .7s var(--ease); }
+    .band-outline {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: stroke-width .7s var(--ease), filter .7s var(--ease);
+    }
+    .band.active .band-outline { stroke-width: 3.5; filter: drop-shadow(0 0 8px currentColor); }
+    .band-area { fill: currentColor; fill-rule: evenodd; fill-opacity: .13; }
+    .draw-on { stroke-dasharray: 1 1; animation: draw 1.4s var(--ease) both; animation-delay: calc(var(--i) * 180ms); }
+    .fill-on { animation: fill-in .5s var(--ease) both; animation-delay: calc(1.4s + var(--i) * 180ms); }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes fill-in { from { opacity: 0; } }
+    .dial-center { fill: #0d1727; fill-opacity: .38; }
+    .dial-number {
+      font: 700 68px var(--serif);
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+      fill: var(--ink);
+    }
+    .dial-wordmark { font: 700 37px var(--serif); fill: var(--ink); letter-spacing: -.025em; }
+    .dial-unit { font: 400 20px var(--mono); fill: var(--muted); letter-spacing: .2em; }
+    .center-layer { opacity: 0; transition: opacity .6s var(--ease); }
+    .center-layer.shown { opacity: 1; }
+    .marker-dot {
+      fill: currentColor;
+      stroke: #0d1727;
+      stroke-width: 2.5;
+      opacity: 0;
+      transform: scale(0);
+      transition: opacity .3s var(--ease), transform .3s var(--ease);
+    }
+    .marker-dot.shown { opacity: 1; transform: scale(1); }
+    .sweep { transform-origin: 380px 380px; animation: sweep 24s linear both; }
+    @keyframes sweep {
+      from { opacity: .08; transform: rotate(0deg); }
+      95% { opacity: .08; }
+      to { opacity: 0; transform: rotate(360deg); }
+    }
+    .hit { fill: transparent; cursor: crosshair; pointer-events: all; }
+    .anomaly-bracket {
+      fill: none;
+      stroke: var(--lime);
+      stroke-width: 1.4;
+      stroke-dasharray: 1 1;
+      animation: draw .7s var(--ease) both;
+    }
+    .anomaly-halo {
+      fill: none;
+      stroke: var(--lime);
+      stroke-width: 1.5;
+      animation: pulse 1.6s ease-out 3 both;
+    }
+    @keyframes pulse { from { r: 6px; opacity: .8; } to { r: 16px; opacity: 0; } }
+    .anomaly-card { animation: fill-in .4s .36s both; }
+    .max-pip { animation: pip-in .4s cubic-bezier(.2,.8,.4,1.2) both; animation-delay: calc(var(--i) * 60ms); }
+    @keyframes pip-in { from { opacity: 0; transform: translateY(5px) scale(.92); } }
+
+    .readout { min-width: 0; padding: 4px 12px 0; }
+    .metric-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    .metric-card {
+      min-width: 0;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px clamp(9px, 1.15vw, 17px);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--surface);
+      transition: opacity .7s var(--ease), border-color .7s var(--ease);
+    }
+    .metric-card.inactive { opacity: .4; }
+    .metric-card.active { border-color: color-mix(in srgb, var(--metric) 45%, var(--rule)); }
+    .card-label { color: var(--body); font-size: 10px; letter-spacing: .071em; text-transform: uppercase; white-space: nowrap; }
+    .card-label::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin: 0 8px 1px 0;
+      background: var(--metric);
+      border-radius: 50%;
+      vertical-align: middle;
+    }
+    .card-value { color: var(--metric); font-size: clamp(19px, 2.08vw, 30px); font-weight: 500; line-height: 1.35; letter-spacing: -.05em; white-space: nowrap; }
+    .card-value small { color: var(--body); font-size: 10px; font-weight: 400; letter-spacing: 0; }
+    .card-range { color: var(--muted); font-size: clamp(8px, .77vw, 11px); letter-spacing: -.015em; white-space: nowrap; }
+    .ruler {
+      display: grid;
+      grid-template-columns: repeat(24,1fr);
+      position: relative;
+      margin: 29px -12px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .ruler button {
+      position: relative;
+      min-width: 0;
+      height: 36px;
+      padding: 11px 0 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: 400 10px var(--mono);
+      cursor: pointer;
+    }
+    .ruler button::before { content: ""; position: absolute; top: 0; left: 50%; height: 5px; border-left: 1px solid var(--rule); }
+    .ruler button:nth-child(odd)::before { height: 8px; border-color: rgba(255,255,255,.25); }
+    .ruler button:hover, .ruler button[aria-current="time"] { color: var(--ink); }
+    .ruler-dot {
+      position: absolute;
+      z-index: 1;
+      top: -1px;
+      left: 2.08333%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transform: translate(-50%,-50%);
+      transition: left .52s cubic-bezier(.34,1.56,.64,1), opacity .5s, background .7s;
+      pointer-events: none;
+    }
+    .ruler-dot.hidden { opacity: 0; }
+    .tooltip {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      max-width: calc(100% - 20px);
+      padding: 10px 14px;
+      border: 1px solid color-mix(in srgb, var(--tip-color,var(--grid)) 30%, transparent);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      font: 400 11px/1.6 var(--mono);
+      opacity: 0;
+      transition: opacity .12s .09s;
+      pointer-events: none;
+    }
+    .tooltip.open { opacity: 1; transition-delay: 0s; }
+    .tooltip-time { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500; }
+    .tooltip-row { display: grid; grid-template-columns: 7px 1fr auto; align-items: baseline; gap: 8px; }
+    .tooltip-row i { width: 7px; height: 7px; border-radius: 50%; background: var(--metric); align-self: center; }
+    .tooltip-row span { color: var(--body); text-transform: uppercase; }
+    .tooltip-row b { padding-left: 4px; color: var(--metric); font-weight: 500; white-space: nowrap; }
+    .mobile-dials { display: none; }
+
+    .methodology { border-top: 1px solid var(--rule); padding: 96px 28px 0; }
+    .method-inner { max-width: 900px; margin-inline: auto; }
+    .methodology h2 { margin: 0 0 20px; font-size: 34px; line-height: 1.15; letter-spacing: -.02em; }
+    .methodology p, dd { margin: 0; color: var(--body); line-height: 1.75; }
+    .methodology dl { margin: 32px 0; border-bottom: 1px solid var(--rule); }
+    .methodology dl div { display: grid; grid-template-columns: 180px 1fr; gap: 20px; padding: 17px 0; border-top: 1px solid var(--rule); }
+    dt { color: var(--metric); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+    .footer {
+      max-width: 1280px;
+      margin: 78px auto 0;
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .footer a { color: var(--ink); letter-spacing: .075em; text-decoration-color: var(--metro); text-underline-offset: 4px; }
+
+    @media (max-height: 820px) and (min-width: 1100px) {
+      .instrument { grid-template-rows: 62px minmax(0,1fr) 165px; }
+      .ruler { margin-top: 22px; }
+      .scroll-cue { bottom: 30px; }
+    }
+    @media (max-width: 1099px) {
+      .story { display: block; width: min(760px, calc(100% - 56px)); }
+      .hero { min-height: 0; padding: 82px 0 48px; }
+      h1 { font-size: clamp(57px, 10vw, 76px); }
+      .scroll-cue { position: static; margin-top: 28px; }
+      .instrument { display: none; }
+      .mobile-dials {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 10px;
+        width: 100%;
+        margin: 36px 0 0;
+      }
+      .mobile-dials figcaption {
+        grid-column: 1 / -1;
+        padding: 12px 0;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        font: 500 11px var(--mono);
+        letter-spacing: .07em;
+      }
+      .mobile-ring {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: var(--surface);
+        text-align: center;
+      }
+      .mobile-ring svg { display: block; max-width: 320px; margin-inline: auto; width: 100%; height: auto; }
+      .mobile-ring span { display: block; color: var(--metric); font: 500 10px/1.5 var(--mono); text-transform: uppercase; }
+      .mobile-ring output { color: var(--body); font: 400 11px var(--mono); }
+      .chapter { min-height: 94vh; }
+      #ch-01 { min-height: 0; }
+      .beat { min-height: 85vh; }
+    }
+    @media (max-width: 560px) {
+      .story { width: calc(100% - 40px); }
+      .hero { padding-top: 62px; }
+      .mobile-dials { grid-template-columns: 1fr; }
+      .mobile-ring { padding: 14px 18px; }
+      .mobile-ring svg { width: min(75%, 250px); }
+      .mobile-ring span { font-size: 11px; }
+      .methodology { padding-inline: 20px; }
+      .methodology dl div { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: opacity .15s linear !important; }
+      .sweep, .anomaly-halo { display: none; }
+      .instrument.end .dial { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+  <main id="top">
+    <div class="story">
+      <div class="narrative">
+        <header class="hero">
+          <p class="eyebrow hero-intro">Lanmere · Field data · One day</p>
+          <h1 aria-label="24 Hours in a City">
+            <span class="title-line" aria-hidden="true"><span class="hero-intro" style="--delay:.08s"><span class="mono" style="letter-spacing:-.08em">24</span> Hours</span></span>
+            <span class="title-line" aria-hidden="true"><span class="hero-intro" style="--delay:.16s">in a</span></span>
+            <span class="title-line" aria-hidden="true"><span class="hero-intro" style="--delay:.24s">City</span></span>
+          </h1>
+          <p class="subtitle hero-intro" style="--delay:.32s">A city of one million people, drawn as three rings and measured every hour.</p>
+          <p class="standfirst hero-intro" style="--delay:.40s">Lanmere is not a dramatic city. It has no great landmark and no great crisis — just 1.06 million people who mostly want the same things at roughly the same times: a train, some power, and a quiet night. We logged its metro gates, its grid load and its noise floor for twenty-four straight hours. Then we found one hour that did not behave.</p>
+          <p class="byline mono hero-intro" style="--delay:.48s">Words and charts by the Lanmere Data Desk</p>
+          <p class="disclaimer hero-intro" style="--delay:.56s">All figures in this feature are illustrative and fictional.</p>
+          <a class="scroll-cue mono" href="#ch-01">Scroll — the day begins at 00:00</a>
+          <figure class="mobile-dials" aria-label="Lanmere's day in three rings">
+            <figcaption>FIG. 1 — LANMERE'S DAY, THREE RINGS</figcaption>
+          </figure>
+        </header>
+
+        <article class="chapter" id="ch-01" aria-labelledby="title-01">
+          <div class="beat">
+            <div class="copy">
+              <p class="eyebrow">Chapter 01 · 00:00</p>
+              <h2 id="title-01">Midnight, and a small wrongness at three.</h2>
+              <p>The last train on the Fen Street line leaves its platform at <span class="datum metro">00:48</span> and the city begins to let go. By one o'clock the metro is carrying <span class="datum metro">410</span> riders an hour. The grid has slid from its evening crest of <span class="datum grid">1,684</span> megawatts down to <span class="datum grid">862</span>. And out on the pavement, the noise floor sits at <span class="datum noise">43</span> decibels — traffic reduced to a rumour.</p>
+              <p class="pull-stat metro"><strong>120</strong><span>Metro entries at 03:00, the fewest of any hour</span></p>
+            </div>
+          </div>
+          <div class="beat">
+            <div class="copy">
+              <h3>Three hours later, something wakes up.</h3>
+              <p>At <span class="datum grid">03:00</span> the city draws <span class="datum grid">1,050</span> megawatts. An hour earlier it asked for <span class="datum grid">871</span>. An hour later, <span class="datum grid">849</span>. That is a jump of about <span class="datum grid">190 MW</span> above its neighbours, from a population that was asleep. The noise record rules out a crowd: <span class="datum noise">37</span> decibels at <span class="datum noise">03:00</span> is the quietest reading of the entire day. Whatever raised the load made no noise worth hearing. It was mechanical. Nine hundred metres up Marrow Quay sit twenty-two chillers, nine megawatts each, at the Northgate Thermal Battery — a building that does one thing all night: it freezes water.</p>
+              <p>Lanmere's district-cooling utility buys electricity between <span class="datum grid">02:30</span> and <span class="datum grid">04:30</span> on an off-peak tariff roughly a third of the daytime rate, uses that power to make 6,200 tonnes of ice, and spends the following afternoon melting it instead of running chillers. The tooth at three in the morning is not waste. It is the day's cheapest hour being bought on purpose — and one reason noon barely rises above ten.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapter" id="ch-02" aria-labelledby="title-02">
+          <div class="copy">
+            <p class="eyebrow">Chapter 02 · 05:00</p>
+            <h2 id="title-02">The first doors.</h2>
+            <p>At <span class="datum metro">165</span> riders an hour, four o'clock is a rounding error. At five it is <span class="datum metro">780</span>, because the Halvard Street service starts at <span class="datum metro">05:04</span> and because bakers, cleaners and night-shift nurses all happen to live on the same side of town.</p>
+            <p>By six the figure quadruples, to <span class="datum metro">3,150</span>. The metro is the only system in Lanmere that runs a curve this steep; buses ease into their morning pattern gradually and the roads barely move until seven.</p>
+            <p class="pull-stat metro"><strong>05:04</strong><span>First departure</span></p>
+          </div>
+        </article>
+
+        <article class="chapter" id="ch-03" aria-labelledby="title-03">
+          <div class="copy">
+            <p class="eyebrow">Chapter 03 · 08:00</p>
+            <h2 id="title-03">The rush, measured at the gate.</h2>
+            <p>Between <span class="datum metro">08:00</span> and <span class="datum metro">09:00</span> the gates record <span class="datum metro">12,980</span> entries — the busiest morning hour of rail in Lanmere and more than a hundred times the traffic of three in the morning. The grid answers within the hour, climbing to <span class="datum grid">1,470 MW</span> as elevators, kettles and signal systems join the same commute.</p>
+            <p>Morning noise peaks here too, at <span class="datum noise">71</span> decibels, though not because people are loud. It is engines idling on Ellery Road.</p>
+            <p class="pull-stat metro"><strong>12,980</strong><span>Metro entries at 08:00</span></p>
+          </div>
+        </article>
+
+        <article class="chapter" id="ch-04" aria-labelledby="title-04">
+          <div class="copy">
+            <p class="eyebrow">Chapter 04 · 12:00</p>
+            <h2 id="title-04">Noon barely rises.</h2>
+            <p>Midday in Lanmere produces a bump, not a wave. Grid load at noon reads <span class="datum grid">1,462 MW</span> against <span class="datum grid">1,308</span> at ten — a rise of <span class="datum grid">154 MW</span>, less than a fifth of the climb the city makes between dawn and dinner.</p>
+            <p>What does change is noise. At <span class="datum noise">68</span> decibels the hour is louder than mid-morning offices and quieter than the rush hours: terraces on Ellery Park, delivery vans double-parking on Kiln Street, and a hundred thousand conversations conducted at once. The city gets louder at noon before it gets busier at six.</p>
+            <p class="pull-stat grid"><strong>+154 MW</strong><span>Noon over ten o'clock</span></p>
+          </div>
+        </article>
+
+        <article class="chapter" id="ch-05" aria-labelledby="title-05">
+          <div class="copy">
+            <p class="eyebrow">Chapter 05 · 18:00</p>
+            <h2 id="title-05">Three maxima in one hour.</h2>
+            <p>Eighteen hundred is the only hour that tops all three instruments: <span class="datum metro">13,640</span> metro entries, <span class="datum grid">1,684</span> megawatts on the grid and <span class="datum noise">73</span> decibels outside. But they are not the same city producing them.</p>
+            <p>Rail is already thinning by <span class="datum metro">19:00</span>, dropping to <span class="datum metro">9,120</span> as people head out rather than in. Power and noise ease more slowly, because dinner starts at eight and the bar streets on Halvard fill after nine. Transit surges in the morning; Lanmere eats at its busiest.</p>
+            <p class="pull-stat grid"><strong>1,684 MW</strong><span>The day's peak load</span></p>
+          </div>
+        </article>
+
+        <article class="chapter" id="ch-06" aria-labelledby="title-06">
+          <div class="copy">
+            <p class="eyebrow">Chapter 06 · 22:00</p>
+            <h2 id="title-06">The long descent.</h2>
+            <p>By ten the metro is down to <span class="datum metro">2,870</span> entries, a little over a fifth of the rush-hour figure. The grid sits at <span class="datum grid">1,262 MW</span> and noise has fallen to <span class="datum noise">57</span> decibels — audible footsteps on Marrow Quay.</p>
+            <p>The city never reaches zero. It bottoms out at <span class="datum metro">120</span> riders, <span class="datum grid">849</span> megawatts and <span class="datum noise">37</span> decibels, and then the whole cycle starts again. Tomorrow's first thing to switch on will be the same twenty-two chillers, at half past two in the morning.</p>
+            <p class="pull-stat noise"><strong>37 dB</strong><span>The quietest hour</span></p>
+          </div>
+        </article>
+      </div>
+
+      <aside class="instrument" aria-label="The Lantime Dial">
+        <header class="instrument-head">
+          <p class="figure-name"><span>FIG. 1</span> — LANMERE'S DAY, THREE RINGS</p>
+          <span class="scene-label">Full day</span>
+        </header>
+        <div class="plot">
+          <svg class="dial" id="lantime-dial" viewBox="0 0 760 760" tabindex="0" role="group" aria-labelledby="dial-title dial-instructions"></svg>
+        </div>
+        <div class="readout">
+          <div class="metric-cards"></div>
+          <nav class="ruler" aria-label="Jump to a chapter by hour"></nav>
+        </div>
+        <div class="tooltip" aria-hidden="true"></div>
+        <p class="sr-only" id="dial-live" aria-live="polite" aria-atomic="true"></p>
+      </aside>
+    </div>
+
+    <section class="methodology" aria-labelledby="method-title">
+      <div class="method-inner">
+        <h2 id="method-title">Methodology</h2>
+        <p>Every number in this feature is fictional. Lanmere does not exist; its transit authority, grid operator and sensor network were invented for this page to make a familiar urban rhythm legible. No real city's data was used or imitated.</p>
+        <dl>
+          <div><dt class="metro">Metro entries</dt><dd>Fare gates opened per clock hour on the Lanmere Transit Authority network, counting single rides only; transfers and staff passes excluded.</dd></div>
+          <div><dt class="grid">Grid load</dt><dd>Hourly mean of five-minute citywide demand at the grid interconnection meter, in megawatts, inclusive of distribution losses.</dd></div>
+          <div><dt class="noise">Ambient noise</dt><dd>A-weighted equivalent continuous level (<span class="mono">dB re 20 µPa</span>) averaged across twenty-four fixed roadside and plaza sensors, reported as an hourly mean; permitted construction hours excluded.</dd></div>
+        </dl>
+        <p>All times are Lanmere Local Time on a single Tuesday. Values are rounded to the nearest whole unit; ring radii are scaled to each metric's own daily minimum and maximum, so rings compare shape, not magnitude.</p>
+      </div>
+      <footer class="footer">
+        <span>24 Hours in a City · A fictional data feature</span>
+        <span>Keyboard: ← → step through hours.</span>
+        <a href="#ch-01">RETURN TO 00:00</a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const subwayEntries = [820,410,190,120,165,780,3150,7420,12980,8240,5310,5980,8120,7260,5840,6410,8870,11450,13640,9120,6280,4390,2870,1540];
+      const gridLoadMW = [918,862,871,1050,849,868,1012,1246,1470,1352,1308,1341,1462,1455,1398,1412,1470,1566,1684,1612,1548,1436,1262,1078];
+      const noiseDb = [48,43,39,37,38,42,51,62,71,66,62,63,68,65,62,63,65,70,73,72,69,64,57,52];
+
+      const hours = Array.from({ length: 24 }, (_, hour) => hour);
+      const wrap = hour => (hour % 24 + 24) % 24;
+      const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+      const two = hour => String(hour).padStart(2, "0");
+      const time = hour => `${two(hour)}:00`;
+      const number = new Intl.NumberFormat("en-US");
+      const fmt = value => number.format(Math.round(value));
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const metrics = [
+        { key: "metro", name: "Metro entries", unit: "riders", fullUnit: "riders/hour", values: subwayEntries, base: 234, height: 60, hit: [228,302] },
+        { key: "grid", name: "Grid load", unit: "MW", fullUnit: "MW", values: gridLoadMW, base: 172, height: 48, hit: [165,228] },
+        { key: "noise", name: "Ambient noise", unit: "dB", fullUnit: "dB", values: noiseDb, base: 110, height: 48, hit: [103,165] }
+      ];
+
+      const angle = hour => (hour - 6) * Math.PI / 12;
+      const point = (hour, radius) => [380 + Math.cos(angle(hour)) * radius, 380 + Math.sin(angle(hour)) * radius];
+      const coord = pair => pair.map(value => value.toFixed(3)).join(" ");
+
+      // Periodic monotone Hermite interpolation keeps every hour-to-hour radius within its endpoints.
+      function radialSeries(values, base, height) {
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const radii = values.map(value => base + (value - min) / (max - min) * height);
+        const slopes = radii.map((radius, h) => {
+          const before = radius - radii[wrap(h - 1)];
+          const after = radii[wrap(h + 1)] - radius;
+          return before * after > 0 ? 2 * before * after / (before + after) : 0;
+        });
+
+        function sample(hour) {
+          const whole = Math.floor(hour);
+          const h = wrap(whole);
+          const next = wrap(h + 1);
+          const t = hour - whole;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const a = radii[h];
+          const b = radii[next];
+          const m = slopes[h];
+          const n = slopes[next];
+          return {
+            radius: (2*t3 - 3*t2 + 1)*a + (t3 - 2*t2 + t)*m + (-2*t3 + 3*t2)*b + (t3 - t2)*n,
+            slope: (6*t2 - 6*t)*a + (3*t2 - 4*t + 1)*m + (-6*t2 + 6*t)*b + (3*t2 - 2*t)*n
+          };
+        }
+
+        function node(hour) {
+          const { radius, slope } = sample(hour);
+          const a = angle(hour);
+          const speed = Math.PI / 12;
+          return {
+            xy: point(hour, radius),
+            tangent: [Math.cos(a)*slope - Math.sin(a)*radius*speed, Math.sin(a)*slope + Math.cos(a)*radius*speed]
+          };
+        }
+
+        // Short cubic spans preserve the polar interpolant as it turns into screen coordinates.
+        const step = .25;
+        const first = node(0);
+        let path = `M ${coord(first.xy)}`;
+        let left = first;
+        for (let hour = step; hour <= 24; hour += step) {
+          const right = node(hour);
+          const controlA = left.xy.map((value, i) => value + left.tangent[i] * step / 3);
+          const controlB = right.xy.map((value, i) => value - right.tangent[i] * step / 3);
+          path += ` C ${coord(controlA)} ${coord(controlB)} ${coord(right.xy)}`;
+          left = right;
+        }
+        return { min, max, sample, path: `${path} Z` };
+      }
+
+      metrics.forEach(metric => Object.assign(metric, radialSeries(metric.values, metric.base, metric.height)));
+
+      function arc(from, to, radius) {
+        return `M ${coord(point(from,radius))} A ${radius} ${radius} 0 ${to-from > 12 ? 1 : 0} 1 ${coord(point(to,radius))}`;
+      }
+      function sector(from, to, inner, outer) {
+        return `${arc(from,to,outer)} L ${coord(point(to,inner))} A ${inner} ${inner} 0 ${to-from > 12 ? 1 : 0} 0 ${coord(point(from,inner))} Z`;
+      }
+      function circlePath(radius) {
+        return `M 380 ${380-radius} a ${radius} ${radius} 0 1 1 0 ${radius*2} a ${radius} ${radius} 0 1 1 0 ${-radius*2} Z`;
+      }
+      function line(from, to, extra = "") {
+        return `<path d="M ${coord(from)} L ${coord(to)}" ${extra}/>`;
+      }
+      function tick(hour, animate = true) {
+        const quarter = hour % 6 === 0;
+        const major = hour % 3 === 0;
+        const [x,y] = point(hour, quarter ? 326 : 307);
+        return `<g ${animate ? `class="tick-in" style="--i:${hour}"` : ""}>
+          ${line(point(hour,major ? 337 : 341),point(hour,346),`class="tick-line ${major ? "major" : ""}"`)}
+          ${hour % 2 === 0 ? `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="tick-label ${quarter ? "quarter" : ""}">${quarter ? time(hour) : two(hour)}</text>` : ""}
+        </g>`;
+      }
+      function band(metric, index) {
+        return `<g class="band ${metric.key}" style="color:var(--metric);--i:${index}">
+          <g class="band-fill"><path class="band-area fill-on" d="${metric.path} ${circlePath(metric.base)}"/></g>
+          <g class="band-stroke"><path class="band-outline draw-on" pathLength="1" d="${metric.path}"/></g>
+        </g>`;
+      }
+
+      const panel = document.querySelector(".instrument");
+      const dial = document.querySelector(".dial");
+      const ruler = document.querySelector(".ruler");
+      const sceneLabel = document.querySelector(".scene-label");
+      const tooltip = document.querySelector(".tooltip");
+      const story = document.querySelector(".story");
+      const chapters = Array.from(document.querySelectorAll(".chapter"));
+      const bar = document.querySelector(".progress");
+      const live = document.querySelector("#dial-live");
+
+      dial.innerHTML = `
+        <title id="dial-title">The Lantime Dial</title>
+        <desc id="dial-instructions">Three rings show hourly metro entries, electricity load and ambient noise. Use the left and right arrow keys to explore, Home or End to jump, and Escape to clear.</desc>
+        <defs>
+          <filter id="orbit-grain">
+            <feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="2" seed="9"/>
+            <feComposite in2="SourceGraphic" operator="in"/>
+          </filter>
+        </defs>
+        <g aria-hidden="true">
+          <circle class="orbit" cx="380" cy="380" r="346"/>
+          <circle cx="380" cy="380" r="346" fill="none" stroke="white" stroke-width="3" filter="url(#orbit-grain)" opacity=".03"/>
+          <circle class="dial-center" cx="380" cy="380" r="100"/>
+          ${hours.map(hour => line(point(hour,105),point(hour,298),`class="spoke ${hour % 3 === 0 ? "major" : ""}"`)).join("")}
+          ${metrics.map(metric => `<circle class="base" cx="380" cy="380" r="${metric.base}"/>`).join("")}
+          <g class="wedge-group">
+            <path class="wedge" d="${sector(-.5,.5,102,346)}"/>
+          </g>
+          ${metrics.map(band).join("")}
+          ${hours.map(hour => tick(hour)).join("")}
+          <path class="sweep" d="M 380 380 V 34" stroke="#E8EDF5" fill="none"/>
+          <g text-anchor="middle">
+            ${hours.map(hour => `<text class="dial-number center-layer${hour === 0 ? " shown" : ""}" data-center="${hour}" x="380" y="391">${two(hour)}</text>`).join("")}
+            <text class="dial-unit center-layer shown" x="382" y="426">HOURS</text>
+            <text class="dial-wordmark center-layer" x="380" y="393">24 HOURS</text>
+          </g>
+          <g class="markers">${metrics.map(metric => `<g class="${metric.key}" style="color:var(--metric)"><circle class="marker-dot" r="5.3"/></g>`).join("")}</g>
+          <g class="annotations"></g>
+        </g>
+        <g class="hit-layer" aria-hidden="true">
+          ${metrics.map((metric,index) => hours.map(hour => `<path class="hit" data-hour="${hour}" data-metric="${index}" d="${sector(hour-.5,hour+.5,...metric.hit)}"/>`).join("")).join("")}
+        </g>`;
+
+      document.querySelector(".metric-cards").innerHTML = metrics.map(metric => `
+        <div class="metric-card ${metric.key}">
+          <span class="card-label">${metric.name}</span>
+          <span class="card-value"><span class="amount">${fmt(metric.values[0])}</span> <small>${metric.unit}</small></span>
+          <span class="card-range">MIN ${fmt(metric.min)} · MAX ${fmt(metric.max)}</span>
+        </div>`).join("");
+
+      ruler.innerHTML = hours.map(hour => `<button type="button" data-hour="${hour}" aria-label="${time(hour)}. Jump to chapter ${chapterAt(hour) + 1}">${hour % 2 === 0 ? two(hour) : ""}</button>`).join("") + '<span class="ruler-dot" aria-hidden="true"></span>';
+
+      const cards = Array.from(panel.querySelectorAll(".metric-card"));
+      const amounts = cards.map(card => card.querySelector(".amount"));
+      const units = cards.map(card => card.querySelector("small"));
+      const bands = Array.from(dial.querySelectorAll(".band"));
+      const wedges = dial.querySelector(".wedge-group");
+      const centers = Array.from(dial.querySelectorAll("[data-center]"));
+      const dialUnit = dial.querySelector(".dial-unit");
+      const wordmark = dial.querySelector(".dial-wordmark");
+      const markers = Array.from(dial.querySelectorAll(".markers > g"));
+      const annotations = dial.querySelector(".annotations");
+      const buttons = Array.from(ruler.querySelectorAll("button"));
+      const rulerDot = ruler.querySelector(".ruler-dot");
+
+      const full = [[1,1],[1,1],[1,1]];
+      const quiet = [[.25,.04],[1,1],[.25,.04]];
+      const low = [.10,.04];
+      const scenes = [
+        { label: "Full day", hour: 0, color: "#6D8CFF", rings: full, visible: [0,1,2], main: -1 },
+        { label: "Chapter 01 · 00:00", hour: 0, color: "#6D8CFF", rings: full, visible: [0,1,2], main: -1 },
+        { label: "Chapter 01 · 03:00", hour: 3, color: "#6D8CFF", rings: quiet, visible: [1], main: 1, annotation: "anomaly" },
+        { label: "Chapter 02 · 05:00", hour: 5, color: "#FF8A5B", rings: [[1,1],low,low], visible: [0], main: 0 },
+        { label: "Chapter 03 · 08:00", hour: 8, color: "#FFD166", rings: [[1,1],[.75,.50],low], visible: [0,1], main: 0 },
+        { label: "Chapter 04 · 12:00", hour: 12, color: "#A9E7F2", rings: [low,[1,1],[.55,.20]], visible: [1,2], main: 1 },
+        { label: "Chapter 05 · 18:00", hour: 18, color: "#FF7EA1", rings: full, visible: [0,1,2], main: -1, annotation: "maxima" },
+        { label: "Chapter 06 · 22:00", hour: 22, color: "#5AA7E8", rings: [[.9,.50],[1,1],[1,1]], visible: [0,1,2], main: -1 },
+        { label: "Chapter 06 · Full day", hour: null, color: "#5AA7E8", rings: full, visible: [0,1,2], main: -1 }
+      ];
+
+      let currentScene = -1;
+      let chapterScene = scenes[0];
+      let currentBlend = -1;
+      let focusedHour = null;
+      let focusedMetric = 0;
+      let leaveTimer = 0;
+      let angularFrame = 0;
+      let valueFrame = 0;
+      let pageFrame = 0;
+      let angularHour = 0;
+      let paintedHour = null;
+      let displayedValues = metrics.map(metric => metric.values[0]);
+
+      function chapterAt(hour) {
+        if (hour < 4) return 0;
+        if (hour < 8) return 1;
+        if (hour < 12) return 2;
+        if (hour < 17) return 3;
+        if (hour < 22) return 4;
+        return 5;
+      }
+
+      function placeHour(hour) {
+        angularHour = hour;
+        wedges.setAttribute("transform", `rotate(${hour*15} 380 380)`);
+        markers.forEach((marker, index) => {
+          const [x,y] = point(hour, metrics[index].sample(hour).radius);
+          marker.setAttribute("transform", `translate(${x} ${y})`);
+        });
+      }
+
+      // Invert the CSS timing curve so the angular travel uses the same easing as the ring swap.
+      function easeInOut(x) {
+        let left = 0;
+        let right = 1;
+        let t = x;
+        for (let step = 0; step < 12; step++) {
+          t = (left + right) / 2;
+          const u = 1 - t;
+          const estimate = 1.2*u*u*t + .6*u*t*t + t*t*t;
+          if (estimate < x) left = t;
+          else right = t;
+        }
+        return 3*(1-t)*t*t + t*t*t;
+      }
+
+      function moveHour(hour) {
+        cancelAnimationFrame(angularFrame);
+        const from = angularHour;
+        const difference = wrap(hour - from + 12) - 12;
+        const to = from + difference;
+        if (motion.matches || Math.abs(difference) < .001) {
+          placeHour(to);
+          return;
+        }
+        const start = performance.now();
+        function frame(now) {
+          const progress = clamp((now - start) / 500);
+          placeHour(progress === 1 ? to : from + difference * easeInOut(progress));
+          if (progress < 1) angularFrame = requestAnimationFrame(frame);
+        }
+        angularFrame = requestAnimationFrame(frame);
+      }
+
+      function updateAmounts(hour, animate) {
+        cancelAnimationFrame(valueFrame);
+        const target = metrics.map(metric => hour === null ? null : metric.values[hour]);
+        const from = displayedValues.map((value, index) => value ?? target[index]);
+        function write(progress) {
+          displayedValues = target.map((value, index) => value === null ? null : from[index] + (value - from[index]) * progress);
+          amounts.forEach((amount, index) => {
+            const shown = target[index] !== null && chapterScene.visible.includes(index);
+            amount.textContent = shown ? fmt(displayedValues[index]) : "–";
+            units[index].hidden = !shown;
+          });
+        }
+        if (!animate || motion.matches || hour === null) {
+          write(1);
+          return;
+        }
+        const start = performance.now();
+        write(0);
+        function frame(now) {
+          const progress = clamp((now - start) / 600);
+          write(1 - (1 - progress) ** 3);
+          if (progress < 1) valueFrame = requestAnimationFrame(frame);
+        }
+        valueFrame = requestAnimationFrame(frame);
+      }
+
+      function renderHour(hour, animate = true, force = false) {
+        if (force || hour !== paintedHour) {
+          if (hour !== null) {
+            if (animate) moveHour(hour);
+            else { cancelAnimationFrame(angularFrame); placeHour(hour); }
+          } else {
+            cancelAnimationFrame(angularFrame);
+          }
+          centers.forEach((center, index) => center.classList.toggle("shown", index === hour));
+          dialUnit.classList.toggle("shown", hour !== null);
+          wordmark.classList.toggle("shown", hour === null);
+          wedges.classList.toggle("hidden", hour === null);
+          wedges.classList.toggle("end", chapterScene.hour === null);
+          rulerDot.classList.toggle("hidden", hour === null);
+          if (hour !== null) rulerDot.style.left = `${(hour + .5) / 24 * 100}%`;
+          buttons.forEach((button, index) => {
+            if (index === hour) button.setAttribute("aria-current","time");
+            else button.removeAttribute("aria-current");
+          });
+          updateAmounts(hour, animate);
+          paintedHour = hour;
+        }
+        markers.forEach((marker, index) => {
+          marker.firstElementChild.classList.toggle("shown", hour !== null && chapterScene.visible.includes(index));
+        });
+      }
+
+      function renderAnnotation(annotation) {
+        if (annotation === "anomaly") {
+          const metric = metrics[1];
+          const at = point(3,metric.sample(3).radius);
+          const radius = 229;
+          const end = point(3,352);
+          annotations.innerHTML = `
+            <path d="${sector(1.5,2.5,168,235)} ${sector(3.5,4.5,168,235)}" fill="var(--lime)" opacity=".035"/>
+            <path class="anomaly-bracket" pathLength="1" d="${arc(2,4,radius)}"/>
+            ${[2,4].map(hour => line(point(hour,radius),point(hour,radius-9),'stroke="var(--lime)" stroke-width="1.4"')).join("")}
+            <circle class="anomaly-halo" cx="${at[0]}" cy="${at[1]}" r="6"/>
+            <circle cx="${at[0]}" cy="${at[1]}" r="5.5" fill="var(--lime)" stroke="#101A2C" stroke-width="2"/>
+            <g class="anomaly-card">
+              <path d="M ${coord(at)} L ${coord(end)} L ${end[0]} 119" fill="none" stroke="var(--lime)" stroke-opacity=".7"/>
+              <rect x="557" y="87" width="154" height="32" rx="5" fill="#101A2C" stroke="var(--lime)" stroke-opacity=".45"/>
+              <text x="634" y="107.5" fill="var(--lime)" text-anchor="middle" font-family="var(--mono)" font-size="12">03:00 · +190 MW</text>
+            </g>`;
+        } else if (annotation === "maxima") {
+          annotations.innerHTML = metrics.map((metric,index) => {
+            const radius = metric.sample(18).radius;
+            const [x,y] = point(18,radius);
+            const below = index === 1;
+            const labelY = below ? y+55 : y-53;
+            const edgeY = below ? labelY-10 : labelY+10;
+            return `<g class="max-pip ${metric.key}" style="--i:${index};color:var(--metric);transform-origin:${x}px ${y}px">
+              <path d="M ${x} ${y} V ${edgeY}" stroke="currentColor" stroke-opacity=".7"/>
+              <circle cx="${x}" cy="${y}" r="8" fill="#101A2C" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>
+              <rect x="${x-31}" y="${labelY-10}" width="62" height="20" rx="3" fill="#101A2C" stroke="currentColor" stroke-opacity=".36"/>
+              <text x="${x}" y="${labelY+.5}" text-anchor="middle" dominant-baseline="middle" font-family="var(--mono)" font-size="10" fill="currentColor">DAY MAX</text>
+            </g>`;
+          }).join("");
+        } else {
+          annotations.replaceChildren();
+        }
+      }
+
+      function setScene(index, blend = 0) {
+        const changed = index !== currentScene;
+        if (!changed && blend === currentBlend) return;
+        currentBlend = blend;
+        currentScene = index;
+        chapterScene = scenes[index];
+        bands.forEach((bandNode, i) => {
+          const weights = index === 1 && blend > 0
+            ? full[i].map((value, j) => value + (quiet[i][j] - value) * blend)
+            : chapterScene.rings[i];
+          bandNode.style.setProperty("--line-alpha", weights[0]);
+          bandNode.style.setProperty("--fill-alpha", weights[1]);
+          bandNode.querySelector(".band-stroke").style.transitionDelay = index === 4 && i === 1 ? ".12s" : "";
+          bandNode.querySelector(".band-fill").style.transitionDelay = index === 4 && i === 1 ? ".12s" : "";
+          bandNode.classList.toggle("active", i === chapterScene.main);
+        });
+        if (!changed) return;
+
+        clearTimeout(leaveTimer);
+        focusedHour = null;
+        tooltip.classList.remove("open");
+        document.documentElement.style.setProperty("--accent", chapterScene.color);
+        panel.style.setProperty("--panel-glow", `${chapterScene.color}14`);
+        panel.classList.toggle("end", chapterScene.hour === null);
+        sceneLabel.textContent = chapterScene.label;
+        cards.forEach((card, index) => {
+          card.classList.toggle("inactive", !chapterScene.visible.includes(index));
+          card.classList.toggle("active", index === chapterScene.main);
+        });
+        renderAnnotation(chapterScene.annotation);
+        renderHour(chapterScene.hour, index !== 0, true);
+      }
+
+      function tooltipAt(hour, metricIndex) {
+        const visible = chapterScene.visible;
+        const colorIndex = visible.includes(metricIndex) ? metricIndex : visible[0];
+        tooltip.style.setProperty("--tip-color", `var(--${metrics[colorIndex].key})`);
+        tooltip.innerHTML = `<strong class="tooltip-time">${time(hour)}</strong>` + visible.map(index => {
+          const metric = metrics[index];
+          return `<div class="tooltip-row ${metric.key}"><i></i><span>${metric.name}</span><b>${fmt(metric.values[hour])} ${metric.fullUnit}</b></div>`;
+        }).join("");
+
+        const transform = dial.getScreenCTM();
+        if (!transform) return;
+        const [x,y] = point(hour,352);
+        const screenPoint = new DOMPoint(x,y).matrixTransform(transform);
+        const box = panel.getBoundingClientRect();
+        const width = tooltip.offsetWidth;
+        const height = tooltip.offsetHeight;
+        const px = screenPoint.x - box.left;
+        const py = screenPoint.y - box.top;
+        const left = clamp(px + (x < 380 ? 12 : -width-12), 10, box.width-width-10);
+        const top = clamp(py - height/2, 10, box.height-height-10);
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+        tooltip.classList.add("open");
+      }
+
+      function focusHour(hour, metric = focusedMetric, announce = false) {
+        clearTimeout(leaveTimer);
+        focusedMetric = metric;
+        focusedHour = hour;
+        renderHour(hour);
+        tooltipAt(hour, metric);
+        if (announce) {
+          live.textContent = `${time(hour)}. ${chapterScene.visible.map(index => {
+            const metric = metrics[index];
+            return `${metric.name}, ${fmt(metric.values[hour])} ${metric.fullUnit}`;
+          }).join(". ")}.`;
+        }
+      }
+
+      function clearFocus(delay = 0) {
+        clearTimeout(leaveTimer);
+        tooltip.classList.remove("open");
+        const restore = () => {
+          focusedHour = null;
+          renderHour(chapterScene.hour);
+        };
+        if (delay && !motion.matches) leaveTimer = setTimeout(restore,delay);
+        else restore();
+      }
+
+      function keyHour(event, current) {
+        switch (event.key) {
+          case "ArrowLeft": return wrap(current-1);
+          case "ArrowRight": return wrap(current+1);
+          case "Home": return 0;
+          case "End": return 23;
+          default: return null;
+        }
+      }
+
+      dial.addEventListener("pointerover", event => {
+        const hit = event.target.closest(".hit");
+        if (hit) {
+          focusHour(Number(hit.dataset.hour),Number(hit.dataset.metric));
+        } else if (event.pointerType !== "touch") {
+          clearFocus(600);
+        }
+      });
+      dial.addEventListener("pointerleave", () => clearFocus(600));
+      dial.addEventListener("pointerdown", event => {
+        const hit = event.target.closest(".hit");
+        if (hit) focusHour(Number(hit.dataset.hour),Number(hit.dataset.metric));
+      });
+      dial.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          clearFocus();
+          return;
+        }
+        const hour = keyHour(event,focusedHour ?? chapterScene.hour ?? 22);
+        if (hour === null) return;
+        event.preventDefault();
+        focusHour(hour, chapterScene.main < 0 ? 0 : chapterScene.main, true);
+      });
+      dial.addEventListener("blur", () => clearFocus());
+
+      ruler.addEventListener("pointerover", event => {
+        const hit = event.target.closest("button");
+        if (hit) focusHour(Number(hit.dataset.hour));
+      });
+      ruler.addEventListener("pointerleave", () => clearFocus(600));
+      ruler.addEventListener("focusin", event => {
+        const hit = event.target.closest("button");
+        if (hit && hit.matches(":focus-visible")) focusHour(Number(hit.dataset.hour),focusedMetric,true);
+      });
+      ruler.addEventListener("focusout", event => {
+        if (!ruler.contains(event.relatedTarget)) clearFocus();
+      });
+      ruler.addEventListener("click", event => {
+        const hit = event.target.closest("button");
+        if (!hit) return;
+        clearFocus();
+        chapters[chapterAt(Number(hit.dataset.hour))].scrollIntoView({
+          behavior: motion.matches ? "instant" : "smooth",
+          block: "start"
+        });
+      });
+
+      function sectionProgress(box, viewport) {
+        return clamp(-box.top / Math.max(1,box.height-viewport));
+      }
+
+      function syncPage() {
+        pageFrame = 0;
+        const height = window.innerHeight;
+        const maxScroll = document.documentElement.scrollHeight - height;
+        bar.style.transform = `scaleX(${clamp(window.scrollY / Math.max(1,maxScroll))})`;
+        const boxes = chapters.map(chapter => chapter.getBoundingClientRect());
+        let active = -1;
+        boxes.forEach((box,index) => {
+          if (box.top <= height*.5 && box.bottom > height*.5) active = index;
+        });
+
+        let scene = 0;
+        let blend = 0;
+        if (active === 0) {
+          const progress = sectionProgress(boxes[0],height);
+          scene = progress >= .62 ? 2 : 1;
+          blend = clamp((progress-.5)/.12);
+        } else if (active === 5) {
+          scene = sectionProgress(boxes[5],height) >= .7 ? 8 : 7;
+        } else if (active > 0) {
+          scene = active + 2;
+        } else if (boxes[5].bottom <= height*.5) {
+          scene = 8;
+        }
+
+        setScene(scene,blend);
+        panel.style.opacity = clamp((story.getBoundingClientRect().bottom-height)/120);
+      }
+
+      function scheduleSync() {
+        if (!pageFrame) pageFrame = requestAnimationFrame(syncPage);
+      }
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(scheduleSync,{ rootMargin: "-45% 0px -45% 0px" });
+        chapters.forEach(chapter => observer.observe(chapter));
+      }
+      window.addEventListener("scroll",scheduleSync,{ passive: true });
+      window.addEventListener("resize",() => {
+        scheduleSync();
+        if (focusedHour !== null) tooltipAt(focusedHour,focusedMetric);
+      });
+      document.querySelectorAll('a[href="#ch-01"]').forEach(link => link.addEventListener("click",event => {
+        event.preventDefault();
+        chapters[0].scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "start" });
+      }));
+
+      function buildMobile() {
+        const container = document.querySelector(".mobile-dials");
+        metrics.forEach(metric => {
+          const ring = radialSeries(metric.values,216,76);
+          const chart = document.createElement("div");
+          chart.className = `mobile-ring ${metric.key}`;
+          chart.innerHTML = `
+            <span id="mobile-${metric.key}">${metric.name}</span>
+            <svg viewBox="0 0 760 760" tabindex="0" role="group" aria-labelledby="mobile-${metric.key}" aria-describedby="mobile-help-${metric.key}">
+              <desc id="mobile-help-${metric.key}">Use the left and right arrow keys to explore hours, Home or End to jump, and Escape to clear.</desc>
+              <circle class="orbit" cx="380" cy="380" r="346"/>
+              <circle class="base" cx="380" cy="380" r="216"/>
+              <g class="mobile-wedge" aria-hidden="true"><path class="wedge" d="${sector(-.5,.5,200,346)}"/></g>
+              ${hours.map(hour => tick(hour,false)).join("")}
+              <path class="band-area" style="color:var(--metric)" d="${ring.path} ${circlePath(216)}"/>
+              <path class="band-outline" style="color:var(--metric);stroke-width:4" d="${ring.path}"/>
+              <text class="dial-number" x="380" y="397" text-anchor="middle">00</text>
+              <circle class="mobile-marker" r="9" fill="var(--metric)" stroke="#101A2C" stroke-width="3"/>
+              ${hours.map(hour => `<path class="hit" data-hour="${hour}" d="${sector(hour-.5,hour+.5,185,349)}"><title>${time(hour)} · ${fmt(metric.values[hour])} ${metric.fullUnit}</title></path>`).join("")}
+            </svg>
+            <output aria-live="polite"></output>`;
+          container.append(chart);
+          const svg = chart.querySelector("svg");
+          const center = chart.querySelector(".dial-number");
+          const highlight = chart.querySelector(".mobile-wedge");
+          const marker = chart.querySelector(".mobile-marker");
+          const output = chart.querySelector("output");
+          let selected = 0;
+          function show(hour) {
+            selected = hour;
+            const [x,y] = point(hour,ring.sample(hour).radius);
+            marker.setAttribute("cx",x);
+            marker.setAttribute("cy",y);
+            highlight.setAttribute("transform",`rotate(${hour*15} 380 380)`);
+            center.textContent = two(hour);
+            output.textContent = `${time(hour)} · ${fmt(metric.values[hour])} ${metric.fullUnit}`;
+          }
+          function selectPoint(event) {
+            const hit = event.target.closest(".hit");
+            if (hit) show(Number(hit.dataset.hour));
+          }
+          svg.addEventListener("pointerover",selectPoint);
+          svg.addEventListener("pointerdown",selectPoint);
+          svg.addEventListener("keydown",event => {
+            const hour = event.key === "Escape" ? 0 : keyHour(event,selected);
+            if (hour === null) return;
+            event.preventDefault();
+            show(hour);
+          });
+          show(0);
+        });
+      }
+
+      buildMobile();
+      syncPage();
+    })();
+  </script>
+</body>
+</html>

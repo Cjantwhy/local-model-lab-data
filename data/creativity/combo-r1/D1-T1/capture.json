@@ -1,0 +1,15 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D1-T1",
+  "notes": [],
+  "pageErrors": [
+    "Unary operator used immediately before exponentiation expression. Parenthesis must be used to disambiguate operator precedence"
+  ],
+  "seconds": 16
+}

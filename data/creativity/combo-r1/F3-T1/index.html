@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ada's Balcony Garden</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Silkscreen:wght@400;700&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --pixel: "Silkscreen", "Courier New", monospace;
+    --courier: "Courier Prime", "Courier New", monospace;
+    --inscription: "Cormorant Garamond", Georgia, serif;
+    --can: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='18' height='18'%3E%3Cpath d='M7 8a3 3 0 1 1 6 0M6 9 2 5 1 7l4 6m9-4h2a2 2 0 0 1 0 4h-2' fill='none' stroke='%2314213d' stroke-width='1.5'/%3E%3Cpath d='M5 8h10l-1 8H6Z' fill='%2300c2d1' stroke='%2314213d' stroke-width='1.4'/%3E%3Cpath d='M7 10h5' stroke='%23fffdf2'/%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    background: radial-gradient(ellipse at 50% 43%, rgba(255, 240, 200, .10), transparent 68%), #2a3127;
+    cursor: var(--can) 2 5, auto;
+  }
+
+  #definitions {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  #stage {
+    --scale: 1;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1440px;
+    height: 900px;
+    transform: translate(-50%, -50%) scale(var(--scale));
+    isolation: isolate;
+  }
+
+  #weathered, #fresh {
+    position: absolute;
+    left: 130px;
+    top: 46px;
+    width: 1180px;
+    height: 780px;
+  }
+
+  #weathered { transform-origin: 590px 390px; }
+
+  .window {
+    --paper: #fffdf2;
+    --ink: #14213d;
+    --blue-start: #0000aa;
+    --blue-end: #1b9af7;
+    --link: #1425a0;
+    --visited: #b5126b;
+    --highlight: #ff3e9a;
+    --sepia: 0;
+    --contrast: 1;
+    --blur: 0px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 1180px;
+    height: 780px;
+    overflow: hidden;
+    border: 3px outset #c0c0c0;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    font: 15px/1.34 var(--courier);
+  }
+
+  .window ::selection { color: #fffdf2; background: var(--highlight); }
+
+  .title-bar {
+    position: relative;
+    display: flex;
+    flex: 0 0 46px;
+    align-items: center;
+    gap: 11px;
+    padding: 0 11px;
+    border-bottom: 1px solid #152b7a;
+    background: linear-gradient(90deg, var(--blue-start), var(--blue-end));
+    color: #fff;
+  }
+
+  .title-bar h1 {
+    margin: 0;
+    color: inherit;
+    font: 400 17px/1 var(--pixel);
+    text-shadow: 2px 2px #00004c;
+  }
+
+  .title-icon { width: 20px; height: 21px; image-rendering: pixelated; }
+
+  .new-chip {
+    margin-left: 2px;
+    padding: 3px 5px 2px;
+    border: 1px outset #fff4a8;
+    background: #ffed38;
+    color: #252150;
+    font: 700 9px/1 var(--pixel);
+    box-shadow: 1px 1px #00005d;
+    transform: rotate(-4deg);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .controls span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 18px;
+    border: 2px outset #deddd5;
+    background: #cdccc3;
+    color: #202026;
+    font: 700 13px/1 monospace;
+    box-shadow: 1px 1px #172d71;
+  }
+
+  .controls span:first-child { align-items: end; padding-bottom: 2px; }
+
+  .toolbar {
+    display: flex;
+    flex: 0 0 26px;
+    align-items: center;
+    padding: 0 12px;
+    border-top: 1px solid #fffef0;
+    border-bottom: 1px solid #a6a28d;
+    background: #e6e2cf;
+    color: #384039;
+    font: 400 11px/1 var(--pixel);
+    box-shadow: inset 0 -2px #d4d0bc;
+  }
+
+  .page-content {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: 250px minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  #window .page-content {
+    filter: sepia(var(--sepia)) contrast(var(--contrast)) blur(var(--blur));
+  }
+
+  h2, h3, p, figure { margin: 0; }
+
+  .sidebar, .middle, .right-column { min-width: 0; }
+
+  .sidebar {
+    padding-right: 16px;
+    border-right: 1px solid rgba(92, 110, 82, .26);
+  }
+
+  .sidebar h2, .panel h2, .greeting {
+    font-family: var(--pixel);
+    font-weight: 400;
+  }
+
+  .sidebar h2 {
+    padding: 5px 0 8px;
+    border-bottom: 3px double #378486;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.15;
+  }
+
+  .navigation ul {
+    display: grid;
+    gap: 0;
+    margin: 6px 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .navigation li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 3px 0 3px 15px;
+    border-bottom: 1px dotted rgba(74, 101, 84, .34);
+  }
+
+  .navigation li::before {
+    position: absolute;
+    left: 2px;
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    background: #00c2d1;
+    box-shadow: 1px 1px #29798f;
+    content: "";
+  }
+
+  .navigation a { font: 400 11px/1.3 var(--pixel); }
+
+  a, a:link {
+    color: var(--link);
+    cursor: var(--can) 2 5, pointer;
+    text-underline-offset: 2px;
+  }
+
+  a:visited, .navigation a.visited { color: var(--visited); }
+  a:hover { text-decoration: underline dotted 1px; text-underline-offset: 3px; }
+
+  :focus-visible { outline: 2px dotted #16818b; outline-offset: 3px; }
+
+  .construction {
+    margin-bottom: 21px;
+    padding: 10px 11px 10px;
+    border: 1px dashed #9e925c;
+    background: #fff5c8;
+  }
+
+  .construction h3 {
+    color: #563621;
+    font: 400 10px/1.15 var(--pixel);
+  }
+
+  .barrier {
+    height: 8px;
+    margin: 7px 0 9px;
+    border: 1px solid #857143;
+    background: repeating-linear-gradient(-49deg, #34312e 0 5px, #ffd166 5px 11px);
+  }
+
+  .construction p { font-size: 12px; line-height: 1.27; }
+
+  .counter {
+    padding: 11px 10px 9px;
+    border: 2px outset #d3cdb6;
+    background: #ece8d5;
+    text-align: center;
+  }
+
+  .counter p { font-size: 13px; line-height: 1.1; }
+
+  .number {
+    display: inline-flex;
+    justify-content: center;
+    gap: 1px;
+    margin: 7px 0 6px;
+    padding: 4px 7px 5px;
+    border: 3px inset #a5a59b;
+    background: #121815;
+    color: #00ff66;
+    font: 400 24px/1 var(--pixel);
+    text-shadow: 0 0 6px #00ff6690;
+  }
+
+  .number span {
+    display: block;
+    min-width: 19px;
+    border-right: 1px solid #274239;
+    background: linear-gradient(#121c16, #0c110e 48%, #111d15 52%, #0c110e);
+  }
+
+  .number span:last-child { border-right: 0; }
+  .counter .since { color: #55544c; font-size: 11px; }
+
+  .webring {
+    margin-top: 16px;
+    padding: 8px 4px 7px;
+    border: 3px double #476e63;
+    background: #e5f8e6;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .webring strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #165852;
+    font: 400 9px/1.25 var(--pixel);
+  }
+
+  .middle { padding: 0 20px; }
+
+  .wave-rule {
+    height: 22px;
+    overflow: hidden;
+    color: #128995;
+    text-align: center;
+    white-space: nowrap;
+    font: 700 15px/22px var(--courier);
+    letter-spacing: .055em;
+  }
+
+  .greeting {
+    margin: 10px 0 10px;
+    color: var(--ink);
+    font-size: 23px;
+    line-height: 1.16;
+    text-shadow: 1px 1px #abe5e3;
+  }
+
+  .intro p {
+    margin: 0 0 8px;
+    max-width: 512px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .intro p:last-child { margin-bottom: 0; }
+
+  .garden {
+    width: 430px;
+    margin: 20px auto 0;
+    text-align: center;
+  }
+
+  .balcony-art {
+    display: block;
+    width: 430px;
+    height: 300px;
+    overflow: hidden;
+    box-shadow: 3px 4px 0 #d6dac2;
+    shape-rendering: geometricPrecision;
+  }
+
+  figcaption {
+    margin-top: 8px;
+    color: var(--ink);
+    font: italic 12px/1.25 var(--courier);
+  }
+
+  .right-column { display: grid; gap: 14px; }
+
+  .panel {
+    min-width: 0;
+    border: 2px outset #c6c6ae;
+    background: #fff9e3;
+    box-shadow: 2px 2px 0 rgba(101, 109, 78, .13);
+  }
+
+  .panel h2 {
+    display: flex;
+    align-items: center;
+    min-height: 29px;
+    padding: 5px 9px;
+    border-bottom: 1px solid #6a9690;
+    background: linear-gradient(90deg, #b7f2e8, #def5cf);
+    color: #174f55;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .panel h2::before {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border: 1px solid #247f79;
+    background: #00c2d1;
+    content: "";
+  }
+
+  .blooms {
+    margin: 0;
+    padding: 4px 9px 6px;
+    list-style: none;
+  }
+
+  .blooms li {
+    position: relative;
+    min-height: 25px;
+    padding: 4px 0 4px 17px;
+    border-bottom: 1px dotted #b9b49a;
+    font-size: 13px;
+    line-height: 14px;
+  }
+
+  .blooms li:last-child { border-bottom: 0; }
+
+  .blooms li::before {
+    position: absolute;
+    top: 6px;
+    left: 1px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #594e4670;
+    background: var(--swatch);
+    box-shadow: inset 1px 1px #ffffff75;
+    content: "";
+  }
+
+  .book h2 {
+    border-color: #ce91ad;
+    background: linear-gradient(90deg, #ffc4df, #fae2e7);
+    color: #762754;
+  }
+
+  .book h2::before { border-color: #ac4580; background: #ff3e9a; }
+
+  .book-inner { padding: 8px 8px 9px; }
+
+  .entries {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    max-height: 162px;
+    padding: 0 1px 1px 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #a2aa8e transparent;
+  }
+
+  .entry {
+    padding: 5px 6px 4px;
+    border: 1px solid #c9c8af;
+    border-left: 2px solid #77a69c;
+    background: #fffdf2;
+    font-size: 12px;
+    line-height: 13px;
+  }
+
+  .entry header {
+    margin-bottom: 2px;
+    color: #286363;
+    font-weight: 700;
+  }
+
+  .entry time { color: #625b54; font-weight: 400; }
+  .entry p { overflow-wrap: anywhere; }
+
+  .guest-form {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    gap: 5px 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dotted #a59f83;
+    font-size: 12px;
+  }
+
+  .guest-form label[for="message"] { align-self: start; padding-top: 4px; }
+
+  .guest-form input, .guest-form textarea {
+    width: 100%;
+    min-width: 0;
+    height: 21px;
+    margin: 0;
+    padding: 2px 4px;
+    border: 2px inset #d1caba;
+    border-radius: 0;
+    background: #fffff8;
+    color: var(--ink);
+    font: 12px/1.15 var(--courier);
+  }
+
+  .guest-form textarea { height: 42px; resize: none; }
+  .guest-form input { appearance: none; }
+
+  .guest-form button {
+    grid-column: 2;
+    justify-self: start;
+    margin: 1px 0;
+    padding: 4px 10px;
+    border: 2px outset #e2dfca;
+    border-radius: 0;
+    background: #eae5cd;
+    color: #292e42;
+    font: 400 10px/1.05 var(--pixel);
+    cursor: var(--can) 2 5, pointer;
+  }
+
+  .guest-form button:active { border-style: inset; }
+
+  .guest-form small {
+    grid-column: 1 / -1;
+    margin-top: 1px;
+    color: #6a6252;
+    font-size: 11px;
+    line-height: 1.12;
+  }
+
+  .status {
+    position: relative;
+    display: flex;
+    flex: 0 0 28px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 13px 0 10px;
+    border-top: 1px solid #9f9c88;
+    background: #dcd8c4;
+    color: #36372e;
+    box-shadow: inset 0 1px #f7f3df;
+    font: 12px/1 var(--courier);
+  }
+
+  .status a { white-space: nowrap; }
+
+  .sliding { will-change: transform; }
+
+  .character { transition: color .65s ease, text-shadow .65s ease; }
+
+  .character.vacated {
+    color: rgba(20, 33, 61, .075);
+    text-shadow: none;
+  }
+
+  .number .vacated { color: #00ff6614; text-shadow: none; }
+
+  #patina, #vines, #dust, #letters {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1180px;
+    height: 780px;
+    pointer-events: none;
+  }
+
+  #patina {
+    z-index: 1;
+    overflow: hidden;
+    --age: 0;
+    --wear: 0;
+    --shade: 0;
+  }
+
+  .paper-grain, .tea, .crt {
+    position: absolute;
+    inset: 0;
+  }
+
+  .tea {
+    background:
+      radial-gradient(ellipse 174px 113px at 15% 23%, #97723d55, #a9874648 25%, #a4833822 53%, transparent 84%),
+      radial-gradient(ellipse 213px 154px at 86% 51%, #8c652e53, #9d7c455a 20%, #ae8e5130 52%, transparent 83%),
+      radial-gradient(ellipse 235px 148px at 39% 98%, #80602c7a, #a2854f52 34%, transparent 79%),
+      radial-gradient(ellipse 148px 211px at 98% 6%, #8d6d4073, #b2945140 41%, transparent 83%);
+    opacity: calc(var(--age) * .58 + var(--wear) * .4);
+    mix-blend-mode: multiply;
+  }
+
+  .paper-grain {
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: multiply;
+    opacity: calc(var(--age) * .5);
+  }
+
+  .crt {
+    background:
+      radial-gradient(ellipse at 12% 9%, rgba(115, 160, 87, calc(var(--age) * .18)), transparent 41%),
+      radial-gradient(ellipse at 50% 43%, transparent 38%, rgba(42, 35, 27, var(--shade)) 100%),
+      repeating-linear-gradient(180deg, rgba(56, 56, 37, calc(var(--age) * .12)) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 48px rgba(70, 60, 34, calc(var(--wear) * .35));
+  }
+
+  #vines { z-index: 2; overflow: visible; }
+  #dust { z-index: 3; }
+  #letters { z-index: 4; overflow: hidden; }
+
+  .fallen-letter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    line-height: 1;
+    white-space: pre;
+    text-shadow: 0 1px rgba(48, 38, 23, .15);
+  }
+
+  #fresh {
+    z-index: 5;
+    pointer-events: none;
+    mask: url(#wipeMask);
+    -webkit-mask: url(#wipeMask);
+    opacity: 0;
+  }
+
+  #fresh * { pointer-events: none; }
+
+  #final-line {
+    position: absolute;
+    z-index: 6;
+    top: 50%;
+    left: 50%;
+    width: 900px;
+    max-width: 100%;
+    margin: 0;
+    padding: 34px 20px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, #282119d1 0%, #28211996 34%, transparent 72%);
+    color: #f3ead6;
+    font: italic 500 20px/1.3 var(--inscription);
+    letter-spacing: .04em;
+    text-align: center;
+    text-shadow: 0 1px 3px #261d14, 0 0 12px #261d14;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #age-counter {
+    position: fixed;
+    z-index: 10;
+    right: 20px;
+    bottom: 16px;
+    color: #efe7d2;
+    font: italic 500 15px/1.2 var(--inscription);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px #151a13, 0 1px 10px #151a13;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  #year { display: inline-block; min-width: 1.1ch; text-align: center; }
+</style>
+</head>
+<body>
+<svg id="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#83d2eb"/>
+      <stop offset=".69" stop-color="#d5f1e6"/>
+      <stop offset="1" stop-color="#fff2b4"/>
+    </linearGradient>
+    <linearGradient id="sunlight" x2="0" y2="1">
+      <stop stop-color="#ffe18a"/>
+      <stop offset="1" stop-color="#ffbb47"/>
+    </linearGradient>
+    <linearGradient id="clay">
+      <stop stop-color="#9f3e33"/>
+      <stop offset=".24" stop-color="#d67451"/>
+      <stop offset=".65" stop-color="#c1553b"/>
+      <stop offset="1" stop-color="#8e3830"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".8" y2="1">
+      <stop stop-color="#a2d64e"/>
+      <stop offset=".53" stop-color="#66a63e"/>
+      <stop offset="1" stop-color="#26725a"/>
+    </linearGradient>
+    <linearGradient id="rail">
+      <stop stop-color="#294a53"/>
+      <stop offset=".44" stop-color="#557c7d"/>
+      <stop offset="1" stop-color="#294453"/>
+    </linearGradient>
+    <linearGradient id="can-metal" x2=".65" y2="1">
+      <stop stop-color="#a8e2d7"/>
+      <stop offset=".43" stop-color="#42b7b7"/>
+      <stop offset="1" stop-color="#287d8b"/>
+    </linearGradient>
+    <clipPath id="picture-edge">
+      <rect x="9" y="9" width="412" height="282"/>
+    </clipPath>
+    <filter id="paper-noise" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".49 .64" numOctaves="3" seed="19" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .29  0 0 0 0 .21  0 0 0 0 .12  .27 .14 .12 0 -.035"/>
+    </filter>
+    <linearGradient id="vine-stroke" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#2f4a22"/>
+      <stop offset=".47" stop-color="#4a7a2b"/>
+      <stop offset="1" stop-color="#7fa650"/>
+    </linearGradient>
+    <radialGradient id="moss-stain">
+      <stop stop-color="#4a652c" stop-opacity=".78"/>
+      <stop offset=".4" stop-color="#5c7734" stop-opacity=".59"/>
+      <stop offset=".72" stop-color="#6b843b" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#6d823e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wipe-light">
+      <stop offset="0" stop-color="white"/>
+      <stop offset=".48" stop-color="white"/>
+      <stop offset=".69" stop-color="white" stop-opacity=".77"/>
+      <stop offset=".87" stop-color="white" stop-opacity=".25"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="wipeMask" x="0" y="0" width="1180" height="780" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" style="mask-type: alpha">
+      <g id="wipe-circles"></g>
+    </mask>
+  </defs>
+</svg>
+
+<main id="stage" aria-label="Ada's Balcony Garden">
+  <div id="weathered">
+    <article id="window" class="window" aria-labelledby="page-title">
+      <header class="title-bar">
+        <svg class="title-icon" viewBox="0 0 20 21" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#070658" d="M10 9h2V4h3V2h4v5h-2v3h-4v3h5v4h-2v4H6v-4H4v-4h5v-2H5V9H2V5h5v2h3Z"/>
+          <path fill="#aada4f" d="M3 5h4v2h2v3H5V8H3Zm9 0h3V3h3v3h-2v2h-4Z"/>
+          <path fill="#65ae59" d="M10 8h2v6h-2z"/>
+          <path fill="#ffa15f" d="M5 13h12v3H5z"/>
+          <path fill="#d36544" d="M7 16h8v4H7z"/>
+        </svg>
+        <h1 id="page-title">Ada's Balcony Garden</h1>
+        <span class="new-chip">NEW!</span>
+        <div class="controls" aria-hidden="true"><span>_</span><span>□</span><span>✕</span></div>
+      </header>
+      <div class="toolbar">Best viewed in Netscape Navigator at 800 x 600 — last updated June 14, 1997</div>
+
+      <div class="page-content">
+        <aside class="sidebar">
+          <nav id="nav" class="navigation" aria-labelledby="nav-heading">
+            <h2 id="nav-heading">Wander Through</h2>
+            <ul>
+              <li><a href="#intro">About Ada</a></li>
+              <li><a href="#balcony">My Balcony</a></li>
+              <li><a href="#blooming">Seed Swap Club</a></li>
+              <li><a href="#construction">Cat Photos (coming soon)</a></li>
+              <li><a href="#guestbook">Sign My Guestbook</a></li>
+            </ul>
+          </nav>
+
+          <section id="construction" class="construction" tabindex="-1">
+            <h3>Under construction</h3>
+            <div class="barrier" aria-hidden="true"></div>
+            <p>This page is hand-coded. Please do not view it in a frame.</p>
+          </section>
+
+          <section id="counter" class="counter" aria-label="Visitor counter">
+            <p>You are visitor number</p>
+            <div class="number" aria-label="0031847"><span>0</span><span>0</span><span>3</span><span>1</span><span>8</span><span>4</span><span class="character">7</span></div>
+            <p class="since">since June 1997</p>
+          </section>
+
+          <div class="webring">
+            <strong>BALCONY GARDEN WEBRING</strong>
+            <a href="#intro">Prev</a> | <a href="#balcony">Random</a> | <a href="#blooming">Next</a>
+          </div>
+        </aside>
+
+        <div class="middle">
+          <div class="wave-rule" aria-hidden="true">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
+          <section id="intro" class="intro" tabindex="-1" aria-labelledby="hello">
+            <h2 id="hello" class="greeting">Hello, neighbour!</h2>
+            <p>I am Ada. I live on the fourth floor with a balcony that is nine tiles wide and gets sun from seven until nearly nine.</p>
+            <p>Everything here began as one tomato seedling I refused to stop watering. The ivy was a gift; the fig was an accident.</p>
+            <p>Please be gentle with the climbing plants. They have had a difficult winter and they are doing their best.</p>
+          </section>
+
+          <figure id="balcony" class="garden" tabindex="-1">
+            <svg class="balcony-art" viewBox="0 0 430 300" role="img" aria-label="Morning sun over a balcony with three terracotta pots, a hanging ivy and a watering can">
+              <rect width="430" height="300" fill="#2b4b50"/>
+              <path d="M2 298V2h426v3H5v293Z" fill="#f4f2d7"/>
+              <path d="M5 296h421V5h2v293H5Z" fill="#718675"/>
+              <rect x="6" y="6" width="418" height="288" fill="#fbf5d9"/>
+              <g clip-path="url(#picture-edge)">
+                <rect x="9" y="9" width="412" height="282" fill="url(#sky)"/>
+
+                <g fill="#f8ffeb" opacity=".69">
+                  <path d="M18 78c7-8 17-10 25-6 5-9 20-13 30-5 13-4 23 1 27 8l-5 4H18Z"/>
+                  <path d="M158 32c9-7 17-6 24-2 9-9 26-8 33 1 8-4 19-2 24 5h-81Z"/>
+                  <path d="M281 83c10-8 23-9 34-4 6-10 27-14 37-4 18-4 33 0 43 9l-5 4H276Z"/>
+                </g>
+
+                <path d="M9 164c37-21 82-22 115-9 22 9 41 18 61 18 37 0 75-39 111-36 36 3 69 19 125-4v117H9Z" fill="#a7ced0"/>
+                <path d="M9 177c35-18 77-15 106-4 39 14 48 14 86-1 40-15 73-11 105 2 32 13 70 11 115-13v91H9Z" fill="#93bdb8"/>
+                <g fill="#739e9d" opacity=".65">
+                  <path d="M16 175h12v-19h15v19h11v-12h24v20h13v-30h24v38H16Zm319 9v-22h15v12h13v-27h20v17h10v-11h18v42Z"/>
+                  <path d="M40 157v-9h2v9m64-4v-10h2v10m268-5v-9h2v9"/>
+                </g>
+
+                <g class="picture-sun">
+                  <path d="M282 118v-9m35 19 6-8m17 35 10-3m-97-24-6-8m-17 35-10-3"
+                        fill="none" stroke="#e9a347" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M235 173a47 47 0 0 1 94 0Z" fill="url(#sunlight)" stroke="#e3a045" stroke-width="1.5"/>
+                  <path d="M244 160a41 41 0 0 1 62-22" fill="none" stroke="#ffec9d" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <g fill="#e1f2df" stroke="#629da6" stroke-width="1">
+                  <path d="M16 15h398v7H23v204h-7Z"/>
+                  <path d="M408 22h6v213h-6ZM116 22h5v147h-5ZM307 22h5v146h-5Z"/>
+                </g>
+                <path d="M23 25h384M25 25v142m97-143v137m191-137v120" fill="none" stroke="#f6ffef" opacity=".77"/>
+
+                <rect x="9" y="228" width="412" height="63" fill="#e7bd90"/>
+                <path d="M9 231h412v13H9Zm0 40h412v20H9Z" fill="#cca17d" opacity=".55"/>
+                <path d="M9 243h412M9 266h412M9 283h412M48 242 20 292m77-50-18 49m67-49-8 49m57-49-1 49m50-49 8 49m41-49 19 49m30-49 29 49m20-49 36 42"
+                      fill="none" stroke="#b38b70" stroke-width="1.2"/>
+                <path d="M9 244h412M9 267h412" stroke="#f6d6a8" fill="none"/>
+
+                <g stroke="#365861" stroke-width="4">
+                  <path d="M31 177v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55m31-55v55"/>
+                </g>
+                <path d="M29 180v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49m31-49v49"
+                      stroke="#9fb8a7" fill="none"/>
+                <path d="M9 169h412v11H9Zm0 54h412v7H9Z" fill="url(#rail)" stroke="#2d4d56" stroke-width="1.5"/>
+                <path d="M9 171h412M9 225h412" stroke="#c1d4ba" fill="none"/>
+
+                <g>
+                  <ellipse cx="115" cy="268" rx="53" ry="7" fill="#765a4b" opacity=".24"/>
+                  <path d="M119 221c-3-46-18-80-42-112m47 112c1-50 15-69 34-94m-37 94c-14-14-33-26-55-29"
+                        fill="none" stroke="#396f47" stroke-width="3.3" stroke-linecap="round"/>
+                  <path d="M89 145c-20 5-40-7-51-21l20 3-8-9-18-6c-5-9-7-17-7-26l19 13-4-14-11-13c4-7 10-13 21-17 5 11 10 16 16 20l-2-24c12-2 23 0 31 4l-8 21 12-5 8-10c8 8 11 18 9 28l-19 5 9 6 11-1c-4 14-13 31-28 46Z"
+                        fill="url(#leaf)" stroke="#245d4f" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M89 143c-5-26-20-51-38-67m27 36-25-9m17-4 4-20m11 44 15-18"
+                        fill="none" stroke="#c6e678" stroke-width="1.15" stroke-linecap="round"/>
+                  <path d="M135 150c-3-11-6-26 0-37l10 1-7-9c5-8 15-15 24-17l1 15 8-8 2-10c12-1 23 4 30 10l-15 15 19-5c2 8-1 19-7 28l-12-1-11 4 13 6c-10 8-25 11-36 8l-8-8Z"
+                        fill="url(#leaf)" stroke="#245d4f" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M141 146c12-18 26-30 48-42m-32 24 2-19m12 12 16 4"
+                        fill="none" stroke="#c6e678" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M100 205c-14 3-29-2-35-13 15-5 29-1 35 13Z" fill="#6ca147" stroke="#356a4c" stroke-width="1.3"/>
+                  <path d="M78 222h79l-10 38q-30 8-57 0Z" fill="url(#clay)" stroke="#863e34" stroke-width="1.5"/>
+                  <ellipse cx="117.5" cy="220" rx="41" ry="8" fill="#d27850" stroke="#8d3e33" stroke-width="1.4"/>
+                  <ellipse cx="117.5" cy="220" rx="34" ry="4.5" fill="#674736"/>
+                  <path d="M77 220c18 7 63 7 81 0v10c-20 7-62 7-81 0Z" fill="#d37550" stroke="#944337" stroke-width="1.2"/>
+                  <path d="M92 235l5 22m4-20 3 20" stroke="#ec9a68" stroke-width="1.5" opacity=".72"/>
+                </g>
+
+                <g>
+                  <ellipse cx="222" cy="273" rx="39" ry="6" fill="#765a4b" opacity=".25"/>
+                  <path d="M229 234V116" stroke="#907453" stroke-width="2"/>
+                  <path d="M219 233c13-38-8-53 4-91m-3 54c-4-13-17-18-26-24m31 9c10-13 15-16 25-19m-27-10c-6-8-14-12-24-12m21 72c14 1 22-6 29-13"
+                        fill="none" stroke="#448351" stroke-width="2.5" stroke-linecap="round"/>
+                  <g fill="#81b74c" stroke="#3b7748" stroke-width="1.25" stroke-linejoin="round">
+                    <path d="M197 140l-10 2 3-5-8-5 9-1 1-4 13 6 5 8Z"/>
+                    <path d="M223 144l-2-11 5-4 2-9 5 6 7-4-2 9-7 3-3 9Z"/>
+                    <path d="M240 168l5-12 7-3 3-7 4 5 8-1-5 8-8 4-3 5Z"/>
+                    <path d="M205 178l-9 2-5-4-10 2 5-7-4-4 10-1 7 4Z"/>
+                    <path d="M240 204l1-10 7-2 4-7 3 6 8-2-4 8-10 4Z"/>
+                  </g>
+                  <path d="M228 154l7 14m-24 11-6 9m24 2 7 8" stroke="#4d7948" stroke-width="1.3" fill="none"/>
+                  <g stroke="#a85537">
+                    <circle cx="235" cy="170" r="5.5" fill="#ffbf50"/>
+                    <circle cx="205" cy="190" r="6" fill="#f89741"/>
+                    <circle cx="236" cy="201" r="6.3" fill="#ffd166"/>
+                  </g>
+                  <path d="M230 168l5 1 4-2m-39 21 5 1 4-3m22 12 5 1 4-2" stroke="#527846" stroke-width="1.2" fill="none"/>
+                  <path d="M193 237h60l-8 30q-23 7-44 0Z" fill="url(#clay)" stroke="#884137" stroke-width="1.4"/>
+                  <ellipse cx="223" cy="234" rx="31" ry="6.5" fill="#de7c54" stroke="#8d3e33" stroke-width="1.3"/>
+                  <ellipse cx="223" cy="234" rx="25" ry="3.5" fill="#684737"/>
+                  <path d="M192 234c17 5 45 5 62 0v9c-14 5-48 5-62 0Z" fill="#d37550" stroke="#944337" stroke-width="1.2"/>
+                  <path d="M203 247l4 17" stroke="#ef9b69" stroke-width="1.6"/>
+                </g>
+
+                <g class="slipping-pot">
+                  <ellipse cx="307" cy="273" rx="36" ry="5.5" fill="#765a4b" opacity=".25"/>
+                  <path d="M308 239c1-14-1-29-2-43m2 38c-7-17-16-24-27-29m26 23c10-16 16-19 25-24"
+                        fill="none" stroke="#477a49" stroke-width="2.3" stroke-linecap="round"/>
+                  <g fill="#83bd45" stroke="#497e46" stroke-width="1.2">
+                    <path d="M305 209c-14-4-21-14-17-25 12 1 21 13 17 25Z"/>
+                    <path d="M307 210c-3-13 4-24 16-27 4 12-3 23-16 27Z"/>
+                    <path d="M296 217c-12 4-23-1-27-11 11-6 23 0 27 11Z"/>
+                    <path d="M313 221c2-13 13-21 26-19-1 12-14 20-26 19Z"/>
+                    <path d="M306 228c-10 2-19-3-21-11 11-3 18 2 21 11Z"/>
+                  </g>
+                  <path d="M289 240h42l-7 27q-15 6-29 0Z" fill="url(#clay)" stroke="#884137" stroke-width="1.3"/>
+                  <ellipse cx="310" cy="238" rx="23" ry="6" fill="#dc7e55" stroke="#914035" stroke-width="1.2"/>
+                  <ellipse cx="310" cy="238" rx="18" ry="3" fill="#694732"/>
+                  <path d="M287 237c13 5 33 5 46 0v8c-12 4-33 4-46 0Z" fill="#d27650" stroke="#944337" stroke-width="1.15"/>
+                </g>
+
+                <g>
+                  <path d="M356 15l-20 48m20-48 20 48m-20-48v49" fill="none" stroke="#755d4a" stroke-width="1.5"/>
+                  <path d="M335 62h42l-6 19q-15 9-30 0Z" fill="url(#clay)" stroke="#934d3a" stroke-width="1.4"/>
+                  <path d="M333 60h46v7q-21 4-46 0Z" fill="#df8757" stroke="#964832"/>
+                  <path d="M347 63c-17 1-16 11-19 20s-15 16-10 28c4 11 10 10 7 24m36-71c9 3 19 5 17 22s-12 20-5 31 17 18 11 37m-29-81c-5 9-4 20 2 28s7 15-1 26"
+                        fill="none" stroke="#42764b" stroke-width="1.65" stroke-linecap="round"/>
+                  <g fill="#75aa4b" stroke="#416f46" stroke-width=".9">
+                    <path d="M333 76c-10-5-15 0-14 10 8 1 13-4 14-10ZM328 87c3-7 10-7 13 0-3 6-9 6-13 0Z"/>
+                    <path d="M320 99c-9-3-14 4-10 10 7 0 11-3 10-10ZM323 116c7-9 15-6 15 4-6 4-12 2-15-4Z"/>
+                    <path d="M326 129c-8-5-13 1-10 8 6 2 11-2 10-8ZM354 88c-9-6-14 0-12 8 7 2 12-2 12-8Z"/>
+                    <path d="M358 105c7-8 14-5 13 4-5 4-10 2-13-4ZM357 120c-8-3-13 3-10 10 7 0 11-4 10-10Z"/>
+                    <path d="M377 83c5-8 14-7 16 1-5 7-12 6-16-1ZM375 102c-8-7-14-2-13 6 6 4 11 1 13-6Z"/>
+                    <path d="M378 122c7-9 14-6 14 3-6 4-12 2-14-3ZM384 144c-9-4-14 1-12 10 7 2 12-2 12-10Z"/>
+                  </g>
+                  <path d="M322 83l7-5m-15 27 4-4m30-8 4-3m32-6 6-1m-15 67 6-4" stroke="#bbe274" stroke-width=".8"/>
+                </g>
+
+                <g>
+                  <ellipse cx="371" cy="273" rx="38" ry="4.5" fill="#725747" opacity=".28"/>
+                  <g transform="rotate(13 373 253)" stroke="#2d626d" stroke-linejoin="round">
+                    <path d="M357 244c-5-9-17-11-21-3-4 7 3 13 18 13" fill="none" stroke-width="4"/>
+                    <path d="M385 255l17-12 4 4-16 18Z" fill="#4ab8b8" stroke-width="1.4"/>
+                    <path d="M399 243l5-6 7 8-5 5Z" fill="#8fd7cd" stroke-width="1.4"/>
+                    <path d="M352 246q18-8 37 0v20q-1 5-8 6h-20q-9-1-9-7Z" fill="url(#can-metal)" stroke-width="1.5"/>
+                    <ellipse cx="370.5" cy="246" rx="18.4" ry="4.5" fill="#86cec1" stroke-width="1.3"/>
+                    <ellipse cx="370.5" cy="246" rx="10" ry="2" fill="#2d7080" stroke="none"/>
+                    <path d="M358 254v10m4-11v13" stroke="#a4e1d3" opacity=".8"/>
+                  </g>
+                </g>
+
+                <g class="bee" transform="translate(235 118)">
+                  <g class="bee-wings" fill="#faffeb" fill-opacity=".88" stroke="#58766a" stroke-width=".7">
+                    <ellipse cx="-2.2" cy="-4" rx="2.8" ry="4.4" transform="rotate(-33 -2 -4)"/>
+                    <ellipse cx="2.6" cy="-4.1" rx="2.8" ry="4" transform="rotate(28 3 -4)"/>
+                  </g>
+                  <ellipse rx="6.2" ry="3.65" fill="#ffcf53" stroke="#493529" stroke-width=".85"/>
+                  <path d="M-3-2.8v5.6M.2-3.3v6.6" stroke="#493529" stroke-width="1.6"/>
+                  <circle cx="5.6" cy="-.1" r="2.3" fill="#493529"/>
+                  <path d="M6.8-1.7l2-2m-1 3.5 2.3-.6" fill="none" stroke="#493529" stroke-width=".65" stroke-linecap="round"/>
+                </g>
+              </g>
+              <rect x="8.5" y="8.5" width="413" height="283" fill="none" stroke="#507774"/>
+            </svg>
+            <figcaption>Fig. 1 — my railing, drawn in Paint Shop</figcaption>
+          </figure>
+        </div>
+
+        <aside class="right-column">
+          <section id="blooming" class="panel" tabindex="-1" aria-labelledby="bloom-heading">
+            <h2 id="bloom-heading">Blooming this month</h2>
+            <ul class="blooms">
+              <li style="--swatch:#f5a645"><strong>Tomato 'Sungold'</strong> — first fruit the size of a marble</li>
+              <li style="--swatch:#ff86b7"><strong>Sweet pea 'Pink Marina'</strong> — six stems, cut them for me please</li>
+              <li style="--swatch:#86b94b"><strong>Basil 'Genovese'</strong> — very fragrant, mostly to itself</li>
+              <li style="--swatch:#66c6a4"><strong>Mint</strong> — too much. Always too much.</li>
+              <li style="--swatch:#ffd166"><strong>Marigold</strong> — keeping the aphids polite.</li>
+            </ul>
+          </section>
+
+          <section id="guestbook" class="panel book" aria-labelledby="book-heading">
+            <h2 id="book-heading">Sign my guestbook!</h2>
+            <div class="book-inner">
+              <div id="entries" class="entries">
+                <article class="entry">
+                  <header>Miriam <time datetime="1997-06-12">· 12 Jun 1997</time></header>
+                  <p>Ada your mint has colonised three flats now. Beautiful.</p>
+                </article>
+                <article class="entry">
+                  <header>Tomasz <time datetime="1997-08-03">· 3 Aug 1997</time></header>
+                  <p>The fig finally took root! I am so pleased for you.</p>
+                </article>
+                <article class="entry">
+                  <header>Anonymous <time datetime="1997-11-19">· 19 Nov 1997</time></header>
+                  <p>is anyone still reading this page</p>
+                </article>
+              </div>
+              <form class="guest-form">
+                <label for="guest-name">Name</label>
+                <input id="guest-name" name="name" type="text" maxlength="40" required>
+                <label for="guest-email">E-mail</label>
+                <input id="guest-email" name="email" type="email" maxlength="100">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" maxlength="240" required></textarea>
+                <button type="submit">Send it!</button>
+                <small>Please no web addresses here, thank you.</small>
+              </form>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="status">
+        <span>Ada's homepage — file:///c:/garden/index.htm</span>
+        <a href="mailto:ada@balcony.garden">ada at balcony dot garden — no spam please</a>
+      </footer>
+    </article>
+
+    <div id="patina" aria-hidden="true">
+      <div class="tea"></div>
+      <svg class="paper-grain" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100%" height="100%" filter="url(#paper-noise)"/>
+      </svg>
+      <div class="crt"></div>
+    </div>
+    <svg id="vines" viewBox="0 0 1180 780" aria-hidden="true"></svg>
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <div id="letters" aria-hidden="true"></div>
+  </div>
+
+  <p id="final-line">Nothing here was permanent — except the ivy, which only ever wanted light.</p>
+</main>
+
+<div id="age-counter">This page is <span id="year">0</span> years old</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const started = performance.now();
+  const stage = document.querySelector("#stage");
+  const weathered = document.querySelector("#weathered");
+  const original = document.querySelector("#window");
+  const patina = document.querySelector("#patina");
+  const vines = document.querySelector("#vines");
+  const dust = document.querySelector("#dust");
+  const letterLayer = document.querySelector("#letters");
+  const finalLine = document.querySelector("#final-line");
+  const year = document.querySelector("#year");
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const width = 1180;
+  const height = 780;
+  const windowLeft = 130;
+  const windowTop = 46;
+  const pivotX = width / 2;
+  const pivotY = height / 2;
+
+  const fresh = original.cloneNode(true);
+  fresh.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+  fresh.id = "fresh";
+  fresh.inert = true;
+  fresh.setAttribute("aria-hidden", "true");
+  fresh.removeAttribute("aria-labelledby");
+  stage.insertBefore(fresh, finalLine);
+
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const mix = (a, b, amount) => a + (b - a) * amount;
+
+  function smooth(start, end, value) {
+    const phase = clamp((value - start) / (end - start));
+    return phase * phase * (3 - 2 * phase);
+  }
+
+  function generator(seed) {
+    return () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+
+  const botanyRandom = generator(19970614);
+  const letterRandom = generator(31847);
+  const dustRandom = generator(1905);
+
+  function svg(tag, attributes, parent) {
+    const node = document.createElementNS(svgNamespace, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (parent) parent.append(node);
+    return node;
+  }
+
+  let scale = 1;
+  let stageBounds;
+  function fitStage() {
+    scale = Math.min(innerWidth / 1440, innerHeight / 900);
+    stage.style.setProperty("--scale", scale);
+    stageBounds = stage.getBoundingClientRect();
+  }
+  fitStage();
+  window.addEventListener("resize", fitStage);
+
+  function paperBounds(element) {
+    const rect = element.getBoundingClientRect();
+    const frame = original.getBoundingClientRect();
+    return {
+      left: (rect.left - frame.left) / scale,
+      top: (rect.top - frame.top) / scale,
+      right: (rect.right - frame.left) / scale,
+      bottom: (rect.bottom - frame.top) / scale
+    };
+  }
+
+  const paths = [];
+  const leaves = [];
+  const cracks = [];
+  const moss = svg("g", { opacity: 0 }, vines);
+  const stems = svg("g", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, vines);
+  const canopy = svg("g", {}, vines);
+  const fractures = svg("g", { fill: "none", "stroke-linejoin": "bevel" }, vines);
+
+  function vine(points, thickness, begins, finishes = 1) {
+    const sampled = [points[0]];
+    const phase = botanyRandom() * Math.PI * 2;
+    for (let leg = 1; leg < points.length; leg++) {
+      const [fromX, fromY] = points[leg - 1];
+      const [toX, toY] = points[leg];
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const distance = Math.hypot(dx, dy);
+      const steps = Math.max(2, Math.ceil(distance / 12));
+      for (let step = 1; step <= steps; step++) {
+        const portion = step / steps;
+        const envelope = Math.sin(Math.PI * portion);
+        const bow = Math.sin(step * .69 + phase + leg) * envelope * (3 + thickness * .85);
+        sampled.push([
+          mix(fromX, toX, portion) - dy / distance * bow,
+          mix(fromY, toY, portion) + dx / distance * bow
+        ]);
+      }
+    }
+
+    let data = `M${sampled[0].join(" ")}`;
+    for (let index = 1; index < sampled.length - 1; index++) {
+      const [x, y] = sampled[index];
+      const [nextX, nextY] = sampled[index + 1];
+      data += `Q${x} ${y} ${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    }
+    data += `L${sampled[sampled.length - 1].join(" ")}`;
+
+    const path = svg("path", {
+      d: data,
+      stroke: "url(#vine-stroke)",
+      "stroke-width": thickness,
+      opacity: 0
+    }, stems);
+    const length = path.getTotalLength();
+    path.setAttribute("stroke-dasharray", `${length} ${length + 2}`);
+    path.setAttribute("stroke-dashoffset", length);
+    paths.push({ path, length, begins, finishes });
+
+    let side = botanyRandom() < .5 ? -1 : 1;
+    for (let distance = 13 + botanyRandom() * 22; distance < length - 8; distance += 18 + botanyRandom() * 22) {
+      const point = path.getPointAtLength(distance);
+      const next = path.getPointAtLength(Math.min(length, distance + 2));
+      const angle = Math.atan2(next.y - point.y, next.x - point.x) * 180 / Math.PI;
+      const tilt = angle + side * (47 + botanyRandom() * 40);
+      const stem = svg("g", { transform: `translate(${point.x} ${point.y}) rotate(${tilt})` }, canopy);
+      const sprig = svg("g", { transform: "scale(0)", opacity: 0 }, stem);
+      const size = (thickness * 1.05 + 5 + botanyRandom() * 7) * (1 - .27 * distance / length);
+      const colors = ["#4a7a2b", "#638f37", "#7fa650", "#557f35", "#386135"];
+      const color = colors[Math.floor(botanyRandom() * colors.length)];
+      svg("path", {
+        d: `M0 0 Q${size * .55} ${-size * .56} ${size * 1.22} ${-size * .16} Q${size * .9} ${size * .56} 0 0Z`,
+        fill: color, stroke: "#2f4a22", "stroke-width": .65
+      }, sprig);
+      svg("path", {
+        d: `M1 0 Q${size * .52} ${-size * .04} ${size * 1.02} ${-size * .13}`,
+        fill: "none", stroke: "#b1b970", "stroke-width": .65, opacity: .62
+      }, sprig);
+      if (botanyRandom() < .53) {
+        svg("ellipse", {
+          cx: size * .26, cy: size * .32, rx: size * .28, ry: size * .14,
+          transform: `rotate(45 ${size * .26} ${size * .32})`,
+          fill: "#78984d", stroke: "#3b5a28", "stroke-width": .45
+        }, sprig);
+      }
+      leaves.push({ sprig, opens: mix(begins, finishes, distance / length), full: false });
+      side *= -1;
+    }
+  }
+
+  function mossPatch(x, y, across, along) {
+    for (let index = 0; index < 12; index++) {
+      const cx = x + (botanyRandom() - .5) * across;
+      const cy = y + (botanyRandom() - .5) * along;
+      const rx = 9 + botanyRandom() * 21;
+      const ry = 4 + botanyRandom() * 14;
+      svg("ellipse", {
+        cx, cy, rx, ry,
+        transform: `rotate(${botanyRandom() * 150} ${cx} ${cy})`,
+        fill: "url(#moss-stain)"
+      }, moss);
+      for (let mote = 0; mote < 3; mote++) {
+        svg("circle", {
+          cx: cx + (botanyRandom() - .5) * rx * 1.7,
+          cy: cy + (botanyRandom() - .5) * ry * 1.6,
+          r: .6 + botanyRandom() * 1.6,
+          fill: mote === 0 ? "#94a256" : "#526d32",
+          opacity: .13 + botanyRandom() * .31
+        }, moss);
+      }
+    }
+  }
+
+  function buildGardenGrowth() {
+    const intro = paperBounds(original.querySelector("#intro"));
+    const art = paperBounds(original.querySelector(".balcony-art"));
+    const bloom = paperBounds(original.querySelector("#blooming"));
+    const book = paperBounds(original.querySelector("#guestbook"));
+    const counter = paperBounds(original.querySelector("#counter"));
+
+    vine([[-13, -10], [13, 18], [42, 43], [126, 50], [253, 46], [378, 52], [511, 48], [648, 53]], 5.8, 0, .93);
+    vine([[-10, 4], [6, 52], [10, 141], [4, 251], [11, 348], [5, 455], [13, 569]], 4.4, .015, .94);
+    vine([[1194, -9], [1167, 16], [1135, 43], [1054, 52], [966, 48], [869, 57], [751, 49], [663, 62]], 5.5, 0, .92);
+    vine([[1188, -10], [1174, 36], [1168, 129], [1176, 246], [1169, 353], [1174, 452], [1170, 577]], 4.9, .035, 1);
+    vine([[-10, 794], [10, 760], [7, 700], [14, 638], [9, 573], [25, 514], [counter.left + 1, counter.bottom], [counter.left + 1, counter.top + 32]], 6.5, .02, .88);
+    vine([[-12, 787], [27, 769], [94, 766], [200, 754], [316, 760], [432, 749], [575, 754]], 6, .015, 1);
+    vine([[1190, 790], [1154, 762], [1091, 765], [962, 754], [862, 760], [723, 748], [628, 754]], 6.5, .02, 1);
+    vine([[1193, 784], [1172, 748], [1168, 692], [1173, 622], [book.right - 1, book.bottom + 1], [book.right - 1, book.top + 84]], 6.4, .015, .92);
+
+    vine([[121, 49], [172, 58], [224, 70], [intro.left + 19, intro.top + 1], [intro.left + 108, intro.top - 2], [intro.left + 235, intro.top + 1]], 3.3, .095, .8);
+    vine([[intro.left + 19, intro.top + 1], [intro.left - 5, intro.top + 36], [intro.left - 4, intro.bottom + 1], [intro.left + 48, intro.bottom + 4], [art.left, art.top + 3], [art.left + 112, art.top + 1]], 3.6, .16, .91);
+    vine([[counter.left + 1, counter.bottom], [counter.left + 66, counter.bottom - 1], [counter.right + 2, counter.bottom], [counter.right + 26, counter.bottom + 17], [art.left + 2, art.bottom + 1], [art.left + 170, art.bottom - 1]], 4.2, .22, 1);
+    vine([[1169, 100], [bloom.right - 1, bloom.top + 4], [bloom.right - 2, bloom.bottom + 1], [bloom.right - 88, bloom.bottom - 1], [bloom.left + 41, bloom.bottom + 2]], 3.9, .12, .87);
+    vine([[1159, 306], [book.right - 1, book.top + 3], [book.right - 107, book.top - 2], [book.left + 2, book.top + 2], [book.left + 1, book.top + 78]], 3.4, .19, .97);
+    vine([[book.right - 1, book.bottom + 1], [book.right - 129, book.bottom - 1], [book.left + 2, book.bottom + 1], [art.right - 1, art.bottom - 3], [art.right - 2, art.bottom - 93]], 4, .23, 1);
+
+    mossPatch(15, 16, 65, 46);
+    mossPatch(width - 11, 30, 72, 41);
+    mossPatch(17, height - 22, 72, 55);
+    mossPatch(width - 28, height - 17, 78, 50);
+    mossPatch(intro.left + 52, intro.top, 87, 14);
+    mossPatch(art.left + 56, art.top + 3, 90, 19);
+    mossPatch(art.left + 72, art.bottom - 2, 114, 28);
+    mossPatch(counter.right - 28, counter.bottom - 1, 81, 21);
+    mossPatch(bloom.right - 48, bloom.bottom, 92, 14);
+    mossPatch(book.right - 41, book.top + 1, 82, 18);
+    mossPatch(book.left + 37, book.bottom - 1, 72, 20);
+
+    const fractureLines = [
+      "M1180 227 1146 235 1127 223 1102 246 1082 248 1062 278 1035 286 1017 310 989 304 962 330 929 335 895 356 860 350 839 373",
+      "M1 468 29 461 51 480 73 469 98 495 125 490 143 507 168 508 191 535 218 532 246 554 276 549 302 569 327 566 356 592",
+      "M989 304 973 289 949 285 935 267 917 271",
+      "M191 535 187 555 208 574 201 598 219 618"
+    ];
+
+    fractureLines.forEach((data, index) => {
+      const fracture = svg("g", { opacity: 0 }, fractures);
+      const edge = svg("path", {
+        d: data, stroke: "#efdeb2", "stroke-width": index < 2 ? 2.3 : 1.25,
+        transform: "translate(.8 1.4)"
+      }, fracture);
+      const split = svg("path", {
+        d: data, stroke: "#63513b", "stroke-width": index < 2 ? 1.4 : .76
+      }, fracture);
+      const length = split.getTotalLength();
+      fracture.setAttribute("stroke-dasharray", `${length} ${length + 2}`);
+      fracture.setAttribute("stroke-dashoffset", length);
+      cracks.push({ fracture, edge, length, begin: 167 + index * 1.65 });
+    });
+  }
+
+  const characterGroups = new Map();
+  function wrapText(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        return /\S/.test(node.data) && !node.parentElement.closest("svg, input, textarea")
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    for (const node of nodes) {
+      const fragment = document.createDocumentFragment();
+      const parent = node.parentElement;
+      let group = "details";
+      if (parent.closest(".intro p")) group = "intro";
+      else if (parent.closest(".blooms")) group = "blooms";
+      else if (parent.closest(".entry")) group = "entries";
+      else if (parent.closest(".navigation a")) group = "nav";
+      else if (parent.closest(".middle")) group = "garden";
+      if (!characterGroups.has(group)) characterGroups.set(group, []);
+
+      for (const token of node.data.split(/(\s+)/)) {
+        if (!token) continue;
+        if (/^\s+$/.test(token)) {
+          fragment.append(token);
+          continue;
+        }
+        for (const character of token) {
+          const span = document.createElement("span");
+          span.className = "character";
+          span.textContent = character;
+          fragment.append(span);
+          characterGroups.get(group).push({ span, header: Boolean(parent.closest("h2, header")) });
+        }
+      }
+      node.replaceWith(fragment);
+    }
+  }
+
+  [".navigation", ".middle", ".right-column"].forEach(selector => wrapText(original.querySelector(selector)));
+
+  function shuffle(array, random) {
+    for (let index = array.length - 1; index > 0; index--) {
+      const other = Math.floor(random() * (index + 1));
+      [array[index], array[other]] = [array[other], array[index]];
+    }
+    return array;
+  }
+
+  function thresholdTime(threshold) {
+    let lower = 105;
+    let upper = 180;
+    for (let step = 0; step < 18; step++) {
+      const middle = (lower + upper) / 2;
+      if (smooth(105, 180, middle) < threshold) lower = middle;
+      else upper = middle;
+    }
+    return (lower + upper) / 2;
+  }
+
+  const drops = [];
+  const dropGroups = [
+    ["intro", 86, .007, .76, 521, 147],
+    ["blooms", 42, .064, .89, 981, 118],
+    ["entries", 62, .16, .93, 1008, 120],
+    ["nav", 28, .09, .88, 164, 101],
+    ["garden", 20, .22, .92, 521, 144],
+    ["details", 21, .37, .94, 965, 121]
+  ];
+
+  for (const [group, amount, first, last, column, spread] of dropGroups) {
+    const candidates = shuffle(characterGroups.get(group), letterRandom).slice(0, amount);
+    candidates.forEach(({ span, header }, index) => {
+      const threshold = mix(first, last, (index + letterRandom()) / candidates.length);
+      const at = thresholdTime(header ? mix(.73, .963, threshold) : threshold);
+      const x = column + (letterRandom() + letterRandom() - 1) * spread;
+      const ridge = 64 * Math.exp(-((x - 334) ** 2) / (2 * 195 ** 2))
+        + 27 * Math.exp(-((x - 980) ** 2) / (2 * 143 ** 2));
+      const y = 741 - ridge * letterRandom() ** 1.9 - letterRandom() * 5;
+      drops.push({
+        span, at, duration: 2.4 + letterRandom() * 1.4, x, y,
+        angle: (letterRandom() - .5) * 140, drift: (letterRandom() - .5) * 38
+      });
+    });
+  }
+
+  const digits = Array.from(original.querySelectorAll(".number span"));
+  const freshDigits = Array.from(fresh.querySelectorAll(".number span"));
+  drops.push({ span: digits[6], at: 167.2, duration: 3.3, x: 194, y: 727, angle: -51, drift: 14 });
+  drops.sort((a, b) => a.at - b.at);
+
+  const activeDrops = [];
+  let nextDrop = 0;
+
+  function getPaperPoint(screenX, screenY, slip) {
+    const x = (screenX - stageBounds.left) / scale - windowLeft - pivotX - 14 * slip;
+    const y = (screenY - stageBounds.top) / scale - windowTop - pivotY - 26 * slip;
+    const angle = slip * 2.4 * Math.PI / 180;
+    return {
+      x: pivotX + x * Math.cos(angle) - y * Math.sin(angle),
+      y: pivotY + x * Math.sin(angle) + y * Math.cos(angle)
+    };
+  }
+
+  function loosen(drop, slip) {
+    const bounds = drop.span.getBoundingClientRect();
+    const appearance = getComputedStyle(drop.span);
+    const position = getPaperPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, slip);
+    const glyph = document.createElement("span");
+    glyph.className = "fallen-letter";
+    glyph.textContent = drop.span.textContent;
+    glyph.style.fontFamily = appearance.fontFamily;
+    glyph.style.fontSize = appearance.fontSize;
+    glyph.style.fontWeight = appearance.fontWeight;
+    glyph.style.fontStyle = appearance.fontStyle;
+    drop.fromColor = appearance.color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    drop.origin = position;
+    drop.glyph = glyph;
+    letterLayer.append(glyph);
+    drop.span.classList.add("vacated");
+  }
+
+  function paintLetters(time, slip) {
+    while (nextDrop < drops.length && time >= drops[nextDrop].at) {
+      const drop = drops[nextDrop++];
+      loosen(drop, slip);
+      activeDrops.push(drop);
+    }
+
+    for (let index = activeDrops.length - 1; index >= 0; index--) {
+      const drop = activeDrops[index];
+      const flight = clamp((time - drop.at) / drop.duration);
+      const x = mix(drop.origin.x, drop.x, smooth(0, 1, flight)) + Math.sin(flight * Math.PI) * drop.drift;
+      const y = mix(drop.origin.y, drop.y, flight ** 2.16);
+      const angle = drop.angle * smooth(0, 1, flight);
+      drop.glyph.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${angle}deg)`;
+      drop.glyph.style.color = rgb(drop.fromColor, [94, 81, 64], smooth(0, .68, flight));
+      drop.glyph.style.opacity = 1 - .1 * smooth(.45, 1, flight);
+      if (flight === 1) activeDrops.splice(index, 1);
+    }
+  }
+
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+  dust.width = Math.round(width * pixelRatio);
+  dust.height = Math.round(height * pixelRatio);
+  const dustContext = dust.getContext("2d");
+  dustContext.scale(pixelRatio, pixelRatio);
+
+  const sediments = Array.from({ length: 37 }, (_, index) => {
+    const base = index < 22 ? 342 : 976;
+    const x = base + (dustRandom() + dustRandom() - 1) * (index < 22 ? 292 : 143);
+    const rise = index < 22 ? 40 : 20;
+    return {
+      x, y: 741 - dustRandom() * rise,
+      rx: 12 + dustRandom() * 53, ry: 2 + dustRandom() * 11,
+      opacity: .028 + dustRandom() * .08
+    };
+  });
+
+  const specks = Array.from({ length: 75 }, () => ({
+    x: 56 + dustRandom() * 1072, y: 685 + dustRandom() * 56,
+    r: .33 + dustRandom() * 1.45, phase: dustRandom(),
+    drift: (dustRandom() - .5) * 35
+  }));
+
+  function paintDust(time) {
+    const amount = smooth(130, 180, time);
+    const airborne = smooth(133, 157, time) * (1 - smooth(164, 189, time));
+    dustContext.clearRect(0, 0, width, height);
+    dustContext.save();
+    dustContext.beginPath();
+    dustContext.rect(3, 3, width - 6, 744);
+    dustContext.clip();
+    for (const sediment of sediments) {
+      dustContext.fillStyle = `rgba(138, 122, 98, ${sediment.opacity * amount})`;
+      dustContext.beginPath();
+      dustContext.ellipse(sediment.x, mix(745, sediment.y, amount), sediment.rx * amount, sediment.ry * amount, 0, 0, Math.PI * 2);
+      dustContext.fill();
+    }
+    for (const speck of specks) {
+      const sway = Math.sin(time * .68 + speck.phase * 17);
+      const lift = Math.sin(time * .4 + speck.phase * 14);
+      dustContext.fillStyle = `rgba(135, 113, 76, ${airborne * (.22 + .18 * lift)})`;
+      dustContext.beginPath();
+      dustContext.arc(speck.x + speck.drift * sway, speck.y - (lift + 1) * 17, speck.r, 0, Math.PI * 2);
+      dustContext.fill();
+    }
+    dustContext.restore();
+  }
+
+  const slippingBlocks = [
+    [".navigation", 0, -38, 70, -7, .55],
+    [".construction", 1.1, -25, 80, -5, .45],
+    [".counter", 2.2, -13, 117, -10, .67],
+    [".webring", 4.1, -62, 151, -17, .34],
+    [".wave-rule", 3, -13, 23, 3, .32],
+    [".intro", 1.6, -15, 37, -4, .61],
+    [".balcony-art", 1, 19, 72, -8, .64],
+    ["figcaption", 2.8, 40, 83, 4, .39],
+    ["#blooming", .3, 35, -9, 7, .58],
+    ["#guestbook", 1.1, 23, 49, 4, .67],
+    [".entry:nth-child(2)", 3.3, 52, 96, 4, .48],
+    [".entry:nth-child(3)", 4.6, -12, 44, -6, .38],
+    [".guest-form", 4.1, 39, 58, 7, .49]
+  ].map(([selector, delay, x, y, angle, opacity]) => ({
+    node: original.querySelector(selector), delay, x, y, angle, opacity
+  }));
+
+  const pot = original.querySelector(".slipping-pot");
+  const sun = original.querySelector(".picture-sun");
+  const bee = original.querySelector(".bee");
+  const wings = bee.querySelector(".bee-wings");
+  const chip = original.querySelector(".new-chip");
+
+  function rgb(from, to, amount) {
+    return `rgb(${from.map((channel, index) => Math.round(mix(channel, to[index], amount))).join(",")})`;
+  }
+
+  function colorsAt(time) {
+    const fade = smooth(0, 45, time);
+    const wear = smooth(52, 180, time);
+    const paper = [255, 253, 242].map((channel, index) => mix(channel, [237, 226, 188][index], fade));
+    const ink = [20, 33, 61].map((channel, index) => mix(channel, [107, 91, 62][index], fade));
+    const style = original.style;
+    style.setProperty("--paper", rgb(paper, [201, 182, 127], wear));
+    style.setProperty("--ink", rgb(ink, [106, 92, 66], wear));
+    style.setProperty("--blue-start", rgb([0, 0, 170], [75, 74, 94], fade * .78 + wear * .22));
+    style.setProperty("--blue-end", rgb([27, 154, 247], [124, 138, 147], fade * .82 + wear * .18));
+    style.setProperty("--link", rgb([20, 37, 160], [92, 99, 57], fade));
+    style.setProperty("--visited", rgb([181, 18, 107], [111, 95, 54], fade));
+    style.setProperty("--highlight", rgb([255, 62, 154], [123, 126, 65], fade));
+    style.setProperty("--sepia", fade * .7);
+    style.setProperty("--contrast", 1 - fade * .12);
+    style.setProperty("--blur", `${.4 * smooth(28, 45, time)}px`);
+    patina.style.setProperty("--age", fade);
+    patina.style.setProperty("--wear", wear);
+    patina.style.setProperty("--shade", fade * .45 + wear * .1);
+
+    const blink = Math.sin(time * Math.PI * 2 / 1.65) ** 6;
+    chip.style.opacity = 1 - blink * .69 * (1 - fade) - fade * .41 - wear * .23;
+  }
+
+  function paintGrowth(time) {
+    const grow = smooth(45, 135, time);
+    for (const stem of paths) {
+      const reach = clamp((grow - stem.begins) / (stem.finishes - stem.begins));
+      stem.path.setAttribute("stroke-dashoffset", stem.length * (1 - reach));
+      stem.path.setAttribute("opacity", smooth(0, .045, reach));
+    }
+    for (const leaf of leaves) {
+      if (leaf.full || grow <= leaf.opens) continue;
+      const size = smooth(leaf.opens, Math.min(1, leaf.opens + .12), grow);
+      leaf.sprig.setAttribute("transform", `scale(${size})`);
+      leaf.sprig.setAttribute("opacity", size);
+      leaf.full = size === 1;
+    }
+    moss.setAttribute("opacity", .75 * smooth(90, 140, time));
+  }
+
+  function flyBee(time) {
+    const slowdown = Math.max(0, Math.min(30, time - 120));
+    const flightClock = Math.min(120, time) + slowdown - slowdown ** 2 / 60;
+    const orbit = flightClock * Math.PI * 2 / 7.4;
+    const settle = smooth(132, 150, time);
+    const x = mix(235 + 69 * Math.sin(orbit), 157, settle);
+    const y = mix(118 + 24 * Math.sin(2 * orbit), 111, settle);
+    const rotation = (1 - settle) * (12 * Math.cos(2 * orbit) + 9 * Math.sin(orbit));
+    bee.setAttribute("transform", `translate(${x} ${y}) rotate(${rotation})`);
+    wings.setAttribute("transform", `scale(1 ${mix(.67 + .33 * Math.cos(flightClock * 49), .65, settle)})`);
+  }
+
+  function ruin(time, slip) {
+    weathered.style.transform = `translate(${slip * 14}px, ${slip * 26}px) rotate(${-2.4 * slip}deg)`;
+    for (const block of slippingBlocks) {
+      const portion = smooth(165 + block.delay, 180, time);
+      block.node.style.transform = `translate(${block.x * portion}px, ${block.y * portion}px) rotate(${block.angle * portion}deg)`;
+      block.node.style.opacity = mix(1, block.opacity, portion);
+    }
+
+    const lostPot = smooth(168, 180, time);
+    pot.setAttribute("transform", `translate(${18 * lostPot} ${96 * lostPot}) rotate(${13 * lostPot} 310 242)`);
+    pot.setAttribute("opacity", 1 - lostPot);
+
+    const lostSun = smooth(166, 180, time);
+    sun.setAttribute("transform", `translate(${190 * lostSun} ${-74 * lostSun}) rotate(${41 * lostSun} 282 175)`);
+    sun.setAttribute("opacity", 1 - lostSun * .84);
+
+    for (const { fracture, length, begin } of cracks) {
+      const split = smooth(begin, 180, time);
+      fracture.setAttribute("stroke-dashoffset", length * (1 - split));
+      fracture.setAttribute("opacity", .85 * smooth(0, .28, split));
+    }
+  }
+
+  const mask = document.querySelector("#wipe-circles");
+  const wipes = Array.from({ length: 14 }, () => ({
+    node: svg("circle", { r: 0, fill: "url(#wipe-light)" }, mask),
+    active: false
+  }));
+  let lastWipeTime = -Infinity;
+
+  function wipeRadius(mark, time) {
+    return mix(mark.initialRadius, 130, smooth(mark.started, mark.started + .35, time))
+      * (1 - smooth(mark.started + 3.55, mark.started + 5.35, time));
+  }
+
+  function wipePosition(mark, time) {
+    const travel = smooth(mark.started, mark.started + .14, time);
+    return { x: mix(mark.fromX, mark.x, travel), y: mix(mark.fromY, mark.y, travel) };
+  }
+
+  function leaveWipe(event, immediate) {
+    const time = (performance.now() - started) / 1000;
+    if (!immediate && time - lastWipeTime < .09) return;
+    const x = (event.clientX - stageBounds.left) / scale - windowLeft;
+    const y = (event.clientY - stageBounds.top) / scale - windowTop;
+    if (x < -130 || x > width + 130 || y < -130 || y > height + 130) return;
+    lastWipeTime = time;
+
+    let nearby;
+    let nearestDistance = 25;
+    for (const mark of wipes) {
+      if (!mark.active) continue;
+      const distance = Math.hypot(mark.x - x, mark.y - y);
+      if (distance < nearestDistance) {
+        nearby = mark;
+        nearestDistance = distance;
+      }
+    }
+
+    const mark = nearby || wipes.find(item => !item.active) || wipes.reduce((oldest, item) =>
+      oldest.started < item.started ? oldest : item
+    );
+    const position = mark.active ? wipePosition(mark, time) : { x, y };
+    mark.initialRadius = mark.active ? wipeRadius(mark, time) : 0;
+    mark.fromX = position.x;
+    mark.fromY = position.y;
+    mark.x = x;
+    mark.y = y;
+    mark.started = time;
+    mark.active = true;
+  }
+
+  window.addEventListener("pointermove", event => leaveWipe(event, false), { passive: true });
+  window.addEventListener("pointerdown", event => leaveWipe(event, true), { passive: true });
+
+  function paintWipes(time) {
+    let visible = false;
+    for (const mark of wipes) {
+      if (!mark.active) continue;
+      if (time >= mark.started + 5.35) {
+        mark.active = false;
+        mark.node.setAttribute("r", 0);
+        continue;
+      }
+      const point = wipePosition(mark, time);
+      mark.node.setAttribute("cx", point.x);
+      mark.node.setAttribute("cy", point.y);
+      mark.node.setAttribute("r", wipeRadius(mark, time));
+      visible = true;
+    }
+    fresh.style.opacity = visible ? smooth(0, 9, time) : 0;
+  }
+
+  original.querySelectorAll('.navigation a, .webring a').forEach(link => {
+    link.addEventListener("click", event => {
+      const section = original.querySelector(link.getAttribute("href"));
+      if (!section) return;
+      event.preventDefault();
+      link.classList.add("visited");
+      const destination = section.querySelector("input") || section;
+      destination.focus({ preventScroll: true });
+    });
+  });
+
+  const form = original.querySelector(".guest-form");
+  const freshForm = fresh.querySelector(".guest-form");
+  const entries = original.querySelector(".entries");
+  const freshEntries = fresh.querySelector(".entries");
+
+  form.addEventListener("input", event => {
+    const mirror = freshForm.elements.namedItem(event.target.name);
+    if (mirror) mirror.value = event.target.value;
+  });
+
+  entries.addEventListener("scroll", () => {
+    freshEntries.scrollTop = entries.scrollTop;
+  }, { passive: true });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const name = form.elements.namedItem("name").value.trim();
+    const message = form.elements.namedItem("message").value.trim();
+    if (!name || !message) return;
+
+    const date = new Date();
+    const entry = document.createElement("article");
+    entry.className = "entry";
+    const header = document.createElement("header");
+    const stamp = document.createElement("time");
+    stamp.dateTime = date.toISOString().slice(0, 10);
+    stamp.textContent = ` · ${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+    header.append(name, stamp);
+    const copy = document.createElement("p");
+    copy.textContent = message;
+    entry.append(header, copy);
+    entries.prepend(entry);
+    freshEntries.prepend(entry.cloneNode(true));
+    entries.scrollTop = 0;
+    freshEntries.scrollTop = 0;
+    form.reset();
+    freshForm.reset();
+  });
+
+  let growthReady = false;
+  let lastAge = -1;
+  let lastCount = -1;
+  let previous = 0;
+
+  function update(now) {
+    const time = (now - started) / 1000;
+    const age = Math.floor(time);
+    if (age !== lastAge) {
+      year.textContent = age;
+      lastAge = age;
+    }
+
+    const count = 31847 + Math.floor(Math.min(95, time) / 9);
+    if (count !== lastCount) {
+      const number = String(count).padStart(7, "0");
+      digits.forEach((digit, index) => {
+        digit.textContent = number[index];
+        freshDigits[index].textContent = number[index];
+      });
+      original.querySelector(".number").setAttribute("aria-label", number);
+      lastCount = count;
+    }
+
+    if (previous < 180) colorsAt(Math.min(180, time));
+    if (previous < 150) flyBee(Math.min(150, time));
+
+    if (time >= 35 && !growthReady) {
+      buildGardenGrowth();
+      growthReady = true;
+    }
+    if (time >= 45 && previous < 140) paintGrowth(Math.min(140, time));
+
+    const slip = smooth(165, 180, time);
+    if (time >= 165 && previous < 180) ruin(Math.min(180, time), slip);
+    if (time >= 105 && (nextDrop < drops.length || activeDrops.length)) paintLetters(time, slip);
+    if (time >= 130 && previous < 189) paintDust(Math.min(189, time));
+
+    if (time >= 178 && previous < 192) {
+      const closing = smooth(178, 192, time);
+      finalLine.style.opacity = closing;
+      finalLine.style.filter = `blur(${8 * (1 - closing)}px)`;
+    }
+
+    paintWipes(time);
+    previous = time;
+    requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+})();
+</script>
+</body>
+</html>

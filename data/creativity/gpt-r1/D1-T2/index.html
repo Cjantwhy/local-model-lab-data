@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09121d">
+<title>Moonwater</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: "DM Sans", sans-serif;
+    color: #e6edeb;
+    background: #09121d;
+    --margin: clamp(24px, 4.05vw, 68px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 100%; height: 100dvh; overflow: hidden; }
+  #view, #view canvas, .finish, .grain { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #view {
+    background: radial-gradient(ellipse at 64% 25%, #273d51, transparent 27%),
+                linear-gradient(#0a1625, #253a4b 50%, #091820 73%, #060d12);
+    touch-action: none;
+  }
+  #view canvas { display: block; cursor: grab; outline-offset: -4px; }
+  #view canvas:active { cursor: grabbing; }
+  #view canvas:focus-visible { outline: 1px solid #b8d3d6; }
+  .finish, .grain { pointer-events: none; }
+  .finish {
+    background:
+      radial-gradient(ellipse at 55% 42%, transparent 37%, rgba(3, 8, 14, .26) 100%),
+      linear-gradient(180deg, rgba(4, 9, 16, .35), transparent 16%, transparent 66%, rgba(3, 8, 12, .57)),
+      radial-gradient(ellipse at 5% 100%, rgba(3, 8, 12, .56), transparent 48%);
+  }
+  .grain {
+    opacity: .2;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='164' height='164'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23777777' filter='url(%23noise)' d='M0 0h164v164H0z'/%3E%3C/svg%3E");
+  }
+  header {
+    position: absolute;
+    left: var(--margin);
+    right: var(--margin);
+    top: clamp(25px, 4.8vh, 50px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .29em;
+    text-transform: uppercase;
+    color: #dce8e9;
+  }
+  .mark svg { width: 25px; height: 25px; }
+  .controls { display: flex; gap: 8px; pointer-events: auto; }
+  button {
+    height: 39px;
+    padding: 0 13px;
+    border: 1px solid rgba(203, 224, 230, .25);
+    border-radius: 3px;
+    background: rgba(9, 19, 28, .36);
+    color: #d6e1e2;
+    font: 500 11px "DM Sans", sans-serif;
+    letter-spacing: .045em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  button:hover { background: rgba(132, 164, 182, .2); border-color: rgba(215, 236, 239, .53); }
+  button:focus-visible { outline: 2px solid #c1dfe4; outline-offset: 4px; }
+  button[hidden] { display: none; }
+  button svg { width: 15px; height: 15px; flex: none; }
+  #fullscreen { width: 39px; padding: 0; }
+  #sound { min-width: 100px; }
+  #sound .sound-on, #sound[aria-pressed="true"] .sound-off { display: none; }
+  #sound[aria-pressed="true"] .sound-on { display: block; }
+  footer {
+    position: absolute;
+    bottom: clamp(29px, 6vh, 61px);
+    left: var(--margin);
+    right: var(--margin);
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    pointer-events: none;
+  }
+  .title::before {
+    content: "";
+    display: block;
+    height: 1px;
+    width: 36px;
+    margin-bottom: 14px;
+    background: #abc3cb;
+    opacity: .62;
+  }
+  h1 {
+    margin: 0 0 15px -4px;
+    font: 400 clamp(53px, 7.35vw, 113px)/.83 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: -.062em;
+    color: #e7edeb;
+    text-shadow: 0 4px 40px #03090e;
+  }
+  .instructions {
+    margin: 22px 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    font-size: 11px;
+    letter-spacing: .035em;
+    color: #b3c3c9;
+  }
+  .instructions i { width: 3px; height: 3px; border-radius: 50%; background: #7c969f; }
+  #reset { pointer-events: auto; flex: none; }
+  @media (pointer: coarse) { .desktop-instruction { display: none; } }
+  @media (pointer: fine) { .touch-instruction { display: none; } }
+  @media (max-width: 540px) {
+    .mark { gap: 8px; letter-spacing: .19em; }
+    #reset { width: 39px; padding: 0; }
+    #reset span { display: none; }
+    .instructions { font-size: 10px; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main id="view" aria-label="Interactive moonlit lakeside"></main>
+<div class="finish" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header>
+  <div class="mark">
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <circle cx="14" cy="14" r="12.35" stroke="currentColor" stroke-opacity=".44"/>
+      <path d="M17.5 6.6A8.15 8.15 0 1 0 21 19 8.05 8.05 0 0 1 17.5 6.6Z" stroke="currentColor" stroke-linejoin="round"/>
+      <path d="M20.2 8.7v4.4m-2.2-2.2h4.4" stroke="currentColor" stroke-opacity=".75" stroke-width=".8"/>
+    </svg>
+    Nocturne
+  </div>
+  <div class="controls">
+    <button id="sound" type="button" aria-label="Lake ambience" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9h3.5L12 5.5v13L7.5 15H4z"/>
+        <path class="sound-off" d="m16 10 4 4m0-4-4 4"/>
+        <path class="sound-on" d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>
+      </svg>
+      <span>Sound off</span>
+    </button>
+    <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<footer>
+  <div class="title">
+    <h1>Moonwater</h1>
+    <p class="instructions" id="instructions">
+      <span>Drag to look around</span><i aria-hidden="true"></i>
+      <span class="desktop-instruction">Click the water to make ripples</span>
+      <span class="touch-instruction">Tap the water to make ripples</span>
+    </p>
+  </div>
+  <button id="reset" type="button" aria-label="Reset view" title="Reset view">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4.1 10a8 8 0 1 1 1.8 7.2M4 5v5.4h5.4"/>
+    </svg>
+    <span>Reset view</span>
+  </button>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+const mount = document.querySelector('#view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setClearColor(0x0a1520);
+renderer.domElement.tabIndex = 0;
+renderer.domElement.setAttribute('aria-label', 'Moonlit lake. Use the arrow keys to look around and Enter to disturb the water.');
+renderer.domElement.setAttribute('aria-describedby', 'instructions');
+mount.append(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(42, 1, .08, 560);
+camera.position.set(0, 3.35, 10.8);
+const mirrorCamera = camera.clone();
+const reflection = new THREE.WebGLRenderTarget(1, 1, {
+  minFilter: THREE.LinearFilter,
+  magFilter: THREE.LinearFilter,
+  depthBuffer: true,
+  stencilBuffer: false
+});
+const mirrorMatrix = new THREE.Matrix4();
+const reflecting = { value: 0 };
+const moon = new THREE.Vector3(.165, .183, -1).normalize();
+const moonRight = new THREE.Vector3().crossVectors(moon, new THREE.Vector3(0, 1, 0)).normalize();
+const moonUp = new THREE.Vector3().crossVectors(moonRight, moon).normalize();
+
+const noise = `
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * .1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float noise2(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x),
+             mix(hash(i+vec2(0,1)), hash(i+1.0), f.x), f.y);
+}
+float fbm(vec2 p) {
+  return noise2(p)*.54 + noise2(p*2.06+7.3)*.26 +
+         noise2(p*4.2-4.8)*.13 + noise2(p*8.5+1.8)*.07;
+}
+`;
+
+const worldVertex = `
+varying vec3 vWorld;
+void main() {
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`;
+
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(465, 48, 32),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      uMoon: { value: moon }, uRight: { value: moonRight }, uUp: { value: moonUp }
+    },
+    vertexShader: worldVertex,
+    fragmentShader: `
+      varying vec3 vWorld;
+      uniform vec3 uMoon, uRight, uUp;
+      ${noise}
+
+      float stars(vec2 uv, float scale, float cutoff) {
+        vec2 p = uv*scale, cell = floor(p);
+        vec2 at = .18+.64*vec2(hash(cell+12.3),hash(cell-32.5));
+        float seed = hash(cell+23.81);
+        float radius = mix(.016,.085,pow(hash(cell+4.76),5.0));
+        float dist = length(fract(p)-at);
+        float pixel = max(.012,length(fwidth(p))*.36);
+        float core = 1.0-smoothstep(radius*.35,radius+pixel,dist);
+        float glow = exp(-dist*dist/(radius*radius*6.5))*.19;
+        return step(cutoff,seed)*(core+glow)*mix(.25,1.0,pow(seed,4.0));
+      }
+
+      float crater(vec2 p, vec2 at, float radius) {
+        vec2 q = (p-at)/radius;
+        float d = length(q);
+        float basin = 1.0-smoothstep(.43,.93,d);
+        float rim = exp(-pow((d-.91)*8.0,2.0));
+        return -.11*basin + rim*(.029+.093*dot(normalize(q+vec2(.0001)),vec2(.7,-.68)));
+      }
+
+      void main() {
+        vec3 dir = normalize(vWorld-cameraPosition);
+        float elev = max(0.0,dir.y);
+        vec3 color = mix(vec3(.135,.199,.257),vec3(.027,.054,.096),smoothstep(-.04,.39,dir.y));
+        color += vec3(.078,.071,.057)*exp(-abs(dir.y+.008)*15.0);
+        color += vec3(.021,.032,.048)*exp(-pow((dir.x+.28)*2.6,2.0))*smoothstep(.03,.24,elev);
+        float moonAngle = distance(dir,uMoon);
+
+        vec2 starUV = vec2(atan(dir.x,-dir.z),asin(clamp(dir.y,-1.0,1.0)));
+        float starField = .76*stars(starUV,93.0,.936)+.54*stars(starUV+1.37,161.0,.941);
+        color += vec3(.64,.77,.9)*starField*smoothstep(.018,.21,elev)*smoothstep(.034,.18,moonAngle);
+
+        float haze = exp(-moonAngle*7.7);
+        vec3 halo = vec3(.055,.078,.09)*haze
+                  + vec3(.12,.17,.191)*exp(-pow(moonAngle/.065,1.32))
+                  + vec3(.28,.34,.35)*exp(-pow(moonAngle/.033,2.8));
+        color += halo;
+
+        float cloudWarp = fbm(vec2(dir.x*4.6,dir.y*8.0)+11.1);
+        vec2 cloudUV = vec2(dir.x*5.0+dir.y*6.8, dir.y*33.0+cloudWarp*1.15);
+        float streaks = fbm(cloudUV+vec2(4.0,1.3));
+        float lowerBand = exp(-pow((dir.y-.079-.03*sin(dir.x*5.7+1.4))*15.5,2.0));
+        float upperBand = exp(-pow((dir.y-.239+dir.x*.105)*24.0,2.0))*.33;
+        float cloud = smoothstep(.45,.76,streaks)*clamp(lowerBand+upperBand,0.0,1.0);
+        color = mix(color,color*.66+vec3(.044,.063,.084),cloud*.62);
+        color += vec3(.05,.066,.073)*cloud*haze*.45;
+
+        vec2 m = vec2(dot(dir,uRight),dot(dir,uUp))/.0305;
+        float r = length(m);
+        if (r < 1.025 && dot(dir,uMoon) > 0.0) {
+          float z = sqrt(max(0.0,1.0-dot(m,m)));
+          vec2 terrain = m+vec2(.19*fbm(m*5.1+12.0),.17*fbm(m*5.7-11.0));
+          float maria = exp(-dot((terrain-vec2(-.36,.22))*vec2(1.6,2.5),(terrain-vec2(-.36,.22))*vec2(1.6,2.5)));
+          maria += .88*exp(-dot((terrain-vec2(.34,.43))*vec2(2.3,1.65),(terrain-vec2(.34,.43))*vec2(2.3,1.65)));
+          maria += .66*exp(-dot((terrain-vec2(.38,-.28))*vec2(2.7,2.9),(terrain-vec2(.38,-.28))*vec2(2.7,2.9)));
+          float relief = fbm(m*13.0+16.0)*.19 + fbm(m*44.0-19.0)*.10;
+          relief -= smoothstep(.45,1.08,maria*(.72+.56*fbm(m*7.5)))*.23;
+          relief += crater(m,vec2(-.31,-.44),.18);
+          relief += crater(m,vec2(.41,.32),.145);
+          relief += crater(m,vec2(.56,-.18),.105);
+          relief += crater(m,vec2(-.52,.41),.082);
+          relief += crater(m,vec2(.07,-.21),.073);
+          float light = dot(vec3(m,z),normalize(vec3(-.24,.25,.96)));
+          float lunar = .80+.20*light+relief-.095*pow(r,6.0);
+          vec3 surface = vec3(.88,.936,.932)*lunar + vec3(.084,.075,.061);
+          color = mix(color,surface,1.0-smoothstep(.984,1.01,r));
+        }
+        color += (hash(gl_FragCoord.xy)-.5)*.006;
+        gl_FragColor = vec4(color,1.0);
+      }
+    `
+  })
+);
+sky.renderOrder = -100;
+sky.frustumCulled = false;
+scene.add(sky);
+
+function randomGenerator(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+const rand = randomGenerator(19541);
+const between = (a, b) => a + (b - a) * rand();
+const clamp = THREE.MathUtils.clamp;
+const lerp = THREE.MathUtils.lerp;
+const rgb = (r, g, b) => [r, g, b];
+const scaleColor = (color, scale) => color.map(value => value * scale);
+const blend = (a, b, t) => a.map((value, i) => lerp(value, b[i], t));
+const smooth = t => t * t * (3 - 2 * t);
+
+function noise1(x) {
+  const cell = Math.floor(x);
+  const sample = i => {
+    const f = Math.sin(i * 127.1 + 21.73) * 43758.5453;
+    return f - Math.floor(f);
+  };
+  return lerp(sample(cell), sample(cell + 1), smooth(x - cell));
+}
+
+function profile(points, x) {
+  if (x <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    if (x <= points[i][0]) {
+      const [a, y] = points[i - 1], [b, z] = points[i];
+      const t = (x - a) / (b - a);
+      return lerp(y, z, lerp(t, smooth(t), .42));
+    }
+  }
+  return points[points.length - 1][1];
+}
+
+function landMaterial(haze, facet, texture) {
+  return new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: {
+      uReflecting: reflecting, uHaze: { value: haze },
+      uFacet: { value: facet }, uTexture: { value: texture }
+    },
+    vertexShader: `
+      attribute vec3 tint;
+      varying vec3 vTint, vWorld;
+      void main() {
+        vec4 world = modelMatrix*vec4(position,1.0);
+        vWorld = world.xyz;
+        vTint = tint;
+        gl_Position = projectionMatrix*viewMatrix*world;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vTint, vWorld;
+      uniform float uReflecting, uHaze, uFacet, uTexture;
+      ${noise}
+      void main() {
+        if (uReflecting > .5 && vWorld.y < .028) discard;
+        vec3 n = normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+        if (n.y < 0.0) n *= -1.0;
+        float diffuse = max(0.0,dot(n,normalize(vec3(.34,.41,-.57))));
+        float facets = mix(1.0,.68+diffuse*.67,uFacet);
+        float grain = fbm(vWorld.xz*3.3+vWorld.yy*vec2(1.43,4.13));
+        vec3 color = vTint*facets*(1.0+uTexture*(grain-.45));
+        float pool = exp(-pow((vWorld.x-9.0)*.047,2.0));
+        vec3 air = vec3(.139,.199,.252)+vec3(.063,.062,.052)*pool;
+        float mist = uHaze*(.38+.62*exp(-max(0.0,vWorld.y)*.15));
+        color = mix(color,air,mist);
+        gl_FragColor = vec4(color,1.0);
+      }
+    `
+  });
+}
+
+class MeshBatch {
+  constructor() {
+    this.positions = [];
+    this.colors = [];
+  }
+  triangle(a, b, c, ca, cb = ca, cc = ca) {
+    this.positions.push(...a, ...b, ...c);
+    this.colors.push(...ca, ...cb, ...cc);
+  }
+  quad(a, b, c, d, ca, cb = ca, cc = ca, cd = ca) {
+    this.triangle(a, b, c, ca, cb, cc);
+    this.triangle(a, c, d, ca, cc, cd);
+  }
+  add(material) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    geometry.setAttribute('tint', new THREE.Float32BufferAttribute(this.colors, 3));
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    return mesh;
+  }
+}
+
+function ridge({ z, width, depth, keys, color, haze, roughness, seed }) {
+  const split = 320;
+  const steps = 13;
+  const vertices = [];
+  const colors = [];
+  for (let ix = 0; ix <= split; ix++) {
+    const x = lerp(-width, width, ix / split);
+    const peak = profile(keys, x);
+    const jagged = (noise1(x*.37+seed)-.45)*roughness +
+                   (noise1(x*1.19-seed)-.47)*roughness*.33 +
+                   (noise1(x*2.8+9.7)-.5)*roughness*.13;
+    const crestZ = z + (noise1(x*.08+seed)-.5)*5;
+    for (let iz = 0; iz <= steps; iz++) {
+      const t = iz / steps;
+      const runoff = noise1(x*.39+t*3.8+seed)*.64+noise1(x*.095+t*1.6)*.36;
+      const slope = Math.pow(1-t, 1.16);
+      const y = Math.max(-.38, (peak+jagged)*slope+(runoff-.52)*Math.sin(t*Math.PI)*roughness*1.9-.12);
+      vertices.push([x, y, crestZ+t*depth]);
+      const tint = scaleColor(color, .77 + runoff*.43 + slope*.14);
+      colors.push(blend(tint, rgb(.13,.174,.202), .10*slope*noise1(x*.14+4.7)));
+    }
+  }
+  const mesh = new MeshBatch();
+  for (let ix = 0; ix < split; ix++) {
+    for (let iz = 0; iz < steps; iz++) {
+      const a = ix*(steps+1)+iz, b = a+steps+1, c = b+1, d = a+1;
+      mesh.quad(vertices[a], vertices[b], vertices[c], vertices[d], colors[a], colors[b], colors[c], colors[d]);
+    }
+  }
+  mesh.add(landMaterial(haze, .27, .17));
+}
+
+ridge({
+  z: -167, width: 179, depth: 37, seed: 32, roughness: 3.5, haze: .52,
+  color: rgb(.075,.113,.161),
+  keys: [[-179,21],[-111,21],[-97,24],[-84,20],[-70,23],[-60,28],[-49,25],[-42,30],[-36,26],[-24,18],[-13,16],[-3,12],[12,9],[28,12],[41,15],[55,20],[69,14],[82,22],[94,24],[111,17],[142,24],[179,23]]
+});
+ridge({
+  z: -123, width: 137, depth: 32, seed: 51, roughness: 2.7, haze: .35,
+  color: rgb(.059,.094,.137),
+  keys: [[-137,16],[-84,15],[-68,17],[-52,13],[-45,17],[-34,20],[-24,13],[-13,10],[-5,7],[8,5],[17,6],[28,6],[40,9],[53,16],[61,18],[75,16],[89,12],[105,18],[137,16]]
+});
+ridge({
+  z: -89, width: 109, depth: 23, seed: 81, roughness: 1.9, haze: .24,
+  color: rgb(.037,.069,.098),
+  keys: [[-109,13],[-62,11],[-51,10],[-40,10],[-34,8],[-25,8],[-15,5],[-4,3.5],[9,2.1],[23,3.2],[35,5.5],[46,9.5],[57,11.5],[72,7],[85,12],[109,11]]
+});
+ridge({
+  z: -66, width: 82, depth: 11, seed: 43, roughness: .85, haze: .18,
+  color: rgb(.029,.055,.072),
+  keys: [[-82,6],[-54,7],[-41,5.7],[-29,5.8],[-21,3.5],[-13,2.8],[-6,1.15],[6,.6],[15,1],[23,1.7],[30,3.7],[43,6],[58,5.2],[82,6]]
+});
+
+const bankProfiles = [
+  [[-67,44],[-47,35],[-33,25],[-24,18.5],[-16,13.8],[-10,8.8],[-5,5.1],[0,3.02],[4,1.58],[8,.75],[14,.16]],
+  [[-67,44],[-51,36],[-37,27.8],[-26,19.9],[-17,13.4],[-11,9.7],[-6,6.2],[-2,4.08],[2,2.47],[6,1.64],[14,.7]]
+];
+function shore(side, z) {
+  const irregularity = .64*(noise1(z*.53+side*91)-.5)+.35*(noise1(z*1.39+side*6)-.5);
+  return side*(profile(bankProfiles[side === -1 ? 0 : 1], z)+irregularity);
+}
+function bankHeight(side, x, z) {
+  const inward = (x-shore(side,z))*side;
+  const roughness = noise1(x*.88+z*.47)*.42+noise1(z*1.03-x*.41)*.36;
+  return -.105 + (1-Math.exp(-Math.max(0,inward)*.44))*(.54 + roughness + Math.max(0,-z-9)*.022);
+}
+
+for (const side of [-1, 1]) {
+  const mesh = new MeshBatch();
+  const rows = 185, columns = 18;
+  const points = [], colors = [];
+  for (let i = 0; i <= rows; i++) {
+    const z = lerp(-68,14,i/rows);
+    for (let k = 0; k <= columns; k++) {
+      const span = Math.pow(k/columns,1.65)*34-.34;
+      const x = shore(side,z)+side*span;
+      const y = bankHeight(side,x,z);
+      const amount = noise1(z*1.4+x*1.8)*.66+noise1(z*.38-x*.83)*.34;
+      points.push([x,y,z]);
+      const dry = blend(rgb(.031,.047,.049),rgb(.079,.099,.093),amount);
+      colors.push(blend(rgb(.031,.059,.069),dry,clamp(span*.72,0,1)));
+    }
+  }
+  for (let i = 0; i < rows; i++) {
+    for (let k = 0; k < columns; k++) {
+      const a = i*(columns+1)+k, b = a+columns+1, c = b+1, d = a+1;
+      mesh.quad(points[a],points[b],points[c],points[d],colors[a],colors[b],colors[c],colors[d]);
+    }
+  }
+  mesh.add(landMaterial(.045,.72,.74));
+}
+
+function pine(batch, x, y, z, height, width, tint, tiers) {
+  const lean = between(-.12,.12)*height;
+  const trunk = Math.max(.012,height*.022);
+  const dark = scaleColor(tint,.72);
+  batch.quad([x-trunk,y,z],[x+trunk,y,z],[x+lean+.01,y+height,z],[x+lean-.01,y+height,z],dark);
+  for (let i = 0; i < tiers; i++) {
+    const t = .16 + .8*i/tiers;
+    const crownX = x + lean*t;
+    const branchY = y+height*t;
+    const spread = width*Math.pow(1-t,.86);
+    for (const side of [-1,1]) {
+      const reach = spread*between(.68,1.24);
+      const offset = between(-.42,.42)*reach;
+      const droop = between(-.12,.31)*height/tiers;
+      const core = [crownX,branchY,z];
+      const upper = [crownX-lean*.08,branchY+height/tiers*between(1.07,2.01),z+.02];
+      const tip = [crownX+side*reach,branchY-droop,z+offset];
+      const shoulder = [crownX+side*reach*.49,branchY+height/tiers*.27,z+offset*.5];
+      const tail = [crownX+side*reach*.30,branchY-height/tiers*.5,z+offset*.31];
+      const needle = [crownX+side*reach*.76,branchY-height/tiers*.30-droop,z+offset*.65];
+      const lit = scaleColor(tint,between(.87,1.2));
+      batch.triangle(core,upper,shoulder,lit,dark,lit);
+      batch.triangle(core,shoulder,tip,lit);
+      batch.triangle(core,tip,needle,lit,lit,dark);
+      batch.triangle(core,needle,tail,lit,dark,dark);
+    }
+  }
+  batch.triangle([x+lean*.87-width*.13,y+height*.85,z],[x+lean,y+height,z],
+                 [x+lean*.87+width*.13,y+height*.85,z],tint);
+}
+
+const distantTrees = new MeshBatch();
+for (let i = 0; i < 490; i++) {
+  const x = between(-69,69);
+  const z = between(-65,-53);
+  const fold = Math.pow(Math.min(1,Math.abs(x-8)/45),.72);
+  if (rand() < .32*(1-fold)) continue;
+  const h = between(.49,2.32)*(.59+fold*.7);
+  const y = Math.max(.014,fold*between(.0,1.38)*(Math.abs(z+53)/12));
+  pine(distantTrees,x,y,z,h,h*between(.18,.31),blend(rgb(.027,.055,.071),rgb(.053,.084,.101),rand()*.75),9);
+}
+distantTrees.add(landMaterial(.19,.13,.06));
+
+const nearTrees = new MeshBatch();
+for (const side of [-1,1]) {
+  for (let i = 0; i < 104; i++) {
+    const z = between(-57,-20);
+    const x = shore(side,z)+side*between(1.0,12.7);
+    const h = between(1.1,4.8);
+    pine(nearTrees,x,bankHeight(side,x,z),z,h,h*between(.18,.3),blend(rgb(.016,.032,.042),rgb(.032,.058,.063),rand()),11);
+  }
+}
+for (const [x,z,h,w] of [
+  [-19.8,-21.4,7.4,2.1],[-17.4,-22.8,4.2,1.13],[-14.6,-18.3,4.9,1.18],
+  [-21.8,-27.8,6.4,1.65],[18.9,-20.1,8.9,2.22],[18.15,-22.8,6.75,1.57],
+  [19.9,-25.2,7.1,1.66],[18.8,-27.4,4.8,1.17],[22.8,-30.0,5.7,1.5]
+]) {
+  pine(nearTrees,x,bankHeight(Math.sign(x),x,z),z,h,w,rgb(.019,.038,.047),22);
+}
+nearTrees.add(landMaterial(.045,.21,.18));
+
+const rockBatch = new MeshBatch();
+const rockForm = new THREE.IcosahedronGeometry(1,1);
+const rockVertices = rockForm.getAttribute('position');
+function rock(x, y, z, sx, sy, sz) {
+  const phase = between(0,Math.PI*2);
+  const cosine = Math.cos(phase), sine = Math.sin(phase);
+  const base = blend(rgb(.042,.064,.072),rgb(.106,.125,.128),rand()*.83);
+  const points = [], colors = [];
+  for (let i = 0; i < rockVertices.count; i++) {
+    const px = rockVertices.getX(i), py = rockVertices.getY(i), pz = rockVertices.getZ(i);
+    const roughness = 1 + .17*Math.sin(px*17.9+py*8.23+pz*12.35+phase);
+    const ax = px*sx*roughness, az = pz*sz*roughness;
+    points.push([x+ax*cosine-az*sine,y+Math.min(.79,py)*sy*roughness+px*sy*.19,z+ax*sine+az*cosine]);
+    colors.push(scaleColor(base,.66+.43*(py*.5+.5)+.25*noise1(px*11+pz*7+phase)));
+  }
+  for (let i = 0; i < points.length; i += 3) {
+    rockBatch.triangle(points[i],points[i+1],points[i+2],colors[i],colors[i+1],colors[i+2]);
+  }
+}
+for (const side of [-1,1]) {
+  for (let i = 0; i < 155; i++) {
+    const z = between(-42,5);
+    const x = shore(side,z)+side*between(-.37,1.28);
+    const size = between(.085,.45)*(rand() < .13 ? 2.05 : 1);
+    rock(x,bankHeight(side,x,z)+.028,z,size*between(.87,1.85),size*between(.32,.68),size*between(.69,1.37));
+  }
+}
+for (const [x,z,sx,sy,sz] of [
+  [-4.8,-2.7,1.4,.55,1.3],[-5.8,-4.1,1.48,.72,1.35],[-7,-8.0,.93,.44,.79],
+  [-3.1,.4,1.06,.34,.72],[4.65,-1.3,1.33,.56,1.17],[5.6,-2.6,1.6,.73,1.21],
+  [4.48,-4.8,.77,.26,.64],[7.65,-7.4,1.08,.47,1.16],[8.6,-10.0,.95,.38,.62],
+  [-12.35,-15.4,1.16,.46,.78],[2.78,2.0,1.0,.44,.72]
+]) rock(x,bankHeight(Math.sign(x),x,z)+sy*.27,z,sx,sy,sz);
+rockBatch.add(landMaterial(.032,.87,.55));
+rockForm.dispose();
+
+const grass = new MeshBatch();
+const grassShadow = rgb(.020,.041,.043);
+const grassTip = rgb(.118,.153,.142);
+
+function ribbon(batch, x, y, z, height, bendX, bendZ, angle, width, base, tip, form = 'blade') {
+  let previousLeft, previousRight, previousColor;
+  const segments = form === 'blade' ? 6 : 8;
+  for (let j = 0; j <= segments; j++) {
+    const t = j/segments;
+    const rise = form === 'blade' ? t*(1.15-.27*t) : t;
+    const bend = t*t;
+    const px = x+bendX*bend, py = y+height*rise, pz = z+bendZ*bend;
+    let halfWidth = width * (form === 'blade' ? Math.pow(1-t,.68)*(.45+.65*Math.sin(t*2.8))+.01 : .68-.20*t);
+    if (form === 'head') halfWidth = width*Math.pow(Math.sin(Math.PI*t),.42)+.001;
+    const left = [px+Math.cos(angle)*halfWidth,py,pz+Math.sin(angle)*halfWidth];
+    const right = [px-Math.cos(angle)*halfWidth,py,pz-Math.sin(angle)*halfWidth];
+    const color = blend(base,tip,t*.85);
+    if (j > 0) batch.quad(previousLeft,previousRight,right,left,previousColor,scaleColor(previousColor,.76),scaleColor(color,.78),color);
+    previousLeft = left;
+    previousRight = right;
+    previousColor = color;
+  }
+}
+
+function tuft(side,x,z,scale,count) {
+  for (let i = 0; i < count; i++) {
+    const bearing = between(0,Math.PI*2);
+    const spread = scale*between(.015,.26);
+    const px = x+Math.cos(bearing)*spread, pz = z+Math.sin(bearing)*spread;
+    const y = Math.max(-.065,bankHeight(side,px,pz)-.017);
+    const height = scale*between(.25,1.04);
+    const arch = height*between(.16,.82);
+    ribbon(grass,px,y,pz,height,Math.cos(bearing)*arch-.10*height,Math.sin(bearing)*arch,
+           between(-.7,1.1),scale*between(.012,.033),scaleColor(grassShadow,between(.72,1.19)),
+           scaleColor(grassTip,between(.38,1.07)));
+  }
+}
+function reedBed(side,x,z,scale,count) {
+  tuft(side,x,z,scale*.7,24);
+  for (let i = 0; i < count; i++) {
+    const px = x+between(-.58,.58)*scale, pz = z+between(-.45,.45)*scale;
+    const py = Math.max(-.04,bankHeight(side,px,pz));
+    const height = scale*between(.55,1.12);
+    const bx = height*between(-.18,.12), bz = height*between(-.12,.095);
+    const tint = scaleColor(rgb(.113,.147,.131),between(.58,1.02));
+    ribbon(grass,px,py,pz,height,bx,bz,between(-.5,.65),height*.009,grassShadow,tint,'stem');
+    if (rand() < .73) {
+      const seedColor = blend(rgb(.069,.078,.073),rgb(.168,.154,.119),rand()*.75);
+      ribbon(grass,px+bx*.85,py+height*.92,pz+bz*.85,height*between(.102,.169),bx*.24,bz*.24,
+             between(-.47,1.0),height*between(.017,.025),scaleColor(seedColor,.66),seedColor,'head');
+    }
+    for (let leaf = 0; leaf < 3; leaf++) {
+      const at = between(.18,.67);
+      ribbon(grass,px+bx*at*at,py+height*at,pz+bz*at*at,height*between(.23,.55),
+             height*between(.30,.61)*(leaf%2 ? 1 : -1),height*between(-.2,.21),between(-.1,.8),
+             height*.019,grassShadow,tint);
+    }
+  }
+}
+for (const side of [-1,1]) {
+  for (let i = 0; i < 186; i++) {
+    const z = between(-46,4);
+    const x = shore(side,z)+side*between(.05,2.9);
+    const scale = between(.21,.83)*(z < -23 ? .82 : 1);
+    tuft(side,x,z,scale,Math.floor(between(5,14)));
+  }
+  for (let i = 0; i < 42; i++) {
+    const z = between(-32,1);
+    reedBed(side,shore(side,z)+side*between(.13,1.9),z,between(.34,1.05),Math.floor(between(2,6)));
+  }
+}
+for (const [side,x,z,s,count] of [
+  [1,6.85,-5.8,2.45,14],[1,7.9,-8.3,1.79,11],[1,5.4,-3.2,1.54,10],
+  [1,3.65,.05,1.15,12],[1,11.5,-13.2,1.84,12],
+  [-1,-5.55,-3.4,1.72,12],[-1,-8.4,-8.0,1.56,12],[-1,-4.9,-1.9,1.36,10],[-1,-12.7,-14.8,1.68,9]
+]) reedBed(side,x,z,s,count);
+grass.add(landMaterial(.018,.16,.12));
+
+const mistMaterial = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  uniforms: { uOpacity: { value: .25 } },
+  vertexShader: `
+    varying vec2 vUV;
+    void main() { vUV=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }
+  `,
+  fragmentShader: `
+    varying vec2 vUV;
+    uniform float uOpacity;
+    ${noise}
+    void main() {
+      float turbulence = fbm(vec2(vUV.x*7.0,vUV.y*1.7)+3.1);
+      float feather = pow(max(0.0,sin(vUV.x*3.14159)),1.6)*pow(max(0.0,sin(vUV.y*3.14159)),2.0);
+      float fold = exp(-pow((vUV.y-.43-(turbulence-.5)*.52)*4.5,2.0));
+      gl_FragColor = vec4(.259,.331,.375,feather*fold*turbulence*uOpacity);
+    }
+  `
+});
+for (const [x,y,z,w,h,opacity] of [
+  [-19,.64,-51,35,1.45,.21], [8,.85,-55,48,1.86,.3],
+  [33,.58,-52,27,1.32,.23], [5,.43,-40,25,.94,.14]
+]) {
+  const material = mistMaterial.clone();
+  material.uniforms.uOpacity.value = opacity;
+  const wisp = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
+  wisp.position.set(x,y,z);
+  scene.add(wisp);
+}
+
+const ripples = Array.from({ length: 6 }, () => new THREE.Vector4(0,0,-100,0));
+const waterMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    uMap: { value: reflection.texture }, uMirror: { value: mirrorMatrix },
+    uMoon: { value: moon }, uTime: { value: 0 }, uFlow: { value: 0 },
+    uRipples: { value: ripples }
+  },
+  vertexShader: `
+    uniform mat4 uMirror;
+    varying vec3 vWorld;
+    varying vec4 vRef;
+    void main() {
+      vec4 world = modelMatrix*vec4(position,1.0);
+      vWorld=world.xyz;
+      vRef=uMirror*world;
+      gl_Position=projectionMatrix*viewMatrix*world;
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D uMap;
+    uniform vec3 uMoon;
+    uniform float uTime, uFlow;
+    uniform vec4 uRipples[6];
+    varying vec3 vWorld;
+    varying vec4 vRef;
+    ${noise}
+    void main() {
+      vec2 p = vWorld.xz;
+      vec3 eye = vWorld-cameraPosition;
+      float dist = length(eye);
+      vec3 d = eye/dist;
+      float grazing = 1.0-clamp(-d.y,0.0,1.0);
+
+      vec2 warp = vec2(
+        sin(p.y*1.53+p.x*.87+uFlow*.39)*.38 + (noise2(p*vec2(.66,2.1)-uFlow*.11)-.5)*1.25,
+        sin(p.y*1.77+p.x*.44-uFlow*.47)*.48 + (noise2(p*vec2(.39,1.9)+uFlow*.085)-.5)*1.19
+      );
+      vec2 fine = vec2(
+        noise2(p*vec2(1.7,5.65)+vec2(8.43,uFlow*.17))-.5,
+        noise2(p*vec2(.77,6.23)-vec2(3.13,uFlow*.21))-.5
+      );
+      float ringLight = 0.0;
+      vec2 ringSlope = vec2(0);
+      for (int i=0; i<6; i++) {
+        vec4 impulse=uRipples[i];
+        float age=uTime-impulse.z;
+        if (age>=0.0 && age<5.1) {
+          vec2 delta=p-impulse.xy;
+          float radius=length(delta);
+          float front=radius-age*1.76;
+          float packet=exp(-pow((front+.49)*1.08,2.0))*smoothstep(0.0,.22,age)
+                       *(1.0-smoothstep(1.3,5.1,age))*exp(-radius*.093);
+          float wave=sin(front*15.5-age*2.9);
+          ringSlope+=normalize(delta+vec2(.0001))*wave*packet*.66;
+          ringLight+=pow(max(0.0,wave),6.0)*packet*.12;
+        }
+      }
+
+      float nearDetail = 1.0-smoothstep(19.0,85.0,dist);
+      vec2 uv=vRef.xy/vRef.w*.5+.5;
+      uv += (warp + fine*.64)*vec2(.008,.009)*mix(.40,1.0,nearDetail);
+      uv += ringSlope*vec2(.021,.023);
+      uv=clamp(uv,vec2(.002),vec2(.998));
+      vec3 reflected=texture2D(uMap,uv).rgb*.64;
+      reflected+=texture2D(uMap,clamp(uv+vec2(-.0012,.0021),.002,.998)).rgb*.18;
+      reflected+=texture2D(uMap,clamp(uv+vec2(.0012,-.0021),.002,.998)).rgb*.18;
+      reflected *= vec3(.62,.76,.82);
+      vec3 deep=vec3(.019,.047,.062);
+      float fresnel=pow(grazing,4.0)*.76+.23;
+      vec3 color=mix(deep,reflected,fresnel);
+      color += vec3(.008,.017,.019)*(warp.y*.7+fine.y*.57)*nearDetail;
+
+      float az=d.x/max(.09,-d.z)-uMoon.x/-uMoon.z;
+      float reflectedElevation=-d.y;
+      float streak=noise2(vec2(p.x*.61+p.y*.11,p.y*6.9-uFlow*.32));
+      float smaller=noise2(vec2(p.x*2.16-p.y*.19,p.y*14.5+uFlow*.31));
+      float seams=sin(p.y*13.7+p.x*.96+sin(p.x*1.37+p.y*.35)*1.45+streak*5.1-uFlow*.62);
+      float width = .035+.052*smoothstep(.09,.34,reflectedElevation);
+      float offset = (warp.x+fine.x*.55)*.033+ringSlope.x*.057;
+      float beam=exp(-pow((az+offset)/width,2.0));
+      float vertical=exp(-abs(reflectedElevation-uMoon.y)*10.6)*smoothstep(.025,.097,reflectedElevation);
+      float pieces=pow(max(0.0,seams),7.0)*smoothstep(.29,.74,streak*.77+smaller*.23);
+      float detail=1.0-smoothstep(.38,2.2,fwidth(p.y)*14.0);
+      float glint=beam*vertical*(.013+.40*pieces*detail+.066*pow(streak,2.4));
+      glint+=.11*exp(-pow((az+offset*.55)/.031,2.0))*exp(-pow((reflectedElevation-uMoon.y)/.055,2.0))*pow(max(0.0,smaller-.30),2.0);
+      color+=glint*vec3(.79,.88,.885);
+      color+=ringLight*vec3(.38,.63,.71);
+
+      float longWave = pow(max(0.0,sin(p.y*5.0+p.x*.62+warp.x*3.1-uFlow*.39)),9.0);
+      color += vec3(.011,.02,.024)*longWave*nearDetail*noise2(p*vec2(.78,2.0));
+      color=mix(color,vec3(.122,.177,.217),smoothstep(38.0,81.0,dist)*.17);
+      color += (hash(gl_FragCoord.xy)-.5)*.006;
+      gl_FragColor=vec4(color,1.0);
+    }
+  `
+});
+
+const water = new THREE.Mesh(new THREE.PlaneGeometry(470,380),waterMaterial);
+water.rotation.x = -Math.PI/2;
+water.position.z = -141;
+scene.add(water);
+
+const look = new THREE.Vector3();
+const mirrorLook = new THREE.Vector3();
+const direction = new THREE.Vector3();
+const arrowRay = new THREE.Raycaster();
+const surface = new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const hit = new THREE.Vector3();
+const pointer = new THREE.Vector2();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const start = performance.now();
+const elapsed = () => (performance.now()-start)/1000;
+let yaw = 0, pitch = -.022, goalYaw = 0, goalPitch = -.022;
+let mirrorDirty = true, frameDirty = true;
+let nextRipple = 0, lastRipple = -100, previousTime = 0;
+
+function resize() {
+  const width = mount.clientWidth, height = mount.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  renderer.setSize(width,height,false);
+  camera.aspect = width/Math.max(1,height);
+  camera.updateProjectionMatrix();
+  mirrorCamera.aspect = camera.aspect;
+  mirrorCamera.updateProjectionMatrix();
+  const resolution = Math.min(.8,1150/width);
+  reflection.setSize(Math.max(1,Math.round(width*resolution)),Math.max(1,Math.round(height*resolution)));
+  mirrorDirty = true;
+  frameDirty = true;
+}
+window.addEventListener('resize',resize);
+resize();
+
+function moveCamera() {
+  direction.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  look.copy(camera.position).add(direction);
+  camera.lookAt(look);
+  camera.updateMatrixWorld();
+}
+
+function renderReflection() {
+  mirrorCamera.position.copy(camera.position);
+  mirrorCamera.position.y *= -1;
+  mirrorCamera.up.set(0,-1,0);
+  mirrorLook.copy(look);
+  mirrorLook.y *= -1;
+  mirrorCamera.lookAt(mirrorLook);
+  mirrorCamera.updateMatrixWorld();
+  mirrorMatrix.multiplyMatrices(mirrorCamera.projectionMatrix,mirrorCamera.matrixWorldInverse);
+  reflecting.value = 1;
+  water.visible = false;
+  renderer.setRenderTarget(reflection);
+  renderer.render(scene,mirrorCamera);
+  renderer.setRenderTarget(null);
+  water.visible = true;
+  reflecting.value = 0;
+  mirrorDirty = false;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const time = elapsed();
+  const delta = Math.min(.06,time-previousTime);
+  previousTime = time;
+  const moving = Math.abs(yaw-goalYaw)+Math.abs(pitch-goalPitch) > .000035;
+  if (moving) {
+    const amount = reduceMotion.matches ? 1 : 1-Math.exp(-delta*9.4);
+    yaw = lerp(yaw,goalYaw,amount);
+    pitch = lerp(pitch,goalPitch,amount);
+    mirrorDirty = true;
+  }
+  const ambient = !reduceMotion.matches && time < 228;
+  if (!ambient && !frameDirty && !mirrorDirty && time > lastRipple+5.2) return;
+  moveCamera();
+  if (mirrorDirty) renderReflection();
+  waterMaterial.uniforms.uTime.value = time;
+  const settle = clamp(time-210,0,18);
+  waterMaterial.uniforms.uFlow.value = reduceMotion.matches ? 0 : Math.min(time,210)+settle-settle*settle/36;
+  renderer.render(scene,camera);
+  frameDirty = false;
+}
+requestAnimationFrame(animate);
+reduceMotion.addEventListener('change',() => { frameDirty = true; });
+
+const canvas = renderer.domElement;
+let drag = null;
+
+function arriveAtWater(ndcX,ndcY) {
+  pointer.set(ndcX,ndcY);
+  arrowRay.setFromCamera(pointer,camera);
+  if (!arrowRay.ray.intersectPlane(surface,hit)) return false;
+  if (hit.z < -54 || hit.z > 7 || hit.x < shore(-1,hit.z)+.12 || hit.x > shore(1,hit.z)-.12) return false;
+  const now = elapsed();
+  ripples[nextRipple].set(hit.x,hit.z,now,0);
+  nextRipple = (nextRipple+1)%ripples.length;
+  lastRipple = now;
+  frameDirty = true;
+  return true;
+}
+
+canvas.addEventListener('pointerdown',event => {
+  if (event.button !== 0 || drag) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: goalYaw, pitch: goalPitch, moved: false };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const dx = event.clientX-drag.x, dy = event.clientY-drag.y;
+  drag.moved ||= Math.hypot(dx,dy)>4;
+  if (!drag.moved) return;
+  goalYaw = clamp(drag.yaw-dx*.00118,-.25,.25);
+  goalPitch = clamp(drag.pitch+dy*.00105,-.195,.17);
+});
+canvas.addEventListener('pointerup',event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.moved) {
+    const rect = canvas.getBoundingClientRect();
+    arriveAtWater((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+  }
+  drag = null;
+});
+for (const eventName of ['pointercancel','lostpointercapture']) {
+  canvas.addEventListener(eventName,event => {
+    if (drag?.id === event.pointerId) drag = null;
+  });
+}
+document.querySelector('#reset').addEventListener('click',() => {
+  goalYaw = 0;
+  goalPitch = -.022;
+});
+canvas.addEventListener('keydown',event => {
+  switch (event.key) {
+    case 'ArrowLeft': goalYaw = clamp(goalYaw-.054,-.25,.25); break;
+    case 'ArrowRight': goalYaw = clamp(goalYaw+.054,-.25,.25); break;
+    case 'ArrowUp': goalPitch = clamp(goalPitch+.044,-.195,.17); break;
+    case 'ArrowDown': goalPitch = clamp(goalPitch-.044,-.195,.17); break;
+    case 'Enter':
+    case ' ':
+      if (!arriveAtWater(0,-.38)) arriveAtWater(0,-.64);
+      break;
+    default: return;
+  }
+  event.preventDefault();
+});
+
+const fullscreen = document.querySelector('#fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener('click',async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.focus();
+  }
+});
+document.addEventListener('fullscreenchange',() => {
+  const label = document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen';
+  fullscreen.setAttribute('aria-label',label);
+  fullscreen.title = label;
+});
+
+const audioButton = document.querySelector('#sound');
+const audioLabel = audioButton.querySelector('span');
+let ambience = null;
+let ambienceRequested = false;
+
+function updateSound(on) {
+  audioButton.setAttribute('aria-pressed',String(on));
+  audioLabel.textContent = on ? 'Sound on' : 'Sound off';
+}
+function fadeSound(track) {
+  if (!track) return;
+  const now = track.context.currentTime;
+  track.level.gain.cancelScheduledValues(now);
+  track.level.gain.setTargetAtTime(0,now,.17);
+  setTimeout(() => { track.context.close().catch(() => {}); },850);
+}
+audioButton.addEventListener('click',async () => {
+  ambienceRequested = !ambienceRequested;
+  if (!ambienceRequested) {
+    fadeSound(ambience);
+    ambience = null;
+    updateSound(false);
+    return;
+  }
+
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  let track;
+  try {
+    const context = new Audio();
+    const length = context.sampleRate*5;
+    const buffer = context.createBuffer(1,length,context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    const audioRandom = randomGenerator(761);
+    let memory = 0;
+    for (let i = 0; i < length; i++) {
+      memory = .965*memory+(audioRandom()*2-1)*.035;
+      const seam = Math.min(1,i/(context.sampleRate*.07),(length-1-i)/(context.sampleRate*.07));
+      samples[i] = (memory*.79+(audioRandom()-.5)*.021)*seam;
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const low = context.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 460;
+    const high = context.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 72;
+    const level = context.createGain();
+    level.gain.value = 0;
+    source.connect(low).connect(high).connect(level).connect(context.destination);
+    track = {context,level};
+    ambience = track;
+    await context.resume();
+    if (ambience !== track) return;
+    const now = context.currentTime;
+    level.gain.setValueAtTime(0,now);
+    level.gain.linearRampToValueAtTime(.23,now+3.4);
+    level.gain.setValueAtTime(.23,now+140);
+    level.gain.linearRampToValueAtTime(0,now+150);
+    source.start();
+    source.stop(now+150.1);
+    source.onended = () => {
+      if (ambience !== track) return;
+      ambience = null;
+      ambienceRequested = false;
+      updateSound(false);
+      context.close().catch(() => {});
+    };
+    updateSound(true);
+  } catch {
+    if (ambience === track || !track) {
+      fadeSound(track);
+      ambience = null;
+      ambienceRequested = false;
+      updateSound(false);
+    }
+  }
+});
+</script>
+</body>
+</html>

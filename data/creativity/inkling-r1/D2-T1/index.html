@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Attic Studio — A Miniature Cutaway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f4ede1;
+    --ink-dim:#c9c2b4;
+    --card:rgba(24,25,32,0.55);
+    --accent:#ffc37a;
+  }
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:radial-gradient(120% 110% at 50% 18%, #33384a 0%, #23262f 46%, #14161d 100%);
+    color:var(--ink);
+  }
+  #app{position:fixed;inset:0;}
+  #app canvas{display:block;}
+  .hud{
+    position:fixed;top:22px;left:24px;pointer-events:none;z-index:5;
+    background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.10);border-radius:16px;
+    padding:16px 20px 14px;box-shadow:0 12px 40px rgba(0,0,0,0.35);
+    max-width:330px;
+  }
+  .hud h1{
+    font-family:'DM Serif Display',serif;font-weight:400;
+    font-size:30px;line-height:1.05;margin:0 0 6px;letter-spacing:0.4px;color:#f8f1e3;
+  }
+  .hud p{margin:0;font-size:12px;line-height:1.5;color:var(--ink-dim);letter-spacing:0.2px;}
+  .hud .rule{height:1px;background:linear-gradient(90deg,transparent,rgba(255,195,122,0.6),transparent);margin:11px 0 9px;}
+  .hud .tiny{font-size:10.5px;color:#9aa091;letter-spacing:1.6px;text-transform:uppercase;color:#a8a394;}
+  .badge{
+    position:fixed;top:22px;right:24px;z-index:5;pointer-events:none;
+    display:flex;align-items:center;gap:9px;
+    background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.10);border-radius:999px;
+    padding:10px 18px;font-size:12.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;
+    transition:all .6s ease;
+  }
+  .badge .dot{width:10px;height:10px;border-radius:50%;background:#ffd27a;box-shadow:0 0 12px 2px rgba(255,210,122,.8);transition:all .6s ease;}
+  .badge.night .dot{background:#8fa3e6;box-shadow:0 0 12px 2px rgba(143,163,230,.7);}
+  .badge.night{color:#cfd6f5;}
+  .hint{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
+    background:rgba(20,21,27,0.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.12);
+    color:#efe7d6;border-radius:999px;padding:11px 22px;
+    font-size:12.5px;letter-spacing:0.4px;display:flex;align-items:center;gap:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);white-space:nowrap;
+    transition:color .5s ease,border-color .5s ease;
+  }
+  .hint svg{flex:none;opacity:.9}
+  .hint b{color:var(--accent);font-weight:600;}
+  @media (max-width:760px){ .hud{max-width:250px} .hud h1{font-size:22px} .hint{font-size:11px;padding:9px 16px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="hud">
+  <div class="tiny">Miniature Cutaway No. 03</div>
+  <h1>The Attic Studio</h1>
+  <div class="rule"></div>
+  <p>An illustrator's corner — tilted drafting table, hand-collected shelves, strict time allotments for naps.</p>
+</div>
+
+<div class="badge" id="badge"><span class="dot"></span><span id="badgeText">Day</span></div>
+
+<div class="hint" id="hint">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc37a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>
+  </svg>
+  <span>Click the <b>desk lamp</b> to switch day &amp; night &nbsp;·&nbsp; drag to orbit &nbsp;·&nbsp; scroll to zoom</span>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- helpers ---------------- */
+const lerp = (a,b,t)=>a+(b-a)*t;
+const rand = (a,b)=>a+Math.random()*(b-a);
+function lerpRGB(a,b,t){return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];}
+function rgb(arr){return `rgb(${arr[0]|0},${arr[1]|0},${arr[2]|0})`;}
+function shadeColor(hex,k){
+  const c=parseInt(hex.slice(1),16);
+  const r=Math.min(255,((c>>16)&255)*k), g=Math.min(255,((c>>8)&255)*k), b=Math.min(255,(c&255)*k);
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+
+/* ---------------- renderer / scene / camera ---------------- */
+const app = document.getElementById('app');
+const scene = new THREE.Scene();
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+app.appendChild(renderer.domElement);
+
+const aspect = window.innerWidth/window.innerHeight;
+const D = 6.3;
+const camera = new THREE.OrthographicCamera(-D*aspect, D*aspect, D, -D, 0.1, 120);
+camera.position.set(10, 12, 10);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.rotateSpeed = 0.55;
+controls.minZoom = 0.55;
+controls.maxZoom = 2.6;
+const isoPolar = Math.atan2(Math.hypot(10,10), 10); // 54.7°
+controls.minPolarAngle = isoPolar;
+controls.maxPolarAngle = isoPolar;
+controls.update();
+
+/* ---------------- lights ---------------- */
+const hemi = new THREE.HemisphereLight(0xd6e6ff, 0x8a6a44, 0.55);
+scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, 0.10);
+scene.add(amb);
+
+const sun = new THREE.DirectionalLight(0xffe2b0, 3.0);
+sun.position.set(1.4, 9.0, -12);
+sun.target.position.set(0.4, 0.3, 3.8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -11; sun.shadow.camera.right = 11;
+sun.shadow.camera.top = 11;  sun.shadow.camera.bottom = -11;
+sun.shadow.camera.near = 1;  sun.shadow.camera.far = 36;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+const lampLight = new THREE.PointLight(0xffa95e, 1.5, 0, 2);
+lampLight.castShadow = true;
+lampLight.shadow.mapSize.set(512, 512);
+lampLight.shadow.bias = -0.012;
+lampLight.shadow.camera.near = 0.05;
+lampLight.shadow.camera.far = 14;
+
+/* ---------------- canvas textures ---------------- */
+function makeFloorTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const ctx=c.getContext('2d');
+  const plankH=64;
+  for(let y=0;y<8;y++){
+    ctx.fillStyle=shadeColor('#c79a68', 0.88+Math.random()*0.24);
+    ctx.fillRect(0,y*plankH,512,plankH);
+    ctx.strokeStyle='rgba(110,72,40,0.28)'; ctx.lineWidth=1.5;
+    for(let i=0;i<3;i++){
+      const gy=y*plankH+12+Math.random()*(plankH-24);
+      ctx.beginPath(); ctx.moveTo(0,gy);
+      ctx.bezierCurveTo(170,gy+rand(-5,5), 340,gy+rand(-5,5), 512,gy+rand(-4,4));
+      ctx.stroke();
+    }
+    ctx.fillStyle='rgba(88,58,32,0.6)'; ctx.fillRect(0,y*plankH,512,2.5);
+    const sx=Math.random()*512; ctx.fillRect(sx,y*plankH,2.5,plankH);
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(2.3,1.7); t.anisotropy=8;
+  return t;
+}
+
+function makePlateTexture(){
+  const c=document.createElement('canvas'); c.width=512; c.height=96;
+  const ctx=c.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,96);
+  g.addColorStop(0,'#d8b96e'); g.addColorStop(0.5,'#b98f45'); g.addColorStop(1,'#8f6c33');
+  ctx.fillStyle=g; ctx.fillRect(0,0,512,96);
+  ctx.strokeStyle='rgba(70,48,18,0.7)'; ctx.lineWidth=5; ctx.strokeRect(7,7,498,82);
+  ctx.fillStyle='#3d2c12';
+  ctx.font='600 34px Georgia, serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.letterSpacing='6px';
+  ctx.fillText('THE ATTIC STUDIO', 256, 52);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeArtTexture(hueA, hueB, sunX, sunY, hill){
+  const c=document.createElement('canvas'); c.width=128; c.height=160;
+  const ctx=c.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,160);
+  g.addColorStop(0,hueA); g.addColorStop(1,hueB);
+  ctx.fillStyle=g; ctx.fillRect(0,0,128,160);
+  ctx.fillStyle='#fff3c9'; ctx.beginPath(); ctx.arc(sunX,sunY,14,0,7); ctx.fill();
+  ctx.fillStyle='rgba(40,50,40,0.55)';
+  ctx.beginPath(); ctx.moveTo(0,160); ctx.lineTo(0,hill); ctx.lineTo(55,hill-28); ctx.lineTo(128,hill-6); ctx.lineTo(128,160); ctx.closePath(); ctx.fill();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
+/* sky canvas — redrawn as day/night blends */
+const skyC=document.createElement('canvas'); skyC.width=256; skyC.height=256;
+const sctx=skyC.getContext('2d');
+const skyTex=new THREE.CanvasTexture(skyC); skyTex.colorSpace=THREE.SRGBColorSpace;
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*0.62,r:0.6+Math.random()*1.3,a:Math.random()}));
+let lastSkyN=-1;
+function drawSky(n){
+  if(Math.abs(n-lastSkyN)<0.002) return;
+  lastSkyN=n;
+  const top=lerpRGB([86,148,205],[10,14,36],n);
+  const mid=lerpRGB([168,203,228],[30,40,74],n);
+  const bot=lerpRGB([255,214,160],[66,68,104],n);
+  const g=sctx.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,rgb(top)); g.addColorStop(0.55,rgb(mid)); g.addColorStop(1,rgb(bot));
+  sctx.fillStyle=g; sctx.fillRect(0,0,256,256);
+  if(n>0.03){
+    for(const s of stars){
+      sctx.globalAlpha=n*(0.3+0.7*s.a);
+      sctx.fillStyle='#ffffff';
+      sctx.beginPath(); sctx.arc(s.x*256,s.y*150,s.r,0,7); sctx.fill();
+    }
+    sctx.globalAlpha=1;
+  }
+  if(n<0.97){
+    sctx.save(); sctx.globalAlpha=1-n;
+    const rg=sctx.createRadialGradient(168,74,4,168,74,48);
+    rg.addColorStop(0,'rgba(255,250,225,1)'); rg.addColorStop(0.35,'rgba(255,236,170,0.9)'); rg.addColorStop(1,'rgba(255,226,150,0)');
+    sctx.fillStyle=rg; sctx.beginPath(); sctx.arc(168,74,48,0,7); sctx.fill();
+    sctx.fillStyle='#fff7dd'; sctx.beginPath(); sctx.arc(168,74,17,0,7); sctx.fill();
+    sctx.restore();
+  }
+  if(n>0.03){
+    sctx.save(); sctx.globalAlpha=n;
+    const rg=sctx.createRadialGradient(168,74,4,168,74,46);
+    rg.addColorStop(0,'rgba(232,238,252,0.9)'); rg.addColorStop(1,'rgba(232,238,252,0)');
+    sctx.fillStyle=rg; sctx.beginPath(); sctx.arc(168,74,46,0,7); sctx.fill();
+    sctx.fillStyle='#e9edf6'; sctx.beginPath(); sctx.arc(168,74,16,0,7); sctx.fill();
+    sctx.fillStyle='#c6cddd';
+    sctx.beginPath(); sctx.arc(162,70,4,0,7); sctx.fill();
+    sctx.beginPath(); sctx.arc(174,80,3,0,7); sctx.fill();
+    sctx.restore();
+  }
+  skyTex.needsUpdate=true;
+}
+drawSky(0);
+
+/* radial glow for the bulb */
+function makeGlowTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=128;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(64,64,2,64,64,64);
+  g.addColorStop(0,'rgba(255,220,160,1)'); g.addColorStop(0.35,'rgba(255,180,100,0.5)'); g.addColorStop(1,'rgba(255,170,90,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
+/* shaft alpha gradient */
+function makeShaftAlpha(){
+  const c=document.createElement('canvas'); c.width=4; c.height=128;
+  const ctx=c.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,128);
+  g.addColorStop(0,'#000000'); g.addColorStop(1,'#ffffff');
+  ctx.fillStyle=g; ctx.fillRect(0,0,4,128);
+  return new THREE.CanvasTexture(c);
+}
+
+/* ---------------- materials ---------------- */
+const matFloor = new THREE.MeshStandardMaterial({map:makeFloorTexture(), roughness:0.75, metalness:0.02});
+const matBase  = new THREE.MeshStandardMaterial({color:0x5a3a22, roughness:0.6, metalness:0.05});
+const matTrim  = new THREE.MeshStandardMaterial({color:0x412a18, roughness:0.55});
+const matWall  = new THREE.MeshStandardMaterial({color:0xecdfc6, roughness:0.96});
+const matSkirt = new THREE.MeshStandardMaterial({color:0xf4ead6, roughness:0.85});
+const matWoodDesk = new THREE.MeshStandardMaterial({color:0x8a5a34, roughness:0.62});
+const matWoodDark = new THREE.MeshStandardMaterial({color:0x55371f, roughness:0.65});
+const matShelf = new THREE.MeshStandardMaterial({color:0x6e4630, roughness:0.7});
+const matShelfBack = new THREE.MeshStandardMaterial({color:0x54341f, roughness:0.8});
+const matWhite = new THREE.MeshStandardMaterial({color:0xf3ead9, roughness:0.8});
+const matBrass = new THREE.MeshStandardMaterial({color:0xc9a15a, roughness:0.35, metalness:0.75});
+const matMetal = new THREE.MeshStandardMaterial({color:0x3b3f46, roughness:0.45, metalness:0.6});
+
+const bulbMat = new THREE.MeshStandardMaterial({color:0xfff2cf, emissive:0xffc37a, emissiveIntensity:0.7, roughness:0.4});
+const shadeMat = new THREE.MeshStandardMaterial({color:0x2e5a4c, roughness:0.5, metalness:0.25, emissive:0xff9a4d, emissiveIntensity:0.0, side:THREE.DoubleSide});
+
+/* ---------------- meshes ---------------- */
+const lampClickable = [];
+function mesh(geo, mat, x=0,y=0,z=0, cast=true, recv=true){
+  const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z);
+  m.castShadow=cast; m.receiveShadow=recv; return m;
+}
+function box(w,h,d,mat,x,y,z,cast=true,recv=true){ return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,cast,recv); }
+function cyl(rt,rb,h,mat,x=0,y=0,z=0,seg=24,cast=true,recv=true){ return mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat,x,y,z,cast,recv); }
+
+/* ---- base ---- */
+const base = box(15.5,1.2,11.5,matBase,0,-0.6,0,false,true);
+const baseTrim = box(15.85,0.22,11.85,matTrim,0,-0.16,0,false,true);
+scene.add(base, baseTrim);
+const plate = mesh(new THREE.BoxGeometry(3.6,0.52,0.1), new THREE.MeshStandardMaterial({map:makePlateTexture(), roughness:0.35, metalness:0.55}), 0,-0.45,5.78,false,false);
+scene.add(plate);
+
+/* ---- floor ---- */
+const floor = box(13.4,0.3,9.4,matFloor,0,0.15,0,false,true);
+scene.add(floor);
+const FLOOR_TOP = 0.3;
+
+/* ---- walls (cutaway: floor + back + left) ---- */
+const WALL_H = 5.5, WALL_TOP = FLOOR_TOP + WALL_H; // 5.8
+const backZ = -4.5 + 0.15; // wall centre z
+const leftX = -6.5 + 0.15;
+
+// back wall around window opening: x 0.9..3.5, y 2.2..4.4
+scene.add(box(7.4, WALL_H, 0.3, matWall, -2.8, FLOOR_TOP+WALL_H/2, backZ,false,true));
+scene.add(box(3.0, WALL_H, 0.3, matWall,  5.0, FLOOR_TOP+WALL_H/2, backZ,false,true));
+scene.add(box(2.6, 1.9, 0.3, matWall, 2.2, FLOOR_TOP+0.95, backZ,false,true));
+scene.add(box(2.6, 1.4, 0.3, matWall, 2.2, 4.4+0.7, backZ,false,true));
+// left wall
+scene.add(box(0.3, WALL_H, 9.4, matWall, leftX, FLOOR_TOP+WALL_H/2, 0,false,true));
+// cutaway caps
+scene.add(box(13.4,0.16,0.42, matWoodDark, 0, WALL_TOP+0.08, backZ, false,true));
+scene.add(box(0.42,0.16,9.4, matWoodDark, leftX, WALL_TOP+0.08, 0, false,true));
+// skirting boards
+scene.add(box(13.0,0.22,0.06, matSkirt, 0, FLOOR_TOP+0.11, -4.19, false,true));
+const skirtL = box(0.06,0.22,9.0, matSkirt, -6.19, FLOOR_TOP+0.11, 0, false,true);
+scene.add(skirtL);
+
+/* ---- window ---- */
+const winGroup = new THREE.Group();
+const frameMat = new THREE.MeshStandardMaterial({color:0xf4ecdd, roughness:0.55});
+// frame around opening
+winGroup.add(box(2.9,0.16,0.4, frameMat, 2.2, 2.2-0.08, backZ));
+winGroup.add(box(2.9,0.16,0.4, frameMat, 2.2, 4.4+0.08, backZ));
+winGroup.add(box(0.16,2.36,0.4, frameMat, 0.9-0.08, 3.3, backZ));
+winGroup.add(box(0.16,2.36,0.4, frameMat, 3.5+0.08, 3.3, backZ));
+// mullions
+winGroup.add(box(0.09,2.2,0.12, frameMat, 2.2, 3.3, backZ));
+winGroup.add(box(2.6,0.09,0.12, frameMat, 2.2, 3.3, backZ));
+// sill
+winGroup.add(box(3.2,0.12,0.6, frameMat, 2.2, 2.14, backZ+0.1));
+// glass
+const glass = mesh(new THREE.PlaneGeometry(2.6,2.2), new THREE.MeshStandardMaterial({color:0xcfe4ee, transparent:true, opacity:0.10, roughness:0.1, metalness:0.1, side:THREE.DoubleSide}), 2.2, 3.3, backZ, false,false);
+winGroup.add(glass);
+scene.add(winGroup);
+
+/* ---- sky plane + sunbeam shaft ---- */
+const sky = mesh(new THREE.PlaneGeometry(34,18), new THREE.MeshBasicMaterial({map:skyTex}), 0, 4.6, -6.4, false,false);
+scene.add(sky);
+
+const shaftGeo = new THREE.PlaneGeometry(2.5, 9.0);
+shaftGeo.translate(0, 4.5, 0);
+const shaftMat = new THREE.MeshBasicMaterial({color:0xffe9bd, transparent:true, opacity:0.15, alphaMap:makeShaftAlpha(), blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
+const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+shaft.position.set(2.2, 3.35, -4.32);
+const shaftDir = new THREE.Vector3(0.4-2.2, 0.32-3.35, 3.8-(-4.32)).normalize();
+shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), shaftDir);
+scene.add(shaft);
+
+/* ---- desk (tilted drafting table) ---- */
+const desk = new THREE.Group();
+desk.position.set(2.15, FLOOR_TOP, -1.65);
+desk.rotation.y = -0.07;
+scene.add(desk);
+
+const deskTop = new THREE.Group();
+deskTop.position.set(0, 1.58, 0);
+deskTop.rotation.x = 0.46;
+desk.add(deskTop);
+
+const topBoard = box(2.7, 0.12, 1.7, matWoodDesk, 0, 0, 0);
+deskTop.add(topBoard);
+deskTop.add(box(2.7, 0.10, 0.07, matWoodDark, 0, -0.05, 0.85)); // front lip
+
+// legs (front lower, back raised)
+desk.add(box(0.15, 1.16, 0.15, matWoodDark, -1.15, 0.58,  0.55));
+desk.add(box(0.15, 1.16, 0.15, matWoodDark,  1.15, 0.58,  0.55));
+desk.add(box(0.15, 1.95, 0.15, matWoodDark, -1.15, 0.97, -0.60));
+desk.add(box(0.15, 1.95, 0.15, matWoodDark,  1.15, 0.97, -0.60));
+desk.add(box(2.35, 0.10, 0.10, matWoodDark, 0, 0.62, -0.60)); // cross bar
+
+/* ---- desk lamp (clickable) ---- */
+const lamp = new THREE.Group();
+lamp.position.set(1.00, 0.06, -0.40);
+deskTop.add(lamp);
+
+const lampBase = cyl(0.20, 0.25, 0.08, matMetal, 0, 0.04, 0, 28);
+const lampBaseRing = cyl(0.21, 0.21, 0.03, matBrass, 0, 0.09, 0, 28);
+const lampPole = cyl(0.045, 0.045, 0.80, matMetal, 0, 0.48, 0, 16);
+lamp.add(lampBase, lampBaseRing, lampPole);
+
+const armPivot = new THREE.Group();
+armPivot.position.set(0, 0.86, 0);
+armPivot.rotation.z = 0.75;
+lamp.add(armPivot);
+
+const armGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.85, 16);
+armGeo.translate(0, 0.425, 0);
+const lampArm = mesh(armGeo, matMetal, 0, 0, 0);
+armPivot.add(lampArm);
+
+const joint = mesh(new THREE.SphereGeometry(0.085, 16, 12), matBrass, 0, 0.85, 0);
+armPivot.add(joint);
+
+const shadeGroup = new THREE.Group();
+shadeGroup.position.set(0, 0.85, 0);
+shadeGroup.rotation.z = -0.75;
+armPivot.add(shadeGroup);
+
+const shade = mesh(new THREE.CylinderGeometry(0.10, 0.34, 0.36, 28, 1, true), shadeMat, 0, -0.04, 0);
+shadeGroup.add(shade);
+
+const bulb = mesh(new THREE.SphereGeometry(0.075, 16, 12), bulbMat, 0, -0.17, 0, false,false);
+shadeGroup.add(bulb);
+
+const glowTex = makeGlowTexture();
+const glowMat = new THREE.SpriteMaterial({map:glowTex, transparent:true, opacity:0.2, blending:THREE.AdditiveBlending, depthWrite:false});
+const glow = new THREE.Sprite(glowMat);
+glow.scale.set(1.0, 1.0, 1.0);
+glow.position.set(0, -0.20, 0);
+shadeGroup.add(glow);
+
+lampLight.position.set(0, -0.22, 0);
+shadeGroup.add(lampLight);
+
+lamp.traverse(o=>{ if(o.isMesh) lampClickable.push(o); });
+
+/* ---- papers & mug & pencil cup on desk ---- */
+const paperMat = new THREE.MeshStandardMaterial({color:0xf7f3e8, roughness:0.9});
+const paper1 = box(0.68,0.018,0.88, paperMat, -0.35, 0.075, 0.22);
+paper1.rotation.y = 0.08;
+const paper2 = box(0.68,0.018,0.88, new THREE.MeshStandardMaterial({color:0xf0e9d8, roughness:0.9}), -0.32, 0.095, 0.24);
+paper2.rotation.y = -0.14;
+deskTop.add(paper1, paper2);
+const sketch = box(0.40,0.008,0.5, new THREE.MeshStandardMaterial({color:0x2e2a26, roughness:0.9}), -0.33, 0.108, 0.24, false,false);
+sketch.rotation.y = -0.14;
+deskTop.add(sketch);
+
+const mug = cyl(0.115, 0.10, 0.24, new THREE.MeshStandardMaterial({color:0xd9c27a, roughness:0.5}), -1.05, 0.17, 0.32, 20);
+const mugHandle = mesh(new THREE.TorusGeometry(0.07,0.02,10,20,Math.PI), mug.material, -1.05+0.13, 0.17, 0.32);
+mugHandle.rotation.z = -Math.PI/2;
+deskTop.add(mug, mugHandle);
+
+const cup = cyl(0.12, 0.10, 0.26, new THREE.MeshStandardMaterial({color:0xb5563f, roughness:0.6}), -1.02, 0.19, -0.38, 20);
+deskTop.add(cup);
+const pencilColors=[0xe0a458, 0x5b7a8c, 0x7f9c6f];
+pencilColors.forEach((c,i)=>{
+  const p = cyl(0.022,0.022,0.55, new THREE.MeshStandardMaterial({color:c, roughness:0.6}), -1.02+(i-1)*0.045, 0.44, -0.38, 8);
+  p.rotation.z = (i-1)*0.22; p.rotation.x = (i%2? -1:1)*0.10;
+  deskTop.add(p);
+});
+
+/* ---- bookshelf ---- */
+const shelf = new THREE.Group();
+shelf.position.set(-3.55, FLOOR_TOP, -3.83);
+scene.add(shelf);
+
+const SHELF_W = 4.4, SHELF_H = 3.75, SHELF_D = 0.72;
+shelf.add(box(SHELF_W, 0.09, SHELF_D, matShelf, 0, 0.045, 0));               // bottom
+shelf.add(box(SHELF_W, 0.09, SHELF_D, matShelf, 0, SHELF_H-0.045, 0));       // top
+shelf.add(box(0.09, SHELF_H, SHELF_D, matShelf, -SHELF_W/2+0.045, SHELF_H/2, 0));
+shelf.add(box(0.09, SHELF_H, SHELF_D, matShelf,  SHELF_W/2-0.045, SHELF_H/2, 0));
+shelf.add(box(SHELF_W-0.1, SHELF_H-0.1, 0.07, matShelfBack, 0, SHELF_H/2, -SHELF_D/2+0.05));
+const shelfYs=[1.05, 2.05, 3.05];
+shelfYs.forEach(y=> shelf.add(box(SHELF_W-0.16, 0.07, SHELF_D-0.08, matShelf, 0, y, 0)));
+
+const bookPalette = [0xc95d63,0xe0a458,0x7f9c6f,0x5b7a8c,0x8d6f9e,0xd9c27a,0xb5553f,0x4e6e5d,0xa34a6b,0x3f6b6e,0xcf8358,0x6d5a8d];
+const rows = [
+  {surface:0.095, maxH:0.80},
+  {surface:1.085, maxH:0.80},
+  {surface:2.085, maxH:0.80},
+  {surface:3.085, maxH:0.50}
+];
+let bookCount = 0;
+rows.forEach((row, ri)=>{
+  let x = -2.02;
+  while(x < 1.88){
+    if(Math.random() < 0.12){ x += 0.28; continue; } // occasional gap
+    const w = rand(0.15, 0.30);
+    const h = rand(0.52, row.maxH);
+    if(x + w > 2.02) break;
+    const d = rand(0.40, 0.56);
+    const color = bookPalette[(Math.random()*bookPalette.length)|0];
+    const book = box(w, h, d, new THREE.MeshStandardMaterial({color, roughness:0.75}), x + w/2, row.surface + h/2, rand(-0.05,0.05));

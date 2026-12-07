@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>New York, in motion | Street Level</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3ea;
+      --ink: #222722;
+      --muted: #615e54;
+      --rule: #d8d1c3;
+      --red: #c83b29;
+      --line: #df5139;
+      --map: #192421;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    :focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
+    ::selection { background: #f1b8a5; color: var(--ink); }
+    [id] { scroll-margin-top: 24px; }
+
+    .shell { width: min(1296px, calc(100% - 112px)); margin-inline: auto; }
+    .skip {
+      position: fixed;
+      z-index: 5;
+      top: 10px;
+      left: 10px;
+      padding: 10px 15px;
+      background: var(--paper);
+      transform: translateY(-150%);
+    }
+    .skip:focus { transform: translateY(0); }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 76px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand > span { font-size: 20px; font-weight: 700; letter-spacing: -.065em; }
+    .brand svg { display: block; }
+    nav { display: flex; align-items: center; gap: 32px; }
+    nav a { color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+    nav a:hover, .chapter:hover .chapter-link { color: var(--red); }
+    nav a:last-child { display: inline-flex; align-items: center; gap: 6px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+      gap: 48px;
+      align-items: stretch;
+      padding-block: 35px 34px;
+    }
+    .hero-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--red);
+      font: 600 11px/1.5 var(--mono);
+      letter-spacing: .095em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 15px; height: 1px; background: currentColor; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1 {
+      margin: 13px 0 17px -3px;
+      font: 400 clamp(74px, 8vw, 116px)/.79 var(--serif);
+      letter-spacing: -.04em;
+    }
+    h1 em { display: block; color: var(--red); font-weight: 400; }
+    .intro { max-width: 390px; color: #4b4d43; font-size: 16px; line-height: 1.55; }
+    .hero-facts {
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      margin: 21px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--rule);
+    }
+    .hero-facts div + div { border-left: 1px solid var(--rule); padding-left: 20px; }
+    .hero-facts dt { color: var(--muted); font: 500 10px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .hero-facts dd { margin: 1px 0 0; font: 400 25px/1 var(--serif); }
+
+    .network {
+      position: relative;
+      isolation: isolate;
+      min-height: 370px;
+      overflow: hidden;
+      background: var(--map);
+      color: #f6f1e6;
+    }
+    .network > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .map-top, .map-bottom {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-inline: 18px;
+      pointer-events: none;
+    }
+    .map-top {
+      top: 0;
+      padding-block: 15px 23px;
+      background: linear-gradient(#121c19e8, #121c1900);
+    }
+    .map-bottom {
+      bottom: 0;
+      padding-block: 23px 14px;
+      background: linear-gradient(transparent, #111b18f2);
+    }
+    .map-title, .map-time, .map-note {
+      color: #e3e2d4;
+      font: 500 10px/1.4 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .map-title, .map-time { display: inline-flex; align-items: center; gap: 8px; }
+    .map-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f47b60; box-shadow: 0 0 0 3px #f47b6029; }
+    .map-time { padding: 5px 7px; border: 1px solid #adb5a457; background: #1c2823; font-variant-numeric: tabular-nums; }
+    .legend { display: flex; gap: 13px; align-items: center; }
+    .legend-item { display: flex; align-items: center; gap: 5px; color: #e4e3d8; font: 500 10px/1 var(--mono); white-space: nowrap; }
+    .legend-item i { display: block; width: 12px; height: 3px; border-radius: 3px; background: var(--route); }
+    .land-label { fill: #a5ac9b; font: 500 10px var(--mono); letter-spacing: 2px; }
+    .water-label { fill: #82978a; font: 10px var(--mono); letter-spacing: 2.4px; }
+    .route-casing use { fill: none; stroke: #18221e; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+    .routes use { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+    .station { cursor: pointer; outline: none; }
+    .station .node { fill: #18241f; stroke: #f6efda; stroke-width: 1.7; }
+    .station .halo { fill: #f7e8bf; fill-opacity: .15; stroke: #f6efda; stroke-opacity: .58; stroke-width: 1; opacity: 0; }
+    .station:hover .halo, .station:focus-visible .halo, .station[aria-pressed="true"] .halo { opacity: 1; }
+    .station[aria-pressed="true"] .node { fill: #fff3d9; }
+    .station-name { fill: #f8f2e7; font: 500 11px var(--sans); }
+
+    .day { border-top: 1px solid var(--ink); padding-top: 20px; }
+    .section-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; }
+    h2 { margin-top: 2px; font: 400 clamp(36px, 4vw, 54px)/1 var(--serif); letter-spacing: -.025em; }
+    .play {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      min-height: 38px;
+      margin-bottom: 3px;
+      padding: 0 13px;
+      border: 1px solid #c8beaf;
+      border-radius: 3px;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .play:hover { border-color: var(--red); color: var(--red); }
+    .play svg { width: 12px; height: 12px; color: var(--red); }
+    .chart-layout { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 26px; margin-top: 17px; }
+    .readout {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 11px 18px 11px 0;
+      border-right: 1px solid var(--rule);
+    }
+    .hour-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--red);
+      font: 600 12px/1.5 var(--mono);
+      white-space: nowrap;
+    }
+    .hour-label svg { width: 15px; height: 15px; }
+    .value { margin: 3px 0 1px -2px; font: 400 57px/.97 var(--serif); letter-spacing: -.035em; }
+    .unit { color: var(--muted); font-size: 13px; }
+    .phase {
+      margin-top: 12px;
+      padding: 4px 7px;
+      border-radius: 2px;
+      background: #f0e2d5;
+      color: #843829;
+      font: 500 10px/1.2 var(--mono);
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .plot {
+      position: relative;
+      min-width: 0;
+      height: 176px;
+      cursor: crosshair;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .plot:has(input:focus-visible) { outline: 2px solid var(--red); outline-offset: 5px; }
+    .hour-input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
+    .gridline { stroke: #ded7ca; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .axis { fill: #625f53; font: 11px var(--mono); }
+    .axis.selected { fill: var(--red); font-weight: 600; }
+    .curve { fill: none; stroke: var(--line); stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    #guide { stroke: #bd4735; stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+    #point { fill: var(--red); stroke: var(--paper); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+    .chart-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 0 17px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .chart-caption a { text-underline-offset: 3px; }
+    .chart-caption a:hover { color: var(--red); }
+
+    .pattern { padding: 30px 0 37px; }
+    .chapters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 22px; }
+    .chapter { display: block; padding: 13px 0 0; border-top: 1px solid var(--rule); text-decoration: none; }
+    .chapter time { display: block; color: var(--red); font: 600 11px/1.5 var(--mono); }
+    .chapter h3 { margin: 4px 0 5px; font: 400 32px/1 var(--serif); }
+    .chapter p { max-width: 34ch; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .chapter-link { display: inline-block; margin-top: 9px; font-size: 12px; font-weight: 700; text-underline-offset: 3px; }
+    .chapter:hover .chapter-link { text-decoration: underline; }
+    .method { display: grid; grid-template-columns: 1fr 2fr; gap: 26px; padding: 25px 0 40px; border-top: 1px solid var(--ink); }
+    .method p { max-width: 68ch; margin: 4px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    details { max-width: 530px; }
+    summary { width: fit-content; cursor: pointer; font-size: 13px; font-weight: 700; }
+    table { width: 100%; margin-top: 12px; border-collapse: collapse; font: 12px/1.4 var(--mono); }
+    th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
+    th:last-child, td:last-child { text-align: right; }
+    footer { padding: 15px 0 24px; border-top: 1px solid var(--rule); }
+    footer a { color: var(--muted); font-size: 12px; text-underline-offset: 3px; }
+
+    @media (max-width: 1100px) {
+      .shell { width: calc(100% - 72px); }
+      .hero { gap: 32px; }
+      .network { min-height: 345px; }
+      .chart-layout { grid-template-columns: 205px minmax(0, 1fr); gap: 20px; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 36px); }
+      .masthead { height: 62px; }
+      nav { gap: 14px; }
+      nav a { font-size: 11px; }
+      nav a:nth-child(2) { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 22px; padding-block: 27px 24px; }
+      h1 { font-size: clamp(75px, 13vw, 104px); }
+      .network { min-height: 0; height: clamp(252px, 65vw, 378px); }
+      .map-top, .map-bottom { padding-inline: 11px; }
+      .legend { gap: 8px; }
+      .map-note { font-size: 9px; }
+      .chart-layout { grid-template-columns: 1fr; gap: 9px; }
+      .readout { padding: 1px 0 5px; border: 0; }
+      .value { font-size: 48px; }
+      .phase { margin-top: 7px; }
+      .plot { height: 150px; }
+      .axis { font-size: 17px; }
+      .chart-caption { font-size: 11px; }
+      .chapters, .method { grid-template-columns: 1fr; gap: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to story</a>
+
+  <header class="masthead shell" id="top">
+    <a class="brand" href="#top" aria-label="Street Level home">
+      <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="16" fill="#c83b29"/>
+        <path d="M8 21h5l7-10h4M8 15h5m6 6h5" fill="none" stroke="#fff6e8" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="13" cy="21" r="2" fill="#fff6e8"/>
+        <circle cx="20" cy="11" r="2" fill="#fff6e8"/>
+      </svg>
+      <span>Street Level</span>
+    </a>
+    <nav aria-label="Story sections">
+      <a href="#day">The day</a>
+      <a href="#pattern">The rush hours</a>
+      <a href="#method">About the data <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">A weekday below street level</p>
+        <h1 id="title">New York,<em>in motion.</em></h1>
+        <p class="intro">From the quietest hour before dawn to the evening rush, follow 24 hours of subway entries in New York City.</p>
+        <dl class="hero-facts">
+          <div>
+            <dt>Modeled daily entries</dt>
+            <dd id="daily-total">5.04 million</dd>
+          </div>
+          <div>
+            <dt>Busiest hour</dt>
+            <dd>8–9 a.m.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <figure class="network" aria-label="Schematic map of selected New York City subway routes">
+        <svg viewBox="0 0 680 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-label="Selected subway routes and stations">
+          <defs>
+            <path id="jersey" d="M0 0H283L272 32 257 50 246 77 227 94 221 118 199 146 191 173 175 196 167 219 151 238 138 265 119 287 99 299 85 323 64 337 48 360H0Z"/>
+            <path id="manhattan" d="M202 314 209 298 216 278 230 251 247 228 266 204 279 181 296 161 312 141 329 123 343 103 357 83 374 67 388 43 393 27 409 11 420 13 418 31 407 50 402 69 391 91 381 113 367 133 356 154 341 174 324 194 313 214 298 233 282 250 267 269 254 289 241 307 236 324 223 337 210 334 203 326Z"/>
+            <path id="bronx" d="M428 0H680V18L638 27 605 23 581 36 551 39 529 56 511 60 496 75 472 86 454 88 437 103 417 106 400 111 405 91 413 72 415 54 426 35 430 18Z"/>
+            <path id="brooklyn" d="M680 30V360H256L253 345 260 327 275 315 276 303 270 294 278 282 290 278 309 256 316 240 335 227 352 221 362 207 375 195 379 181 393 172 406 153 421 144 435 133 454 128 471 109 471 98 498 85 514 74 538 65 555 55 582 53 605 39 638 41Z"/>
+            <clipPath id="jersey-clip"><use href="#jersey"/></clipPath>
+            <clipPath id="manhattan-clip"><use href="#manhattan"/></clipPath>
+            <clipPath id="bronx-clip"><use href="#bronx"/></clipPath>
+            <clipPath id="brooklyn-clip"><use href="#brooklyn"/></clipPath>
+            <pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M30 0H0V30" fill="none" stroke="#b5bfa2" stroke-opacity=".075" stroke-width="1"/>
+            </pattern>
+            <pattern id="street-grid" width="29" height="23" patternUnits="userSpaceOnUse">
+              <path d="M0 0H29M0 11H29M0 23H29M0 0V23M17 0V23M29 0V23" fill="none" stroke="#8b9a81" stroke-opacity=".25" stroke-width=".7"/>
+              <path d="M0 0H29M0 0V23" fill="none" stroke="#939e87" stroke-opacity=".24" stroke-width="1.2"/>
+            </pattern>
+            <pattern id="streets-nw" href="#street-grid" patternTransform="rotate(27)"/>
+            <pattern id="streets-ne" href="#street-grid" patternTransform="rotate(-19)"/>
+            <pattern id="streets-ny" href="#street-grid" patternTransform="rotate(35) scale(.65)"/>
+            <pattern id="streets-bk" href="#street-grid" patternTransform="rotate(31)"/>
+            <radialGradient id="map-light">
+              <stop offset="0" stop-color="#697259" stop-opacity=".38"/>
+              <stop offset="1" stop-color="#121c17" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+            <path id="red-route" d="M553 -8 516 21Q502 32 483 38L452 49Q421 61 401 89L372 133 347 166 316 202 288 232 264 260 241 291 226 321Q223 333 241 341L260 346Q282 351 301 342L345 328 390 317 428 306Q448 302 471 312L518 338 562 372"/>
+            <path id="gold-route" d="M690 92L643 95Q617 95 593 104L551 124 516 145Q504 154 486 152L432 149Q408 149 387 161L354 177Q342 185 329 202L295 242 273 269Q260 284 262 304L266 318Q275 340 304 339L354 332Q370 328 386 337L427 363"/>
+            <path id="blue-route" d="M414 -12L390 44 366 72Q353 87 342 103L321 134 298 163 277 192 256 222 236 254 222 283 219 304Q217 321 236 325L254 327Q275 327 293 314L340 283 384 253Q407 237 435 236L479 234Q499 232 519 222L547 208Q563 201 587 199L688 184"/>
+          </defs>
+
+          <rect width="680" height="360" fill="#192522"/>
+          <rect width="680" height="360" fill="url(#map-grid)"/>
+          <g fill="#2d3931" stroke="#62745f" stroke-width="1" stroke-opacity=".67">
+            <use href="#jersey"/><use href="#bronx"/><use href="#brooklyn"/>
+            <use href="#manhattan" fill="#394439"/>
+            <path d="m152 328 9-14 8 1-2 13-9 12-8-3Z"/>
+            <path d="m315 231 28-33 8-15 5 4-5 15-29 36-7 1Z"/>
+          </g>
+          <g>
+            <rect width="680" height="360" fill="url(#streets-nw)" clip-path="url(#jersey-clip)"/>
+            <rect width="680" height="360" fill="url(#streets-ne)" clip-path="url(#bronx-clip)"/>
+            <rect width="680" height="360" fill="url(#streets-bk)" clip-path="url(#brooklyn-clip)"/>
+            <rect width="680" height="360" fill="url(#streets-ny)" clip-path="url(#manhattan-clip)"/>
+          </g>
+          <g fill="#4c5b43" stroke="#758369" stroke-opacity=".4" stroke-width=".8">
+            <path d="m320 151 31-40 13 9-29 41Z"/>
+            <path d="m531 271 21-17 27 9 2 21-28 11-25-7Z"/>
+            <path d="m463 37 14-19 29-7 12 19-19 13-24 1Z"/>
+            <path d="m71 139 21-23 23 5 9 15-20 17-27 5Z"/>
+          </g>
+          <g fill="none" stroke="#81917c" stroke-opacity=".30" stroke-width="1.5">
+            <path d="M0 227 73 195 142 173 198 176M6 286 66 258 120 249 156 234M83 0 93 60 117 113 151 152 190 172"/>
+            <path d="M324 360 359 321 385 292 428 273 482 264 542 238 584 215 680 205M423 144 447 186 469 222 502 259 550 313 572 360M500 88 526 122 568 143 621 147 680 139M638 41 610 85 602 119 621 147 649 168 680 173M417 292 463 327 501 360M583 53 566 86 571 119 603 157 643 198 680 227"/>
+            <path d="M440 91 476 65 525 51 591 31 672 6"/>
+          </g>
+          <rect width="680" height="360" fill="url(#map-light)"/>
+          <rect width="680" height="360" filter="url(#grain)" opacity=".11" style="mix-blend-mode:soft-light"/>
+          <g aria-hidden="true">
+            <text class="land-label" x="62" y="179">NEW JERSEY</text>
+            <text class="land-label" x="548" y="72">THE BRONX</text>
+            <text class="land-label" x="552" y="177">QUEENS</text>
+            <text class="land-label" x="464" y="286">BROOKLYN</text>
+            <text class="land-label" transform="translate(258 205) rotate(-55)">MANHATTAN</text>
+            <text class="water-label" transform="translate(176 229) rotate(-55)">HUDSON RIVER</text>
+            <text class="water-label" transform="translate(354 224) rotate(-47)">EAST RIVER</text>
+          </g>
+          <g class="route-casing" aria-hidden="true"><use href="#red-route"/><use href="#gold-route"/><use href="#blue-route"/></g>
+          <g class="routes" aria-hidden="true">
+            <use href="#red-route" stroke="#f0775c"/>
+            <use href="#gold-route" stroke="#eed384"/>
+            <use href="#blue-route" stroke="#7ac9bf"/>
+          </g>
+          <g fill="#192522" stroke="#e6e9d9" stroke-width="1.2" opacity=".72" aria-hidden="true">
+            <circle cx="401" cy="89" r="3"/><circle cx="372" cy="133" r="3"/><circle cx="347" cy="166" r="3"/>
+            <circle cx="288" cy="232" r="3"/><circle cx="241" cy="291" r="3"/><circle cx="226" cy="321" r="3"/>
+            <circle cx="428" cy="306" r="3"/><circle cx="471" cy="312" r="3"/><circle cx="518" cy="338" r="3"/>
+            <circle cx="593" cy="104" r="3"/><circle cx="551" cy="124" r="3"/>
+            <circle cx="432" cy="149" r="3"/><circle cx="354" cy="177" r="3"/><circle cx="295" cy="242" r="3"/>
+            <circle cx="266" cy="318" r="3"/><circle cx="304" cy="339" r="3"/>
+            <circle cx="366" cy="72" r="3"/><circle cx="321" cy="134" r="3"/><circle cx="277" cy="192" r="3"/>
+            <circle cx="236" cy="254" r="3"/><circle cx="222" cy="283" r="3"/><circle cx="293" cy="314" r="3"/>
+            <circle cx="435" cy="236" r="3"/><circle cx="479" cy="234" r="3"/><circle cx="587" cy="199" r="3"/>
+          </g>
+          <g class="station" id="times-station" role="button" tabindex="0" aria-label="Times Square" aria-pressed="true" data-name="Times Square" data-x="316" data-y="202" transform="translate(316 202)">
+            <circle r="16" fill="transparent"/><circle class="halo" r="11"/><circle class="node" r="4.5"/>
+          </g>
+          <g class="station" role="button" tabindex="0" aria-label="14th Street" aria-pressed="false" data-name="14th Street" data-x="264" data-y="260" transform="translate(264 260)">
+            <circle r="16" fill="transparent"/><circle class="halo" r="11"/><circle class="node" r="4.5"/>
+          </g>
+          <g class="station" role="button" tabindex="0" aria-label="Queensboro Plaza" aria-pressed="false" data-name="Queensboro Plaza" data-x="486" data-y="152" transform="translate(486 152)">
+            <circle r="16" fill="transparent"/><circle class="halo" r="11"/><circle class="node" r="4.5"/>
+          </g>
+          <g class="station" role="button" tabindex="0" aria-label="Atlantic Avenue" aria-pressed="false" data-name="Atlantic Avenue" data-x="390" data-y="317" transform="translate(390 317)">
+            <circle r="16" fill="transparent"/><circle class="halo" r="11"/><circle class="node" r="4.5"/>
+          </g>
+          <g id="station-tag" transform="translate(316 202)" pointer-events="none" aria-hidden="true">
+            <path d="M7-5l10-12h8" fill="none" stroke="#ded9c6" stroke-opacity=".8"/>
+            <rect id="station-tag-box" x="24" y="-29" width="88" height="23" rx="2.5" fill="#192522" stroke="#c3c7b1" stroke-opacity=".75"/>
+            <text class="station-name" id="station-name" x="33" y="-14">Times Square</text>
+          </g>
+        </svg>
+        <div class="map-top">
+          <span class="map-title">The subway network</span>
+          <time class="map-time" id="map-time" datetime="08:00">08:00 local</time>
+        </div>
+        <figcaption class="map-bottom">
+          <span class="legend" aria-label="Routes shown">
+            <span class="legend-item"><i style="--route:#f0775c"></i>1 / 2 / 3</span>
+            <span class="legend-item"><i style="--route:#eed384"></i>N / Q / R</span>
+            <span class="legend-item"><i style="--route:#7ac9bf"></i>A / C / E</span>
+          </span>
+          <span class="map-note">Selected routes · Schematic</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="day" id="day" aria-labelledby="day-title">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Subway entries by hour</p>
+          <h2 id="day-title">How the day moves</h2>
+        </div>
+        <button class="play" id="play" type="button">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path id="play-icon" fill="currentColor" d="M2 1v10l9-5z"/></svg>
+          <span id="play-label">Play the day</span>
+        </button>
+      </header>
+
+      <figure>
+        <div class="chart-layout">
+          <div class="readout">
+            <div class="hour-label">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25"/><path d="M8 4.5v3.8l2.5 1.5" stroke-linecap="round"/>
+              </svg>
+              <span id="hour-label">08:00–09:00</span>
+            </div>
+            <div class="value" id="hour-value">412,000</div>
+            <p class="unit">Modeled subway entries</p>
+            <span class="phase" id="phase">Morning peak</span>
+          </div>
+          <div class="plot" id="plot">
+            <input class="hour-input" id="hour-input" type="range" min="0" max="23" step="1" value="8" aria-label="Hour of the day" aria-describedby="chart-hint" aria-valuetext="8 to 9 a.m., 412,000 modeled entries">
+            <svg id="chart" viewBox="0 0 1000 176" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop offset="0" stop-color="#ed876b" stop-opacity=".48"/>
+                  <stop offset="1" stop-color="#ed876b" stop-opacity=".035"/>
+                </linearGradient>
+              </defs>
+              <g id="chart-grid"></g>
+              <path id="area" fill="url(#area-fill)"/>
+              <path id="curve" class="curve"/>
+              <line id="guide" y2="146"/>
+              <circle id="point" r="5.5"/>
+              <g id="chart-labels"></g>
+            </svg>
+          </div>
+        </div>
+        <figcaption class="chart-caption">
+          <span id="chart-hint">Select an hour on the chart or use the arrow keys.</span>
+          <a href="#method">Illustrative data for a modeled weekday ↗</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="pattern" id="pattern" aria-labelledby="pattern-title">
+      <p class="eyebrow">Three hours that tell the story</p>
+      <h2 id="pattern-title">A day with two peaks</h2>
+      <div class="chapters">
+        <a class="chapter" href="#day" data-hour="2">
+          <time datetime="02:00">02:00</time>
+          <h3>Before dawn</h3>
+          <p>The quietest hour sees 22,000 entries, about one twentieth of the morning peak.</p>
+          <span class="chapter-link">View this hour ↗</span>
+        </a>
+        <a class="chapter" href="#day" data-hour="8">
+          <time datetime="08:00">08:00</time>
+          <h3>The morning crest</h3>
+          <p>Entries nearly triple from 6 to 8 a.m. as the morning builds to 412,000 in a single hour.</p>
+          <span class="chapter-link">View this hour ↗</span>
+        </a>
+        <a class="chapter" href="#day" data-hour="17">
+          <time datetime="17:00">17:00</time>
+          <h3>The trip home</h3>
+          <p>The evening tops out at 401,000 entries, within 3 percent of the morning peak.</p>
+          <span class="chapter-link">View this hour ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div>
+        <p class="eyebrow">Methodology</p>
+        <h2 id="method-title">About the data</h2>
+      </div>
+      <div>
+        <p>The 24 hourly counts are fictional and were created for this story to illustrate a weekday with morning and evening rushes. Each value represents modeled entries across the subway system during the hour beginning at the time shown, in New York local time. The line connects those hourly totals. Station locations and routes are approximate.</p>
+        <details>
+          <summary>View all 24 hourly counts</summary>
+          <table>
+            <thead><tr><th scope="col">Hour starting</th><th scope="col">Modeled entries</th></tr></thead>
+            <tbody id="data-rows"></tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell"><a href="#top">Back to top ↑</a></footer>
+
+  <script>
+    (() => {
+      const counts = [
+        48, 29, 22, 25, 43, 79, 161, 283, 412, 366, 280, 243,
+        251, 266, 272, 296, 350, 401, 373, 287, 208, 153, 111, 78
+      ].map(value => value * 1000);
+      const format = new Intl.NumberFormat("en-US");
+      const get = id => document.getElementById(id);
+      const svgNS = "http://www.w3.org/2000/svg";
+      const lastHour = counts.length - 1;
+      const left = 9;
+      const right = 945;
+      const baseline = 146;
+      const scale = 134 / 420000;
+      const xAt = hour => left + hour / lastHour * (right - left);
+      const yAt = count => baseline - count * scale;
+      const timeAt = hour => `${String(hour % 24).padStart(2, "0")}:00`;
+      const plot = get("plot");
+      const chart = get("chart");
+      const input = get("hour-input");
+      const timeLabels = new Map();
+      let selectedHour = 8;
+      let timer = null;
+      let paused = false;
+      let pointer = null;
+
+      function svgElement(name, attributes, textValue) {
+        const element = document.createElementNS(svgNS, name);
+        for (const [attribute, value] of Object.entries(attributes)) {
+          element.setAttribute(attribute, value);
+        }
+        if (textValue !== undefined) element.textContent = textValue;
+        return element;
+      }
+
+      for (const count of [0, 100000, 200000, 300000, 400000]) {
+        const y = yAt(count);
+        get("chart-grid").append(svgElement("line", {
+          x1: left, x2: right, y1: y, y2: y, class: "gridline"
+        }));
+        get("chart-labels").append(svgElement("text", {
+          x: 957, y: y + 4, class: "axis"
+        }, count === 0 ? "0" : `${count / 1000}k`));
+      }
+
+      for (const hour of [0, 4, 8, 12, 16, 20, 23]) {
+        const anchor = hour === 0 ? "start" : hour === lastHour ? "end" : "middle";
+        const label = svgElement("text", {
+          x: xAt(hour), y: 169, class: "axis", "text-anchor": anchor
+        }, timeAt(hour));
+        get("chart-labels").append(label);
+        timeLabels.set(hour, label);
+      }
+
+      const slopes = counts.slice(1).map((count, index) => count - counts[index]);
+      const tangents = counts.map((_, index) => {
+        if (index === 0) return slopes[0];
+        if (index === lastHour) return slopes[lastHour - 1];
+        const before = slopes[index - 1];
+        const after = slopes[index];
+        return before * after > 0 ? (2 * before * after) / (before + after) : 0;
+      });
+      const step = xAt(1) - xAt(0);
+      let path = `M ${xAt(0)} ${yAt(counts[0])}`;
+      for (let hour = 0; hour < lastHour; hour++) {
+        const next = hour + 1;
+        path += ` C ${xAt(hour) + step / 3} ${yAt(counts[hour] + tangents[hour] / 3)},`;
+        path += ` ${xAt(next) - step / 3} ${yAt(counts[next] - tangents[next] / 3)},`;
+        path += ` ${xAt(next)} ${yAt(counts[next])}`;
+      }
+      get("curve").setAttribute("d", path);
+      get("area").setAttribute("d", `${path} L ${right} ${baseline} H ${left} Z`);
+
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      get("daily-total").textContent = `${(total / 1000000).toFixed(2)} million`;
+      const rows = document.createDocumentFragment();
+      counts.forEach((count, hour) => {
+        const row = document.createElement("tr");
+        row.insertCell().textContent = timeAt(hour);
+        row.insertCell().textContent = format.format(count);
+        rows.append(row);
+      });
+      get("data-rows").append(rows);
+
+      const stations = [...document.querySelectorAll(".station")];
+      let activeStation = get("times-station");
+
+      function updateStationHalo() {
+        const radius = 8 + 6 * counts[selectedHour] / Math.max(...counts);
+        activeStation.querySelector(".halo").setAttribute("r", radius);
+      }
+
+      function selectStation(station) {
+        activeStation.setAttribute("aria-pressed", "false");
+        activeStation = station;
+        activeStation.setAttribute("aria-pressed", "true");
+        get("station-tag").setAttribute("transform", `translate(${station.dataset.x} ${station.dataset.y})`);
+        const label = get("station-name");
+        label.textContent = station.dataset.name;
+        get("station-tag-box").setAttribute("width", label.getComputedTextLength() + 18);
+        updateStationHalo();
+      }
+
+      for (const station of stations) {
+        station.addEventListener("click", () => selectStation(station));
+        station.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectStation(station);
+          }
+        });
+      }
+
+      function phaseAt(hour) {
+        if (hour === 2) return "Quietest hour";
+        if (hour < 5) return "Overnight";
+        if (hour === 8) return "Morning peak";
+        if (hour < 10) return "Morning rush";
+        if (hour < 16) return "Midday";
+        if (hour === 17) return "Evening peak";
+        if (hour < 20) return "Evening rush";
+        return "Late evening";
+      }
+
+      function setHour(hour) {
+        selectedHour = hour;
+        const x = xAt(hour);
+        const y = yAt(counts[hour]);
+        const time = timeAt(hour);
+        const interval = `${time}–${hour === 23 ? "24:00" : timeAt(hour + 1)}`;
+        const entries = format.format(counts[hour]);
+
+        input.value = hour;
+        input.setAttribute("aria-valuetext", `${interval}, ${entries} modeled entries`);
+        get("hour-label").textContent = interval;
+        get("hour-value").textContent = entries;
+        get("phase").textContent = phaseAt(hour);
+        get("map-time").dateTime = time;
+        get("map-time").textContent = `${time} local`;
+        get("guide").setAttribute("x1", x);
+        get("guide").setAttribute("x2", x);
+        get("guide").setAttribute("y1", y);
+        get("point").setAttribute("cx", x);
+        get("point").setAttribute("cy", y);
+        for (const [tick, label] of timeLabels) label.classList.toggle("selected", tick === hour);
+        updateStationHalo();
+      }
+
+      function renderPlay() {
+        const running = timer !== null;
+        get("play-label").textContent = running ? "Pause" : paused ? "Resume the day" : "Play the day";
+        get("play-icon").setAttribute("d", running ? "M2 1h2.5v10H2zM7.5 1H10v10H7.5z" : "M2 1v10l9-5z");
+      }
+
+      function stopPlay(keepPlace = false) {
+        if (timer !== null) window.clearInterval(timer);
+        timer = null;
+        paused = keepPlace;
+        renderPlay();
+      }
+
+      get("play").addEventListener("click", () => {
+        if (timer !== null) {
+          stopPlay(true);
+          return;
+        }
+        if (!paused) setHour(0);
+        timer = window.setInterval(() => {
+          setHour(selectedHour + 1);
+          if (selectedHour === lastHour) stopPlay();
+        }, 620);
+        renderPlay();
+      });
+
+      function selectFromPointer(event) {
+        const bounds = chart.getBoundingClientRect();
+        const chartX = (event.clientX - bounds.left) / bounds.width * 1000;
+        const hour = Math.round((chartX - left) / (right - left) * lastHour);
+        setHour(Math.min(lastHour, Math.max(0, hour)));
+      }
+
+      plot.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        pointer = event.pointerId;
+        plot.setPointerCapture(pointer);
+        input.focus({ preventScroll: true });
+        stopPlay();
+        selectFromPointer(event);
+      });
+      plot.addEventListener("pointermove", event => {
+        if (event.pointerId === pointer) selectFromPointer(event);
+      });
+      plot.addEventListener("lostpointercapture", () => { pointer = null; });
+      input.addEventListener("input", () => {
+        stopPlay();
+        setHour(Number(input.value));
+      });
+      for (const chapter of document.querySelectorAll(".chapter")) {
+        chapter.addEventListener("click", () => {
+          stopPlay();
+          setHour(Number(chapter.dataset.hour));
+        });
+      }
+
+      setHour(selectedHour);
+    })();
+  </script>
+</body>
+</html>

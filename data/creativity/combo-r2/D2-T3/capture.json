@@ -1,0 +1,20 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D2-T3",
+  "notes": [
+    "clicked \"RESET VIEW    reset\" for /RESET VIEW/",
+    "clicked \"MICROPHONE Condenser microphone    hotspot show\" for /Microphone/",
+    "clicked \"LIGHT\nSTUDIO    light control\" for /^\\s*LIGHT/",
+    "clicked \"LIGHT\nGOLDEN HOUR    light control\" for /^\\s*LIGHT/",
+    "clicked \"MEASUREMENTS    measurements control\" for /MEASUREMENTS/",
+    "clicked \"TILT-SHIFT\nSUBTLE    tilt control\" for /TILT-SHIFT/"
+  ],
+  "pageErrors": [],
+  "seconds": 30
+}

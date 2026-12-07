@@ -1,0 +1,23 @@
+{
+  "severity": "fatal",
+  "flags": [
+    "console(probe,probe,probe)",
+    "NaN(probe)"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rc": 0,
+      "seconds": 13.6,
+      "output_tokens": 285,
+      "tool_calls": 0,
+      "changed_lines": 2,
+      "severity_after": "ok",
+      "flags_after": [],
+      "accepted": true
+    }
+  ],
+  "fixed": true,
+  "severity_after": "ok",
+  "flags_after": []
+}

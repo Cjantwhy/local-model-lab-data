@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seedling — a living patch of ground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html,body { width:100%; height:100%; overflow:hidden; background:#10141a; font-family:'Outfit',sans-serif; }
+    #scene { position:fixed; inset:0; cursor:crosshair; display:block; }
+    .vignette { position:fixed; inset:0; pointer-events:none; z-index:5;
+        background:radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(8,12,16,0.42) 100%); }
+    .grain { position:fixed; inset:0; pointer-events:none; z-index:6; opacity:.5; mix-blend-mode:overlay;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"); }
+
+    header { position:fixed; top:28px; left:32px; z-index:10; pointer-events:none; }
+    header .kicker { font-size:11px; letter-spacing:.42em; text-transform:uppercase; color:rgba(245,240,228,.55); font-weight:500; margin-bottom:10px; display:flex; align-items:center; gap:12px;}
+    header .kicker::before { content:''; width:34px; height:1px; background:rgba(245,240,228,.4); }
+    header h1 { font-family:'Fraunces',serif; font-weight:500; font-size:clamp(34px,4.4vw,58px); line-height:.98; color:#f5f0e4; letter-spacing:-.01em; text-shadow:0 2px 30px rgba(0,0,0,.35); }
+    header h1 em { font-style:italic; font-weight:300; color:#d9cfae; }
+    header .sub { margin-top:12px; font-size:13px; font-weight:300; color:rgba(245,240,228,.72); letter-spacing:.04em; max-width:300px; line-height:1.6; }
+
+    #stats { position:fixed; top:28px; right:32px; z-index:10; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+    .chip { pointer-events:auto; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+        background:rgba(16,20,24,.46); border:1px solid rgba(255,255,255,.09); border-radius:999px;
+        padding:9px 18px; color:#efe9da; font-size:12px; letter-spacing:.14em; text-transform:uppercase; font-weight:500;
+        display:flex; align-items:center; gap:10px; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+    .chip .dot { width:7px; height:7px; border-radius:50%; background:#9fd08a; box-shadow:0 0 10px #9fd08a; animation:pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.4; transform:scale(.7)} }
+    button.chip { cursor:pointer; transition:all .25s ease; font-family:'Outfit',sans-serif; }
+    button.chip:hover { background:rgba(30,38,34,.6); border-color:rgba(255,255,255,.2); transform:translateY(-1px); }
+
+    #seasons { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); z-index:10;
+        display:flex; gap:6px; padding:7px; border-radius:999px;
+        background:rgba(14,18,22,.55); border:1px solid rgba(255,255,255,.1);
+        backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+        box-shadow:0 18px 50px rgba(0,0,0,.45); }
+    .season-btn { display:flex; align-items:center; gap:9px; padding:11px 20px; border-radius:999px;
+        border:1px solid transparent; background:transparent; color:rgba(240,235,220,.55);
+        font-family:'Outfit',sans-serif; font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:500;
+        cursor:pointer; transition:all .3s cubic-bezier(.4,0,.2,1); }
+    .season-btn svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; transition:all .3s; }
+    .season-btn:hover { color:#f2ecda; }
+    .season-btn.active { background:#ece4cf; color:#1c2420; border-color:transparent; box-shadow:0 4px 18px rgba(0,0,0,.35); }
+    .season-btn.active svg { stroke:#1c2420; }
+
+    #hint { position:fixed; bottom:34px; left:32px; z-index:10; pointer-events:none;
+        color:rgba(245,240,228,.65); font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+        display:flex; align-items:center; gap:12px; line-height:1.7; }
+    #hint .ring { width:14px; height:14px; border:1.5px solid rgba(245,240,228,.5); border-radius:50%; animation:hintPulse 1.8s ease-out infinite; flex:none; }
+    @keyframes hintPulse { 0%{transform:scale(.6); opacity:1} 100%{transform:scale(1.7); opacity:0} }
+
+    @media (max-width:760px){
+        header { top:20px; left:20px; } header .sub{display:none;}
+        #stats { top:20px; right:20px; } #hint{display:none;}
+        .season-btn span { display:none; } .season-btn{padding:11px 14px;}
+    }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<header>
+    <div class="kicker">Procedural Ecosystem</div>
+    <h1>Seedling<em>.</em></h1>
+    <p class="sub">An empty patch of ground. Every click plants a tree — unique, grown branch by branch, responding to the season.</p>
+</header>
+
+<div id="stats">
+    <div class="chip"><span class="dot"></span><span id="treeCount">0 trees</span></div>
+    <button class="chip" id="clearBtn">Clear the patch</button>
+</div>
+
+<div id="seasons">
+    <button class="season-btn active" data-season="spring">
+        <svg viewBox="0 0 24 24"><path d="M12 3c-3 3-5 5.5-5 8a5 5 0 0 0 10 0c0-2.5-2-5-5-8z"/><path d="M12 11v9"/></svg><span>Spring</span>
+    </button>
+    <button class="season-btn" data-season="summer">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg><span>Summer</span>
+    </button>
+    <button class="season-btn" data-season="autumn">
+        <svg viewBox="0 0 24 24"><path d="M12 3C7 7 6 11 8 15c1.4 2.6 3.8 3 4 6 0.2-3 2.6-3.4 4-6 2-4 1-8-4-12z"/><path d="M12 9v10"/></svg><span>Autumn</span>
+    </button>
+    <button class="season-btn" data-season="winter">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2 2.5M12 2l2 2.5M12 22l-2-2.5M12 22l2-2.5M4 6l.5 3M4 6l3 .5M20 18l-.5-3M20 18l-3-.5M20 6l-.5 3M20 6l-3 .5M4 18l.5-3M4 18l3-.5"/></svg><span>Winter</span>
+    </button>
+</div>
+
+<div id="hint"><span class="ring"></span><span>Click the ground<br>to plant a tree</span></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------- utils ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeOutCubic=t=>1-Math.pow(1-t,3);
+const easeOutBack=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- seasons ---------- */
+const SEASONS={
+    spring:{bg:0xd9ecdd,ground:0x79ad63,tuft:0x68b457,trunk:0x6b4a36,sun:0xfff3d8,sunI:1.25,hemiSky:0xe8f7e9,hemiGround:0x53764a,hemiI:0.85,
+        palette:[0xf0a8c3,0xf6c6d4,0xaed98a,0xc2e39b],particles:{colors:[0xf4b4cd,0xfad4e2,0xdff0bd],size:0.17,fall:0.55,drift:1.5,mode:'fall'}},
+    summer:{bg:0xb9dfc8,ground:0x5c8f4e,tuft:0x4fa04a,trunk:0x5e4030,sun:0xfff6d0,sunI:1.55,hemiSky:0xd9f2e2,hemiGround:0x3f6136,hemiI:0.9,
+        palette:[0x2e7a3c,0x3f9448,0x276d37,0x55a551],particles:{colors:[0xffe6a3,0xfff3c4,0xf7d98a],size:0.13,fall:-0.28,drift:0.9,mode:'float'}},
+    autumn:{bg:0xeed9ba,ground:0x96804f,tuft:0xb5924e,trunk:0x5a3d2a,sun:0xffdf9e,sunI:1.15,hemiSky:0xf6e2c0,hemiGround:0x5e4c2e,hemiI:0.8,
+        palette:[0xd97b2b,0xc2571f,0xe0a23a,0xa83f24],particles:{colors:[0xd97b2b,0xc2571f,0xe0a23a,0xb8432a],size:0.19,fall:0.95,drift:1.9,mode:'fall'}},
+    winter:{bg:0xdbe4ec,ground:0xe2e8ee,tuft:0xd4dde4,trunk:0x46372d,sun:0xf2f6ff,sunI:1.0,hemiSky:0xe8eef5,hemiGround:0x8d99a6,hemiI:0.95,
+        palette:[0x8a8d90],particles:{colors:[0xffffff,0xe8eef4,0xf4f8fb],size:0.15,fall:0.5,drift:0.7,mode:'fall'}}
+};
+
+/* ---------- renderer / scene ---------- */
+const canvas=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(SEASONS.spring.bg);
+scene.fog=new THREE.Fog(SEASONS.spring.bg,26,78);
+
+const camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,200);
+camera.position.set(0,7.4,14.6);
+camera.lookAt(0,2.2,0);
+
+/* ---------- lights ---------- */
+const hemi=new THREE.HemisphereLight(SEASONS.spring.hemiSky,SEASONS.spring.hemiGround,SEASONS.spring.hemiI);
+scene.add(hemi);
+const sun=new THREE.DirectionalLight(SEASONS.spring.sun,SEASONS.spring.sunI);
+sun.position.set(13,19,9);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-24;sun.shadow.camera.right=24;
+sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;
+sun.shadow.camera.near=2;sun.shadow.camera.far=55;
+sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;
+scene.add(sun);
+
+/* ---------- ground & decor ---------- */
+const groundMat=new THREE.MeshStandardMaterial({color:SEASONS.spring.ground,roughness:1,metalness:0});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(36,72),groundMat);
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+scene.add(ground);
+
+// dirt rim
+const rimMat=new THREE.MeshStandardMaterial({color:0x4c4034,roughness:1});
+const rim=new THREE.Mesh(new THREE.RingGeometry(35.4,38.5,72),rimMat);
+rim.rotation.x=-Math.PI/2;rim.position.y=-0.02;scene.add(rim);
+
+const tuftMat=new THREE.MeshStandardMaterial({color:SEASONS.spring.tuft,roughness:1,flatShading:true});
+const tuftGeo=new THREE.ConeGeometry(0.085,0.4,5);
+const tuftRand=mulberry32(7);
+for(let i=0;i<46;i++){
+    const a=tuftRand()*Math.PI*2, r=3+tuftRand()*29;
+    const t=new THREE.Mesh(tuftGeo,tuftMat);
+    t.position.set(Math.cos(a)*r,0.18,Math.sin(a)*r);
+    const s=0.6+tuftRand()*1.1; t.scale.set(s,s*(0.8+tuftRand()*0.6),s);
+    t.rotation.z=(tuftRand()-0.5)*0.35; t.rotation.y=tuftRand()*Math.PI;
+    t.castShadow=true; scene.add(t);
+}
+const stoneMat=new THREE.MeshStandardMaterial({color:0xb7bcc2,roughness:1,flatShading:true});
+const stoneGeo=new THREE.DodecahedronGeometry(0.32,0);
+const stoneRand=mulberry32(21);
+for(let i=0;i<13;i++){
+    const a=stoneRand()*Math.PI*2, r=4+stoneRand()*27;
+    const st=new THREE.Mesh(stoneGeo,stoneMat);
+    st.position.set(Math.cos(a)*r,0.1,Math.sin(a)*r);
+    st.scale.set(0.5+stoneRand()*1.2,0.35+stoneRand()*0.5,0.5+stoneRand()*1.1);
+    st.rotation.set(stoneRand()*3,stoneRand()*3,stoneRand()*3);
+    st.castShadow=true; st.receiveShadow=true; scene.add(st);
+}
+
+/* ---------- shared tree geometry ---------- */
+const segGeo=new THREE.CylinderGeometry(0.72,1,1,7,1); segGeo.translate(0,0.5,0);
+const clumpGeo=new THREE.IcosahedronGeometry(1,1);
+const trunkMat=new THREE.MeshStandardMaterial({color:SEASONS.spring.trunk,roughness:0.95,flatShading:true});
+
+const UP=new THREE.Vector3(0,1,0);
+const trees=[];
+const MAX_TREES=24;
+
+function spawnTree(x,z){
+    const seed=(Math.random()*1e9)|0;
+    const rand=mulberry32(seed);
+    const S=SEASONS[currentSeason];
+
+    const group=new THREE.Group(); group.position.set(x,0,z);
+    group.rotation.y=rand()*Math.PI*2;
+
+    const segs=[], clumps=[];
+    const maxDepth=4;
+    const trunkLen=1.5+rand()*0.9;
+    const baseRadius=0.15+rand()*0.09;
+
+    function branch(pos,dir,len,radius,depth,delay){
+        const end=pos.clone().addScaledVector(dir,len);
+        const segDelay=depth===0?0:depth*0.3;
+        const dur=depth===0?1.0:0.55;
+        segs.push({pos:pos.clone(),end,radius,delay:segDelay,dur,len});
+        if(depth>=maxDepth||radius<0.028){
+            clumps.push({pos:end,size:(0.5+rand()*0.5)*(1.2-depth*0.1),delay:segDelay+0.5,dur:0.95});
+            return;
+        }
+        const kids=depth===0?(2+(rand()<0.5?1:0)):(rand()<0.7?2:1);
+        for(let i=0;i<kids;i++){
+            const spread=0.4+rand()*0.5;
+            const jitter=new THREE.Vector3(rand()-0.5,(rand()-0.35)*0.6,rand()-0.5).normalize().multiplyScalar(spread);
+            const nd=dir.clone().add(jitter);
+            nd.y=Math.abs(nd.y)*0.75+0.3+rand()*0.15;
+            nd.normalize();
+            branch(end,nd,len*(0.62+rand()*0.18),radius*(0.55+rand()*0.15),depth+1,delay+0.3);
+        }
+    }
+    const lean=new THREE.Vector3((rand()-0.5)*0.22,1,(rand()-0.5)*0.22).normalize();
+    branch(new THREE.Vector3(0,0,0),lean,trunkLen,baseRadius,0,0);
+
+    // materials (3 variety tones per tree)
+    const mats=[0,1,2].map(()=>new THREE.MeshStandardMaterial({
+        color:new THREE.Color(S.palette[Math.floor(rand()*S.palette.length)]),roughness:0.9,flatShading:true
+    }));
+
+    for(const s of segs){
+        const m=new THREE.Mesh(segGeo,trunkMat);
+        m.position.copy(s.pos);
+        m.quaternion.setFromUnitVectors(UP,s.end.clone().sub(s.pos).normalize());
+        m.castShadow=true;
+        group.add(m); s.mesh=m;
+    }
+    for(const c of clumps){
+        const m=new THREE.Mesh(clumpGeo,mats[Math.floor(rand()*3)]);
+        m.position.copy(c.pos);
+        m.scale.setScalar(0.001);
+        m.castShadow=true;
+        m.rotation.set(rand()*3,rand()*3,rand()*3);
+        group.add(m); c.mesh=m;
+    }
+    scene.add(group);
+
+    const tree={group,segs,clumps,mats,born:clockTime,phase:rand()*Math.PI*2,
+        seasonScale:currentSeason==='winter'?0:1,seasonScaleTarget:currentSeason==='winter'?0:1,seed};
+    trees.push(tree);
+
+    while(trees.length>MAX_TREES){
+        const old=trees.shift();
+        scene.remove(old.group);
+        old.mats.forEach(m=>m.dispose());
+    }
+    updateCount();
+    spawnRing(x,z);
+}
+
+/* ---------- click feedback ring ---------- */
+const rings=[];
+const ringGeo=new THREE.RingGeometry(0.32,0.44,40);
+function spawnRing(x,z){
+    const mat=new THREE.MeshBasicMaterial({color:0xf5f0e0,transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false});
+    const r=new THREE.Mesh(ringGeo,mat);
+    r.rotation.x=-Math.PI/2;r.position.set(x,0.06,z);
+    scene.add(r); rings.push({mesh:r,age:0});
+}
+
+/* ---------- particles ---------- */
+const P_COUNT=260;
+const pGeo=new THREE.BufferGeometry();
+const pPos=new Float32Array(P_COUNT*3), pCol=new Float32Array(P_COUNT*3);
+const pData=[];
+const pRand=mulberry32(99);
+for(let i=0;i<P_COUNT;i++){
+    pData.push({x:(pRand()-0.5)*52,y:pRand()*10+0.5,z:(pRand()-0.5)*52,phase:pRand()*Math.PI*2,
+        speed:0.8+pRand()*0.6,target:new THREE.Color(0xf4b4cd)});
+    pPos[i*3]=pData[i].x;pPos[i*3+1]=pData[i].y;pPos[i*3+2]=pData[i].z;
+}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const pMat=new THREE.PointsMaterial({size:0.17,vertexColors:true,transparent:true,opacity:0.85,depthWrite:false,sizeAttenuation:true});
+const points=new THREE.Points(pGeo,pMat);
+scene.add(points);
+
+/* ---------- hover marker ---------- */
+const hoverRing=new THREE.Mesh(new THREE.RingGeometry(0.34,0.42,40),
+    new THREE.MeshBasicMaterial({color:0xf5f0e0,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));
+hoverRing.rotation.x=-Math.PI/2;hoverRing.position.y=0.05;hoverRing.visible=false;
+scene.add(hoverRing);
+
+/* ---------- season state ---------- */
+let currentSeason='spring';
+const targets={
+    bg:new THREE.Color(SEASONS.spring.bg),ground:new THREE.Color(SEASONS.spring.ground),
+    tuft:new THREE.Color(SEASONS.spring.tuft),trunk:new THREE.Color(SEASONS.spring.trunk),
+    sun:new THREE.Color(SEASONS.spring.sun),hemiSky:new THREE.Color(SEASONS.spring.hemiSky),
+    hemiGround:new THREE.Color(SEASONS.spring.hemiGround),stone:new THREE.Color(0xb7bcc2),
+    sunI:SEASONS.spring.sunI,hemiI:SEASONS.spring.hemiI,
+    particleSize:SEASONS.spring.particles.size,particleFall:SEASONS.spring.particles.fall,
+    particleDrift:SEASONS.spring.particles.drift,particleMode:'fall'
+};
+const cur={sunI:SEASONS.spring.sunI,hemiI:SEASONS.spring.hemiI,particleFall:0.55,particleDrift:1.5};
+
+function setSeason(name){
+    currentSeason=name;
+    const S=SEASONS[name];
+    targets.bg.set(S.bg);targets.ground.set(S.ground);targets.tuft.set(S.tuft);
+    targets.trunk.set(S.trunk);targets.sun.set(S.sun);targets.hemiSky.set(S.hemiSky);
+    targets.hemiGround.set(S.hemiGround);targets.sunI=S.sunI;targets.hemiI=S.hemiI;
+    targets.particleSize=S.particles.size;targets.particleFall=S.particles.fall;
+    targets.particleDrift=S.particles.drift;targets.particleMode=S.particles.mode;
+
+    // retarget existing clump materials
+    for(const tree of trees){
+        tree.seasonScaleTarget=name==='winter'?0:1;
+        for(const m of tree.mats){
+            m.userData.target=new THREE.Color(S.palette[Math.floor(Math.random()*S.palette.length)]);
+        }
+    }
+    // retarget particles
+    for(const p of pData){
+        p.target=new THREE.Color(S.particles.colors[Math.floor(Math.random()*S.particles.colors.length)]);
+    }
+    document.querySelectorAll('.season-btn').forEach(b=>b.classList.toggle('active',b.dataset.season===name));
+}
+
+/* ---------- interaction ---------- */
+const raycaster=new THREE.Raycaster();
+const pointerNdc=new THREE.Vector2();
+let clockTime=0;
+
+function groundPoint(ev){
+    pointerNdc.set((ev.clientX/window.innerWidth)*2-1,-(ev.clientY/window.innerHeight)*2+1);
+    raycaster.setFromCamera(pointerNdc,camera);
+    const hit=raycaster.intersectObject(ground,false)[0];
+    return hit?hit.point:null;
+}
+canvas.addEventListener('pointerdown',ev=>{
+    const p=groundPoint(ev);
+    if(p&&Math.hypot(p.x,p.z)<33) spawnTree(p.x,p.z);
+});
+canvas.addEventListener('pointermove',ev=>{
+    const p=groundPoint(ev);
+    if(p&&Math.hypot(p.x,p.z)<33){hoverRing.visible=true;hoverRing.position.set(p.x,0.05,p.z);}
+    else hoverRing.visible=false;
+});
+canvas.addEventListener('pointerleave',()=>hoverRing.visible=false);
+
+document.querySelectorAll('.season-btn').forEach(b=>b.addEventListener('click',()=>setSeason(b.dataset.season)));
+document.getElementById('clearBtn').addEventListener('click',()=>{
+    for(const t of trees){scene.remove(t.group);t.mats.forEach(m=>m.dispose());}
+    trees.length=0;updateCount();
+});
+function updateCount(){
+    document.getElementById('treeCount').textContent=`${trees.length} tree${trees.length===1?'':'s'}`;
+}
+
+/* ---------- resize ---------- */
+window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+/* ---------- animation ---------- */
+const clock=new THREE.Clock();
+const tmpColor=new THREE.Color();
+
+function animate(){
+    requestAnimationFrame(animate);
+    const dt=Math.min(clock.getDelta(),0.05);
+    clockTime+=dt;
+    const t=clockTime;
+
+    // camera drift
+    camera.position.x=Math.sin(t*0.07)*1.6;
+    camera.position.y=7.4+Math.sin(t*0.11)*0.4;
+    camera.lookAt(0,2.2,0);
+
+    // color/light tweens
+    const L=0.045;
+    scene.background.lerp(targets.bg,L);
+    scene.fog.color.lerp(targets.bg,L);
+    groundMat.color.lerp(targets.ground,L);
+    tuftMat.color.lerp(targets.tuft,L);
+    trunkMat.color.lerp(targets.trunk,L);
+    sun.color.lerp(targets.sun,L);
+    hemi.color.lerp(targets.hemiSky,L);
+    hemi.groundColor.lerp(targets.hemiGround,L);
+    stoneMat.color.lerp(targets.stone,L);
+    cur.sunI+=(targets.sunI-cur.sunI)*L; sun.intensity=cur.sunI;
+    cur.hemiI+=(targets.hemiI-cur.hemiI)*L; hemi.intensity=cur.hemiI;
+    pMat.size+=(targets.particleSize-pMat.size)*L;
+    cur.particleFall+=(targets.particleFall-cur.particleFall)*L;
+    cur.particleDrift+=(targets.particleDrift-cur.particleDrift)*L;
+
+    // trees
+    for(const tree of trees){
+        const age=t-tree.born;
+        tree.seasonScale+=(tree.seasonScaleTarget-tree.seasonScale)*0.05;
+        tree.group.rotation.z=Math.sin(t*0.7+tree.phase)*0.018;
+        tree.group.rotation.x=Math.cos(t*0.55+tree.phase)*0.014;
+
+        for(const s of tree.segs){
+            const p=clamp((age-s.delay)/s.dur,0,1);
+            const e=easeOutCubic(p);
+            s.mesh.scale.set(s.radius,s.len*e,s.radius);
+            s.mesh.visible=p>0;
+        }
+        for(const c of tree.clumps){
+            const p=clamp((age-c.delay)/c.dur,0,1);
+            const e=easeOutBack(p);
+            const sc=c.size*e*tree.seasonScale;
+            c.mesh.scale.setScalar(Math.max(sc,0.0001));
+            c.mesh.visible=sc>0.01;
+        }
+        for(const m of tree.mats){
+            if(m.userData.target) m.color.lerp(m.userData.target,0.05);
+        }
+    }
+
+    // rings
+    for(let i=rings.length-1;i>=0;i--){
+        const r=rings[i]; r.age+=dt;
+        const p=r.age/0.85;
+        r.mesh.scale.setScalar(1+p*4.5);
+        r.mesh.material.opacity=0.9*(1-p);
+        if(p>=1){scene.remove(r.mesh);r.mesh.material.dispose();rings.splice(i,1);}
+    }
+
+    // hover marker pulse
+    if(hoverRing.visible){
+        const s=1+Math.sin(t*5)*0.14;
+        hoverRing.scale.setScalar(s);
+        hoverRing.material.opacity=0.4+Math.sin(t*5)*0.15;
+    }
+
+    // particles
+    const fall=cur.particleFall, drift=cur.particleDrift, mode=targets.particleMode;
+    for(let i=0;i<P_COUNT;i++){
+        const p=pData[i];
+        if(mode==='float'){
+            p.y+=Math.sin(t*0.9+p.phase)*0.004+fall*dt; // slow drift upward-ish
+            p.x+=Math.sin(t*0.6+p.phase)*drift*dt*0.5;
+            if(p.y>10.5)p.y=0.5; if(p.y<0.3)p.y=10;
+        }else{
+            p.y-=fall*dt*p.speed;
+            p.x+=Math.sin(t*1.4+p.phase)*drift*dt;
+            p.z+=Math.cos(t*1.1+p.phase)*drift*dt*0.5;
+            if(p.y<0.05){p.y=9+Math.random()*2;p.x=(Math.random()-0.5)*52;p.z=(Math.random()-0.5)*52;}
+        }
+        pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;
+        tmpColor.copy(p.target);
+        // smooth color transition toward target
+        const cx=pCol[i*3],cy=pCol[i*3+1],cz=pCol[i*3+2];
+        pCol[i*3]=cx+(tmpColor.r-cx)*0.06;
+        pCol[i*3+1]=cy+(tmpColor.g-cy)*0.06;
+        pCol[i*3+2]=cz+(tmpColor.b-cz)*0.06;
+    }
+    pGeo.attributes.position.needsUpdate=true;
+    pGeo.attributes.color.needsUpdate=true;
+
+    renderer.render(scene,camera);
+}
+
+// seed initial particle colors
+for(let i=0;i<P_COUNT;i++){
+    const c=pData[i].target;
+    pCol[i*3]=c.r;pCol[i*3+1]=c.g;pCol[i*3+2]=c.b;
+}
+updateCount();
+animate();
+</script>
+</body>
+</html>

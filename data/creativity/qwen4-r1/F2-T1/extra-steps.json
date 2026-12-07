@@ -1,0 +1,1 @@
+[{"do":"scroll","y":3600},{"do":"wait","ms":1500},{"do":"hover","x":1056,"y":340},{"do":"wait","ms":800},{"do":"shot","name":"hover-noon"},{"do":"scroll","y":99999},{"do":"wait","ms":1500},{"do":"shot","name":"end"}]

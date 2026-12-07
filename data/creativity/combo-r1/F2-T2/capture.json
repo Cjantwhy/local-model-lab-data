@@ -1,0 +1,26 @@
+{
+  "blank": false,
+  "consoleErrors": [
+    "Error: <path> attribute d: Expected number, \"…02,249.23L49.85,NaNL50.69,250.43…\".",
+    "Error: <path> attribute d: Expected number, \"…02,253.85L49.85,NaNL50.69,255.08…\".",
+    "Error: <path> attribute d: Expected number, \"…02,280.09L49.85,NaNL50.69,281.93…\".",
+    "Error: <path> attribute d: Expected number, \"….77,92.85L39.16,NaNL39.56,93.23L…\".",
+    "Error: <path> attribute d: Expected number, \"….77,92.85L39.16,NaNL39.56,93.23L…\".",
+    "Error: <path> attribute d: Expected number, \"…77,190.90L39.16,NaNL39.56,191.29…\".",
+    "Error: <path> attribute d: Expected number, \"…77,295.81L39.16,NaNL39.56,296.39…\".",
+    "Error: <path> attribute d: Expected number, \"…74,114.52L47.55,NaNL48.37,114.96…\".",
+    "Error: <path> attribute d: Expected number, \"…74,114.52L47.55,NaNL48.37,114.96…\".",
+    "Error: <path> attribute d: Expected number, \"…74,247.04L47.55,NaNL48.37,247.49…\".",
+    "Error: <path> attribute d: Expected number, \"…74,387.47L47.55,NaNL48.37,388.15…\"."
+  ],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F2-T2",
+  "notes": [
+    "page height 10838px, 19 scroll shots",
+    "hovered one of 357 svg marks"
+  ],
+  "pageErrors": [],
+  "seconds": 34
+}

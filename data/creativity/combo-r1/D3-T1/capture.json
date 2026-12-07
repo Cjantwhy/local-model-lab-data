@@ -1,0 +1,22 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "empty": 59,
+    "trees32": 60,
+    "trees8": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D3-T1",
+  "notes": [
+    "clicked \"Spring\n1     season paper\" for /spring/",
+    "clicked \"Summer\n2     season paper\" for /summer/",
+    "clicked \"Autumn\n3     season paper\" for /autumn|fall/",
+    "clicked \"Winter\n4     season paper\" for /winter/",
+    "clicked \"Summer\n2     season paper\" for /summer/",
+    "clicked 32 positions in total (some may miss the ground)"
+  ],
+  "pageErrors": [],
+  "seconds": 64
+}

@@ -1,0 +1,1 @@
+[{"do":"clickText","text":"Fire Shutter"},{"do":"wait","ms":120},{"do":"shot","name":"shutter-flash"},{"do":"wait","ms":1500},{"do":"shot","name":"shutter-after"}]

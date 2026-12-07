@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1214">
+<title>Petrichor &amp; Sons — A bookshop beneath the rain line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,700..900,0..100,0..1;1,9..144,700..900,0..100,0..1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;1,300;1,400&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --ink:#0B1214; --asphalt:#131C20; --slate:#1C282C; --rule:#2A393E;
+  --mist:#E8E4DA; --muted:#9BA9AC; --amber:#F0A545; --lamp:#FFC773;
+  --teal:#6FB3A0; --cyan:#7FD3E8; --red:#A83A32;
+  --display:"Fraunces", Georgia, serif;
+  --body:"Spectral", Georgia, serif;
+  --mono:"IBM Plex Mono", monospace;
+  --edge:clamp(24px,3.33333vw,64px);
+  --measure:1176px;
+}
+* {box-sizing:border-box}
+html {background:var(--ink)}
+body {margin:0; color:var(--mist); font:400 17px/1.65 var(--body)}
+button,a {color:inherit}
+button {font:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible {
+  outline:2px solid var(--teal); outline-offset:5px;
+}
+::selection {background:var(--teal); color:var(--ink)}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3,.wordmark {font-family:var(--display); font-variation-settings:"SOFT" 28,"WONK" 1}
+h2 {font-size:clamp(39px,4vw,56px); line-height:1.04; letter-spacing:-.035em; font-weight:700}
+.mono {font:400 12px/1.5 var(--mono); letter-spacing:.14em; text-transform:uppercase}
+#rain,.weather-mist,.weather-warm,.weather-flash {
+  position:fixed; inset:0; width:100%; height:100%; pointer-events:none;
+}
+#rain {z-index:0}
+.weather-mist {
+  z-index:1;
+  background:linear-gradient(180deg,var(--ink) 0%,rgba(11,18,20,.56) 27%,transparent 77%),
+    radial-gradient(ellipse at 63% 75%,transparent 22%,rgba(11,18,20,.52) 100%);
+}
+.weather-warm {
+  z-index:1; opacity:0; transition:opacity 3s;
+  background:radial-gradient(ellipse at 83% 71%,#f0a545 0%,rgba(240,165,69,.38) 19%,transparent 55%);
+}
+body[data-state="open"] .weather-warm {opacity:.18; transition-duration:2s}
+.weather-flash {z-index:8; background:#fff; opacity:0}
+main,footer {position:relative; z-index:2}
+
+.status-bar {
+  position:fixed; inset:0 0 auto; height:64px; z-index:10;
+  border-bottom:1px solid var(--rule); background:rgba(11,18,20,.9);
+  backdrop-filter:blur(14px);
+  animation:bar-in .6s 1.6s both;
+}
+.bar-inner {
+  max-width:1536px; height:100%; margin:auto; padding:0 var(--edge);
+  display:flex; justify-content:space-between; align-items:center; gap:22px;
+}
+.identity,.instruments,.rainfall {display:flex; align-items:center}
+.identity {gap:17px; white-space:nowrap}
+.wordmark {
+  display:grid; align-items:center; text-decoration:none;
+  font-size:20px; font-weight:700; line-height:1; letter-spacing:-.045em;
+}
+.wordmark span {grid-area:1/1; transition:opacity .16s}
+.wordmark .wet {opacity:0}
+.wordmark:hover .regular,.wordmark:focus-visible .regular {opacity:0}
+.wordmark:hover .wet,.wordmark:focus-visible .wet {opacity:1}
+.level-chip {border:1px solid var(--rule); padding:4px 7px 3px; color:var(--muted); font-size:9px}
+.instruments {gap:20px; color:var(--muted); letter-spacing:.09em; white-space:nowrap}
+.rainfall {gap:10px}
+.rain-value {color:var(--mist); letter-spacing:.02em; text-transform:none; min-width:9ch}
+.dial {position:relative; width:62px; height:15px; border-bottom:1px solid var(--rule)}
+.dial::before {
+  content:""; position:absolute; inset:7px 0 0;
+  background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 7px);
+}
+.dial::after {content:""; position:absolute; left:42%; top:2px; bottom:0; width:1px; background:var(--amber); opacity:.65}
+.needle {
+  position:absolute; left:0; top:1px; width:1px; height:13px; z-index:1;
+  background:var(--teal); box-shadow:0 0 7px rgba(111,179,160,.65);
+}
+.needle::before {content:""; position:absolute; width:5px; height:3px; left:-2px; top:0; background:var(--teal)}
+.threshold,.venue-clock {border-left:1px solid var(--rule); padding-left:19px}
+.venue-clock {font-variant-numeric:tabular-nums; min-width:9.8ch}
+.status-pill {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-width:231px; min-height:30px; padding:4px 10px;
+  border:1px solid var(--red); border-radius:2px; color:#d4867c;
+  font-size:10px; letter-spacing:.09em;
+}
+.status-pill::before {content:""; width:5px; height:5px; border-radius:50%; background:currentColor; flex:none}
+body[data-state="unlocking"] .status-pill {color:var(--lamp); border-color:var(--amber); background:rgba(240,165,69,.2)}
+body[data-state="open"] .status-pill {
+  background:var(--amber); border-color:var(--amber); color:var(--ink);
+  animation:pill-pop .3s ease-out both;
+}
+
+.hero {height:100vh; height:100svh; position:relative; isolation:isolate; user-select:none; touch-action:pan-y}
+.hero-inner {
+  width:min(calc(100% - 2 * var(--edge)),1344px); height:calc(100% - 40px);
+  margin:auto; padding-top:64px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,600px);
+  gap:clamp(40px,6.39vw,92px); align-items:center;
+}
+.hero-copy {min-width:0; padding-bottom:21px}
+.eyebrow {display:flex; align-items:center; gap:12px; color:var(--teal); margin-bottom:21px; animation:soft-in .55s 1.85s both}
+.eyebrow::before {content:""; width:25px; height:1px; background:var(--teal); opacity:.65}
+.headline {position:relative; width:max-content; max-width:100%; isolation:isolate}
+.headline h1 {font-size:clamp(64px,6.66667vw,96px); line-height:.92; letter-spacing:-.02em; font-weight:900}
+.headline-line {display:block; white-space:nowrap; animation:headline-in .7s cubic-bezier(.2,.7,.25,1) both}
+.headline-line:nth-child(1) {animation-delay:2s}
+.headline-line:nth-child(2) {animation-delay:2.14s}
+.headline-line:nth-child(3) {animation-delay:2.28s}
+.headline-line:nth-child(n+2) {margin-left:clamp(50px,6.66667vw,96px); font-style:italic}
+.open-stamp {
+  position:absolute; width:213px; max-width:49%; left:72%; top:57%; z-index:2;
+  opacity:0; pointer-events:none; transform:rotate(-6deg) scale(1.25);
+  transform-origin:center; color:var(--red); overflow:visible;
+}
+body[data-state="open"] .open-stamp {animation:stamp-in .4s cubic-bezier(.17,.75,.26,1) both}
+.hero-detail {position:relative; margin-top:34px; animation:soft-in .65s 3s both}
+.subhead {font-size:21px; line-height:1.53; font-weight:300; max-width:34ch}
+.return-note {
+  position:absolute; margin-top:1px; color:var(--teal); font-style:italic; font-size:16px;
+  opacity:0; visibility:hidden; transition:opacity .35s;
+}
+body.rained[data-state="closed"] .return-note,body.rained[data-state="unlocking"] .return-note {opacity:1; visibility:visible}
+.address {margin-top:29px; color:var(--muted); font-style:normal; font-size:11px; line-height:1.9}
+.address span {display:block}
+.address span:first-child {color:var(--mist)}
+.hero-controls {
+  position:absolute; left:max(var(--edge),calc((100% - 1344px) / 2)); bottom:62px;
+  display:flex; align-items:center; gap:21px; animation:soft-in .65s 3s both;
+}
+.hold {
+  display:inline-flex; align-items:center; justify-content:center; gap:11px;
+  min-height:44px; padding:0 17px 0 12px; position:relative; isolation:isolate; overflow:hidden;
+  border:1px solid var(--teal); border-radius:30px; background:rgba(11,18,20,.75);
+  color:var(--teal); cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent;
+}
+.hold::before {
+  content:""; position:absolute; inset:0; z-index:-1; background:rgba(111,179,160,.19);
+  transform:scaleX(var(--press,0)); transform-origin:left;
+}
+.hold:hover,.hold[aria-pressed="true"] {color:var(--mist); background:#17272a}
+.hold svg {flex:none}
+.open-counter {color:var(--amber); font-size:11px; font-variant-numeric:tabular-nums}
+.open-counter[hidden] {display:none}
+
+.cutaway {min-width:0; width:100%; margin-top:-43px}
+.scene-motion {transform:translate(var(--scene-x,0px),var(--scene-y,0px)) translateZ(0)}
+.scene {display:block; width:100%; height:auto; overflow:visible}
+.scene .diagram-line {fill:none; stroke:var(--rule); stroke-width:1}
+.scene .route-line {fill:none; stroke:#688c90; stroke-width:1.15; stroke-linejoin:round}
+.scene .diagram-type {font:500 9px var(--mono); letter-spacing:1.45px; fill:#91a9ac}
+.scene .diagram-small {font:400 8px var(--mono); letter-spacing:1.1px; fill:#809496}
+.scene .diagram-reveal {transform-origin:0 24px; animation:section-in 1.6s 3.8s cubic-bezier(.4,.12,.45,1) both}
+.scene .trace {stroke-dasharray:1; animation:trace-in 1.55s 3.86s both}
+.scene .diagram-fill {animation:soft-in .65s 5.14s both}
+.scene .diagram-labels {animation:soft-in .65s 4.99s both}
+.scene .window-power {animation:tube-in 1s 5.4s both}
+.window-cold {opacity:1; transition:opacity 3s}
+.window-warm {opacity:0; transition:opacity 3s}
+.readers {opacity:0; transition:opacity .9s}
+.stair-warm {opacity:0; transition:opacity 3s}
+body[data-state="open"] .window-cold {opacity:0; transition-duration:1.2s}
+body[data-state="open"] .window-warm,body[data-state="open"] .stair-warm {opacity:1; transition-duration:1.2s}
+body[data-state="open"] .readers {opacity:.5}
+#cursor-drops {position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:3}
+.cursor-drop {
+  position:absolute; width:3px; height:5px; border-radius:45% 45% 60% 60%;
+  background:var(--cyan); animation:cursor-fall .7s ease-out both;
+}
+
+.ticker {
+  position:absolute; inset:auto 0 0; height:40px; overflow:hidden;
+  border-block:1px solid var(--rule); background:rgba(11,18,20,.81);
+  color:var(--muted); display:flex; align-items:center;
+}
+.ticker-track {
+  display:flex; flex:none; width:max-content; white-space:nowrap;
+  font-size:13px; letter-spacing:.115em; animation:soft-in .4s 7s both; will-change:transform;
+}
+.ticker-track span {display:block; padding-right:2.3em}
+.ticker-track b {font-weight:500; color:var(--teal)}
+body[data-state="open"] .ticker-track b {color:var(--amber)}
+
+.band {border-bottom:1px solid var(--rule)}
+.container {width:min(calc(100% - 2 * var(--edge)),var(--measure)); margin-inline:auto}
+.section-heading {transform:translateY(var(--drift,0px))}
+.ledger {min-height:620px; background:var(--asphalt); padding:91px 0 78px}
+.ledger .subtitle {color:var(--teal); margin-top:14px}
+.ledger table {width:100%; margin-top:37px; border-collapse:collapse; text-align:left}
+.ledger th,.ledger td {padding:12px 15px; border-bottom:1px solid var(--rule)}
+.ledger thead {border-top:1px solid var(--rule)}
+.ledger th {color:var(--muted); font-weight:400}
+.ledger td {line-height:1.52}
+.ledger td:nth-child(-n+2) {font:400 13px/1.5 var(--mono); letter-spacing:.07em; white-space:nowrap}
+.ledger td:nth-child(2) {color:var(--teal)}
+.ledger th:nth-child(-n+2) {width:15%}
+.ledger tbody tr {transition:background .22s}
+.ledger tbody tr:hover {background:var(--slate)}
+.ledger s {text-decoration-thickness:1px; text-decoration-color:var(--red)}
+
+.shelves {min-height:760px; background:#0e181b; padding:102px 0 85px}
+.book-grid {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:24px; margin-top:59px}
+.book {min-width:0; perspective:850px}
+.cover {
+  position:relative; isolation:isolate; overflow:hidden; height:312px; border-radius:3px 6px 6px 2px;
+  border:1px solid var(--rule); padding:35px 15px 14px 36px;
+  background:
+    repeating-linear-gradient(0deg,rgba(232,228,218,.05) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(92deg,rgba(11,18,20,.1) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 48% 14%,var(--cover-light),transparent 75%),
+    linear-gradient(115deg,var(--cover-dark),var(--cover-mid) 57%,var(--cover-dark));
+  box-shadow:inset -4px 0 0 rgba(232,228,218,.07),inset -7px 0 0 rgba(11,18,20,.3),
+    inset 0 -12px 19px rgba(11,18,20,.2), 0 12px 17px rgba(11,18,20,.7);
+  transform-origin:45% 60%; transition:transform .4s,box-shadow .4s;
+}
+.book:hover .cover,.book:focus .cover {
+  transform:translateY(-10px) rotateY(6deg);
+  box-shadow:inset -4px 0 0 rgba(232,228,218,.07),inset -7px 0 0 rgba(11,18,20,.3),0 22px 24px rgba(11,18,20,.75);
+}
+.cover::before {
+  content:""; position:absolute; inset:0 auto 0 0; width:24px; z-index:-1;
+  background:
+    linear-gradient(180deg,transparent 35px,rgba(11,18,20,.38) 36px,rgba(232,228,218,.15) 38px,transparent 42px 265px,rgba(11,18,20,.38) 266px,rgba(232,228,218,.16) 269px,transparent 273px),
+    linear-gradient(90deg,rgba(11,18,20,.65),rgba(232,228,218,.08) 18%,rgba(11,18,20,.49) 78%,rgba(11,18,20,.8));
+  box-shadow:3px 0 2px rgba(232,228,218,.055);
+}
+.cover::after {content:""; position:absolute; z-index:-1; inset:14px 15px 14px 34px; border:1px solid rgba(232,228,218,.18)}
+.book h3 {font-size:22px; line-height:1.03; font-weight:700; color:var(--cover-copy); text-shadow:0 -1px rgba(11,18,20,.9),0 1px rgba(232,228,218,.25)}
+.book-author {margin-top:12px; color:var(--cover-copy); font-size:9px; letter-spacing:.085em}
+.cover-mark {
+  position:absolute; top:147px; left:55%; width:46px; height:58px; transform:translateX(-50%);
+  border:1px solid currentColor; border-radius:50% 50% 44% 44%; color:var(--cover-copy); opacity:.42;
+}
+.cover-mark::before,.cover-mark::after {content:""; position:absolute; inset:5px; border:1px solid currentColor; border-radius:inherit}
+.cover-mark::after {inset:13px 14px; transform:rotate(32deg)}
+.peake .cover-mark {border-radius:50% 50% 0 0; width:37px}
+.carr .cover-mark {border-radius:1px; transform:translateX(-50%) rotate(45deg); height:38px; width:38px; top:160px}
+.dillard .cover-mark {border-radius:70% 0; transform:translateX(-50%) rotate(-18deg); width:36px}
+.sea .cover-mark {border-radius:0 0 50% 50%; height:33px; top:164px}
+.shelf-stamp {
+  position:absolute; bottom:35px; right:20px; padding:2px 5px; transform:rotate(-7deg);
+  color:#efaca2; border:1px solid var(--red); background:rgba(80,28,26,.72);
+  font-size:10px; letter-spacing:.12em;
+}
+.book-note {
+  position:absolute; z-index:2; inset:auto 0 0; min-height:34%; padding:13px 14px;
+  display:flex; align-items:center; color:var(--mist); background:var(--slate);
+  border-top:1px solid var(--rule); font:italic 400 15px/1.34 var(--body);
+  transform:translateY(101%); visibility:hidden; transition:transform .4s,visibility 0s .4s;
+}
+.book:hover .book-note,.book:focus .book-note {transform:translateY(0); visibility:visible; transition-delay:0s}
+.book-price {display:block; color:var(--muted); margin-top:16px; letter-spacing:.08em}
+.baker {--cover-light:#527568; --cover-mid:#344f48; --cover-dark:#203832; --cover-copy:#d7d2b8}
+.peake {--cover-light:#70565b; --cover-mid:#503941; --cover-dark:#33252e; --cover-copy:#dfc6b7}
+.carr {--cover-light:#8a7250; --cover-mid:#6b5239; --cover-dark:#463625; --cover-copy:#e6d5ae}
+.dillard {--cover-light:#657056; --cover-mid:#475343; --cover-dark:#2d3c32; --cover-copy:#dad7b4}
+.sea {--cover-light:#506271; --cover-mid:#354552; --cover-dark:#22313a; --cover-copy:#c6d5d5}
+
+.rules {min-height:560px; background:var(--asphalt); padding:84px 0 62px}
+.rules ol {
+  margin:46px 0 0; padding:0; list-style:none; counter-reset:rule;
+  display:grid; grid-auto-flow:column; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,auto);
+  column-gap:68px;
+}
+.rules li {
+  counter-increment:rule; display:grid; grid-template-columns:34px 1fr; gap:14px;
+  padding:17px 0; border-top:1px solid var(--rule); font-size:18px; line-height:1.5;
+}
+.rules li::before {content:counter(rule) "."; color:var(--teal); font:500 13px/2 var(--mono)}
+
+.find {background:radial-gradient(ellipse at 70% 64%,#1c2b2b,#101a1d 50%,var(--ink) 87%)}
+.find-inner {min-height:590px; display:grid; grid-template-columns:.85fr 1.15fr; gap:30px; align-items:center}
+.find .address {margin-top:24px}
+.door-button {
+  position:relative; width:min(100%,550px); min-width:0; margin:auto; padding:0;
+  display:block; border:0; background:none; cursor:pointer; text-align:left;
+}
+.door-button svg {display:block; width:100%; height:auto; overflow:visible}
+.door-leaf {transform-box:fill-box; transform-origin:50% 100%}
+.door-bottom {transform-box:fill-box; transform-origin:0 55%}
+.door-light {opacity:0}
+.door-note {
+  position:absolute; z-index:2; left:55%; bottom:13%; width:max-content; max-width:43%;
+  padding:13px 19px 12px 15px; background:#d5c9aa; color:#253231;
+  box-shadow:2px 6px 11px rgba(11,18,20,.45); opacity:0; visibility:hidden;
+  transform:translate(-24px,-17px) rotate(-8deg); pointer-events:none;
+  font-weight:500; letter-spacing:.075em;
+}
+.door-note::after {
+  content:""; position:absolute; right:0; top:0; width:13px; height:13px;
+  background:linear-gradient(45deg,#ad9b78 50%,#273834 51%);
+}
+.door-button.knocked .door-leaf {animation:rattle .29s both}
+.door-button.knocked .door-bottom {animation:door-open .46s .29s both}
+.door-button.knocked .door-light {animation:door-glow .45s .29s both}
+.door-button.knocked .door-note {visibility:visible; animation:note-out .51s .61s both}
+#door-water {transform-box:fill-box; transform-origin:45% 20%; transform:scale(var(--water-scale,1),1)}
+.footer {background:var(--ink); border-top:1px solid var(--rule); min-height:110px; display:grid; align-items:center}
+.footer-inner {display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:25px; color:var(--muted); font-size:10px; line-height:1.7}
+.footer-inner span:nth-child(2) {text-align:center}
+.footer-inner span:last-child {text-align:right}
+
+@keyframes bar-in {from {opacity:0; transform:translateY(-24px)} to {opacity:1; transform:translateY(0)}}
+@keyframes headline-in {from {opacity:0; transform:translateY(30px); filter:blur(8px)} to {opacity:1; transform:translateY(0); filter:blur(0)}}
+@keyframes soft-in {from {opacity:0} to {opacity:1}}
+@keyframes section-in {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+@keyframes trace-in {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@keyframes tube-in {
+  0%,18%,79% {opacity:.8} 19%,35% {opacity:.08} 36%,78% {opacity:.54} 80%,96% {opacity:.24} 100% {opacity:1}
+}
+@keyframes pill-pop {0% {transform:scale(.96)} 54% {transform:scale(1.045)} 100% {transform:scale(1)}}
+@keyframes stamp-in {
+  from {opacity:0; transform:rotate(-6deg) scale(1.25)}
+  65% {opacity:1; transform:rotate(-6deg) scale(.985)}
+  to {opacity:1; transform:rotate(-6deg) scale(1)}
+}
+@keyframes cursor-fall {from {opacity:.75; transform:translateY(0)} to {opacity:0; transform:translate(4px,17px)}}
+@keyframes rattle {
+  0%,30%,63%,100% {transform:scale(1)}
+  15% {transform:translateX(-2px) scale(1.015)}
+  46% {transform:translateX(2px) scale(.99,1.012)}
+  80% {transform:translateX(-1px) scale(1.011,.997)}
+}
+@keyframes door-open {from {transform:none} to {transform:scaleX(.39) skewY(-10deg)}}
+@keyframes door-glow {from {opacity:0} to {opacity:1}}
+@keyframes note-out {from {opacity:0; transform:translate(-24px,-17px) rotate(-8deg)} to {opacity:1; transform:translate(3px,10px) rotate(4deg)}}
+
+@media (max-width:1180px) {
+  .hero-inner {grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:42px}
+  .instruments {gap:12px}
+  .threshold,.venue-clock {padding-left:12px}
+  .book-grid {gap:16px}
+  .cover {padding-left:31px}
+  .cover::after {left:29px; right:12px}
+}
+@media (max-width:900px) {
+  .dial,.threshold,.level-chip {display:none}
+  .hero-inner {gap:18px}
+  .headline h1 {font-size:clamp(49px,8.35vw,75px)}
+  .headline-line:nth-child(n+2) {margin-left:39px}
+  .eyebrow {font-size:10px}
+  .subhead {font-size:19px}
+  .book-grid {grid-template-columns:repeat(3,minmax(0,216px)); gap:30px 22px}
+  .shelves {padding:75px 0}
+  .rules ol {column-gap:30px}
+}
+@media (max-width:640px) {
+  .status-bar {height:60px}
+  .bar-inner {gap:9px; padding-inline:16px}
+  .wordmark {font-size:16px}
+  .instruments {gap:8px}
+  .venue-clock,.rainfall .rain-label {display:none}
+  .rain-value {min-width:0; font-size:9px}
+  .status-pill {min-width:0; min-height:25px; gap:5px; padding:3px 5px; font-size:8px; letter-spacing:0}
+  .status-pill::before {width:4px; height:4px}
+  .hero {height:auto; min-height:100svh}
+  .hero-inner {height:auto; display:block; padding:108px 0 112px}
+  .hero-copy {padding-bottom:0}
+  .eyebrow {margin-bottom:19px}
+  .headline h1 {font-size:clamp(51px,12.5vw,76px)}
+  .hero-detail {margin-top:26px}
+  .subhead {font-size:18px}
+  .address {font-size:9px; margin-top:25px}
+  .cutaway {margin-top:24px}
+  .open-stamp {left:68%}
+  .hero-controls {gap:12px}
+  .hold {font-size:10px}
+  .open-counter {font-size:9px}
+  .ledger,.shelves,.rules {padding:63px 0; min-height:0}
+  .ledger table {margin-top:29px}
+  .ledger th,.ledger td {padding:12px 5px}
+  .ledger th {font-size:9px; letter-spacing:.04em}
+  .ledger td {font-size:15px}
+  .ledger td:nth-child(-n+2) {font-size:10px; letter-spacing:0}
+  .book-grid {grid-template-columns:repeat(2,minmax(0,216px)); margin-top:37px; gap:24px 16px}
+  .cover {height:270px}
+  .book h3 {font-size:19px}
+  .shelf-stamp {bottom:25px; right:15px}
+  .rules ol {display:block; margin-top:34px}
+  .find-inner {display:block; padding-top:62px; min-height:0}
+  .find .address {margin-top:18px}
+  .door-button {margin:0 auto 30px}
+  .door-note {font-size:9px}
+  .footer-inner {grid-template-columns:1fr; gap:8px; padding-block:25px}
+  .footer-inner span:nth-child(n) {text-align:left}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
+  main,.status-bar {animation:soft-in .2s both!important}
+  .weather-flash,#cursor-drops {display:none}
+  .section-heading,.scene-motion {transform:none}
+  body[data-state="open"] .open-stamp {opacity:1; transform:rotate(-6deg) scale(1)}
+  .book:hover .cover,.book:focus .cover {transform:none}
+  .door-button.knocked .door-bottom {transform:scaleX(.39) skewY(-10deg)}
+  .door-button.knocked .door-light,.door-button.knocked .door-note {opacity:1}
+  .door-button.knocked .door-note {transform:translate(3px,10px) rotate(4deg)}
+}
+</style>
+</head>
+<body data-state="closed" id="top">
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="weather-mist" aria-hidden="true"></div>
+<div class="weather-warm" aria-hidden="true"></div>
+<div class="weather-flash" aria-hidden="true"></div>
+
+<header class="status-bar">
+  <div class="bar-inner">
+    <div class="identity">
+      <a class="wordmark" href="#top" aria-label="Petrichor and Sons, home">
+        <span class="regular" aria-hidden="true">PETRICHOR &amp; SONS</span>
+        <span class="wet" aria-hidden="true">WET &amp; SONS</span>
+      </a>
+      <span class="level-chip mono">Sublevel 2</span>
+    </div>
+    <div class="instruments mono">
+      <div class="rainfall" aria-label="Sublevel Gauge">
+        <span class="rain-label">Rainfall</span>
+        <span id="rain-value" class="rain-value">0.3 mm/h</span>
+        <span class="dial" aria-hidden="true"><i class="needle"></i></span>
+      </div>
+      <span class="threshold">Open at 0.6</span>
+      <time class="venue-clock" id="venue-clock" aria-label="Venue local time"></time>
+      <span id="status-pill" class="status-pill" role="status">Closed — No rain detected</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow mono">A bookshop beneath the rain line</p>
+        <div class="headline">
+          <h1 id="hero-title" aria-label="We open when it opens.">
+            <span class="headline-line" aria-hidden="true">We open</span>
+            <span class="headline-line" aria-hidden="true">when it</span>
+            <span class="headline-line" aria-hidden="true">opens.</span>
+          </h1>
+          <svg class="open-stamp" viewBox="0 0 224 99" aria-hidden="true">
+            <defs>
+              <filter id="stamp-bleed" x="-8%" y="-14%" width="116%" height="128%">
+                <feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="3" seed="74" result="grain"/>
+                <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.3" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+              <pattern id="stamp-flecks" width="21" height="19" patternUnits="userSpaceOnUse">
+                <path d="M1 4h2m9 2h1M6 15h1m11-4h3m-6 6h1M6 8h1" stroke="#0B1214" stroke-width="1"/>
+              </pattern>
+              <mask id="stamp-mask">
+                <rect width="224" height="99" fill="#E8E4DA"/>
+                <rect width="224" height="99" fill="url(#stamp-flecks)" opacity=".68"/>
+              </mask>
+            </defs>
+            <g filter="url(#stamp-bleed)" mask="url(#stamp-mask)">
+              <rect x="5" y="5" width="214" height="89" rx="7" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="13" y="13" width="198" height="73" rx="3" fill="none" stroke="currentColor" stroke-width="1.25"/>
+              <text x="112" y="72" text-anchor="middle" fill="currentColor" font-family="IBM Plex Mono,monospace" font-size="65" font-weight="500" letter-spacing="4">OPEN</text>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-detail">
+          <p class="subhead">Second-hand books two floors under Ellery Lane. The door unlocks only while the rain holds; we have never seen the point of arguing with weather.</p>
+          <p class="return-note">Back when it does.</p>
+          <address class="address mono">
+            <span>Through the vending machine · 14 Ellery Lane</span>
+            <span>Ring twice. We may not hear you.</span>
+          </address>
+        </div>
+      </div>
+
+      <figure class="cutaway">
+        <div class="scene-motion">
+          <svg class="scene" viewBox="0 0 600 560" role="img" aria-labelledby="cutaway-title cutaway-desc">
+            <title id="cutaway-title">A cross-section of Ellery Lane</title>
+            <desc id="cutaway-desc">Beside a vending machine, two flights of concrete stairs descend to the bookshop window on Sublevel 2.</desc>
+            <defs>
+              <pattern id="concrete-hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M-2 2L2-2m-2 10L8 0m-2 10l4-4" stroke="#364b4e" stroke-width=".65" opacity=".7"/>
+              </pattern>
+              <pattern id="soil-hatch" width="20" height="13" patternUnits="userSpaceOnUse">
+                <path d="M1 3h6m6 5h4M4 11h2m7-10h2" stroke="#34464a" stroke-width=".6" opacity=".62"/>
+                <circle cx="10" cy="5" r=".6" fill="#465a5c"/>
+              </pattern>
+              <linearGradient id="cut-earth" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#1c2a2d"/>
+                <stop offset="1" stop-color="#10191c"/>
+              </linearGradient>
+              <linearGradient id="cut-room" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#0e171a"/>
+                <stop offset="1" stop-color="#19272a"/>
+              </linearGradient>
+              <linearGradient id="cold-glass" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#477486"/>
+                <stop offset=".53" stop-color="#93c6c9"/>
+                <stop offset="1" stop-color="#436d7a"/>
+              </linearGradient>
+              <linearGradient id="warm-glass" x1="0" y1="0" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#e1903c"/>
+                <stop offset=".48" stop-color="#FFC773"/>
+                <stop offset="1" stop-color="#af632f"/>
+              </linearGradient>
+              <radialGradient id="cold-halo">
+                <stop stop-color="#7FD3E8" stop-opacity=".39"/>
+                <stop offset=".51" stop-color="#7FD3E8" stop-opacity=".11"/>
+                <stop offset="1" stop-color="#7FD3E8" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="warm-halo">
+                <stop stop-color="#FFC773" stop-opacity=".68"/>
+                <stop offset=".48" stop-color="#F0A545" stop-opacity=".23"/>
+                <stop offset="1" stop-color="#F0A545" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="cut-spill">
+                <stop stop-color="#F0A545" stop-opacity="0"/>
+                <stop offset=".72" stop-color="#FFC773" stop-opacity=".36"/>
+                <stop offset="1" stop-color="#F0A545" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="wet-step">
+                <stop stop-color="#7FD3E8" stop-opacity="0"/>
+                <stop offset=".5" stop-color="#7FD3E8" stop-opacity=".32"/>
+                <stop offset="1" stop-color="#7FD3E8" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="reveal-cutaway"><rect class="diagram-reveal" x="0" y="24" width="600" height="478"/></clipPath>
+              <clipPath id="window-clip"><rect x="417" y="385" width="106" height="64"/></clipPath>
+            </defs>
+
+            <g class="diagram-labels">
+              <path d="M28 30H572M28 25v10m544-10v10M28 518H572m-544-5v10m544-10v10" class="diagram-line"/>
+              <path d="M28 157h29m-29 149h29m-29 151h29M565 157h7m-7 149h7m-7 151h7" class="diagram-line"/>
+              <circle cx="31" cy="47" r="2.2" fill="#6FB3A0"/>
+              <text x="42" y="50" class="diagram-type">SECTION A–A</text>
+              <text x="572" y="50" text-anchor="end" class="diagram-small">14 ELLERY LANE</text>
+              <text x="29" y="148" class="diagram-small">STREET</text>
+              <text x="29" y="298" class="diagram-small">SUB 1</text>
+              <text x="29" y="449" class="diagram-small">SUB 2</text>
+              <path d="M30 537h48m-48-3v6m16-6v6m16-6v6m16-6v6" class="diagram-line"/>
+              <text x="90" y="540" class="diagram-small">0–3 m</text>
+              <text x="572" y="540" text-anchor="end" class="diagram-small">SUBLEVEL GAUGE</text>
+            </g>
+
+            <g clip-path="url(#reveal-cutaway)">
+              <g class="diagram-fill">
+                <path d="M58 161H553V479H58Z" fill="url(#cut-earth)"/>
+                <path d="M58 161H553V479H58Z" fill="url(#soil-hatch)"/>
+                <path d="M73 65H152V151H73ZM351 68H546V151H351Z" fill="#142125" fill-opacity=".88"/>
+                <path d="M85 183H286V292H85ZM320 185H536V292H320ZM90 322H284V443H90ZM304 322H536V457H304Z" fill="url(#cut-room)"/>
+                <path d="M59 153h105v17H59zm149 0h345v17H208zm-139 139h98v18H69zm213 0h271v18H282zM73 443h220v22H73zm222 14h258v18H295zm-225-274h15v109H70zm0 127h19v133H70zm466-140h17v287h-17z" fill="url(#concrete-hatch)"/>
+                <path d="M164 168h14v12h13v12h13v12h13v12h13v12h13v12h13v12h13v12h13v12h14v18h-9l-123-114zm153 142h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-12v14h11l118-112z" fill="url(#concrete-hatch)"/>
+                <path d="M89 130h48v21H89zM373 101h31v44h-31zm44 0h31v44h-31zm49 0h56v44h-56z" fill="#0e181b"/>
+                <path d="M175 441c16-5 44-3 66-3 30 0 49 1 72 5-25 4-47 5-69 4-32-1-53-1-69-6z" fill="url(#wet-step)"/>
+                <path d="M313 453c47-3 80-1 108 2-35 4-71 5-108-2z" fill="url(#wet-step)" opacity=".63"/>
+              </g>
+
+              <g class="diagram-line">
+                <path d="M58 153h106m44 0h345M58 161h106m44 0h345M58 169h104m52 0h339M58 169v310h495V169M69 179v286h226m0 0h241V180M70 292h99m112 0h255M70 309h116m125 0h225M85 183h75m57 0h69v55m34 54V185h216M90 322h94v81m120-81h232M90 322v121h109m78 0h25m0-37v51h251M58 479h495"/>
+                <path d="M73 151V65h79v86M69 65h88m-80 11h72m-72 5h72M351 151V68h195v83M344 67h209m-202 9h195m-195 5h195M357 92h177v58M366 96h161M373 101h31v44h-31zm44 0h31v44h-31zm49 0h56v44h-56zM388 101v44m44-44v44m38-10h52m-53 4h53m-14-38v33M355 150h188M46 153h12m495 0h27"/>
+                <path d="M152 113h29m-25 4h25m-8 0v35m-6-14h19m-25 9h28M220 148v-18m-6 0h31m-24 1h20m0-1v20M322 150V90q0-13 13-13h9m0-3v8m-22 24h-5m1 44h9"/>
+                <path d="M97 266v-46h47v46m-47-34h47m-47 12h47m-47 11h47m-40-34v10m6-10v10m8 3v10m9-10v10m6 2v10m-27 0v10m15-9v9m16-9v9m-41 0h50"/>
+                <path d="M352 289v-67h78v67m-78-53h78m-78 15h78m-78 16h78m-78 13h78m-71-58v12m8-12v12m10-11v12m10-11v12m-27 3v12m7-12v12m15-12v12m17-12v12m19-12v12m-54 3v12m10-11v11m15-12v12m22-11v11m-50 15v8m15-8v8m14-8v8m27-8v8"/>
+                <path d="M453 292v-85h61v85m-56-80h51v80m-51-35h51m-44 0v5m32-5v5M325 196h42m-42 4h26M447 196h80M113 279h46m-36 4h30"/>
+                <path d="M101 365h59v49h-59zm6 8h47m-47 7h47m-47 7h47m-47 7h47m-47 7h47M106 414v25m47-25v25m-43-9h39m-45 8h51M326 453v-40h55v40m-55-32h55m-55 13h55m-55 12h55m-44-24v12m8 1v10m10-24v13m8 0v12m9 0v7"/>
+                <path d="M303 359h80l22 12h130m-152-12v-6m13 13v-5m-41-2v-6M318 350h51m-51 4h28M76 470h56m13 0h46m18 0h75m36 0h34m11 0h52m14 0h102"/>
+                <path d="M224 450h48m-38 3h27m-17-8h51m67 12h20m-28 3h42m62 6h53m-40 3h23M81 489h453" stroke-dasharray="2 5"/>
+              </g>
+
+              <g fill="none" stroke="#6b8b90" stroke-width=".7" opacity=".5">
+                <path d="M65 99l-5 17m42-67-5 17m173 22-5 17m-26-38-6 22m60 13-5 19m-71-54-7 23m319-15-5 14m35 20-6 20m14-62-6 23m-250 30-5 16m-118-14-5 17m-103-46-4 14m65-60-4 14m147 18-5 15m213-63-5 17"/>
+                <path d="M58 151h28m54 0h15m94 0h47m37 0h12m192 0h19"/>
+              </g>
+
+              <g>
+                <rect x="86" y="88" width="54" height="64" rx="1.5" fill="#1b2c2e" stroke="#486267"/>
+                <rect x="91" y="94" width="33" height="31" fill="#111d20" stroke="#374e51"/>
+                <path d="M94 103h27m-27 9h27m-27 9h27" fill="none" stroke="#4d6667" stroke-width=".7"/>
+                <path d="M95 102v-5h4v5m3 0v-5h4v5m5 0v-6h4v6m2 0v-5h3v5m-24 9v-5h4v5m3 0v-4h4v4m4 0v-5h4v5m-18 9v-5h4v5m4 0v-5h4v5m5 0v-5h5v5" fill="none" stroke="#72a498" stroke-width=".8" opacity=".7"/>
+                <path d="M129 99h6v4h-6zm1 10h4m-4 4h4m-35 21h22v8H99z" fill="none" stroke="#5a7979" stroke-width=".8"/>
+                <circle cx="132" cy="119" r="1.3" fill="#6FB3A0"/>
+                <path d="M89 152v4m47-4v4" stroke="#637b7d"/>
+              </g>
+              <g class="diagram-labels">
+                <rect x="189" y="96" width="111" height="20" fill="#1a282b" stroke="#3a5154"/>
+                <circle cx="195" cy="106" r="1" fill="#6FB3A0"/>
+                <circle cx="294" cy="106" r="1" fill="#6FB3A0"/>
+                <text x="245" y="109" text-anchor="middle" class="diagram-type">ELLERY LANE</text>
+              </g>
+
+              <g class="route-line">
+                <path class="trace" pathLength="1" d="M151 168h27v12h13v12h13v12h13v12h13v12h13v12h13v12h13v12h13v12h14v17h28"/>
+                <path class="trace" pathLength="1" d="M326 309h-22v13h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-12v17h117"/>
+                <path d="M166 171l122 115m18 28L192 424M175 155l126 119m9 42L199 423" opacity=".35"/>
+                <path d="M186 166v13m42 29v19m42 22v14m28 56v12m-40 27v13m-42 28v17" opacity=".42"/>
+              </g>
+              <g class="stair-warm" fill="none" stroke="#F0A545" stroke-width="1.05">
+                <path d="M314 309h-10v13h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-13v12h-12v17h117" opacity=".63"/>
+                <path d="M229 228h14v12h13v12h13v12h13v12h14v17h28" opacity=".4"/>
+                <path d="M266 450l154-21 111 19-126 16z" fill="url(#cut-spill)" stroke="none"/>
+              </g>
+
+              <g class="window-power">
+                <g class="window-cold">
+                  <ellipse cx="470" cy="421" rx="122" ry="87" fill="url(#cold-halo)"/>
+                  <path d="M407 450h124l23 11H375z" fill="#7FD3E8" opacity=".08"/>
+                  <rect x="417" y="385" width="106" height="64" fill="url(#cold-glass)"/>
+                </g>
+                <g class="window-warm">
+                  <ellipse cx="469" cy="417" rx="143" ry="95" fill="url(#warm-halo)"/>
+                  <path d="M410 448h115l23 16H360z" fill="url(#cut-spill)"/>
+                  <rect x="417" y="385" width="106" height="64" fill="url(#warm-glass)"/>
+                </g>
+                <g clip-path="url(#window-clip)">
+                  <path d="M420 394h34v44m-34-32h34m-34 12h34m-34 12h34m-29-34v9m4-10v10m4-8v8m4 2v11m5-10v10m4 1v11m-19-9v9m-4 0v9m10-5v5m69-42v42m-17-31h17m-17 14h17m-14-13v13m6-13v13" fill="none" stroke="#263638" stroke-width="1.35" opacity=".63"/>
+                  <path d="M452 385l-23 63m42-63l-22 63m62-63l-22 63" fill="none" stroke="#E8E4DA" stroke-width=".8" opacity=".28"/>
+                  <g class="readers" fill="#211b17">
+                    <circle cx="450" cy="414" r="5.3"/>
+                    <path d="M444 422q8-4 12 4l4 12-5 6h-14l-1-12zM454 428l10 7 9-1 1 3-12 2-10-5z"/>
+                    <circle cx="496" cy="410" r="5.8"/>
+                    <path d="M489 421q8-6 15 3l5 20h-20l-4-15zM490 427l-12 7-8-4-2 3 11 5 13-5z"/>
+                    <path d="M450 439h53v3h-53zm8 2h3v9h-3zm35 0h3v9h-3z"/>
+                    <path d="M478 389v14m-7 7 4-7h6l4 7z" stroke="#211b17" stroke-width="1.2"/>
+                  </g>
+                </g>
+                <path d="M413 382h114v71H413zM417 385h106v64H417zM470 385v64m-53-41h106" fill="none" stroke="#304447" stroke-width="1.45"/>
+                <path d="M408 453h124" stroke="#6f8986" stroke-width="1" opacity=".8"/>
+              </g>
+              <g class="diagram-labels">
+                <path d="M416 377h109m-55 0v-5m-42-34h84" class="diagram-line"/>
+                <text x="470" y="367" text-anchor="middle" class="diagram-type">SUBLEVEL 2</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </figure>
+    </div>
+
+    <div id="cursor-drops" aria-hidden="true"></div>
+    <div class="hero-controls">
+      <button class="hold mono" type="button" aria-pressed="false">
+        <svg width="20" height="23" viewBox="0 0 20 23" aria-hidden="true">
+          <defs><clipPath id="drop-shape"><path d="M10 2.5C8 6.6 4.1 10.3 4.1 14.5a5.9 5.9 0 0 0 11.8 0c0-4.2-3.9-7.9-5.9-12Z"/></clipPath></defs>
+          <rect id="drop-fill" x="0" y="0" width="0" height="23" fill="#6FB3A0" clip-path="url(#drop-shape)"/>
+          <path d="M10 2.5C8 6.6 4.1 10.3 4.1 14.5a5.9 5.9 0 0 0 11.8 0c0-4.2-3.9-7.9-5.9-12Z" fill="none" stroke="currentColor" stroke-width="1.15"/>
+        </svg>
+        Hold to make it rain
+      </button>
+      <span id="open-counter" class="open-counter mono" hidden>Open for 0:00</span>
+    </div>
+    <div class="ticker" aria-label="Shop notices">
+      <div class="ticker-track mono">
+        <span><b>Shelved this morning</b> — Gormenghast · The Peregrine · A Month in the Country · Pilgrim at Tinker Creek · The Wings of the Dove ·</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ledger band" aria-labelledby="ledger-title">
+    <div class="container">
+      <div class="section-heading">
+        <h2 id="ledger-title">Twelve openings we can prove.</h2>
+        <p class="subtitle mono">Extracted from the till roll</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col" class="mono">Date</th><th scope="col" class="mono">Rainfall <small>(mm/h)</small></th><th scope="col" class="mono">What it took</th></tr></thead>
+        <tbody>
+          <tr><td>14 MAR</td><td>6.2</td><td>All three copies of <em>The Peregrine</em> gone by four o'clock</td></tr>
+          <tr><td>02 APR</td><td>0.7</td><td>Sold the last Peake to a man who came down in wellies</td></tr>
+          <tr><td>09 APR</td><td><s>0.4</s></td><td>Closed on a rumour of rain. We still think about it</td></tr>
+          <tr><td>21 APR</td><td>3.8</td><td>Pump failed at noon. Read until it didn't</td></tr>
+          <tr><td>30 MAY</td><td>1.1</td><td>Someone cried in the sump room. We pretended not to</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="shelves band" aria-labelledby="shelves-title">
+    <div class="container">
+      <div class="section-heading"><h2 id="shelves-title">Shelves below the water table</h2></div>
+      <div class="book-grid">
+        <article class="book baker" tabindex="0">
+          <div class="cover">
+            <h3>The Peregrine</h3><p class="book-author mono">J. A. Baker</p>
+            <i class="cover-mark" aria-hidden="true"></i><span class="shelf-stamp mono">14 MAR</span>
+            <p class="book-note">Water stain across the last chapter. We kept it.</p>
+          </div>
+          <span class="book-price mono">£4.50</span>
+        </article>
+        <article class="book peake" tabindex="0">
+          <div class="cover">
+            <h3>Gormenghast</h3><p class="book-author mono">Mervyn Peake</p>
+            <i class="cover-mark" aria-hidden="true"></i><span class="shelf-stamp mono">02 APR</span>
+            <p class="book-note">Spine cracked at 214, which is where I'd crack it too.</p>
+          </div>
+          <span class="book-price mono">£6.00</span>
+        </article>
+        <article class="book carr" tabindex="0">
+          <div class="cover">
+            <h3>A Month in the Country</h3><p class="book-author mono">J. L. Carr</p>
+            <i class="cover-mark" aria-hidden="true"></i><span class="shelf-stamp mono">09 APR</span>
+            <p class="book-note">A train ticket pressed at p. 84. Still valid?</p>
+          </div>
+          <span class="book-price mono">£3.80</span>
+        </article>
+        <article class="book dillard" tabindex="0">
+          <div class="cover">
+            <h3>Pilgrim at Tinker Creek</h3><p class="book-author mono">Annie Dillard</p>
+            <i class="cover-mark" aria-hidden="true"></i><span class="shelf-stamp mono">21 APR</span>
+            <p class="book-note">Dog-eared everywhere except the good bit.</p>
+          </div>
+          <span class="book-price mono">£5.20</span>
+        </article>
+        <article class="book sea" tabindex="0">
+          <div class="cover">
+            <h3>The Sea and the Timber</h3><p class="book-author mono">Unnamed, rebound</p>
+            <i class="cover-mark" aria-hidden="true"></i><span class="shelf-stamp mono">30 MAY</span>
+            <p class="book-note">No author. No cover. Best thing we own.</p>
+          </div>
+          <span class="book-price mono">£2.00</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules band" aria-labelledby="rules-title">
+    <div class="container">
+      <div class="section-heading"><h2 id="rules-title">The opening rules</h2></div>
+      <ol>
+        <li><span>We open when rain reaches <span style="font-family:var(--mono);font-size:.82em">0.6 mm/h</span> and has lasted longer than you have been disappointed.</span></li>
+        <li><span>No umbrellas below stair nine. They drink the humidity we sell.</span></li>
+        <li><span>Wet books are our books. Dry hands only.</span></li>
+        <li><span>Read at the table by the sump. The lamp is warm; the floor is not.</span></li>
+        <li><span>If the pump fails, we close and read until it doesn't.</span></li>
+        <li><span>We have never opened on a sunny Sunday. Please don't test it.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="find" aria-labelledby="find-title">
+    <div class="find-inner container">
+      <div class="section-heading">
+        <h2 id="find-title">Find the door</h2>
+        <address class="address mono">
+          <span>Through the vending machine · 14 Ellery Lane</span>
+          <span>Ring twice. We may not hear you.</span>
+        </address>
+      </div>
+
+      <button class="door-button" type="button" aria-label="Try the bookshop door" aria-controls="door-note" aria-expanded="false">
+        <svg viewBox="0 0 550 520" aria-hidden="true">
+          <defs>
+            <linearGradient id="door-wall" x2="1" y2="1">
+              <stop stop-color="#223136" stop-opacity="0"/><stop offset=".4" stop-color="#354448" stop-opacity=".65"/><stop offset="1" stop-color="#182326" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="door-paint" x1="0" x2="1" y1="0" y2=".5">
+              <stop stop-color="#49695c"/><stop offset=".4" stop-color="#34564b"/><stop offset="1" stop-color="#233d37"/>
+            </linearGradient>
+            <linearGradient id="door-recess" x2=".2" y2="1">
+              <stop stop-color="#1c3630"/><stop offset=".42" stop-color="#35584c"/><stop offset="1" stop-color="#426354"/>
+            </linearGradient>
+            <linearGradient id="door-brass" x2="1" y2="1">
+              <stop stop-color="#a88b53"/><stop offset=".5" stop-color="#c4ab73"/><stop offset="1" stop-color="#7d6239"/>
+            </linearGradient>
+            <linearGradient id="door-sill">
+              <stop stop-color="#7FD3E8" stop-opacity="0"/><stop offset=".5" stop-color="#7FD3E8" stop-opacity=".8"/><stop offset="1" stop-color="#7FD3E8" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="door-amber">
+              <stop stop-color="#FFC773" stop-opacity=".55"/><stop offset="1" stop-color="#F0A545" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="door-grain" width="13" height="43" patternUnits="userSpaceOnUse">
+              <path d="M2 0q-2 12 0 24t0 19m5-43q2 8 0 20t0 23m4-43q-2 15 0 24t0 19" fill="none" stroke="#c2c9ad" stroke-width=".45" opacity=".22"/>
+            </pattern>
+          </defs>
+          <path d="M66 132 174 78l242 21 64 69v257l-145 45L66 447Z" fill="url(#door-wall)"/>
+          <g fill="none" stroke="#2A393E">
+            <path d="M93 118v318m-19-22 371 53 33-26M102 148l71-25m-72 65 72-19m-72 67 72-12m-72 55 72-6m-72 51 72 5m-72 45 72 12m244-228 57 17m-58 25 58 19m-58 26 58 17m-58 27 58 15m-58 31 58 12m-58 30 58 8"/>
+            <path d="M121 435l254 34 58-19-224-30Z" fill="#182527"/>
+            <path d="M145 445l222 32 47-13M126 465l243 34 93-31"/>
+          </g>
+          <path d="M175 95l236 35v310l-236 17z" fill="#0e1718" stroke="#2A393E"/>
+          <path d="M175 95l15-13 231 38-10 10z" fill="#334640" stroke="#2A393E"/>
+          <path d="M411 130l10-10v311l-10 9z" fill="#213731" stroke="#2A393E"/>
+          <path d="M183 105l217 31v298l-217 16z" fill="#2d453e" stroke="#52685b"/>
+          <path d="M190 114l202 28v284l-202 15z" fill="#101b1b" stroke="#2A393E"/>
+          <g class="door-light">
+            <ellipse cx="302" cy="436" rx="150" ry="52" fill="url(#door-amber)"/>
+            <path d="M191 324l201-2v103l-201 16z" fill="#FFC773"/>
+            <path d="M201 333l181-2v90l-181 14z" fill="#bd763d"/>
+            <path d="M230 426l124-9 93 30-109 21z" fill="url(#door-amber)"/>
+            <path d="M230 436l162-12" stroke="#FFC773" stroke-width="2"/>
+          </g>
+
+          <g class="door-leaf">
+            <path d="M191 115l200 28v180l-200 2z" fill="url(#door-paint)" stroke="#516a5c"/>
+            <path d="M191 115l200 28v180l-200 2z" fill="url(#door-grain)"/>
+            <g fill="url(#door-recess)" stroke="#243e35" stroke-width="2">
+              <path d="M207 137l77 10v78l-77-6z"/>
+              <path d="M296 149l78 10v73l-78-6z"/>
+              <path d="M209 293l74 2v20l-74 .7z"/>
+              <path d="M296 295l77 2v18h-77z"/>
+            </g>
+            <g fill="none" stroke="#668071" stroke-width=".8">
+              <path d="M213 143l65 9v67l-65-5zM302 155l66 9v62l-66-5zM214 298l64 2v10l-64 1zm87 2l67 2v8h-67z"/>
+              <path d="M201 123l181 25v171l-181 2z" opacity=".42"/>
+            </g>
+            <g transform="translate(218 235) skewY(4)">
+              <rect width="139" height="27" rx="2" fill="url(#door-brass)" stroke="#6c5538"/>
+              <rect x="3" y="3" width="133" height="21" rx="1" fill="none" stroke="#6b573a" stroke-width=".75"/>
+              <circle cx="7" cy="13.5" r="1.3" fill="#50432e"/><circle cx="132" cy="13.5" r="1.3" fill="#50432e"/>
+              <text x="69.5" y="11.5" text-anchor="middle" fill="#2b3028" font-family="IBM Plex Mono,monospace" font-size="8" font-weight="500" letter-spacing=".7">PETRICHOR &amp; SONS</text>
+              <text x="69.5" y="20" text-anchor="middle" fill="#3e3b2c" font-family="IBM Plex Mono,monospace" font-size="6.5" letter-spacing=".9">· EST. 1974</text>
+            </g>
+            <g transform="translate(243 274) skewY(2)">
+              <rect width="83" height="12" rx="1.4" fill="#513c31" stroke="#8d6347"/>
+              <rect x="5" y="3" width="73" height="4" rx=".7" fill="#131c20"/>
+              <path d="M1 10h14l4-1h23l6 1h9l4-1h19" fill="none" stroke="#a2593c" opacity=".8"/>
+            </g>
+            <ellipse cx="368" cy="285" rx="6" ry="8" fill="#aa8c5a" stroke="#604b35"/>
+            <path d="M367 285h-12" stroke="#c0a271" stroke-width="3" stroke-linecap="round"/>
+            <path d="M368 291v4" stroke="#392e24"/>
+            <g class="door-bottom">
+              <path d="M191 325l200-2v102l-200 15z" fill="url(#door-paint)" stroke="#526e5e"/>
+              <path d="M191 325l200-2v102l-200 15z" fill="url(#door-grain)"/>
+              <path d="M208 338l75-2v84l-75 6zm88-2 77-2v79l-77 6z" fill="url(#door-recess)" stroke="#263e38" stroke-width="2"/>
+              <path d="M214 344l63-2v72l-63 6zm88-2 65-2v67l-65 5z" fill="none" stroke="#668071" stroke-width=".8"/>
+            </g>
+          </g>
+
+          <g id="door-water">
+            <path d="M144 450q55-6 94-4l60-6 65-2 28 3-45 6-43 1-20 6-58 5-35-4z" fill="url(#door-sill)" opacity=".23"/>
+            <path d="M153 450c48-2 56-2 80-4l48-3 74-5 35 2m-167 13 35 2 52-5m8 7 37-4 25 1" fill="none" stroke="url(#door-sill)" stroke-width="1.1"/>
+          </g>
+        </svg>
+        <span id="door-note" class="door-note mono" role="status"></span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner container mono">
+    <span>Petrichor &amp; Sons · Sublevel 2 · 14 Ellery Lane</span>
+    <span>Open when it rains. Closed otherwise.</span>
+    <span>Petrichor &amp; Sons has been damp since 1974.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const body = document.body;
+  const hero = document.querySelector(".hero");
+  const hold = document.querySelector(".hold");
+  const dropFill = document.querySelector("#drop-fill");
+  const drops = document.querySelector("#cursor-drops");
+  const scene = document.querySelector(".scene-motion");
+  const rainfall = document.querySelector("#rain-value");
+  const needle = document.querySelector(".needle");
+  const status = document.querySelector("#status-pill");
+  const clock = document.querySelector("#venue-clock");
+  const counter = document.querySelector("#open-counter");
+  const ticker = document.querySelector(".ticker-track");
+  const flash = document.querySelector(".weather-flash");
+  const canvas = document.querySelector("#rain");
+  const ctx = canvas.getContext("2d");
+  const door = document.querySelector(".door-button");
+  const doorNote = document.querySelector("#door-note");
+  const doorWater = document.querySelector("#door-water");
+  const headings = [...document.querySelectorAll(".section-heading")];
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const localTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone:"Europe/London", hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+  });
+
+  const start = performance.now();
+  const now = () => (performance.now() - start) / 1000;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const smooth = (value) => {
+    const x = clamp(value, 0, 1);
+    return x * x * (3 - 2 * x);
+  };
+
+  const onlyThreshold = .6;
+  const ambientEnd = 287;
+  const lightningAt = 55 + Math.random() * 25;
+  const tickerStart = {lead:"Shelved this morning", copy:" — Gormenghast · The Peregrine · A Month in the Country · Pilgrim at Tinker Creek · The Wings of the Dove ·"};
+  const tickerOpen = {lead:"Open now", copy:" — Shelves are wet · No umbrellas below stair nine · Dry hands only · We are not closed ·"};
+
+  let width = 0, height = 0, horizon = 0, puddle = 0;
+  let rainDirty = true, warm = 0, rainVisual = .3, wind = 0, windTarget = 0;
+  let previous = 0, state = "closed", unlockSince = null, openedAt = 0, belowSince = null;
+  let pressStart = null, pointerId = null, keyboardHeld = false, releasedAt = -Infinity;
+  let sceneX = 0, sceneY = 0, targetX = 0, targetY = 0, cursorAt = -Infinity, previousPointer = null;
+  let rainText = "", counterText = "", clockSecond = -1, opacity = 0, headerDirty = true;
+  let tickerWidth = 0, tickerPosition = 0, tickerRate = 1, tickerFrom = 1, tickerTo = 1, tickerTurn = 0;
+  const ripples = [];
+
+  function makeLayer(count, minLength, maxLength, speed, angle, lineWidth, alpha) {
+    return {
+      angle, lineWidth, alpha,
+      particles:Array.from({length:count}, () => ({
+        x:0, y:0, length:minLength + Math.random() * (maxLength - minLength),
+        speed:speed * (.82 + Math.random() * .36), splash:Math.random()
+      }))
+    };
+  }
+  const layers = [
+    makeLayer(1100, 12, 26, 700, 8, 1, .18),
+    makeLayer(280, 34, 70, 1400, 12, 1.6, .35)
+  ];
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    horizon = height * .78;
+    puddle = Math.min(120, height - horizon);
+    if (ctx) {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      for (const layer of layers) {
+        for (const drop of layer.particles) {
+          drop.x = Math.random() * (width + 140) - 70;
+          drop.y = Math.random() * (horizon + 78) - 48;
+        }
+      }
+    }
+    ripples.length = 0;
+    rainDirty = true;
+    headerDirty = true;
+    measureTicker();
+  }
+
+  function drawPuddle(intensity, still) {
+    const reflection = ctx.createLinearGradient(0, horizon, 0, horizon + puddle);
+    reflection.addColorStop(0, "rgba(127,211,232,.018)");
+    reflection.addColorStop(.15, `rgba(127,211,232,${.055 * intensity})`);
+    reflection.addColorStop(.48, `rgba(54,90,97,${.072 * intensity})`);
+    reflection.addColorStop(1, "rgba(11,18,20,0)");
+    ctx.fillStyle = reflection;
+    ctx.fillRect(0, horizon, width, puddle);
+
+    const x = width * .815;
+    if (warm > .006) {
+      const smearHalf = width * .084;
+      const smear = ctx.createRadialGradient(x, horizon + puddle * .31, 1, x, horizon + puddle * .31, smearHalf);
+      smear.addColorStop(0, `rgba(255,199,115,${warm * .27})`);
+      smear.addColorStop(.24, `rgba(240,165,69,${warm * .13})`);
+      smear.addColorStop(1, "rgba(240,165,69,0)");
+      ctx.save();
+      ctx.translate(x, horizon);
+      ctx.scale(.69, 1);
+      ctx.translate(-x, -horizon);
+      ctx.fillStyle = smear;
+      ctx.fillRect(x - smearHalf, horizon, smearHalf * 2, puddle);
+      ctx.restore();
+    }
+
+    let living = 0;
+    for (const ring of ripples) {
+      if (ring.age >= .48) continue;
+      if (still) continue;
+      ripples[living++] = ring;
+      ctx.lineWidth = .65;
+      for (let echo = 0; echo < 3; echo++) {
+        const life = (ring.age - echo * .041) / .398;
+        if (life < 0 || life >= 1) continue;
+        const radius = 1 + life * ring.size;
+        ctx.strokeStyle = `rgba(127,211,232,${(.18 - echo * .028) * (1 - life) * intensity})`;
+        ctx.beginPath();
+        ctx.ellipse(ring.x, ring.y, radius, radius * .205, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ripples.length = living;
+  }
+
+  function drawRain(t, dt, still) {
+    if (!ctx) return;
+    const arrival = still ? 1 : smooth((t - .4) / 2.5);
+    const strength = clamp(.52 + rainVisual * .24, .42, 1);
+    ctx.clearRect(0, 0, width, height);
+    if (arrival === 0) return;
+
+    for (const ring of ripples) ring.age += dt;
+    for (const layer of layers) {
+      const angle = (layer.angle + (still ? 0 : wind)) * Math.PI / 180;
+      const slant = Math.sin(angle), fall = Math.cos(angle);
+      const alpha = still ? (layer.lineWidth === 1 ? .065 : .13) : layer.alpha * strength * arrival;
+      ctx.lineWidth = layer.lineWidth;
+      ctx.strokeStyle = `rgba(200,225,235,${alpha})`;
+      ctx.beginPath();
+
+      for (const drop of layer.particles) {
+        if (!still && dt > 0) {
+          drop.y += drop.speed * fall * dt;
+          drop.x += drop.speed * slant * dt;
+          if (drop.y > horizon) {
+            if (drop.x >= 0 && drop.x <= width && drop.splash < strength * .75 && ripples.length < 1150) {
+              ripples.push({
+                x:drop.x, y:horizon + Math.random() * 9, age:0,
+                size:4 + drop.length * .165
+              });
+            }
+            drop.y -= horizon + 76;
+            drop.x = Math.random() * (width + 190) - 166;
+          }
+        }
+        ctx.moveTo(drop.x - drop.length * slant, drop.y - drop.length * fall);
+        ctx.lineTo(drop.x, Math.min(drop.y, horizon));
+      }
+      ctx.stroke();
+    }
+    drawPuddle(still ? .65 : strength * arrival, still);
+  }
+
+  function measureTicker() {
+    tickerWidth = ticker.firstElementChild.getBoundingClientRect().width;
+    if (tickerWidth > 0) tickerPosition %= tickerWidth;
+  }
+
+  function writeTicker(content) {
+    ticker.replaceChildren();
+    for (let i = 0; i < 4; i++) {
+      const item = document.createElement("span");
+      const lead = document.createElement("b");
+      lead.textContent = content.lead;
+      item.append(lead, content.copy);
+      if (i) item.setAttribute("aria-hidden", "true");
+      ticker.append(item);
+    }
+    measureTicker();
+  }
+
+  function changeState(next, t) {
+    if (state === next) return;
+    const wasOpen = state === "open";
+    state = next;
+    body.dataset.state = next;
+    rainDirty = true;
+
+    if (next === "open") {
+      openedAt = t;
+      belowSince = null;
+      counter.hidden = false;
+      status.textContent = "Open · 41 min remaining";
+      writeTicker(tickerOpen);
+    } else {
+      if (wasOpen) {
+        body.classList.add("rained");
+        counter.hidden = true;
+        writeTicker(tickerStart);
+      }
+      status.textContent = next === "unlocking"
+        ? "Stairs unlocking…"
+        : body.classList.contains("rained") ? "The rain has stopped" : "Closed — No rain detected";
+    }
+
+    if (wasOpen || next === "open") {
+      tickerFrom = tickerRate;
+      tickerTo = next === "open" ? -1 : 1;
+      tickerTurn = t;
+    }
+  }
+
+  function updateShop(reading, t) {
+    if (state === "open") {
+      if (reading < onlyThreshold) belowSince ??= t;
+      else belowSince = null;
+
+      if (t - openedAt >= 30 && belowSince !== null && t - belowSince >= 8) {
+        unlockSince = null;
+        changeState("closed", t);
+      } else {
+        const seconds = Math.floor(t - openedAt);
+        const text = `Open for ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        if (text !== counterText) {
+          counter.textContent = text;
+          counterText = text;
+        }
+        const remaining = Math.max(1, 41 - Math.floor(seconds / 60));
+        const openText = `Open · ${remaining} min remaining`;
+        if (status.textContent !== openText) status.textContent = openText;
+      }
+    } else if (reading >= onlyThreshold) {
+      unlockSince ??= t;
+      changeState(t - unlockSince >= 2 ? "open" : "unlocking", t);
+    } else {
+      unlockSince = null;
+      changeState("closed", t);
+    }
+  }
+
+  function beginPress() {
+    if (pressStart !== null) return;
+    pressStart = now();
+    hold.setAttribute("aria-pressed", "true");
+  }
+
+  function endPress() {
+    if (pressStart === null) return;
+    releasedAt = now();
+    pressStart = null;
+    hold.setAttribute("aria-pressed", "false");
+  }
+
+  hero.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0 || keyboardHeld || pointerId !== null) return;
+    pointerId = event.pointerId;
+    beginPress();
+  });
+
+  function endPointer(event) {
+    if (event.pointerId !== pointerId) return;
+    pointerId = null;
+    endPress();
+  }
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+  window.addEventListener("blur", () => {
+    pointerId = null;
+    keyboardHeld = false;
+    endPress();
+  });
+  hold.addEventListener("keydown", (event) => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    if (event.repeat || pointerId !== null) return;
+    keyboardHeld = true;
+    beginPress();
+  });
+  hold.addEventListener("keyup", (event) => {
+    if ((event.key !== " " && event.key !== "Enter") || !keyboardHeld) return;
+    event.preventDefault();
+    keyboardHeld = false;
+    endPress();
+  });
+  hold.addEventListener("blur", () => {
+    if (!keyboardHeld) return;
+    keyboardHeld = false;
+    endPress();
+  });
+  hero.addEventListener("contextmenu", (event) => {
+    if (pressStart !== null) event.preventDefault();
+  });
+
+  hero.addEventListener("pointermove", (event) => {
+    if (reduced.matches || event.pointerType === "touch") return;
+    const t = now();
+    const bounds = hero.getBoundingClientRect();
+    targetX = clamp((event.clientX / bounds.width - .5) * 16, -8, 8);
+    targetY = clamp(((event.clientY - bounds.top) / bounds.height - .5) * 16, -8, 8);
+    if (previousPointer) {
+      windTarget = clamp((event.clientX - previousPointer.x) / Math.max(.013, t - previousPointer.t) / 220, -4, 4);
+    }
+    previousPointer = {x:event.clientX, t};
+    if (t - cursorAt >= .12 && drops.childElementCount < 24) {
+      cursorAt = t;
+      const dot = document.createElement("i");
+      dot.className = "cursor-drop";
+      dot.style.left = `${event.clientX - bounds.left}px`;
+      dot.style.top = `${event.clientY - bounds.top}px`;
+      drops.append(dot);
+      setTimeout(() => dot.remove(), 710);
+    }
+  });
+  hero.addEventListener("pointerleave", () => {
+    previousPointer = null;
+    targetX = 0;
+    targetY = 0;
+    windTarget = 0;
+  });
+
+  door.addEventListener("click", () => {
+    doorNote.textContent = state === "open" ? "If it's raining, push." : "Not yet. Listen.";
+    door.setAttribute("aria-expanded", "true");
+    door.classList.remove("knocked");
+    void door.offsetWidth;
+    door.classList.add("knocked");
+  });
+
+  function refreshHeadings() {
+    if (!headerDirty) return;
+    headerDirty = false;
+    if (reduced.matches) return;
+    for (const heading of headings) {
+      const section = heading.closest("section");
+      const top = section.getBoundingClientRect().top;
+      const drift = clamp((height * .44 - top) * .03, -15, 15);
+      heading.style.setProperty("--drift", `${drift}px`);
+    }
+  }
+
+  function frame(timestamp) {
+    const t = Math.max(0, (timestamp - start) / 1000);
+    const dt = clamp(t - previous, 0, .05);
+    previous = t;
+    const still = reduced.matches;
+    const weatherTime = Math.min(t, ambientEnd);
+    const baseline = clamp(.3 + .117 * Math.sin(weatherTime * .112) +
+      .077 * Math.sin(weatherTime * .043) + .026 * Math.sin(weatherTime * .267), 0, .5);
+    const squall = smooth(Math.min((t - 100) / .7, (125 - t) / 1.2));
+    const natural = baseline + (.92 - baseline) * squall;
+    const pressRain = pressStart === null ? 2.6 * clamp(1 - (t - releasedAt) / 6, 0, 1) : 2.6;
+    const reading = natural + pressRain;
+    updateShop(reading, t);
+
+    const gaugeText = `${reading.toFixed(1)} mm/h`;
+    if (gaugeText !== rainText) {
+      rainfall.textContent = gaugeText;
+      rainText = gaugeText;
+    }
+    const gaugeScale = reading < onlyThreshold
+      ? .42 * reading / onlyThreshold
+      : .42 + .58 * clamp((reading - onlyThreshold) / 2.6, 0, 1);
+    const sweep = clamp((t - 3) / .9, 0, 1);
+    const overshoot = 1 + 2.3 * (sweep - 1) ** 3 + 1.3 * (sweep - 1) ** 2;
+    needle.style.left = `${gaugeScale * 100 * (still ? 1 : overshoot)}%`;
+    doorWater.style.setProperty("--water-scale", (.64 + Math.min(reading, 3.2) * .24).toFixed(3));
+
+    const second = Math.floor(Date.now() / 1000);
+    if (clockSecond !== second) {
+      clockSecond = second;
+      const date = new Date(second * 1000);
+      clock.textContent = localTime.format(date);
+      clock.dateTime = date.toISOString();
+    }
+
+    const pressure = pressStart === null ? 0 : clamp((t - pressStart) / 2, 0, 1);
+    hold.style.setProperty("--press", pressure);
+    dropFill.setAttribute("width", (4 + pressure * 12).toFixed(2));
+
+    if (still) {
+      warm = state === "open" ? 1 : 0;
+      rainVisual = reading;
+      if (rainDirty) drawRain(t, 0, true);
+      ticker.style.transform = "none";
+    } else {
+      rainVisual += (reading - rainVisual) * (1 - Math.exp(-dt * 3));
+      warm += ((state === "open" ? 1 : 0) - warm) * (1 - Math.exp(-dt * (state === "open" ? 1.8 : 1.25)));
+      windTarget *= Math.exp(-dt * 2.3);
+      wind += (windTarget - wind) * (1 - Math.exp(-dt * 8));
+      if (t <= ambientEnd || pressStart !== null || pressRain > 0 || rainDirty) drawRain(t, dt, false);
+
+      sceneX += (targetX - sceneX) * (1 - Math.exp(-dt * 11));
+      sceneY += (targetY - sceneY) * (1 - Math.exp(-dt * 11));
+      scene.style.setProperty("--scene-x", `${sceneX.toFixed(2)}px`);
+      scene.style.setProperty("--scene-y", `${sceneY.toFixed(2)}px`);
+
+      if (t >= 7 && t <= ambientEnd && tickerWidth > 0) {
+        tickerRate = tickerFrom + (tickerTo - tickerFrom) * smooth((t - tickerTurn) / .6);
+        tickerPosition = (tickerPosition + tickerRate * tickerWidth / 60 * dt + tickerWidth) % tickerWidth;
+        ticker.style.transform = `translate3d(${-tickerPosition}px,0,0)`;
+      }
+    }
+    rainDirty = false;
+
+    const sinceFlash = t - lightningAt;
+    const light = still ? 0 : sinceFlash >= 0 && sinceFlash < .06
+      ? .12 : sinceFlash >= .16 && sinceFlash < .25 ? .08 : 0;
+    if (light !== opacity) {
+      opacity = light;
+      flash.style.opacity = light;
+    }
+
+    refreshHeadings();
+    requestAnimationFrame(frame);
+  }
+
+  writeTicker(tickerStart);
+  resize();
+  document.fonts.ready.then(measureTicker);
+  window.addEventListener("resize", resize);
+  window.addEventListener("scroll", () => {headerDirty = true;}, {passive:true});
+  reduced.addEventListener("change", () => {
+    rainDirty = true;
+    headerDirty = true;
+    ripples.length = 0;
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

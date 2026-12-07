@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeede5">
+  <title>Desk Studio — Little Rooms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #eeede5;
+      --ink: #283025;
+      --muted: #5b6355;
+      --line: #d0d0c2;
+      --accent: #a34c32;
+      --button: #dde1d2;
+      --card: #f2f0e7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      transition: background .45s, color .45s;
+    }
+
+    body.night {
+      color-scheme: dark;
+      --paper: #212720;
+      --ink: #eeeee2;
+      --muted: #bbc2af;
+      --line: #485143;
+      --accent: #e29a74;
+      --button: #394535;
+      --card: #262e25;
+    }
+
+    button { font: inherit; color: inherit; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .shell {
+      width: min(100%, 1800px);
+      min-height: 100svh;
+      margin: auto;
+      padding: 0 clamp(22px, 3.05vw, 54px);
+      display: grid;
+      grid-template-rows: 76px minmax(560px, 1fr) 80px;
+    }
+
+    .masthead, .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .masthead { padding: 0 3px; }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -.075em;
+      user-select: none;
+    }
+
+    .wordmark svg { width: 29px; height: 29px; }
+
+    .about-button, .reset, .instruction, .light-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .about-button, .reset {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    .about-button:hover, .reset:hover { background: var(--button); }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.45;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .stage {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      isolation: isolate;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        radial-gradient(ellipse at 70% 38%, #eeeee1 0, transparent 60%),
+        linear-gradient(135deg, #eae9df, #dedfd1);
+    }
+
+    .stage::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        radial-gradient(ellipse at 66% 34%, #465247 0, transparent 64%),
+        linear-gradient(140deg, #293129, #171e19);
+      opacity: 0;
+      transition: opacity .6s;
+    }
+
+    .night .stage::before { opacity: 1; }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #scene:active { cursor: grabbing; }
+    #scene canvas { display: block; width: 100%; height: 100%; }
+
+    .intro {
+      position: absolute;
+      z-index: 2;
+      top: clamp(48px, 11.1vh, 120px);
+      left: clamp(27px, 3.65vw, 70px);
+      pointer-events: none;
+    }
+
+    .eyebrow, .toolbar-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--accent);
+    }
+
+    .eyebrow::before {
+      width: 15px;
+      height: 1px;
+      background: currentColor;
+      content: "";
+    }
+
+    h1 {
+      margin: 19px 0 23px -4px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(91px, 8.7vw, 142px);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .75;
+    }
+
+    h1 em { font-weight: 400; }
+
+    .intro > p:last-child {
+      max-width: 193px;
+      margin: 28px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .pin-layer { position: absolute; inset: 0; pointer-events: none; }
+
+    .pin {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #f3f2e5;
+      border-radius: 50%;
+      background: #f2f0e5;
+      color: #344032;
+      box-shadow: 0 2px 10px #24271b40, 0 0 0 3px #f2f0e535;
+      opacity: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity .3s, background .2s, color .2s;
+    }
+
+    .pin.ready { opacity: 1; }
+    .pin:hover, .pin[aria-expanded="true"] { background: #394c36; color: #fffdf2; }
+    .pin .icon { width: 13px; height: 13px; }
+
+    .detail {
+      position: absolute;
+      z-index: 3;
+      bottom: 31px;
+      left: clamp(27px, 3.65vw, 70px);
+      max-width: calc(100% - 54px);
+    }
+
+    .detail-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .detail-hint .icon {
+      width: 19px;
+      height: 19px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+    }
+
+    .detail-card {
+      position: relative;
+      width: 242px;
+      max-width: 100%;
+      padding: 18px 26px 18px 18px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      box-shadow: 0 8px 28px #20271c15;
+    }
+
+    .detail-card h2 {
+      margin: 0 0 5px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .detail-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .close {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .close:hover { background: var(--button); }
+    .detail-card .close { position: absolute; top: 7px; right: 7px; }
+    [hidden] { display: none !important; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      padding: 0 3px;
+    }
+
+    .light-control, .instructions { display: flex; align-items: center; }
+    .light-control { gap: 13px; }
+    .toolbar-label { color: var(--muted); }
+    .instructions { gap: 23px; color: var(--muted); font-size: 12px; }
+    .instructions .icon { width: 17px; height: 17px; }
+    .reset { justify-self: end; }
+
+    .light-options {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .light-button {
+      justify-content: center;
+      min-height: 31px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .light-button:hover, .light-button[aria-pressed="true"] {
+      background: var(--button);
+      color: var(--ink);
+    }
+
+    dialog {
+      width: min(410px, calc(100% - 40px));
+      padding: 29px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    dialog::backdrop { background: #1c241c75; backdrop-filter: blur(4px); }
+    dialog .close { position: absolute; right: 12px; top: 12px; }
+
+    dialog h2 {
+      margin: 0 0 9px;
+      font: 400 47px/1 "Instrument Serif", Georgia, serif;
+      letter-spacing: -.025em;
+    }
+
+    dialog p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-rows: 65px minmax(530px, 1fr) 73px; }
+      h1 { font-size: clamp(77px, 12vw, 110px); }
+      .instructions { gap: 12px; }
+    }
+
+    @media (max-width: 690px) {
+      .shell { padding: 0 12px; grid-template-rows: 59px minmax(570px, 1fr) 62px; }
+      .intro { top: 29px; left: 22px; }
+      h1 { margin: 14px 0 0 -2px; font-size: clamp(64px, 13.3vw, 88px); line-height: .81; }
+      h1 br { display: none; }
+      .intro > p:last-child { margin-top: 13px; max-width: 220px; font-size: 12px; }
+      .detail { bottom: 18px; left: 22px; }
+      .toolbar { grid-template-columns: 1fr auto; }
+      .instructions { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { transition-duration: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.1A8.7 8.7 0 0 1 8.9 3.5 8.8 8.8 0 1 0 20.5 15.1Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.1 6.4M4 5v6h6"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+  </svg>
+
+  <main class="shell">
+    <header class="masthead">
+      <div class="wordmark" aria-label="Little Rooms">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/>
+          <path d="m7.5 12 8.5-4.6 8.5 4.6v8L16 24.6 7.5 20zM7.5 12l8.5 4.7 8.5-4.7M16 16.7v7.9m-4.2-14.9 8.4 4.7" stroke="var(--paper)" stroke-width="1.25" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span>little rooms.</span>
+      </div>
+      <button class="about-button" id="about-button" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        About
+      </button>
+    </header>
+
+    <section class="stage" id="stage" aria-labelledby="title">
+      <div id="scene" role="img" aria-label="An isometric three-dimensional recording studio model on a wooden desk"></div>
+
+      <div class="intro">
+        <p class="eyebrow">Interactive miniature</p>
+        <h1 id="title">Desk<br> <em>Studio.</em></h1>
+        <p>A scale model of a music maker’s workspace.</p>
+      </div>
+
+      <div class="pin-layer" aria-label="Explore studio objects">
+        <button class="pin" type="button" data-object="console" aria-label="Explore the workstation" aria-controls="detail-card" aria-expanded="false" title="Workstation">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+        <button class="pin" type="button" data-object="guitar" aria-label="Explore the guitar" aria-controls="detail-card" aria-expanded="false" title="Electric guitar">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+        <button class="pin" type="button" data-object="rack" aria-label="Explore the outboard rack" aria-controls="detail-card" aria-expanded="false" title="Outboard rack">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+
+      <div class="detail">
+        <p class="detail-hint" id="detail-hint">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          Select a marker to explore
+        </p>
+        <section class="detail-card" id="detail-card" aria-labelledby="detail-title" hidden>
+          <button class="close" id="detail-close" type="button" aria-label="Close object details">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+          <div aria-live="polite">
+            <h2 id="detail-title"></h2>
+            <p id="detail-copy"></p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="toolbar">
+      <div class="light-control">
+        <span class="toolbar-label" id="lighting-label">Lighting</span>
+        <div class="light-options" role="group" aria-labelledby="lighting-label">
+          <button class="light-button" id="day" type="button" aria-pressed="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+            Day
+          </button>
+          <button class="light-button" id="night" type="button" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+            Night
+          </button>
+        </div>
+      </div>
+
+      <div class="instructions">
+        <span class="instruction"><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg>Drag to orbit</span>
+        <span class="instruction"><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg>Scroll to zoom</span>
+      </div>
+
+      <button class="reset" id="reset" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>
+        Reset view
+      </button>
+    </footer>
+  </main>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <button class="close" type="button" id="about-close" aria-label="Close about">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <h2 id="about-title">Desk Studio</h2>
+    <p>A cutaway model of a home recording room, built on a wooden desk. Drag to see it from another angle, select a marker for a closer look at the instruments, or switch to Night to see the room under its own lights.</p>
+  </dialog>
+
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    const mount = document.querySelector('#scene');
+    const stage = document.querySelector('#stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-9, 9, 5, -5, .1, 100);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    mount.append(renderer.domElement);
+
+    camera.position.set(10.2, 12.05, 14.9);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.67, 0);
+    controls.enablePan = false;
+    controls.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.dampingFactor = .13;
+    controls.rotateSpeed = .57;
+    controls.zoomSpeed = .8;
+    controls.minAzimuthAngle = .12;
+    controls.maxAzimuthAngle = 1.18;
+    controls.minPolarAngle = .68;
+    controls.maxPolarAngle = 1.29;
+    controls.minZoom = .77;
+    controls.maxZoom = 1.64;
+    controls.update();
+    controls.saveState();
+
+    let seed = 61837;
+    function random() {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    function texture(width, height, paint) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      paint(canvas.getContext('2d'), width, height);
+      const result = new THREE.CanvasTexture(canvas);
+      result.colorSpace = THREE.SRGBColorSpace;
+      result.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return result;
+    }
+
+    function material(color, options = {}) {
+      return new THREE.MeshStandardMaterial({ color, roughness: .78, ...options });
+    }
+
+    function wood(color, contrast, knots = true) {
+      const map = texture(768, 288, (ctx, w, h) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 780; i++) {
+          const y = random() * h;
+          const offset = random() * 22 - 11;
+          const start = random() * w - w * .3;
+          const length = 40 + random() ** .48 * w;
+          const wave = 60 + random() * 160;
+          ctx.strokeStyle = random() > .56 ? '#fff0c2' : contrast;
+          ctx.globalAlpha = .026 + random() * .19;
+          ctx.lineWidth = .27 + random() ** 2 * 2;
+          ctx.beginPath();
+          for (let x = start; x <= start + length; x += 9) {
+            const yy = y + (Math.sin(x / wave + y / 43) + Math.sin(x / 93 - y / 17) * .25) * offset;
+            if (x === start) ctx.moveTo(x, yy);
+            else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+        if (knots) {
+          for (let k = 0; k < 4; k++) {
+            const x = random() * w;
+            const y = random() * h;
+            ctx.strokeStyle = contrast;
+            for (let band = 1; band < 8; band++) {
+              ctx.globalAlpha = .14 - band * .012;
+              ctx.beginPath();
+              ctx.ellipse(x, y, band * 7.5, band * 1.55, -.052, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      });
+      return material(0xffffff, { map });
+    }
+
+    const oak = wood('#c8ac83', '#795331');
+    const tabletop = wood('#d3bc98', '#86603d');
+    const walnut = wood('#845e43', '#422c26');
+    const plank = ['#bc936d', '#c49b74', '#ccaa81', '#af8764', '#c29b76'].map(color => wood(color, '#755234', false));
+    const slat = ['#ad8358', '#9f7650', '#bc9265', '#b0875f'].map(color => wood(color, '#644729', false));
+    const pale = material('#dbd1b6');
+    const parchment = material('#ede2c7');
+    const olive = material('#505943');
+    const edge = material('#30382e');
+    const brass = material('#af905b', { metalness: .46, roughness: .43 });
+    const black = material('#272c29');
+    const charcoal = material('#373c35');
+    const dark = material('#171d1c');
+    const cream = material('#e6dbc1');
+    const orange = material('#b95631');
+    const shadowBrown = material('#48382e');
+    const steel = material('#a2a399', { metalness: .41, roughness: .46 });
+    const copper = material('#bd7951', { metalness: .28, roughness: .5 });
+    const signal = new THREE.MeshBasicMaterial({ color: '#e7ab57' });
+    const greenSignal = new THREE.MeshBasicMaterial({ color: '#a1c675' });
+
+    const speckle = texture(256, 256, (ctx, w, h) => {
+      const data = ctx.createImageData(w, h);
+      for (let i = 0; i < data.data.length; i += 4) {
+        const value = 223 + Math.floor(random() * 32);
+        data.data[i] = data.data[i + 1] = data.data[i + 2] = value;
+        data.data[i + 3] = 255;
+      }
+      ctx.putImageData(data, 0, 0);
+    });
+    const plaster = material('#b9b8a0', { map: speckle, bumpMap: speckle, bumpScale: .015 });
+    const wallTrim = material('#d2cdb3', { map: speckle });
+    const fabric = material('#514e3e', { map: speckle, bumpMap: speckle, bumpScale: .025 });
+    const seatMaterial = material('#a76340', { map: speckle, bumpMap: speckle, bumpScale: .02 });
+    const seamMaterial = material('#c28f66');
+
+    function mesh(geometry, mat, x, y, z, parent = scene, cast = true, receive = true) {
+      const object = new THREE.Mesh(geometry, mat);
+      object.position.set(x, y, z);
+      object.castShadow = cast;
+      object.receiveShadow = receive;
+      parent.add(object);
+      return object;
+    }
+
+    function box(w, h, d, x, y, z, mat, parent = scene, bevel = 0, cast = true) {
+      const geometry = bevel
+        ? new RoundedBoxGeometry(w, h, d, 2, Math.min(bevel, w / 2, h / 2, d / 2))
+        : new THREE.BoxGeometry(w, h, d);
+      return mesh(geometry, mat, x, y, z, parent, cast);
+    }
+
+    function cyl(top, bottom, height, x, y, z, mat, parent = scene, sides = 32) {
+      return mesh(new THREE.CylinderGeometry(top, bottom, height, sides), mat, x, y, z, parent);
+    }
+
+    function disc(radius, depth, x, y, z, mat, parent = scene, sides = 28) {
+      const object = cyl(radius, radius, depth, x, y, z, mat, parent, sides);
+      object.rotation.x = Math.PI / 2;
+      return object;
+    }
+
+    function group(x, y, z, parent = scene) {
+      const object = new THREE.Group();
+      object.position.set(x, y, z);
+      parent.add(object);
+      return object;
+    }
+
+    function tube(points, radius, mat, parent = scene, cast = false) {
+      const curve = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
+      return mesh(new THREE.TubeGeometry(curve, Math.max(8, points.length * 4), radius, 7, false),
+        mat, 0, 0, 0, parent, cast);
+    }
+
+    function rod(start, end, radius, mat, parent = scene) {
+      const a = new THREE.Vector3(...start);
+      const b = new THREE.Vector3(...end);
+      const direction = b.clone().sub(a);
+      const middle = a.addScaledVector(direction, .5);
+      const object = cyl(radius, radius, direction.length(), middle.x, middle.y, middle.z, mat, parent, 12);
+      object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+      return object;
+    }
+
+    function art(w, h, x, y, z, map, parent = scene, glow = 0) {
+      const mat = material(0xffffff, { map, roughness: .88 });
+      if (glow) {
+        mat.emissive.set(0xffffff);
+        mat.emissiveMap = map;
+        mat.emissiveIntensity = glow;
+      }
+      return mesh(new THREE.PlaneGeometry(w, h), mat, x, y, z, parent, false, false);
+    }
+
+    const softShadow = texture(128, 128, (ctx) => {
+      const gradient = ctx.createRadialGradient(64, 64, 3, 64, 64, 63);
+      gradient.addColorStop(0, '#2b211be0');
+      gradient.addColorStop(.45, '#2b211ba0');
+      gradient.addColorStop(1, '#2b211b00');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 128, 128);
+    });
+
+    function contact(w, d, x, y, z, opacity, parent = scene) {
+      const mat = new THREE.MeshBasicMaterial({ map: softShadow, transparent: true, opacity, depthWrite: false });
+      const object = mesh(new THREE.PlaneGeometry(w, d), mat, x, y, z, parent, false, false);
+      object.rotation.x = -Math.PI / 2;
+    }
+
+    const sky = new THREE.HemisphereLight('#fff3dc', '#7d8877', 1.86);
+    scene.add(sky);
+    const key = new THREE.DirectionalLight('#fff0d6', 2.6);
+    key.position.set(-5, 11, 7);
+    key.target.position.set(.3, .2, -.65);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -10, right: 10, top: 9, bottom: -9, near: .5, far: 35 });
+    key.shadow.bias = -.00012;
+    key.shadow.normalBias = .027;
+    key.shadow.radius = 3;
+    scene.add(key, key.target);
+
+    const fill = new THREE.DirectionalLight('#dce9d7', .67);
+    fill.position.set(6, 4, -4);
+    scene.add(fill);
+
+    // The full-size desk and the plinth carry the miniature.
+    box(13.45, .38, 9.38, .05, -.81, .13, oak, scene, .13);
+    box(13.43, .105, 9.36, .05, -.609, .13, tabletop, scene, .046);
+    box(13.18, .035, .028, .05, -.871, 4.807, walnut, scene, .01);
+    for (const x of [-6.03, 6.13]) {
+      for (const z of [-3.95, 4.15]) {
+        const leg = box(.29, 3.7, .29, x, -2.78, z, walnut, scene, .035);
+        leg.rotation.z = x * -.008;
+      }
+    }
+    const floorShadow = mesh(new THREE.PlaneGeometry(60, 60),
+      new THREE.ShadowMaterial({ color: '#524833', opacity: .15, depthWrite: false }),
+      0, -4.65, 0, scene, false, true);
+    floorShadow.rotation.x = -Math.PI / 2;
+    contact(10.8, 8.5, .2, -.552, .15, .36);
+
+    box(8.18, .12, 6.42, 0, -.467, .02, edge, scene, .062);
+    box(8.31, .36, 6.54, 0, -.257, .02, olive, scene, .062);
+    box(8.35, .075, 6.58, 0, -.075, .02, pale, scene, .023);
+    box(8.18, .08, 6.4, 0, -.031, .025, shadowBrown, scene, .012);
+    box(8.02, .016, .024, 0, -.346, 3.296, brass, scene, .006);
+    box(8.02, .016, .024, 0, -.346, 3.298, olive, scene, .006);
+
+    const plaque = texture(512, 100, (ctx, w, h) => {
+      ctx.fillStyle = '#c3a875';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#343b2e';
+      ctx.font = 'bold 48px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DESK STUDIO', w / 2, h / 2 + 2);
+    });
+    box(1.05, .196, .028, .23, -.23, 3.299, brass, scene, .013);
+    art(1.0, .16, .23, -.23, 3.315, plaque);
+    for (const x of [-3.62, 3.62]) disc(.025, .012, x, -.245, 3.302, brass);
+
+    for (let row = 0; row < 15; row++) {
+      const z = -2.981 + row * .421;
+      const cuts = row % 3 === 0 ? [0, 1.89, 4.63, 6.66, 8.06]
+        : row % 3 === 1 ? [0, 1.11, 3.74, 6.05, 8.06] : [0, 2.91, 5.24, 7.39, 8.06];
+      for (let i = 1; i < cuts.length; i++) {
+        box(cuts[i] - cuts[i - 1] - .014, .081, .406,
+          -4.03 + (cuts[i] + cuts[i - 1]) / 2, .038, z,
+          plank[Math.floor(random() * plank.length)], scene, .008, false);
+      }
+    }
+
+    // Walls, their cut edges, and the acoustic treatment.
+    box(8.14, 4.18, .29, 0, 2.16, -3.045, plaster, scene, .027);
+    box(.29, 4.18, 6.34, -3.97, 2.16, .015, plaster, scene, .027);
+    box(8.23, .079, .33, 0, 4.278, -3.045, wallTrim, scene, .023);
+    box(.333, .079, 6.38, -3.97, 4.278, .015, wallTrim, scene, .023);
+    box(.277, 4.13, .046, -3.97, 2.16, 3.192, olive, scene, .012);
+    box(.048, 4.13, .275, 4.076, 2.16, -3.045, olive, scene, .012);
+    box(7.86, .19, .09, -.015, .17, -2.871, olive, scene, .019);
+    box(.09, .19, 5.96, -3.796, .17, .122, olive, scene, .019);
+    box(7.8, .035, .023, -.015, .279, -2.824, pale);
+    box(.023, .035, 5.96, -3.746, .279, .122, pale);
+
+    box(4.93, 2.42, .103, -.68, 2.66, -2.813, fabric, scene, .04);
+    for (let i = 0; i < 36; i++) {
+      box(.091, 2.37, .112, -3.071 + i * .137, 2.66, -2.733, slat[i % slat.length], scene, .012);
+    }
+    box(4.95, .069, .16, -.68, 3.882, -2.749, walnut, scene, .018);
+    box(4.95, .069, .16, -.68, 1.438, -2.749, walnut, scene, .018);
+
+    const absorber = group(-3.764, 2.82, -1.77);
+    absorber.rotation.y = Math.PI / 2;
+    box(1.47, 1.97, .112, 0, 0, 0, walnut, absorber, .048);
+    box(1.34, 1.835, .093, 0, 0, .078, fabric, absorber, .042);
+    for (let i = 0; i < 8; i++) {
+      box(.015, 1.66, .016, -.52 + i * .15, 0, .13, charcoal, absorber, .006, false);
+    }
+
+    const posterMap = texture(384, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#e7d9b8';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#a29f7e';
+      ctx.strokeRect(19, 19, w - 38, h - 38);
+      ctx.fillStyle = '#334735';
+      ctx.font = 'bold 54px Georgia';
+      ctx.fillText('Good', 36, 81);
+      ctx.fillText('sound.', 36, 135);
+      ctx.fillStyle = '#b75132';
+      ctx.beginPath();
+      ctx.arc(199, 283, 107, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#eadcbb';
+      for (let i = 0; i < 13; i++) {
+        ctx.beginPath();
+        ctx.ellipse(199, 283, 102, 10 + i * 7, -.47, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#334735';
+      ctx.font = '17px monospace';
+      ctx.fillText('LISTEN CLOSELY', 37, 456);
+    });
+    const poster = group(-3.758, 2.81, .53);
+    poster.rotation.y = Math.PI / 2;
+    box(1.25, 1.61, .082, 0, 0, 0, walnut, poster, .032);
+    box(1.14, 1.50, .035, 0, 0, .052, cream, poster, .02);
+    art(1.03, 1.38, 0, 0, .073, posterMap, poster);
+
+    const signMap = texture(512, 160, (ctx, w, h) => {
+      ctx.fillStyle = '#663924';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#d58654';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(9, 9, w - 18, h - 18);
+      ctx.fillStyle = '#ffbb79';
+      ctx.font = 'bold 77px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ON AIR', w / 2, h / 2 + 5);
+    });
+    box(1.37, .472, .125, 2.75, 3.432, -2.831, black, scene, .035);
+    const signFace = art(1.23, .365, 2.75, 3.432, -2.765, signMap, scene, .32);
+
+    // Rug and workstation.
+    const rugMap = texture(640, 460, (ctx, w, h) => {
+      ctx.fillStyle = '#666d53';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#aab18a';
+      for (const inset of [13, 21, 30, 48]) {
+        ctx.lineWidth = inset === 30 ? 5 : 1.6;
+        ctx.strokeRect(inset, inset, w - 2 * inset, h - 2 * inset);
+      }
+      ctx.strokeStyle = '#828a6c';
+      ctx.lineWidth = 1;
+      for (let xx = 74; xx < w - 50; xx += 41) {
+        for (let yy = 73; yy < h - 53; yy += 37) {
+          ctx.beginPath();
+          ctx.moveTo(xx - 10, yy);
+          ctx.lineTo(xx, yy - 6);
+          ctx.lineTo(xx + 10, yy);
+          ctx.lineTo(xx, yy + 6);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+      for (let i = 0; i < 4600; i++) {
+        const shade = random() > .49 ? '242b20' : 'e5dec0';
+        ctx.fillStyle = `#${shade}${random() > .7 ? '58' : '2a'}`;
+        ctx.fillRect(random() * w, random() * h, .8, 2.4 + random() * 5);
+      }
+    });
+    box(4.72, .024, 3.36, -.38, .084, -.295, fabric, scene, .012, false);
+    const rug = mesh(new THREE.PlaneGeometry(4.71, 3.35), material(0xffffff, { map: rugMap }),
+      -.38, .098, -.295, scene, false);
+    rug.rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 42; i++) {
+      const x = -2.68 + i * .112;
+      for (const z of [-2.006, 1.416]) {
+        box(.023, .012, .108 + random() * .029, x, .087, z, fabric, scene, 0, false);
+      }
+    }
+
+    const bench = group(-.53, 0, -1.783);
+    contact(5.8, 2.23, 0, .101, 0, .26, bench);
+    box(4.87, .19, 1.69, 0, 1.428, 0, walnut, bench, .067);
+    box(4.83, .072, .065, 0, 1.44, .822, oak, bench, .024);
+    box(4.53, .085, .092, 0, 1.312, -.585, black, bench, .022);
+    for (const x of [-2.19, 2.19]) {
+      for (const z of [-.62, .59]) {
+        box(.116, 1.22, .117, x, .71, z, black, bench, .021);
+        box(.16, .06, .162, x, .119, z, charcoal, bench, .017);
+      }
+      box(.09, .095, 1.22, x, .397, -.013, black, bench, .019);
+    }
+
+    const screenMap = texture(768, 424, (ctx, w, h) => {
+      ctx.fillStyle = '#202a29';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#33413e';
+      ctx.fillRect(0, 0, w, 45);
+      ctx.fillStyle = '#e2dfb9';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('STUDIO SESSION', 18, 28);
+      ctx.fillStyle = '#aeb6a1';
+      ctx.font = '15px monospace';
+      ctx.fillText('120 BPM', 635, 28);
+
+      for (let row = 0; row < 6; row++) {
+        const y = 62 + row * 47;
+        ctx.fillStyle = row % 2 ? '#253230' : '#2b3735';
+        ctx.fillRect(0, y, w, 44);
+        ctx.fillStyle = '#40504a';
+        ctx.fillRect(0, y, 111, 44);
+        ctx.fillStyle = '#c1c7b2';
+        ctx.font = '14px monospace';
+        ctx.fillText(['DRUMS', 'BASS', 'GUITAR', 'KEYS', 'ROOM', 'VOCALS'][row], 12, y + 27);
+
+        for (let bar = 0; bar < 13; bar++) {
+          ctx.fillStyle = bar % 4 === 0 ? '#66786b' : '#41534a';
+          ctx.fillRect(119 + bar * 50, y, 1, 44);
+        }
+        for (let clip = 0; clip < 3; clip++) {
+          const x = 121 + clip * 204 + ((row * 23 + clip * 36) % 83);
+          const width = 70 + ((row * 33 + clip * 67) % 104);
+          ctx.fillStyle = ['#bd7553', '#789782', '#c5a56a', '#73908f', '#a49b71', '#bf8b72'][row];
+          ctx.fillRect(x, y + 5, width, 33);
+          ctx.strokeStyle = '#354742b0';
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(x + 2, y + 23);
+          for (let sample = 3; sample < width - 2; sample += 3) {
+            ctx.lineTo(x + sample, y + 23 + (random() - .5) * 25 * Math.sin(sample / width * Math.PI));
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#e8c98b';
+      ctx.fillRect(397, 50, 2, 307);
+      ctx.fillStyle = '#3b4942';
+      ctx.fillRect(0, 358, w, 66);
+      for (let i = 0; i < 19; i++) {
+        ctx.fillStyle = i < 13 ? '#8ca879' : '#65715a';
+        ctx.fillRect(538 + i * 10, 390, 7, 7);
+      }
+      ctx.fillStyle = '#b75d45';
+      ctx.beginPath();
+      ctx.arc(24, 392, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#b6c7a4';
+      ctx.beginPath();
+      ctx.moveTo(47, 384);
+      ctx.lineTo(47, 400);
+      ctx.lineTo(61, 392);
+      ctx.fill();
+    });
+
+    const display = group(0, 2.225, -.477, bench);
+    box(2.14, 1.206, .126, 0, 0, 0, black, display, .049);
+    box(2.04, 1.115, .017, 0, .014, .067, dark, display, .017);
+    const screen = art(1.994, 1.066, 0, .021, .078, screenMap, display, .3);
+    disc(.014, .006, .943, -.563, .067, greenSignal, display, 13);
+    box(.15, .32, .119, 0, -.709, -.027, steel, display, .022);
+    box(.66, .045, .36, 0, -.685, .05, charcoal, display, .025);
+
+    for (const x of [-1.583, 1.583]) {
+      const monitor = group(x, 1.976, -.445, bench);
+      monitor.rotation.y = x > 0 ? -.13 : .13;
+      box(.685, .933, .563, 0, 0, 0, charcoal, monitor, .065);
+      box(.62, .847, .048, 0, .009, .285, black, monitor, .037);
+      disc(.233, .036, 0, -.114, .315, dark, monitor);
+      disc(.185, .047, 0, -.114, .336, material('#796244'), monitor);
+      disc(.147, .037, 0, -.114, .36, material('#a58a5e'), monitor);
+      disc(.055, .03, 0, -.114, .382, charcoal, monitor);
+      disc(.091, .03, 0, .202, .313, dark, monitor);
+      disc(.057, .026, 0, .202, .334, steel, monitor);
+      disc(.018, .009, .218, -.346, .314, greenSignal, monitor, 12);
+    }
+
+    const keyboard = group(-.14, 1.557, .481, bench);
+    box(2.04, .092, .52, 0, 0, 0, dark, keyboard, .026);
+    box(1.98, .02, .133, 0, .047, -.181, charcoal, keyboard, .014);
+    for (let i = 0; i < 20; i++) {
+      const x = -.923 + i * .097;
+      box(.088, .044, .324, x, .061, .058, cream, keyboard, .009, false);
+      if ([0, 1, 3, 4, 5].includes(i % 7) && i < 19) {
+        box(.053, .052, .18, x + .05, .092, -.022, black, keyboard, .008, false);
+      }
+    }
+    for (let i = 0; i < 5; i++) cyl(.025, .025, .025, -.85 + i * .122, .069, -.188, i ? black : signal, keyboard, 12);
+
+    const interfaceBox = group(-1.685, 1.582, .447, bench);
+    box(.68, .143, .38, 0, 0, 0, steel, interfaceBox, .033);
+    box(.656, .114, .025, 0, -.006, .191, charcoal, interfaceBox, .014);
+    for (const x of [-.229, -.104]) disc(.044, .021, x, 0, .209, dark, interfaceBox, 16);
+    disc(.048, .032, .184, 0, .214, brass, interfaceBox, 20);
+    disc(.013, .01, .052, .015, .214, greenSignal, interfaceBox, 12);
+    tube([[-1.916, 1.584, .657], [-1.93, 1.56, .84], [-1.76, 1.36, .889],
+      [-1.74, 1.17, .59], [-1.97, 1.22, .03], [-2.06, 1.22, -.58]], .014, black, bench);
+
+    const headphone = group(1.878, 1.545, .5, bench);
+    headphone.rotation.y = -.54;
+    const arc = [];
+    for (let i = 0; i <= 12; i++) {
+      const angle = .1 + i * (Math.PI - .2) / 12;
+      arc.push([Math.cos(angle) * .206, .035, -Math.sin(angle) * .205]);
+    }
+    tube(arc, .026, black, headphone);
+    for (const x of [-.206, .206]) {
+      box(.096, .092, .157, x, .038, .08, black, headphone, .041);
+      box(.04, .09, .14, x * .8, .04, .08, fabric, headphone, .02);
+    }
+
+    // The task light and its pool of light after dark.
+    const lamp = group(2.083, 1.526, -.055, bench);
+    cyl(.148, .167, .055, 0, .032, 0, dark, lamp);
+    rod([0, .05, 0], [.012, .68, -.06], .023, dark, lamp);
+    rod([.012, .68, -.06], [-.241, .928, -.28], .022, dark, lamp);
+    cyl(.047, .047, .062, .012, .665, -.055, brass, lamp, 18);
+    const shade = cyl(.112, .237, .236, -.271, .947, -.258, orange, lamp);
+    shade.rotation.z = -.46;
+    const bulbMat = new THREE.MeshBasicMaterial({ color: '#ecc48b' });
+    const bulb = cyl(.112, .112, .016, -.215, .837, -.258, bulbMat, lamp);
+    bulb.rotation.z = -.46;
+    const lampLight = new THREE.PointLight('#ffaf65', 0, 5, 2);
+    lampLight.position.set(-.19, .735, -.19);
+    lamp.add(lampLight);
+    const screenLight = new THREE.PointLight('#a8d7d1', 0, 3, 2);
+    screenLight.position.set(0, 2.25, -.14);
+    bench.add(screenLight);
+
+    // Chair with a five-spoke base and an upholstered back.
+    const chair = group(-.39, 0, .27);
+    chair.rotation.y = -.24;
+    contact(1.97, 1.74, 0, .103, 0, .48, chair);
+    cyl(.064, .08, .53, 0, .435, 0, black, chair, 20);
+    cyl(.053, .053, .30, 0, .663, 0, steel, chair, 20);
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 2 / 5;
+      const x = Math.sin(angle) * .52;
+      const z = Math.cos(angle) * .52;
+      rod([0, .241, 0], [x, .199, z], .032, charcoal, chair);
+      const wheel = cyl(.079, .079, .089, x, .164, z, black, chair, 18);
+      wheel.rotation.set(0, angle, Math.PI / 2, 'YXZ');
+    }
+    box(1.075, .187, .947, 0, .874, -.048, seatMaterial, chair, .095);
+    box(.928, .072, .803, 0, .804, -.054, charcoal, chair, .031);
+    tube([[-.39, .916, .408], [-.24, .931, .422], [0, .934, .426], [.25, .928, .422], [.39, .914, .408]],
+      .008, seamMaterial, chair);
+    for (const x of [-.392, .392]) {
+      tube([[x, .77, .247], [x, .83, .45], [x, 1.11, .52], [x, 1.44, .609]], .033, black, chair, true);
+    }
+    const back = group(0, 1.43, .537, chair);
+    back.rotation.x = .135;
+    box(1.048, .68, .163, 0, 0, 0, seatMaterial, back, .099);
+    box(.89, .531, .036, 0, .015, .075, seatMaterial, back, .017);
+    tube([[-.40, .22, .094], [-.28, .25, .096], [.28, .25, .096], [.40, .22, .094]],
+      .008, seamMaterial, back);
+    for (const x of [-.328, .328]) disc(.029, .016, x, -.155, .099, brass, back, 16);
+
+    // A small outboard rack with meters, knobs, and patch leads.
+    const rack = group(2.831, 0, -2.081);
+    contact(1.8, 1.44, 0, .082, 0, .43, rack);
+    box(1.26, 1.56, 1.045, 0, .924, 0, walnut, rack, .056);
+    box(1.108, 1.39, .061, 0, .913, .528, dark, rack, .022);
+    for (let row = 0; row < 6; row++) {
+      const y = 1.48 - row * .227;
+      box(1.054, .198, .032, 0, y, .567, row === 2 ? steel : charcoal, rack, .013);
+      for (const x of [-.489, .489]) disc(.012, .009, x, y + .058, .588, brass, rack, 12);
+      if (row === 0) {
+        for (const x of [-.18, .18]) {
+          box(.285, .106, .014, x, y + .013, .59, brass, rack, .011);
+          box(.248, .076, .013, x, y + .013, .6, signal, rack, .008);
+          rod([x, y - .019, .614], [x + .057, y + .035, .614], .007, charcoal, rack);
+        }
+      } else if (row === 4) {
+        for (let i = 0; i < 10; i++) disc(.023, .013, -.446 + .098 * i, y + .015, .597, dark, rack, 12);
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const x = -.374 + i * .148;
+          disc(.037, .036, x, y + .006, .6, row === 2 ? black : steel, rack, 17);
+          box(.01, .016, .004, x, y + .025, .621, cream, rack, 0, false);
+        }
+      }
+    }
+    tube([[-.353, .586, .622], [-.358, .458, .749], [-.204, .375, .81],
+      [.053, .391, .791], [.243, .475, .72], [.244, .586, .622]], .016, orange, rack, true);
+    tube([[.045, .586, .625], [.05, .465, .774], [.193, .332, .823],
+      [.405, .354, .784], [.436, .485, .709], [.436, .586, .623]], .013, pale, rack, true);
+    for (const x of [-.441, .441]) box(.131, .105, .67, x, .126, .021, black, rack, .018);
+
+    // The electric guitar and its practice amp.
+    const amp = group(-2.99, 0, -.558);
+    amp.rotation.y = .16;
+    box(.98, .692, .604, 0, .447, 0, charcoal, amp, .073);
+    box(.875, .5, .04, 0, .398, .306, fabric, amp, .033);
+    box(.873, .033, .025, 0, .655, .316, brass, amp, .007);
+    for (let i = 0; i < 7; i++) disc(.024, .025, -.325 + .105 * i, .696, .303, black, amp, 14);
+    tube([[-.21, .79, 0], [-.15, .844, 0], [.14, .844, 0], [.21, .79, 0]], .027, black, amp);
+
+    const guitarStand = group(-2.901, 0, 1.16);
+    guitarStand.rotation.y = .27;
+    contact(1.58, 1.32, 0, .081, 0, .4, guitarStand);
+    rod([0, .129, -.116], [0, 1.514, -.228], .031, dark, guitarStand);
+    rod([0, .171, -.109], [-.36, .135, .31], .026, dark, guitarStand);
+    rod([0, .171, -.109], [.36, .135, .31], .026, dark, guitarStand);
+    tube([[-.34, .245, .096], [-.29, .251, .238], [0, .248, .251], [.3, .251, .238], [.345, .253, .097]],
+      .035, dark, guitarStand, true);
+
+    const guitar = group(0, .678, .025, guitarStand);
+    guitar.rotation.x = -.15;
+    guitar.rotation.z = -.143;
+    const outline = new THREE.Shape();
+    outline.moveTo(-.121, .348);
+    outline.bezierCurveTo(-.207, .489, -.306, .55, -.369, .447);
+    outline.bezierCurveTo(-.43, .359, -.347, .278, -.346, .189);
+    outline.bezierCurveTo(-.347, .079, -.466, -.028, -.445, -.188);
+    outline.bezierCurveTo(-.421, -.393, -.23, -.45, .019, -.44);
+    outline.bezierCurveTo(.278, -.44, .452, -.354, .457, -.17);
+    outline.bezierCurveTo(.47, .015, .323, .104, .325, .208);
+    outline.bezierCurveTo(.307, .3, .397, .346, .309, .411);
+    outline.bezierCurveTo(.255, .449, .207, .339, .12, .327);
+    outline.lineTo(-.121, .348);
+    const guitarBody = new THREE.ExtrudeGeometry(outline, {
+      depth: .118, bevelEnabled: true, bevelThickness: .026, bevelSize: .023,
+      bevelSegments: 3, steps: 1, curveSegments: 12
+    });
+    mesh(guitarBody, material('#b75130', { roughness: .36, metalness: .07 }), 0, 0, -.061, guitar);
+    const pickguard = new THREE.Shape();
+    pickguard.moveTo(-.13, .24);
+    pickguard.quadraticCurveTo(-.27, .19, -.2, .062);
+    pickguard.quadraticCurveTo(-.18, -.105, .037, -.15);
+    pickguard.quadraticCurveTo(.182, -.165, .267, -.267);
+    pickguard.quadraticCurveTo(.376, -.188, .285, -.032);
+    pickguard.quadraticCurveTo(.188, .12, .151, .242);
+    pickguard.closePath();
+    mesh(new THREE.ShapeGeometry(pickguard, 20), cream, 0, 0, .086, guitar, false);
+    box(.145, 1.024, .092, -.017, .752, .016, oak, guitar, .021);
+    box(.131, .966, .029, -.017, .755, .072, shadowBrown, guitar, .009);
+    box(.175, .255, .081, .004, 1.342, .014, oak, guitar, .038);
+    for (let i = 0; i < 15; i++) {
+      const y = .315 + .91 * (1 - Math.pow(1 - i / 15, 1.34));
+      box(.131, .009, .006, -.017, y, .09, steel, guitar, 0, false);
+      if ([3, 5, 7, 9, 12].includes(i)) disc(.01, .003, -.018, y + .025, .092, cream, guitar, 9);
+    }
+    for (const y of [-.116, .024, .168]) box(.226, .065, .026, -.024, y, .107, cream, guitar, .009);
+    box(.229, .069, .031, -.024, -.221, .105, steel, guitar, .011);
+    for (let i = 0; i < 6; i++) {
+      const x = -.066 + i * .019;
+      rod([x, -.238, .134], [x * .67, 1.441, .097], .0025, steel, guitar);
+      const side = i < 3 ? -1 : 1;
+      cyl(.029, .029, .039, side * .103, 1.261 + (i % 3) * .071, .011, steel, guitar, 12).rotation.z = Math.PI / 2;
+    }
+    for (const [x, y] of [[.178, -.209], [.231, -.277], [.152, -.313]]) {
+      disc(.031, .041, x, y, .119, black, guitar, 15);
+    }
+
+    // A terracotta planter softens the open corner of the room.
+    const plant = group(3.08, .079, .675);
+    const pot = material('#ad6449', { map: speckle, bumpMap: speckle, bumpScale: .015 });
+    const dirt = material('#4c3b2b', { map: speckle });
+    contact(1.38, 1.11, 0, .003, 0, .41, plant);
+    cyl(.334, .236, .417, 0, .245, 0, pot, plant, 42);
+    cyl(.356, .354, .07, 0, .432, 0, pot, plant, 42);
+    cyl(.299, .3, .019, 0, .472, 0, dirt, plant, 36);
+    cyl(.3, .276, .061, 0, .038, 0, copper, plant, 42);
+    const leafMats = ['#4c6645', '#688154', '#78905d', '#35543e', '#8c985e']
+      .map(color => material(color, { side: THREE.DoubleSide, roughness: .69 }));
+    const stem = material('#68774d');
+
+    function leaf(origin, angle, length, width, rise, mat) {
+      const direction = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+      const across = new THREE.Vector3(-direction.z, 0, direction.x);
+      const vertices = [];
+      const indices = [];
+      for (let step = 0; step <= 12; step++) {
+        const t = step / 12;
+        const span = width * Math.sin(Math.PI * t) ** .83;
+        const center = origin.clone().addScaledVector(direction, t * length);
+        center.y += Math.sin(t * Math.PI * .9) * rise - t * t * .115;
+        for (const side of [-1, 0, 1]) {
+          const vertex = center.clone().addScaledVector(across, side * span);
+          vertex.y -= Math.abs(side) * span * .36;
+          vertices.push(vertex.x, vertex.y, vertex.z);
+        }
+        if (step > 0) {
+          const index = step * 3;
+          indices.push(index - 3, index, index - 2, index - 2, index, index + 1,
+            index - 2, index + 1, index - 1, index - 1, index + 1, index + 2);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      mesh(geometry, mat, 0, 0, 0, plant, true);
+      const vein = [];
+      for (let i = 0; i < 5; i++) {
+        const t = i / 5;
+        vein.push([origin.x + direction.x * length * t,
+          origin.y + Math.sin(t * Math.PI * .9) * rise - t * t * .115 + .006,
+          origin.z + direction.z * length * t]);
+      }
+      tube(vein, .0044, stem, plant);
+    }
+
+    for (let i = 0; i < 13; i++) {
+      const a = i * 2.4;
+      const r = .11 + random() * .2;
+      const y = .67 + random() * .68;
+      const start = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+      tube([[0, .455, 0], [start.x * .43, (.46 + y) / 2, start.z * .43], start.toArray()],
+        .013 - (i % 3) * .002, stem, plant, true);
+      leaf(start, a + .35, .32 + random() * .35, .085 + random() * .07,
+        .1 + random() * .26, leafMats[i % leafMats.length]);
+    }
+
+    // Full-size accessories make the room's scale visible.
+    const notebook = group(5.14, -.548, 2.23);
+    notebook.rotation.y = -.30;
+    contact(2.09, 2.59, 0, .001, 0, .37, notebook);
+    box(1.50, .057, 1.99, 0, .033, 0, edge, notebook, .043);
+    box(1.444, .072, 1.93, 0, .075, .007, cream, notebook, .027);
+    box(1.48, .017, 1.97, 0, .117, 0, olive, notebook, .008);
+    const notesMap = texture(448, 608, (ctx, w, h) => {
+      ctx.fillStyle = '#dcd7ba';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#bcbba3';
+      ctx.lineWidth = 1;
+      for (let x = 30; x < w; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 20; y < h; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.fillStyle = '#444e3c';
+      ctx.font = 'bold 32px monospace';
+      ctx.fillText('ROOM PLAN', 42, 72);
+      ctx.font = '18px monospace';
+      ctx.fillText('DESK STUDIO', 42, 106);
+      ctx.strokeStyle = '#495644';
+      ctx.lineWidth = 7;
+      ctx.strokeRect(75, 167, 307, 289);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(118, 185, 231, 65);
+      ctx.strokeRect(121, 281, 181, 144);
+      ctx.strokeRect(322, 266, 46, 74);
+      ctx.beginPath();
+      ctx.arc(218, 316, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(340, 392, 21, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#9a5138';
+      ctx.beginPath();
+      ctx.moveTo(77, 486);
+      ctx.lineTo(381, 486);
+      ctx.stroke();
+      ctx.fillStyle = '#9a5138';
+      ctx.font = '17px monospace';
+      ctx.fillText('RECORDING ROOM', 75, 525);
+    });
+    const notes = art(1.33, 1.84, .018, .128, .006, notesMap, notebook);
+    notes.rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 13; i++) {
+      const ring = mesh(new THREE.TorusGeometry(.067, .0125, 8, 16), charcoal,
+        -.686, .108, -.867 + i * .143, notebook);
+      ring.rotation.y = Math.PI / 2;
+    }
+    const pencil = group(5.96, -.491, 3.294);
+    pencil.rotation.y = .79;
+    const pencilBody = cyl(.044, .044, 1.62, 0, 0, 0, orange, pencil, 6);
+    pencilBody.rotation.x = Math.PI / 2;
+    cyl(.044, 0, .18, 0, 0, -.894, oak, pencil, 8).rotation.x = Math.PI / 2;
+    cyl(.016, 0, .06, 0, 0, -.969, charcoal, pencil, 8).rotation.x = Math.PI / 2;
+
+    const mug = group(5.21, -.543, -.834);
+    mug.rotation.y = -.17;
+    contact(1.7, 1.58, 0, -.008, 0, .4, mug);
+    const ceramic = material('#dad3af', { roughness: .4 });
+    const mugProfile = [[0, .014], [.29, .014], [.354, .045], [.39, .22], [.417, .593],
+      [.409, .63], [.384, .637], [.365, .608], [.34, .235], [.287, .13], [0, .13]];
+    mesh(new THREE.LatheGeometry(mugProfile.map(([x, y]) => new THREE.Vector2(x, y)), 56),
+      ceramic, 0, 0, 0, mug);
+    cyl(.361, .361, .018, 0, .54, 0, material('#51382a', { roughness: .32 }), mug, 48);
+    tube([[.352, .496, 0], [.542, .531, 0], [.651, .4, 0], [.593, .234, 0], [.369, .218, 0]],
+      .062, ceramic, mug, true);
+    cyl(.553, .508, .052, 0, .004, 0, material('#7c805e'), mug, 42);
+
+    const objects = {
+      console: {
+        anchor: new THREE.Vector3(.43, 2.74, -2.13),
+        title: 'The workstation',
+        copy: 'A pair of nearfield speakers frames the session display. A compact MIDI keyboard and audio interface sit within reach.'
+      },
+      guitar: {
+        anchor: new THREE.Vector3(-2.98, 1.46, 1.38),
+        title: 'The electric guitar',
+        copy: 'A solid-body guitar with a cream pickguard, three pickups, and a little practice amp beside its stand.'
+      },
+      rack: {
+        anchor: new THREE.Vector3(3.27, 1.46, -1.53),
+        title: 'The outboard rack',
+        copy: 'The amber meters show signal level. Patch leads connect the rack units so sound can pass through them in different orders.'
+      }
+    };
+
+    const pins = [...document.querySelectorAll('.pin')];
+    const card = document.querySelector('#detail-card');
+    const hint = document.querySelector('#detail-hint');
+    let activePin = null;
+
+    function closeDetail(restoreFocus = false) {
+      if (activePin) {
+        activePin.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) activePin.focus();
+      }
+      activePin = null;
+      card.hidden = true;
+      hint.hidden = false;
+    }
+
+    for (const pin of pins) {
+      pin.addEventListener('click', () => {
+        if (activePin === pin) {
+          closeDetail();
+          return;
+        }
+        closeDetail();
+        activePin = pin;
+        const object = objects[pin.dataset.object];
+        pin.setAttribute('aria-expanded', 'true');
+        document.querySelector('#detail-title').textContent = object.title;
+        document.querySelector('#detail-copy').textContent = object.copy;
+        hint.hidden = true;
+        card.hidden = false;
+      });
+    }
+
+    document.querySelector('#detail-close').addEventListener('click', () => closeDetail(true));
+    document.querySelector('#reset').addEventListener('click', () => {
+      controls.reset();
+      closeDetail();
+      requestFrame();
+    });
+
+    const dialog = document.querySelector('#about-dialog');
+    document.querySelector('#about-button').addEventListener('click', () => dialog.showModal());
+    document.querySelector('#about-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && activePin && !dialog.open) closeDetail(true);
+    });
+
+    const dayButton = document.querySelector('#day');
+    const nightButton = document.querySelector('#night');
+    const dayKey = new THREE.Color('#fff0d6');
+    const nightKey = new THREE.Color('#97abc6');
+    const dayFill = new THREE.Color('#dce9d7');
+    const nightFill = new THREE.Color('#8cb7af');
+    const daySky = new THREE.Color('#fff3dc');
+    const nightSky = new THREE.Color('#c3d5ed');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const projected = new THREE.Vector3();
+    let lighting = 0;
+    let lightTarget = 0;
+    let frameId = 0;
+    let width = 0;
+    let height = 0;
+    let previousTime = 0;
+
+    function setLighting(night) {
+      lightTarget = Number(night);
+      document.body.classList.toggle('night', night);
+      dayButton.setAttribute('aria-pressed', String(!night));
+      nightButton.setAttribute('aria-pressed', String(night));
+      requestFrame();
+    }
+
+    dayButton.addEventListener('click', () => setLighting(false));
+    nightButton.addEventListener('click', () => setLighting(true));
+
+    function updateLights(t) {
+      const lerp = THREE.MathUtils.lerp;
+      key.color.copy(dayKey).lerp(nightKey, t);
+      key.intensity = lerp(2.6, .62, t);
+      fill.color.copy(dayFill).lerp(nightFill, t);
+      fill.intensity = lerp(.67, .38, t);
+      sky.color.copy(daySky).lerp(nightSky, t);
+      sky.intensity = lerp(1.86, .73, t);
+      lampLight.intensity = t * 9;
+      screenLight.intensity = t * 2.35;
+      screen.material.emissiveIntensity = lerp(.3, .76, t);
+      signFace.material.emissiveIntensity = lerp(.32, 1.34, t);
+      bulbMat.color.set('#ecc48b').lerp(signal.color, t * .35);
+    }
+
+    function placePins() {
+      for (const pin of pins) {
+        projected.copy(objects[pin.dataset.object].anchor).project(camera);
+        const x = (projected.x * .5 + .5) * width;
+        const y = (-projected.y * .5 + .5) * height;
+        const inFrame = x > 15 && x < width - 15 && y > 15 && y < height - 15;
+        pin.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        pin.classList.toggle('ready', inFrame);
+        pin.style.visibility = inFrame ? 'visible' : 'hidden';
+      }
+    }
+
+    function requestFrame() {
+      if (!frameId) frameId = requestAnimationFrame(drawFrame);
+    }
+
+    function drawFrame(time) {
+      frameId = 0;
+      const elapsed = Math.min(time - previousTime, 40);
+      previousTime = time;
+      const remaining = lightTarget - lighting;
+      if (remaining !== 0) {
+        lighting = reduceMotion.matches || Math.abs(remaining) < .004
+          ? lightTarget
+          : lighting + remaining * (1 - Math.exp(-elapsed / 118));
+        updateLights(lighting);
+        if (lighting !== lightTarget) requestFrame();
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      placePins();
+    }
+
+    function resize() {
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      if (width < 1 || height < 1) return;
+      const compact = width < 670;
+      const span = compact ? Math.max(10.8, 11.3 * height / width)
+        : Math.max(10.05, 16.8 * height / width);
+      const halfHeight = span / 2;
+      const halfWidth = halfHeight * width / height;
+      camera.left = -halfWidth;
+      camera.right = halfWidth;
+      camera.top = halfHeight;
+      camera.bottom = -halfHeight;
+      camera.setViewOffset(width, height, compact ? -width * .013 : -width * .114,
+        compact ? -height * .09 : height * .007, width, height);
+      renderer.setSize(width, height, false);
+      requestFrame();
+    }
+
+    renderer.shadowMap.needsUpdate = true;
+    controls.addEventListener('change', requestFrame);
+    new ResizeObserver(resize).observe(stage);
+    resize();
+  </script>
+</body>
+</html>

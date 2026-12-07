@@ -1,0 +1,15 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "initial": 61
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D2-T2",
+  "notes": [],
+  "pageErrors": [
+    "Identifier 'Cyl' has already been declared"
+  ],
+  "seconds": 15
+}

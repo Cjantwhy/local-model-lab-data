@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161b1a">
+  <title>Under the Eaves — A Rainy-Day Bookshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #efe3ca;
+      --muted: #b9b6a7;
+      --brass: #c7a678;
+      --rule: #b6b09b32;
+      --background: #161b1a;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "DM Sans", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 79% 28%, #232c2b 0%, transparent 53%), var(--background);
+      color: var(--paper);
+      font: 400 15px/1.6 var(--sans);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: .12;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.42' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 1px solid var(--brass); outline-offset: 6px; }
+    .shell { width: min(1296px, calc(100% - 112px)); margin-inline: auto; }
+
+    .masthead {
+      min-height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .wordmark { display: inline-flex; gap: 12px; align-items: center; }
+    .wordmark svg { width: 34px; height: 34px; color: var(--brass); }
+    .wordmark span { font: 400 25px/.95 var(--serif); }
+    .navigation { display: flex; align-items: center; gap: 36px; font-size: 13px; }
+    .navigation a { color: var(--muted); }
+    .navigation a:last-child { color: var(--paper); }
+    .navigation a:hover { color: var(--brass); }
+    .navigation svg { width: 11px; height: 11px; margin-left: 6px; vertical-align: -1px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .86fr) minmax(0, 1.24fr);
+      gap: clamp(30px, 4.45vw, 64px);
+      align-items: center;
+      padding-top: 26px;
+    }
+
+    .hero-copy { padding: 6px 0 10px; }
+    .eyebrow {
+      margin: 0;
+      color: var(--brass);
+      font: 600 10px/1.4 var(--sans);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 22px 0 25px -3px;
+      font: 400 clamp(74px, 8.2vw, 120px)/.79 var(--serif);
+      letter-spacing: -.035em;
+    }
+
+    .hero h1 span { display: block; }
+    .hero h1 em {
+      display: block;
+      width: fit-content;
+      margin: 7px 0 0 1px;
+      color: #e4c49a;
+      font-size: 1.17em;
+      font-weight: 400;
+      line-height: .85;
+      padding-right: .16em;
+    }
+
+    .intro {
+      margin: 34px 0 0;
+      max-width: 350px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.72;
+    }
+
+    .status {
+      position: relative;
+      display: grid;
+      grid-template-columns: 12px 1fr 36px;
+      align-items: center;
+      gap: 13px;
+      max-width: 405px;
+      min-height: 87px;
+      margin-top: 38px;
+      padding: 12px 17px;
+      border: 1px solid #a9ab8670;
+      background: linear-gradient(108deg, #aaa77b15, #aaa77b05 76%);
+      scroll-margin: 26px;
+    }
+
+    .status:target { border-color: var(--brass); }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      align-self: start;
+      margin-top: 15px;
+      border-radius: 50%;
+      background: #d1d6a5;
+      box-shadow: 0 0 0 4px #c1cb9520, 0 0 13px #c1cb9565;
+    }
+
+    .status strong { display: block; font: 400 30px/1 var(--serif); }
+    .status small { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .status-icon { width: 32px; height: 32px; color: #c3c6a5; }
+
+    .shop-view {
+      position: relative;
+      margin: 0;
+      aspect-ratio: 720 / 620;
+      border: 1px solid #b4ac983f;
+      background: #212a2b;
+      overflow: hidden;
+    }
+
+    .shop-view > svg { display: block; width: 100%; height: 100%; }
+
+    .wayfinding {
+      display: grid;
+      grid-template-columns: minmax(205px, .95fr) minmax(285px, 1.1fr) auto;
+      align-items: center;
+      gap: 35px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin: 25px 0 24px;
+      min-height: 108px;
+      padding: 15px 0;
+      scroll-margin: 15px;
+    }
+
+    .wayfinding h2 {
+      margin: 5px 0 0;
+      font: 400 33px/1.05 var(--serif);
+    }
+
+    .wayfinding p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .wayfinding .landmark { max-width: 330px; }
+    .directions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      border: 1px solid #c7a67875;
+      padding: 11px 14px 11px 16px;
+      color: var(--paper);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+      transition: background .2s, border-color .2s;
+    }
+
+    .directions:hover { background: #c7a67818; border-color: var(--brass); }
+    .directions svg { width: 15px; height: 15px; color: var(--brass); }
+
+    dialog {
+      width: min(555px, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      overflow: auto;
+      padding: 27px;
+      border: 1px solid #9c805e;
+      background: #202725;
+      color: var(--paper);
+      box-shadow: 0 20px 90px #0009;
+    }
+
+    dialog::backdrop { background: #0b100fd1; backdrop-filter: blur(5px); }
+    dialog h2 { margin: 5px 35px 15px 0; font: 400 43px/.98 var(--serif); }
+    .close-map {
+      position: absolute;
+      top: 17px;
+      right: 17px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--paper);
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .close-map:hover { border-color: var(--brass); }
+    .lane-map { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+    dialog ol { margin: 17px 0 0; padding-left: 22px; color: var(--muted); font-size: 14px; }
+    dialog li { padding: 3px 0 3px 4px; }
+    dialog li::marker { color: var(--brass); }
+
+    #rainMotion { animation: passing-rain 4.5s ease-in-out 5; opacity: 0; }
+    @keyframes passing-rain {
+      0% { opacity: 0; transform: translate(12px, -69px); }
+      35% { opacity: .55; }
+      73% { opacity: .42; }
+      100% { opacity: 0; transform: translate(-14px, 81px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 1080px) {
+      .shell { width: calc(100% - 72px); }
+      .hero { gap: 30px; }
+      .hero h1 { font-size: clamp(65px, 9.4vw, 100px); }
+      .intro { margin-top: 25px; }
+      .status { margin-top: 27px; }
+      .wayfinding { gap: 18px; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 40px); }
+      .masthead { min-height: 71px; }
+      .navigation { gap: 16px; font-size: 12px; }
+      .wordmark { gap: 7px; }
+      .wordmark svg { width: 28px; height: 28px; }
+      .wordmark span { font-size: 21px; }
+      .hero { grid-template-columns: 1fr; padding-top: 30px; gap: 27px; }
+      .hero-copy { padding: 0; }
+      .hero h1 { font-size: clamp(72px, 14vw, 111px); }
+      .status { max-width: 100%; }
+      .shop-view { aspect-ratio: 720 / 570; }
+      .wayfinding { grid-template-columns: 1fr; gap: 13px; padding: 19px 0; }
+      .directions { justify-self: start; }
+    }
+
+    @media (max-width: 370px) {
+      .shell { width: calc(100% - 30px); }
+      .navigation { gap: 11px; }
+      .navigation svg { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead shell">
+    <a class="wordmark" href="#" aria-label="Under the Eaves home">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16.5" stroke="currentColor" opacity=".59"/>
+        <path d="m8.5 18 9.5-7.6 9.5 7.6M11.5 19.5h13M14 22l-1.1 3.2m5.7-3.2-1.1 3.2m5.7-3.2-1.1 3.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Under the Eaves</span>
+    </a>
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="#today">Today</a>
+      <a href="#find">Find the shop<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 3.5 6 7l3.5-3.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="shop-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Secondhand books in the Old Town</p>
+        <h1 id="shop-title"><span>Under the</span><em>Eaves</em></h1>
+        <p class="intro">A bookshop below the street, with old paper, warm lamps, and a door that opens only when it rains.</p>
+
+        <div class="status" id="today">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Open today</strong>
+            <small>Rain in the Old Town · Noon–7 pm</small>
+          </div>
+          <svg class="status-icon" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <path d="M9 19h15a5 5 0 0 0 .3-10 7.4 7.4 0 0 0-13.8 1.4A4.5 4.5 0 1 0 9 19Z" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m12 23-1.7 4m7.5-4-1.7 4m7.5-4-1.7 4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <figure class="shop-view">
+        <svg viewBox="0 0 720 620" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="scene-title scene-description" xmlns="http://www.w3.org/2000/svg">
+          <title id="scene-title">The bookshop on a rainy evening</title>
+          <desc id="scene-description">Rain falls across an old stone building. Behind an open blue door, lamplight spills from shelves of books onto the wet basement steps.</desc>
+          <defs>
+            <linearGradient id="facade" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#263235"/>
+              <stop offset=".62" stop-color="#2f3938"/>
+              <stop offset="1" stop-color="#171f22"/>
+            </linearGradient>
+            <radialGradient id="room" cx=".64" cy=".4" r=".72">
+              <stop stop-color="#d19351"/>
+              <stop offset=".27" stop-color="#ad6836"/>
+              <stop offset=".64" stop-color="#613c29"/>
+              <stop offset="1" stop-color="#29221d"/>
+            </radialGradient>
+            <radialGradient id="archLight" gradientUnits="userSpaceOnUse" cx="403" cy="379" r="257">
+              <stop stop-color="#e0a563" stop-opacity=".63"/>
+              <stop offset=".51" stop-color="#b5804c" stop-opacity=".29"/>
+              <stop offset="1" stop-color="#a07347" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="lanternLight">
+              <stop stop-color="#ffc276" stop-opacity=".82"/>
+              <stop offset=".20" stop-color="#eda654" stop-opacity=".42"/>
+              <stop offset=".6" stop-color="#bd8042" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#b67139" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="vignette" cx=".55" cy=".49" r=".69">
+              <stop offset=".46" stop-color="#0c161a" stop-opacity="0"/>
+              <stop offset=".79" stop-color="#0b1416" stop-opacity=".25"/>
+              <stop offset="1" stop-color="#080e11" stop-opacity=".8"/>
+            </radialGradient>
+            <linearGradient id="street" x1=".4" y1="0" x2=".56" y2="1">
+              <stop stop-color="#293133"/>
+              <stop offset=".53" stop-color="#141f25"/>
+              <stop offset="1" stop-color="#354347"/>
+            </linearGradient>
+            <linearGradient id="stepTop">
+              <stop stop-color="#292d2b"/>
+              <stop offset=".34" stop-color="#6d5b46"/>
+              <stop offset=".64" stop-color="#8f7452"/>
+              <stop offset="1" stop-color="#272e30"/>
+            </linearGradient>
+            <linearGradient id="stepFace">
+              <stop stop-color="#161f23"/>
+              <stop offset=".39" stop-color="#483e34"/>
+              <stop offset=".65" stop-color="#574a39"/>
+              <stop offset="1" stop-color="#161e23"/>
+            </linearGradient>
+            <linearGradient id="roomFloor" x1=".44" y1="0" x2=".6" y2="1">
+              <stop stop-color="#6e4026"/>
+              <stop offset=".64" stop-color="#bb7543"/>
+              <stop offset="1" stop-color="#d39d60"/>
+            </linearGradient>
+            <linearGradient id="doorPaint" x1="0" y1="0" x2="1" y2=".15">
+              <stop stop-color="#14242a"/>
+              <stop offset=".57" stop-color="#2d4549"/>
+              <stop offset=".88" stop-color="#394a49"/>
+              <stop offset="1" stop-color="#6e6751"/>
+            </linearGradient>
+            <linearGradient id="glass" x2=".13" y2="1">
+              <stop stop-color="#111d24"/>
+              <stop offset=".39" stop-color="#33484f"/>
+              <stop offset=".74" stop-color="#19272c"/>
+              <stop offset="1" stop-color="#23363c"/>
+            </linearGradient>
+            <linearGradient id="lampGlass" x2="0" y2="1">
+              <stop stop-color="#d78c47"/>
+              <stop offset=".62" stop-color="#fff0ad"/>
+              <stop offset="1" stop-color="#db8b43"/>
+            </linearGradient>
+            <linearGradient id="awning" x2=".15" y2="1">
+              <stop stop-color="#263235"/>
+              <stop offset=".68" stop-color="#1a2427"/>
+              <stop offset="1" stop-color="#101a1c"/>
+            </linearGradient>
+            <linearGradient id="rainInk" x2="0" y2="1">
+              <stop stop-color="#b6d1d6" stop-opacity="0"/>
+              <stop offset=".66" stop-color="#c4d9db" stop-opacity=".62"/>
+              <stop offset="1" stop-color="#c7dadd" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="wallClip"><path d="M0 0H720V536L535 509 469 478H254L0 530Z"/></clipPath>
+            <clipPath id="roomClip"><path d="M266 472V265a113 113 0 0 1 226 0v207Z"/></clipPath>
+            <clipPath id="glassClip"><path d="M83 225h104v171H83Z"/></clipPath>
+            <clipPath id="walkClip"><path d="M0 522 251 469h249l220 54v97H0Z"/></clipPath>
+            <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="12"/></filter>
+            <filter id="reflBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.8"/></filter>
+            <filter id="stoneGrain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".31 .72" numOctaves="4" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+          </defs>
+
+          <path fill="url(#facade)" d="M0 0H720V620H0Z"/>
+          <g clip-path="url(#wallClip)">
+            <path fill="#243034" d="M0 0h720v535H0z"/>
+            <g id="masonry"></g>
+            <path fill="url(#archLight)" opacity=".57" d="M125 112h542v440H125Z" style="mix-blend-mode:screen"/>
+            <ellipse cx="570" cy="247" rx="195" ry="210" fill="url(#lanternLight)" opacity=".39" style="mix-blend-mode:screen"/>
+            <path d="M0 126 218 116 529 121 720 139M0 134l216-8 306 4 198 18M0 441l240-27m278 2 202 22" fill="none" stroke="#182226" stroke-width="4" opacity=".75"/>
+            <path d="M0 123l218-11 324 6 178 17M0 437l240-27m278 2 202 22" fill="none" stroke="#80938e" stroke-width="1.1" opacity=".27"/>
+            <path d="M5 147v345m129-345v65m70-78v295m435-278v278m61-277v316" fill="none" stroke="#131d1f" stroke-width="2" opacity=".39"/>
+          </g>
+
+          <path d="M0 0h720v76l-46 5-139-17-183-8-168 4L0 82Z" fill="#172125" opacity=".91"/>
+          <path d="m0 49 160-19 180-7 173 8 207 27v15L530 54l-185-8-179 6L0 74Z" fill="url(#awning)"/>
+          <path d="m0 49 160-19 180-7 173 8 207 27M0 73l166-20 179-7 185 8 190 19" fill="none" stroke="#607576" stroke-width="1.7" opacity=".47"/>
+          <path d="m0 81 176-20 178-5 183 8 183 20" fill="none" stroke="#090f13" stroke-width="4" opacity=".6"/>
+          <path d="M29-16v444l-9 19v49M687-14v154l-9 13v294l-11 17v44" fill="none" stroke="#111d22" stroke-width="12"/>
+          <path d="M27 0v427l-9 19v52M684 0v140l-9 13v294l-11 17v44" fill="none" stroke="#637a7b" stroke-width="1.6" opacity=".58"/>
+          <path d="M21 162h14m-14 121h14m-14 106h14m652-205h-14m13 145h-14m12 91h-14" stroke="#29373c" stroke-width="5"/>
+
+          <g aria-hidden="true">
+            <path d="m63 195 128-9 14 17v211L66 428 57 415V210Z" fill="#172427"/>
+            <path d="m68 210 129-10v211L68 420Z" fill="#3a4441" stroke="#4d5851" stroke-width="2"/>
+            <path d="M79 226 188 214v183L79 407Z" fill="#101b20" stroke="#19292d" stroke-width="8"/>
+            <path d="M83 225h104v171H83Z" fill="url(#glass)" opacity=".73"/>
+            <g clip-path="url(#glassClip)">
+              <path d="m71 285 132-74m-127 89 137-73M72 360l132-76m-140 111 151-86" fill="none" stroke="#78979c" stroke-width="7" opacity=".10"/>
+              <path d="m86 303 86-15-51 21 74-7m-108 45 99-21m-41 40 38-8m-85 29 65-7" fill="none" stroke="#8da4a2" opacity=".22"/>
+            </g>
+            <path d="M111 222v178m42-182v179m-70-119 104-10M83 338l104-9" fill="none" stroke="#162327" stroke-width="5"/>
+            <path d="M112 223v174m42-178v173m-68-113 98-9m-97 69 96-9" fill="none" stroke="#81908a" opacity=".33"/>
+            <path d="m58 408 144-15 10 9-2 10-146 17-11-7Z" fill="#333f41" stroke="#1c2b30" stroke-width="2"/>
+            <path d="m58 408 144-15" stroke="#899a97" stroke-width="1.4" opacity=".5"/>
+            <path d="m61 194 131-10 13 15-141 12-12-7Z" fill="#434c46" stroke="#243332" stroke-width="2"/>
+            <path d="m61 193 130-10" stroke="#788882" opacity=".49"/>
+          </g>
+
+          <path d="M0 522 251 469h249l220 54v97H0Z" fill="url(#street)"/>
+          <g clip-path="url(#walkClip)">
+            <g id="paving"></g>
+            <path d="M18 560c51-6 100-16 152-13s-12 14-49 16c-52 3-50 10-102 10Zm478 12c24-23 91-11 143-14s57 4 81 16v26c-35-12-79-6-140-6-50 0-56-9-84-22Z" fill="#839da1" opacity=".14" filter="url(#reflBlur)"/>
+            <path d="m576 491 18 2m-27 7 42 4m-59 16 68 6m-68 11 84 8m-100 23 110 9m-90 5 87 6m-43 5 109 11M10 554l90-12m-55 27 86-10m-112 34 148-14m-96 22 79-3" fill="none" stroke="#a8bdbb" stroke-width="1.1" stroke-linecap="round" opacity=".24"/>
+          </g>
+          <path d="M235 469 177 620h391l-43-149Z" fill="#121d22"/>
+          <g id="stairs"></g>
+
+          <path d="M232 473V265a147 147 0 0 1 294 0v208Z" fill="#101a1c" opacity=".75"/>
+          <path d="M238 473V265a141 141 0 0 1 282 0v208Z" fill="#44413a"/>
+          <g id="archStones"></g>
+          <path d="M263 474V265a116 116 0 0 1 232 0v209" fill="none" stroke="#272824" stroke-width="6"/>
+          <path d="M266 472V265a113 113 0 0 1 226 0v207Z" fill="url(#room)"/>
+
+          <g clip-path="url(#roomClip)">
+            <path d="M271 193q94-51 223-10v64l-95-31-78 31-53 44Z" fill="#302621" opacity=".84"/>
+            <path d="M267 258 336 218l64-8 97 32v11l-99-25-62 7-69 43Z" fill="#4a3021"/>
+            <path d="M327 244 398 225l94 23v167H324Z" fill="#a97143" opacity=".46"/>
+            <path d="M292 425 420 407l73 15 21 58H258Z" fill="url(#roomFloor)"/>
+            <path d="m294 441 147-22m-159 34 187-26m-176 33 202-21m-135 21 137-14m-89 19 87-12m-173 18 140-19" stroke="#513827" stroke-width="1.5" opacity=".55"/>
+            <path d="m383 436 43-9 59 13-33 19Z" fill="#6c3729" stroke="#bc804d" opacity=".9"/>
+            <path d="m393 436 34-6 48 10-24 15Z" fill="none" stroke="#e2a265" opacity=".52"/>
+            <path d="M279 259 332 244v171l-56 37Z" fill="#39291f" opacity=".83"/>
+
+            <g transform="translate(284 268) skewY(11)">
+              <path d="M0-3h77v149H0Z" fill="#35251d" stroke="#5d3c28" stroke-width="3"/>
+              <g id="leftBooks"></g>
+            </g>
+            <g transform="translate(404 260) skewY(-8)">
+              <path d="M0-3h86v151H0Z" fill="#422b1f" stroke="#674328" stroke-width="3"/>
+              <g id="rightBooks"></g>
+            </g>
+            <g transform="translate(363 278)">
+              <path d="M0 0h36v113H0Z" fill="#54311f" stroke="#78482b" stroke-width="2"/>
+              <g id="backBooks"></g>
+            </g>
+
+            <path d="M345 407h42v6h-42Zm4 6h4v19h-4Zm29 0h4v15h-4Z" fill="#3b261e"/>
+            <path d="m347 406 4-5 36 2v4Z" fill="#ba8a57"/>
+            <path d="M351 395h26v5h-26zm3-5h20v4h-20z" fill="#70453a"/>
+            <path d="M355 395h20m-19-4h16" stroke="#deb078" stroke-width="1"/>
+
+            <ellipse cx="386" cy="251" rx="69" ry="59" fill="url(#lanternLight)" opacity=".68" style="mix-blend-mode:screen"/>
+            <path d="M386 157v76" stroke="#332920" stroke-width="1.7"/>
+            <path d="M381 232h9l3 8 9 8h-33l9-8Z" fill="#322720" stroke="#a87951" stroke-width="1"/>
+            <path d="M369 248q17 5 33 0" stroke="#ffdb99" stroke-width="2.4"/>
+            <path d="M381 250q5 10 10 0Z" fill="#ffe7a7"/>
+            <circle cx="386" cy="252" r="7" fill="#ffc17a" opacity=".66" filter="url(#softGlow)"/>
+            <ellipse cx="429" cy="375" rx="83" ry="124" fill="url(#lanternLight)" opacity=".22" style="mix-blend-mode:screen"/>
+            <path d="M264 461h231v13H264Z" fill="#463b2d"/>
+            <path d="M267 463h227m-224 3h209" stroke="#edab66" opacity=".45"/>
+          </g>
+
+          <path d="M266 470V264a113 113 0 0 1 226 0v208" fill="none" stroke="#3f3428" stroke-width="7"/>
+          <path d="M270 469V264a109 109 0 0 1 218 0v206" fill="none" stroke="#ad8156" stroke-width="1.6" opacity=".71"/>
+          <path d="M488 268v203" stroke="#e6b377" stroke-width="1.4" opacity=".66"/>
+          <path d="m266 264 49 17v166l-49 25Z" fill="#121e23" stroke="#242a26" stroke-width="5"/>
+          <path d="m266 266 45 17v162l-45 23Z" fill="url(#doorPaint)" stroke="#1f2d2c" stroke-width="2"/>
+          <path d="m273 282 30 10v48l-30-1Zm0 66 30-2v37l-30 8Zm0 51 30-10v47l-30 15Z" fill="#283d42" stroke="#17272c" stroke-width="2.2"/>
+          <path d="m275 283 26 9v44m-26 14 26-2v33m-25 19 25-9v43" fill="none" stroke="#61706a" stroke-width=".9" opacity=".65"/>
+          <path d="M311 289v150" stroke="#d6a06b" stroke-width="1" opacity=".67"/>
+          <path d="m300 354 5-.5v9l-5 1Z" fill="#8c7047"/>
+          <circle cx="303" cy="358" r="2.6" fill="#e4bc77"/>
+          <path d="M268 279v177m15-168v42m1 72v34" stroke="#93a19a" opacity=".16"/>
+
+          <g>
+            <ellipse cx="575" cy="241" rx="131" ry="162" fill="url(#lanternLight)" opacity=".62" style="mix-blend-mode:screen"/>
+            <path d="M607 185h6v57h-6Z" fill="#202523" stroke="#68645a"/>
+            <path d="M608 194c-4-25-35-29-40-12-3 11 9 13 13 6" fill="none" stroke="#202523" stroke-width="4"/>
+            <path d="M608 193c-4-25-35-28-40-12" fill="none" stroke="#918169" stroke-width="1"/>
+            <path d="M573 188v16" stroke="#292821" stroke-width="2"/>
+            <ellipse cx="573" cy="226" rx="18" ry="20" fill="#eea657" opacity=".9" filter="url(#softGlow)"/>
+            <path d="m569 202 8 0 12 13h-32Z" fill="#33312a" stroke="#766348" stroke-width="1.4"/>
+            <path d="M559 215h28l-4 24h-20Z" fill="url(#lampGlass)" stroke="#3d3428" stroke-width="2"/>
+            <path d="m570 215 1 24m8-24-2 24m-17-22h26" stroke="#5b4931" stroke-width="1.3"/>
+            <path d="M562 239h22l-4 5h-14Z" fill="#332e25" stroke="#817052" stroke-width="1"/>
+            <path d="M570 244h6l-3 4Z" fill="#483a2a"/>
+          </g>
+
+          <g>
+            <path d="m548 281 65 3 1 37-66-1Z" fill="#262a25" stroke="#1b2424" stroke-width="3"/>
+            <path d="m551 283 60 3v32l-60-1Z" fill="#746348" stroke="#a28b60" stroke-width=".7"/>
+            <path d="m554 286 54 2v27l-54-1Z" fill="#5a503d" stroke="#978364" stroke-width=".55"/>
+            <text x="581" y="298" fill="#e0c696" text-anchor="middle" font-family="Georgia, serif" font-size="5.7" letter-spacing=".55">UNDER THE EAVES</text>
+            <text x="581" y="308" fill="#e7cd9f" text-anchor="middle" font-family="Georgia, serif" font-size="7.1" letter-spacing="1.35">BOOKS</text>
+            <path d="M553 287h1m54 2h1m-55 24h1m52 1h1" stroke="#c4b389" stroke-linecap="round"/>
+          </g>
+
+          <g id="reflections"></g>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M237 437v47m-35-2v52m-39-1v63m374-156v45m29-1v55m36 2v61" stroke="#111b20" stroke-width="5.1"/>
+            <path d="M237 438v43m-35 1v48m-39 3v60m374-151v42m29 3v49m36 8v55" stroke="#73817a" stroke-width="1.2" opacity=".61"/>
+            <path d="M150 550 232 440q5-7 10-4m291 3q6-2 10 4l71 113" stroke="#182324" stroke-width="7"/>
+            <path d="M149 548 231 439q5-7 10-4m293 3q6-2 10 4l71 113" stroke="#7b8276" stroke-width="1.7"/>
+            <path d="m178 510 53-71m315 8 42 66" stroke="#c9ab7c" stroke-width="1" opacity=".69"/>
+          </g>
+
+          <path d="M0 0h720v620H0Z" fill="#a8a8a8" filter="url(#stoneGrain)" opacity=".29" style="mix-blend-mode:soft-light"/>
+          <path d="M0 0h720v620H0Z" fill="url(#vignette)"/>
+          <g id="rainStill"></g>
+          <g id="rainMotion"></g>
+          <path d="M1 1h718v618H1Z" fill="none" stroke="#c2b69b" opacity=".13"/>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="wayfinding" id="find" aria-labelledby="address">
+      <div>
+        <p class="eyebrow">Find the shop</p>
+        <h2 id="address">17 Lantern Lane</h2>
+        <p>Old Town · Basement entrance</p>
+      </div>
+      <p class="landmark">Look for the brass lamp beside the blue door. The stone steps lead down to the shop.</p>
+      <button class="directions" type="button" id="open-map" aria-haspopup="dialog">
+        Walking directions
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </section>
+  </main>
+
+  <dialog id="directions-map" aria-labelledby="map-heading">
+    <form method="dialog"><button class="close-map" aria-label="Close walking directions" autofocus>×</button></form>
+    <p class="eyebrow">Walking directions</p>
+    <h2 id="map-heading">From the Old Town square</h2>
+    <svg class="lane-map" viewBox="0 0 482 226" role="img" aria-label="A route from Market Square, along a short passage and right onto Lantern Lane to the shop." xmlns="http://www.w3.org/2000/svg">
+      <rect width="482" height="226" fill="#19201f"/>
+      <g fill="#293430" stroke="#3a4540">
+        <path d="M14 16h132v43H14zm153 0h112v51H167zm112 71h190v53H279zm32-71h158v51H311zM14 169h132v42H14zm153 7h81v35h-81zm113-16h189v51H280z"/>
+        <path d="M14 76h132v76H14z" fill="#343c34"/>
+        <path d="M166 76h80v29h-80zm0 54h80v30h-80z"/>
+      </g>
+      <path d="M80 115h185v34h114" fill="none" stroke="#d6b27c" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="80" cy="115" r="4" fill="#e0bd8b"/>
+      <circle cx="379" cy="149" r="8" fill="#e0bd8b" stroke="#202725" stroke-width="2"/>
+      <g fill="#f0dfc2" font-family="DM Sans, sans-serif" font-size="10">
+        <text x="80" y="103" text-anchor="middle">Market Square</text>
+        <text x="364" y="127" text-anchor="middle" fill="#b9b6a7">Lantern Lane</text>
+        <text x="379" y="177" text-anchor="middle">Under the Eaves</text>
+      </g>
+    </svg>
+    <ol>
+      <li>Leave Market Square through the passage beside the stone fountain.</li>
+      <li>Turn right onto Lantern Lane. Look for No. 17 on your left.</li>
+      <li>Take the stone steps beside the brass lamp down to the blue door.</li>
+    </ol>
+  </dialog>
+
+  <script>
+    const svgNS = "http://www.w3.org/2000/svg";
+    let seed = 271656;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const between = (min, max) => min + random() * (max - min);
+    const pick = list => list[Math.floor(random() * list.length)];
+    const byId = id => document.getElementById(id);
+
+    function draw(parent, name, attributes) {
+      const element = document.createElementNS(svgNS, name);
+      for (const [attribute, value] of Object.entries(attributes)) {
+        element.setAttribute(attribute, value);
+      }
+      parent.append(element);
+      return element;
+    }
+
+    const masonry = byId("masonry");
+    const stoneColors = ["#334044", "#384343", "#3e4642", "#313b3c", "#43504c", "#424843", "#2e3a3d", "#394645", "#414944", "#343c3a"];
+    for (let y = -12; y < 539;) {
+      const height = between(18, 38);
+      let x = -between(8, 99);
+      while (x < 720) {
+        const width = between(32, 103);
+        const tilt = x * .022;
+        const top = y + tilt + between(-3, 2);
+        const left = x + between(0, 3);
+        const right = x + width - between(1, 3);
+        const bottom = top + height - between(2.3, 5);
+        const bevel = between(1.4, 4);
+        draw(masonry, "path", {
+          d: `M${left + bevel} ${top} L${right - bevel} ${top + between(-2, 3)} ${right} ${top + bevel}
+              ${right - between(0, 3)} ${bottom - bevel} ${right - bevel - 1} ${bottom}
+              ${left + bevel} ${bottom - between(-1, 3)} ${left - between(0, 2)} ${bottom - bevel}
+              ${left} ${top + bevel}Z`,
+          fill: pick(stoneColors),
+          stroke: "#222e30",
+          "stroke-width": between(.6, 1.8)
+        });
+        draw(masonry, "path", {
+          d: `M${left + bevel + 2} ${top + 2} q${width * .45} ${between(-3, 2)} ${width - bevel * 2 - 8} ${between(-1, 3)}`,
+          fill: "none", stroke: "#95a197", opacity: between(.07, .25), "stroke-width": between(.55, 1.65)
+        });
+        for (let index = 0; index < 5; index++) {
+          const markX = between(left + 3, right - 7);
+          const markY = between(top + 4, bottom - 3);
+          draw(masonry, "path", {
+            d: `M${markX} ${markY} l${between(1, Math.min(20, right - markX))} ${between(-1.8, 1.7)}`,
+            stroke: pick(["#172427", "#7c8d86", "#969485"]), opacity: between(.11, .36), "stroke-width": between(.55, 1.8)
+          });
+        }
+        x += width;
+      }
+      y += height;
+    }
+
+    const arch = byId("archStones");
+    const archColors = ["#656154", "#55574d", "#5e5c4d", "#666052", "#4d5149", "#686354", "#5c5e54"];
+    const archPoint = (radius, angle) => [379 + radius * Math.cos(angle), 265 + radius * Math.sin(angle)];
+    for (let i = 0; i < 15; i++) {
+      const start = Math.PI + i * Math.PI / 15 + .008;
+      const end = Math.PI + (i + 1) * Math.PI / 15 - .008;
+      const outer = between(137, 142);
+      const inner = between(112, 116);
+      const a = archPoint(outer, start);
+      const b = archPoint(outer, end);
+      const c = archPoint(inner, end);
+      const d = archPoint(inner, start);
+      draw(arch, "path", {
+        d: `M${a} A${outer} ${outer} 0 0 1 ${b} L${c} A${inner} ${inner} 0 0 0 ${d}Z`,
+        fill: pick(archColors), stroke: "#333b36", "stroke-width": 1.4
+      });
+      const insetStart = archPoint(inner + 3.5, start + .021);
+      const insetEnd = archPoint(inner + 3.5, end - .02);
+      draw(arch, "path", {
+        d: `M${insetStart} A${inner + 3.5} ${inner + 3.5} 0 0 1 ${insetEnd}`,
+        fill: "none", stroke: "#b8a07b", opacity: between(.19, .5)
+      });
+      for (let j = 0; j < 9; j++) {
+        const [x, y] = archPoint(between(inner + 3, outer - 3), between(start + .015, end - .015));
+        draw(arch, "path", {d: `M${x} ${y}l${between(1, 5)} ${between(-2, 2)}`, stroke: pick(["#282f29", "#b3a180"]), opacity: between(.13, .38)});
+      }
+    }
+
+    for (const x of [238, 494]) {
+      for (let y = 267; y < 466; y += 24) {
+        const offset = between(-1.5, 1.4);
+        draw(arch, "path", {
+          d: `M${x + offset} ${y + 1}l24-1 2 3-1 18-22 2-4-4Z`,
+          fill: pick(archColors), stroke: "#363a33", "stroke-width": 1.1
+        });
+        draw(arch, "path", {d: `M${x + 3} ${y + 4}l18-1m-10 8 9 1`, stroke: "#c1ab82", opacity: .29, fill: "none"});
+      }
+    }
+
+    const paving = byId("paving");
+    for (const row of [499, 516, 537, 563, 594, 625]) {
+      let x = -between(4, 65);
+      while (x < 720) {
+        const width = between(30, 97);
+        const y = row + between(-5, 5);
+        draw(paving, "path", {
+          d: `M${x} ${y}q${width * .44} ${between(-6, 0)} ${width - 4} ${between(-3, 3)}l${between(-3, 8)} ${between(13, 30)}-${width - 5} ${between(-2, 3)}Z`,
+          fill: pick(["#2d3c41", "#485655", "#242f35", "#3d4948", "#18262d", "#3b494d"]),
+          "fill-opacity": between(.31, .77), stroke: "#112027", "stroke-width": 1.7
+        });
+        draw(paving, "path", {
+          d: `M${x + 6} ${y + 2}l${width - 16} ${between(-3, 2)}`,
+          stroke: "#91aaa9", opacity: between(.12, .31), "stroke-width": between(.5, 1.2)
+        });
+        x += width;
+      }
+    }
+
+    const stairs = byId("stairs");
+    const stepEdges = [[253, 501, 473], [244, 506, 487], [233, 514, 504], [220, 524, 525], [205, 536, 550], [187, 551, 579], [164, 574, 614], [159, 582, 632]];
+    for (let i = 0; i < stepEdges.length - 1; i++) {
+      const [left, right, top] = stepEdges[i];
+      const [nextLeft, nextRight, bottom] = stepEdges[i + 1];
+      const nose = top + (bottom - top) * .59;
+      draw(stairs, "path", {
+        d: `M${left} ${top} ${right} ${top - 1} ${nextRight - 3} ${nose - 1} ${nextLeft + 4} ${nose + 1}Z`,
+        fill: "url(#stepTop)"
+      });
+      draw(stairs, "path", {
+        d: `M${nextLeft + 4} ${nose + 1} ${nextRight - 3} ${nose - 1} ${nextRight} ${bottom} ${nextLeft} ${bottom}Z`,
+        fill: "url(#stepFace)", stroke: "#161f22", "stroke-width": .95
+      });
+      draw(stairs, "path", {
+        d: `M${nextLeft + 5} ${nose + 1}Q${(left + right) / 2} ${nose - 1.6} ${nextRight - 3} ${nose - .7}`,
+        fill: "none", stroke: "#c3a782", "stroke-width": .92, opacity: .49
+      });
+      for (let j = 0; j < 26; j++) {
+        const x = between(left + 7, right - 11);
+        const y = between(top + 1, nose);
+        draw(stairs, "path", {
+          d: `M${x} ${y}l${between(1, 24)} ${between(-.55, .55)}`,
+          stroke: pick(["#e8ba79", "#c7c4a2", "#201f20"]), opacity: between(.12, .34),
+          "stroke-width": between(.4, 1.25), "stroke-linecap": "round"
+        });
+      }
+    }
+
+    function fillShelves(shelf, width, rows, rowHeight) {
+      const covers = ["#b9824d", "#c49b62", "#a25e42", "#84503b", "#bb7449", "#605b43", "#777251", "#ceb184", "#784331", "#ab8458", "#704735", "#916248"];
+      for (let row = 0; row < rows; row++) {
+        const bottom = (row + 1) * rowHeight - 4;
+        let x = 4;
+        while (x < width - 9) {
+          const bookWidth = Math.min(between(3.2, 9.7), width - 4 - x);
+          const height = between(rowHeight * .47, rowHeight * .83);
+          const y = bottom - height;
+          const book = draw(shelf, "g", { transform: `rotate(${between(-5, 2)} ${x + bookWidth / 2} ${bottom})` });
+          draw(book, "rect", {
+            x, y, width: bookWidth, height, rx: .45,
+            fill: pick(covers), stroke: "#3c2c22", "stroke-width": .65
+          });
+          draw(book, "path", {
+            d: `M${x + .75} ${y + 1}v${height - 2}m.1 ${-height + 6}h${bookWidth - 1.6}m${-bookWidth + 1.6} ${height - 10}h${bookWidth - 1.6}`,
+            fill: "none", stroke: "#eed39b", opacity: between(.22, .58), "stroke-width": .6
+          });
+          if (bookWidth > 5) {
+            draw(book, "path", {
+              d: `M${x + bookWidth / 2} ${y + 8}v${height * .31}`,
+              stroke: "#f0d2a1", "stroke-width": .75, opacity: .47, "stroke-dasharray": "1 .8"
+            });
+          }
+          x += bookWidth + between(.4, 1.35);
+        }
+        draw(shelf, "path", {
+          d: `M0 ${bottom}h${width}v4H0Z`,
+          fill: "#764c31", stroke: "#4c3023", "stroke-width": .75
+        });
+        draw(shelf, "path", {d: `M1 ${bottom + .75}h${width - 2}`, stroke: "#d19d66", opacity: .61});
+      }
+      draw(shelf, "path", {
+        d: `M1 0v${rows * rowHeight}m${width - 2} 0V0`,
+        stroke: "#8f5f3b", "stroke-width": 2, fill: "none"
+      });
+    }
+
+    fillShelves(byId("leftBooks"), 77, 4, 36);
+    fillShelves(byId("rightBooks"), 86, 4, 37);
+    fillShelves(byId("backBooks"), 36, 3, 36);
+
+    const reflections = byId("reflections");
+    for (let i = 0; i < 84; i++) {
+      const y = between(479, 620);
+      const x = between(335 - (y - 479) * .24, 464 + (y - 479) * .28);
+      const length = between(2, 20) * ((y - 479) / 215 + .45);
+      draw(reflections, "path", {
+        d: `M${x} ${y}q${length / 2} ${between(-1, 1)} ${length} ${between(-.5, 1)}`,
+        stroke: pick(["#e1a765", "#d7b78c", "#947a57"]), opacity: between(.06, .36),
+        "stroke-width": between(.4, 1.5), "stroke-linecap": "round", fill: "none"
+      });
+    }
+
+    for (const [group, count, maxOpacity] of [[byId("rainStill"), 185, .46], [byId("rainMotion"), 100, .55]]) {
+      for (let i = 0; i < count; i++) {
+        const x = between(-10, 750);
+        const y = between(-75, 643);
+        const length = between(6, 39);
+        draw(group, "path", {
+          d: `M${x} ${y}l${-length * .17} ${length}`,
+          stroke: "url(#rainInk)", "stroke-width": between(.37, 1.12), opacity: between(.10, maxOpacity)
+        });
+      }
+    }
+
+    const map = byId("directions-map");
+    byId("open-map").addEventListener("click", () => map.showModal());
+    map.addEventListener("click", event => {
+      if (event.target !== map) return;
+      const bounds = map.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) map.close();
+    });
+  </script>
+</body>
+</html>

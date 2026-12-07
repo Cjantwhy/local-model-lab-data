@@ -1,0 +1,1 @@
+[{"do":"scroll","y":1300},{"do":"wait","ms":800},{"do":"click","x":1013,"y":350},{"do":"wait","ms":500},{"do":"click","x":1013,"y":350},{"do":"wait","ms":1200},{"do":"shot","name":"knock-twice"}]

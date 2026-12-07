@@ -1,0 +1,1 @@
+[{"do":"scroll","y":2600},{"do":"wait","ms":600},{"do":"clickText","text":"Evening Rush"},{"do":"wait","ms":800},{"do":"scroll","y":850},{"do":"wait","ms":1500},{"do":"shot","name":"after-phase-click"}]

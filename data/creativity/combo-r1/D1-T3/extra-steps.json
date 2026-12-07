@@ -1,0 +1,4 @@
+[
+  {"do":"hover","x":1200,"y":480},{"do":"wait","ms":400},{"do":"hover","x":1300,"y":520},{"do":"wait","ms":400},{"do":"hover","x":1150,"y":500},{"do":"wait","ms":1500},{"do":"shot","name":"fireflies"},
+  {"do":"key","key":"KeyM"},{"do":"wait","ms":3000},{"do":"shot","name":"mist"}
+]

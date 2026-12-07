@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18211f">
+  <title>The Coast Forgets — Tideline Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #192320;
+      --ink: #ece8d8;
+      --muted: #bcc4b7;
+      --dim: #a0afa3;
+      --accent: #c5d6a2;
+      --rule: #3b4942;
+      --age: 0;
+      --progress: 0%;
+      --mono: "IBM Plex Mono", monospace;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "DM Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 18% 0%, #26332b 0%, transparent 62%), var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    body::before {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background: radial-gradient(ellipse at 90% 55%, #84643c33, transparent 65%),
+                  linear-gradient(165deg, transparent 50%, #9b79482a);
+      opacity: var(--age);
+    }
+    .wrap { position: relative; width: min(1312px, calc(100% - 104px)); margin: 0 auto; }
+    .masthead {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand svg { width: 32px; height: 32px; flex: none; color: var(--accent); }
+    .brand-name { font-size: 13px; font-weight: 600; letter-spacing: .125em; text-transform: uppercase; }
+    .mono { font-family: var(--mono); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .mast-id { display: flex; align-items: center; gap: 12px; color: var(--dim); }
+    .mast-id b { font-weight: 500; color: var(--ink); }
+    .mast-id span { width: 18px; height: 1px; background: #627265; }
+    .intro {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      align-items: end;
+      gap: 24px;
+      padding: 30px 0 27px;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border: 1px solid currentColor; transform: rotate(45deg); }
+    h1 {
+      margin: 0;
+      font: 400 clamp(66px, 7.15vw, 103px)/.87 var(--serif);
+      letter-spacing: -.038em;
+    }
+    h1 em { color: var(--accent); }
+    .intro-copy {
+      max-width: 298px;
+      margin: 0 0 2px;
+      padding-left: 14px;
+      border-left: 1px solid #687a64;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .exhibit { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+    figure { min-width: 0; margin: 0; }
+    .plate {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      aspect-ratio: 1120 / 480;
+      border: 1px solid #647269;
+      background: #344846;
+    }
+    .plate canvas { display: block; width: 100%; height: 100%; }
+    .patina, .viewfinder { position: absolute; inset: 0; pointer-events: none; }
+    .patina {
+      opacity: calc(var(--age) * .83);
+      box-shadow: inset 0 0 38px #54351d95, inset 0 0 3px 2px #b48c5fa3;
+      background:
+        radial-gradient(ellipse at 2% 4%, #c39a634c, transparent 26%),
+        radial-gradient(ellipse at 100% 93%, #4b301d8c, transparent 33%);
+    }
+    .viewfinder {
+      inset: 13px;
+      color: #e7ead1a6;
+      background:
+        linear-gradient(currentColor, currentColor) left top / 13px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) left top / 1px 13px no-repeat,
+        linear-gradient(currentColor, currentColor) right top / 13px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) right top / 1px 13px no-repeat,
+        linear-gradient(currentColor, currentColor) left bottom / 13px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) left bottom / 1px 13px no-repeat,
+        linear-gradient(currentColor, currentColor) right bottom / 13px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) right bottom / 1px 13px no-repeat;
+    }
+    .plate-top, .plate-bottom {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: #f0eddb;
+      text-shadow: 0 1px 5px #0b1314, 0 0 12px #192321;
+      pointer-events: none;
+    }
+    .plate-top { top: 25px; }
+    .plate-bottom { bottom: 24px; }
+    .plate-top svg { width: 26px; height: 26px; }
+    .plate-location { font-size: 11px; letter-spacing: .17em; }
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0 0;
+      color: var(--dim);
+      line-height: 1.4;
+    }
+    figcaption span:first-child { color: var(--muted); }
+    .notes {
+      align-self: stretch;
+      margin-bottom: 25px;
+      min-height: 362px;
+      display: flex;
+      flex-direction: column;
+      padding: 21px 22px 17px;
+      background: linear-gradient(150deg, #33413672, #22302946 72%);
+      border: 1px solid var(--rule);
+      border-top: 1px solid #839471;
+    }
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 15px;
+      color: var(--accent);
+    }
+    .notes-header svg { width: 18px; height: 18px; }
+    .note-date { font: 400 76px/.94 var(--serif); letter-spacing: -.03em; margin-top: 15px; }
+    .phase { margin: 9px 0 0; color: var(--accent); }
+    .note-title { font: 400 31px/1 var(--serif); margin: 17px 0 8px; }
+    .note-copy { margin: 0 0 17px; max-width: 270px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .readings { margin: auto 0 0; }
+    .readings div { display: flex; justify-content: space-between; gap: 9px; padding: 11px 0 0; margin-top: 9px; border-top: 1px solid var(--rule); }
+    .readings dt { color: var(--dim); }
+    .readings dd { margin: 0; color: var(--ink); text-align: right; }
+    .timeline {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 22px;
+      padding: 17px 19px 16px;
+      border: 1px solid var(--rule);
+      background: #101a1638;
+    }
+    .transport { border-right: 1px solid var(--rule); }
+    .transport-label { margin: 0 0 10px; color: var(--dim); }
+    .actions { display: flex; gap: 7px; }
+    button { font: inherit; cursor: pointer; }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      padding: 0;
+      border: 1px solid #536559;
+      background: #29372e;
+      color: var(--ink);
+    }
+    .icon-button:first-child { color: #202a21; background: var(--accent); border-color: var(--accent); }
+    .icon-button svg { width: 15px; height: 15px; }
+    .icon-button:hover { filter: brightness(1.16); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .sequence { min-width: 0; }
+    .sequence-header { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); }
+    #time-status { color: var(--accent); text-align: right; }
+    .scrubber {
+      display: block;
+      appearance: none;
+      width: 100%;
+      height: 20px;
+      margin: 3px 0 0;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    .scrubber::-webkit-slider-runnable-track {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent) var(--progress), #536256 var(--progress));
+    }
+    .scrubber::-moz-range-track {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent) var(--progress), #536256 var(--progress));
+    }
+    .scrubber::-webkit-slider-thumb {
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      margin-top: -5px;
+      background: var(--accent);
+      border: 2px solid #2c3b30;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .scrubber::-moz-range-thumb {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border: 2px solid #2c3b30;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .milestones { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+    .milestone {
+      width: max-content;
+      max-width: 100%;
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--dim);
+      text-align: left;
+      line-height: 1.45;
+    }
+    .milestone:nth-child(2) { justify-self: center; transform: translateX(-8%); }
+    .milestone:nth-child(3) { justify-self: center; transform: translateX(8%); }
+    .milestone:last-child { justify-self: end; text-align: right; }
+    .milestone b { display: block; font-weight: 500; color: var(--muted); }
+    .milestone[aria-current="step"], .milestone:hover, .milestone[aria-current="step"] b { color: var(--accent); }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 0 19px;
+      color: var(--dim);
+    }
+    @media (max-width: 1060px) {
+      .wrap { width: calc(100% - 56px); }
+      .intro, .exhibit { grid-template-columns: minmax(0, 1fr) 265px; gap: 18px; }
+      .notes { padding: 16px; min-height: 335px; }
+      .note-date { font-size: 63px; }
+      .note-title { font-size: 27px; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 32px); }
+      .masthead { min-height: 60px; }
+      .mast-id { letter-spacing: .06em; }
+      .mast-id span, .mast-id b { display: none; }
+      .intro, .exhibit { grid-template-columns: 1fr; gap: 17px; }
+      .intro { padding: 24px 0 20px; }
+      h1 { font-size: clamp(58px, 12vw, 91px); }
+      .intro-copy { max-width: 345px; }
+      .plate { aspect-ratio: 2 / 1; }
+      .plate canvas { object-fit: cover; }
+      .notes { min-height: 0; margin: 0; }
+      .timeline { grid-template-columns: 1fr; gap: 13px; padding: 13px; margin-top: 17px; }
+      .transport { border: 0; display: flex; justify-content: space-between; align-items: center; }
+      .transport-label { margin: 0; }
+    }
+    @media (max-width: 390px) {
+      .brand-name { font-size: 11px; }
+      .milestone, figcaption, footer { font-size: 9px; letter-spacing: .06em; }
+      .plate-bottom { bottom: 18px; }
+      .plate-top { top: 17px; }
+      .plate-top, .plate-bottom { left: 20px; right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="18" cy="18" r="15.5"/>
+          <path d="M8 15c4-4 6 4 10 0s6 4 10 0M8 19c4-4 6 4 10 0s6 4 10 0M8 23c4-4 6 4 10 0s6 4 10 0"/>
+        </svg>
+        <span class="brand-name">Tideline Archive</span>
+      </div>
+      <div class="mast-id mono"><b>Exhibit 01</b><span></span> Coastal erosion</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <p class="eyebrow mono">A living field record</p>
+          <h1 id="title">The coast <em>forgets.</em></h1>
+        </div>
+        <p class="intro-copy">For generations, the light at Cape Vesper guided ships home. Stay a while and watch the sea take back the ground beneath it.</p>
+      </section>
+
+      <section class="exhibit" aria-label="Cape Vesper observation">
+        <figure>
+          <div class="plate">
+            <canvas id="coast" width="1120" height="480" role="img" aria-label="A lighthouse casts a beam across a stormy sea from the cliffs of Cape Vesper."></canvas>
+            <div class="patina" aria-hidden="true"></div>
+            <div class="viewfinder" aria-hidden="true"></div>
+            <div class="plate-top mono">
+              <span>Plate 01</span>
+              <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M14 1v26M1 14h26M14 4l3 10-3 10-3-10Z"/>
+                <circle cx="14" cy="14" r="8" opacity=".5"/>
+              </svg>
+            </div>
+            <div class="plate-bottom mono">
+              <span class="plate-location">Cape Vesper</span>
+              <span id="plate-year">1912</span>
+            </div>
+          </div>
+          <figcaption class="mono">
+            <span>Fig. 01 &nbsp; North head, seaward view</span>
+            <span>Fixed observation point</span>
+          </figcaption>
+        </figure>
+
+        <aside class="notes" aria-label="Field notes">
+          <div class="notes-header mono">
+            <span>Field notes</span>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M10 1v18M1 10h18"/><circle cx="10" cy="10" r="6.5"/>
+            </svg>
+          </div>
+          <div class="note-date" id="year">1912</div>
+          <p class="phase mono" id="phase">01 / First light</p>
+          <h2 class="note-title" id="note-title">A light on the headland</h2>
+          <p class="note-copy" id="note-copy">The keeper lights the lantern at dusk. From the gallery, there are thirty paces of solid ground between the tower and the sea.</p>
+          <dl class="readings mono">
+            <div><dt>Shoreline retreat</dt><dd id="retreat">0 m</dd></div>
+            <div><dt>Lantern</dt><dd id="lantern">In service</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="timeline" aria-label="Observation timeline">
+        <div class="transport">
+          <p class="transport-label mono">Time controls</p>
+          <div class="actions">
+            <button type="button" id="toggle" class="icon-button" aria-label="Pause aging" title="Pause aging">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z"/></svg>
+            </button>
+            <button type="button" id="restart" class="icon-button" aria-label="Restart observation" title="Restart observation">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 7a5.6 5.6 0 1 1 1.2 4.6M2.5 2.7V7h4.3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="sequence">
+          <div class="sequence-header mono"><span>Observation timeline</span><span id="time-status">Aging · 00:00 / 02:00</span></div>
+          <input class="scrubber" type="range" id="time" min="0" max="120000" step="100" value="0" aria-label="Observation time" aria-valuetext="1912">
+          <div class="milestones">
+            <button type="button" class="milestone mono" data-time="0" aria-current="step"><b>1912</b>First light</button>
+            <button type="button" class="milestone mono" data-time="40000"><b>2012</b>Fault line</button>
+            <button type="button" class="milestone mono" data-time="80000"><b>2112</b>The fall</button>
+            <button type="button" class="milestone mono" data-time="120000"><b>2212</b>Open water</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mono"><span>A fictional coast, observed over three centuries.</span><span>300 years in 2 minutes</span></footer>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("coast");
+      const ctx = canvas.getContext("2d");
+      const width = canvas.width;
+      const height = canvas.height;
+
+      function layer() {
+        const surface = document.createElement("canvas");
+        surface.width = width;
+        surface.height = height;
+        return surface.getContext("2d");
+      }
+
+      function randomSeed(seed) {
+        return () => {
+          seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+      }
+
+      function hash(x, y) {
+        let value = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+        value = Math.imul(value ^ (value >>> 13), 1274126177);
+        return ((value ^ (value >>> 16)) >>> 0) / 4294967295;
+      }
+
+      function noise(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const u = fx * fx * (3 - 2 * fx);
+        const v = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy);
+        const b = hash(ix + 1, iy);
+        const c = hash(ix, iy + 1);
+        const d = hash(ix + 1, iy + 1);
+        return a + (b - a) * u + (c + (d - c) * u - a - (b - a) * u) * v;
+      }
+
+      function polygon(context, points, fill) {
+        context.beginPath();
+        context.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) context.lineTo(points[i][0], points[i][1]);
+        context.closePath();
+        if (fill) {
+          context.fillStyle = fill;
+          context.fill();
+        }
+      }
+
+      function stroke(context, points, color, size) {
+        context.beginPath();
+        context.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) context.lineTo(points[i][0], points[i][1]);
+        context.strokeStyle = color;
+        context.lineWidth = size;
+        context.stroke();
+      }
+
+      const horizon = 283;
+      const background = layer();
+      const atmosphere = background.createImageData(width, height);
+      const pixels = atmosphere.data;
+      const grain = randomSeed(547);
+
+      for (let y = 0; y < height; y++) {
+        const skyDepth = Math.min(y / horizon, 1);
+        const seaDepth = Math.max(0, (y - horizon) / (height - horizon));
+        for (let x = 0; x < width; x++) {
+          const index = (y * width + x) * 4;
+          const speck = (grain() - .5) * 17;
+          let red, green, blue;
+          if (y < horizon) {
+            const warmHorizon = Math.exp(-((x - 356) / 510) ** 2) * Math.pow(skyDepth, 3);
+            const wind = y + x * .082;
+            const swell = noise(x / 186 + 15, wind / 61 + 6);
+            const bands = noise(x / 118 + 2, wind / 26 + swell * 1.35);
+            const texture = noise(x / 48, wind / 17 + 18) * .20 + noise(x / 16, wind / 7) * .075 + noise(x / 6, y / 3) * .035;
+            const density = swell * .43 + bands * .35 + texture;
+            const cloud = Math.max(0, density - .32) * 113;
+            const brightness = Math.pow(skyDepth, 1.05);
+            red = 45 + brightness * 53 + warmHorizon * 49 - cloud + speck;
+            green = 66 + brightness * 54 + warmHorizon * 28 - cloud * .93 + speck;
+            blue = 70 + brightness * 49 + warmHorizon * 12 - cloud * .86 + speck;
+          } else {
+            const ripple = noise(x / (15 + seaDepth * 27), y / (1.8 + seaDepth * 4)) * .55
+              + noise(x / 111, y / (4 + seaDepth * 13) + 23) * .45;
+            const shine = Math.exp(-((x - 315) / (220 + seaDepth * 265)) ** 2) * (1 - seaDepth) * 17;
+            const light = (ripple - .4) * (41 + seaDepth * 18) + shine + speck;
+            red = 49 - seaDepth * 28 + light;
+            green = 73 - seaDepth * 25 + light;
+            blue = 76 - seaDepth * 22 + light;
+          }
+          pixels[index] = red;
+          pixels[index + 1] = green;
+          pixels[index + 2] = blue;
+          pixels[index + 3] = 255;
+        }
+      }
+
+      background.putImageData(atmosphere, 0, 0);
+      polygon(background, [[0,284],[0,269],[29,268],[62,272],[81,272],[111,276],[140,277],[169,281],[206,283],[239,284]], "#536969");
+      polygon(background, [[0,286],[0,275],[23,275],[42,277],[69,277],[97,281],[121,282],[146,286]], "#485f60");
+      const horizonGlow = background.createLinearGradient(0, 270, 0, 299);
+      horizonGlow.addColorStop(0, "#e7d8ac00");
+      horizonGlow.addColorStop(.44, "#e7d8ac30");
+      horizonGlow.addColorStop(1, "#e7d8ac00");
+      background.fillStyle = horizonGlow;
+      background.fillRect(0, 270, width, 29);
+
+      const waveRandom = randomSeed(74681);
+      for (let i = 0; i < 3300; i++) {
+        const depth = Math.pow(waveRandom(), 1.45);
+        const y = horizon + depth * (height - horizon);
+        const x = waveRandom() * width;
+        const length = (2 + depth * 55) * (.25 + waveRandom());
+        const lift = (.25 + depth * 2.4) * waveRandom();
+        const light = waveRandom();
+        background.beginPath();
+        background.moveTo(x, y);
+        background.bezierCurveTo(x + length * .24, y - lift, x + length * .61, y - lift * .85, x + length, y + lift * .12);
+        background.strokeStyle = light > .71
+          ? `rgba(193,211,193,${.09 + light * .16})`
+          : `rgba(10,30,34,${.12 + light * .24})`;
+        background.lineWidth = .35 + depth * waveRandom() * 1.25;
+        background.stroke();
+      }
+
+      const ground = [
+        [649,275],[665,265],[681,263],[690,256],[721,256],[741,249],[761,249],
+        [779,244],[801,242],[813,236],[848,238],[865,230],[891,231],[908,223],
+        [928,224],[951,217],[976,216],[992,208],[1020,208],[1039,203],[1063,204],
+        [1083,197],[1127,197],[1135,439],[1099,443],[1069,436],[1041,439],
+        [1006,431],[973,429],[950,420],[916,422],[891,413],[861,416],[829,411],
+        [807,404],[778,406],[761,396],[735,396],[723,386],[700,384],[687,375],
+        [669,371],[674,360],[653,353],[660,337],[650,330],[661,311],[652,298],[658,287]
+      ];
+
+      const facets = [
+        [[650,275],[706,251],[693,295],[704,307],[682,342],[686,366],[669,375],[644,361]],
+        [[706,251],[774,243],[751,278],[762,291],[735,324],[738,345],[705,389],[680,385],[700,337],[697,322],[716,299]],
+        [[780,242],[812,235],[804,275],[819,290],[784,336],[788,359],[759,400],[732,396],[750,346],[748,327]],
+        [[819,236],[874,222],[857,265],[866,291],[842,309],[849,342],[824,366],[811,408],[779,412],[798,364],[797,338],[822,296]],
+        [[877,226],[931,221],[918,254],[923,287],[895,330],[901,352],[877,414],[846,421],[860,375],[855,352],[876,307],[870,275]],
+        [[929,223],[984,210],[982,258],[955,275],[967,299],[949,330],[949,350],[928,380],[925,424],[891,421],[909,361],[909,335],[933,290]],
+        [[996,207],[1040,202],[1023,245],[1033,259],[1009,298],[1020,319],[996,349],[1002,371],[978,435],[944,430],[959,382],[953,360],[981,316],[984,274]],
+        [[1053,200],[1124,193],[1128,247],[1095,276],[1099,302],[1061,354],[1065,369],[1034,440],[1001,432],[1026,372],[1022,349],[1040,317],[1036,288]]
+      ];
+
+      function drawBeam(context, strength) {
+        const beam = context.createLinearGradient(192, 84, 841, 120);
+        beam.addColorStop(0, "#f4d8a700");
+        beam.addColorStop(.4, `rgba(237,215,161,${.07 * strength})`);
+        beam.addColorStop(1, `rgba(255,227,159,${.56 * strength})`);
+        polygon(context, [[834,118],[153,56],[153,125],[835,125]], beam);
+        const halo = context.createRadialGradient(836, 121, 2, 836, 121, 49);
+        halo.addColorStop(0, `rgba(255,215,132,${.66 * strength})`);
+        halo.addColorStop(.27, `rgba(245,194,111,${.24 * strength})`);
+        halo.addColorStop(1, "#f1c27a00");
+        context.fillStyle = halo;
+        context.fillRect(787, 72, 98, 98);
+      }
+
+      function drawCliff(context, scale, age) {
+        if (scale === 0) return;
+        const map = points => points.map(([x, y]) => [1130 - (1130 - x) * scale, y]);
+        const stone = context.createLinearGradient(690, 239, 831, 435);
+        stone.addColorStop(0, age > 1 ? "#555b45" : "#71765a");
+        stone.addColorStop(.32, "#454b3d");
+        stone.addColorStop(.7, "#303831");
+        stone.addColorStop(1, "#171f20");
+        polygon(context, map(ground), stone);
+
+        context.save();
+        context.clip();
+        facets.forEach((facet, index) => {
+          polygon(context, map(facet), index % 2 ? "#aaa48322" : "#161c21a0");
+          stroke(context, map(facet.slice(1, 6)), index % 2 ? "#c4bc9129" : "#141e24a5", 1.25);
+        });
+
+        const rockRandom = randomSeed(1890);
+        for (let i = 0; i < 3500; i++) {
+          const y = 198 + rockRandom() * 245;
+          const x = 648 + rockRandom() * 491;
+          const size = .4 + rockRandom() * 12;
+          const alpha = .06 + rockRandom() * .28;
+          const color = rockRandom() > .49 ? `rgba(181,176,137,${alpha})` : `rgba(11,20,24,${alpha * 1.5})`;
+          stroke(context, map([[x,y],[x + size * .54,y - size * .77],[x + size,y - size * .91]]), color, .45 + rockRandom() * 1.35);
+        }
+
+        for (let i = 0; i < 27; i++) {
+          const startX = 650 + rockRandom() * 444;
+          const startY = 218 + rockRandom() * 102;
+          const fissure = [[startX, startY]];
+          for (let j = 1; j < 8; j++) {
+            const [x, y] = fissure[j - 1];
+            fissure.push([x + (rockRandom() - .7) * 22, y + 6 + rockRandom() * 12]);
+          }
+          stroke(context, map(fissure), "#101b1e86", .7 + rockRandom() * 1.1);
+          stroke(context, map(fissure.map(([x,y]) => [x + 2,y + 1])), "#b6a98335", .7);
+        }
+
+        const grass = ground.slice(0, 21);
+        polygon(context, map([...grass, ...grass.slice().reverse().map(([x,y], i) => [x,y + 6 + i % 5])]), "#7a80614f");
+        stroke(context, map(grass), "#a2a27a65", 1.25);
+        for (let i = 0; i < 350; i++) {
+          const index = Math.floor(rockRandom() * (grass.length - 1));
+          const [x1,y1] = grass[index];
+          const [x2,y2] = grass[index + 1];
+          const along = rockRandom();
+          const x = x1 + (x2 - x1) * along;
+          const y = y1 + (y2 - y1) * along + rockRandom() * 9;
+          stroke(context, map([[x,y],[x + 2 + rockRandom() * 3,y - 1 - rockRandom() * 4]]), "#b4b18a5c", .65);
+        }
+        context.restore();
+
+        const foamRandom = randomSeed(240);
+        const shore = ground.slice(23).reverse().filter(([, y]) => y > 352);
+        for (let i = 0; i < 1050; i++) {
+          const index = Math.floor(foamRandom() * (shore.length - 1));
+          const [x1,y1] = shore[index];
+          const [x2,y2] = shore[index + 1];
+          const along = foamRandom();
+          const distance = foamRandom() ** 1.7;
+          const x = 1130 - (1130 - (x1 + (x2 - x1) * along)) * scale - distance * 44;
+          const y = y1 + (y2 - y1) * along + distance * 17 + foamRandom() * 9;
+          const length = 1 + foamRandom() * (4 + 10 * distance);
+          const alpha = (.45 - distance * .35) * foamRandom();
+          stroke(context, [[x,y],[x + length * .5,y - .65],[x + length,y - .2]], `rgba(191,207,183,${alpha})`, .4 + foamRandom());
+        }
+      }
+
+      function drawStation(context, age) {
+        context.save();
+        if (age === 1) {
+          context.translate(23, 1);
+          context.translate(838, 239);
+          context.rotate(.035);
+          context.translate(-838, -239);
+        }
+
+        polygon(context, [[860,238],[870,223],[904,218],[924,226],[920,239]], "#151e21");
+        polygon(context, [[871,228],[903,225],[918,229],[918,238],[875,241]], "#77755e");
+        polygon(context, [[872,224],[898,212],[917,218],[925,228],[902,224]], "#323c39");
+        stroke(context, [[874,224],[898,213],[916,219]], "#a1a18a", .8);
+        context.fillStyle = "#2c3733";
+        context.fillRect(881, 231, 6, 7);
+        context.fillRect(903, 228, 5, 6);
+
+        const plaster = context.createLinearGradient(813, 0, 864, 0);
+        plaster.addColorStop(0, "#777e70");
+        plaster.addColorStop(.34, "#c9c8a6");
+        plaster.addColorStop(.58, "#a8aa8d");
+        plaster.addColorStop(1, "#4c5a53");
+        polygon(context, [[814,238],[824,139],[849,139],[861,238],[848,243],[828,242]], plaster);
+
+        context.save();
+        context.clip();
+        const wallRandom = randomSeed(977);
+        for (let i = 0; i < 475; i++) {
+          const x = 811 + wallRandom() * 55;
+          const y = 140 + wallRandom() * 105;
+          context.fillStyle = i % 3 ? "#24333139" : "#ffffdb39";
+          context.fillRect(x, y, .4 + wallRandom() * 1.9, .4 + wallRandom() * 4.7);
+        }
+        for (let y = 150; y < 239; y += 6) {
+          stroke(context, [[811,y],[834,y + 1.2],[861,y - .15]], "#4d554c4c", .64);
+        }
+        context.restore();
+
+        polygon(context, [[813,236],[827,238],[861,235],[863,241],[845,244],[817,243]], "#4d574e");
+        polygon(context, [[824,139],[818,133],[818,130],[856,130],[857,136],[849,141],[832,142]], "#57675d");
+        stroke(context, [[819,135],[838,137],[854,134]], "#a0a38b", 1);
+        context.fillStyle = "#2b3937";
+        context.fillRect(826, 115, 22, 15);
+        context.fillStyle = age === 0 ? "#f4d89a" : "#858979";
+        context.fillRect(828, 116, 17, 12);
+        stroke(context, [[833,115],[833,129]], "#555b4a", 1.4);
+        stroke(context, [[841,115],[841,129]], "#555b4a", 1.4);
+        stroke(context, [[819,125],[833,127],[855,124]], "#a4a38a", .7);
+        for (let x = 820; x < 856; x += 5) stroke(context, [[x,124],[x,132]], "#283733", .65);
+        polygon(context, [[822,115],[823,112],[833,104],[837,101],[841,106],[851,113],[852,116],[835,117]], "#303d3b");
+        stroke(context, [[824,112],[834,104],[838,104]], "#929780", 1);
+        stroke(context, [[837,103],[837,94],[842,94]], "#33413e", 1);
+
+        for (const [x,y] of [[833,154],[835,180],[837,206]]) {
+          polygon(context, [[x,y + 8],[x,y + 2],[x + 2,y],[x + 4,y + 2],[x + 4,y + 8]], "#384642");
+          stroke(context, [[x - 1,y + 8],[x + 5,y + 8]], "#d1ceb0", .65);
+        }
+        polygon(context, [[833,238],[833,225],[836,222],[842,222],[845,226],[845,239]], "#424e45");
+
+        if (age === 1) {
+          stroke(context, [[820,186],[827,189],[826,198],[835,201],[833,207],[845,214],[845,222],[856,229]], "#333b33", 1.5);
+        }
+        context.restore();
+      }
+
+      function drawRuin(context) {
+        polygon(context, [[913,224],[920,199],[924,200],[926,193],[930,201],[937,196],[943,221],[951,223],[945,229],[923,232]], "#8c8d72");
+        polygon(context, [[929,201],[937,196],[943,221],[951,223],[945,229],[935,229]], "#515c50");
+        stroke(context, [[920,205],[927,207],[937,206]], "#444e47", .85);
+        stroke(context, [[917,214],[929,216],[941,215]], "#4e574c", .85);
+        polygon(context, [[919,226],[921,218],[926,218],[929,228]], "#34413c");
+        polygon(context, [[953,227],[960,217],[974,221],[981,229]], "#545b4c");
+        polygon(context, [[905,230],[909,222],[916,226],[915,231]], "#5c6557");
+      }
+
+      function finishPlate(context, age) {
+        const vignette = context.createRadialGradient(564, 241, 179, 564, 241, 641);
+        vignette.addColorStop(0, "#0b151800");
+        vignette.addColorStop(.62, "#0b151814");
+        vignette.addColorStop(1, "#090f13b0");
+        context.fillStyle = vignette;
+        context.fillRect(0, 0, width, height);
+
+        if (age > 0) {
+          context.globalCompositeOperation = "soft-light";
+          context.fillStyle = `rgba(182,142,91,${age * .13})`;
+          context.fillRect(0, 0, width, height);
+          context.globalCompositeOperation = "source-over";
+        }
+
+        const dust = randomSeed(88);
+        for (let i = 0; i < 1800; i++) {
+          const x = dust() * width;
+          const y = dust() * height;
+          const size = dust() ** 3;
+          context.fillStyle = i % 2 ? `rgba(245,231,193,${size * .23})` : `rgba(16,20,21,${size * .28})`;
+          context.fillRect(x, y, .45 + size * 1.45, .45 + size * 1.2);
+        }
+        for (let i = 0; i < age * 35; i++) {
+          const x = dust() * width;
+          const y = dust() < .5 ? dust() * 40 : height - dust() * 45;
+          stroke(context, [[x,y],[x + (dust() - .5) * 22,y + 2 + dust() * 19]], "#e8cca33a", .65 + dust() * .6);
+        }
+      }
+
+      const frames = [1, .87, .59, 0].map((scale, age) => {
+        const image = layer();
+        image.drawImage(background.canvas, 0, 0);
+        if (age === 0) drawBeam(image, 1);
+        drawCliff(image, scale, age);
+        if (age < 2) drawStation(image, age);
+        if (age === 2) drawRuin(image);
+        finishPlate(image, age);
+        return image.canvas;
+      });
+
+      const stages = [
+        {
+          phase: "01 / First light",
+          title: "A light on the headland",
+          copy: "The keeper lights the lantern at dusk. From the gallery, there are thirty paces of solid ground between the tower and the sea.",
+          lantern: "In service",
+          image: "A lighthouse casts a beam across a stormy sea from the cliffs of Cape Vesper."
+        },
+        {
+          phase: "02 / Fault line",
+          title: "The cliff opens",
+          copy: "A winter storm takes the footpath. A crack crosses the keeper’s garden, and the lantern is switched off for the last time.",
+          lantern: "Decommissioned",
+          image: "A dark lighthouse leans above the fractured edge of the cliffs."
+        },
+        {
+          phase: "03 / The fall",
+          title: "The tower comes down",
+          copy: "Waves hollow out the rock beneath the station. The tower falls before dawn. At low tide its masonry breaks the surface.",
+          lantern: "Lost",
+          image: "The remaining masonry of the lighthouse sits on a sliver of headland."
+        },
+        {
+          phase: "04 / Open water",
+          title: "The sea keeps no record",
+          copy: "The headland has gone. Ships pass over the place where the keeper used to stand.",
+          lantern: "Site submerged",
+          image: "Open water fills the view where the headland and lighthouse once stood."
+        }
+      ];
+
+      const duration = 120000;
+      const scrubber = document.getElementById("time");
+      const toggle = document.getElementById("toggle");
+      const restart = document.getElementById("restart");
+      const yearDisplay = document.getElementById("year");
+      const plateYear = document.getElementById("plate-year");
+      const timeStatus = document.getElementById("time-status");
+      const retreat = document.getElementById("retreat");
+      const milestones = Array.from(document.querySelectorAll(".milestone"));
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const icons = {
+        play: '<path d="M5 3l8 5-8 5z"/>',
+        pause: '<path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z"/>'
+      };
+      let position = 0;
+      let start = performance.now();
+      let running = true;
+      let updateRequest = 0;
+      let lastPaint = -Infinity;
+      let lastYear = -1;
+      let lastPhase = -1;
+
+      function paint(time) {
+        const fraction = time / duration;
+        const interval = Math.min(2, Math.floor(fraction * 3));
+        const progress = fraction * 3 - interval;
+        const blend = progress * progress * (3 - 2 * progress);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(frames[interval], 0, 0);
+        if (blend > 0) {
+          ctx.globalAlpha = blend;
+          ctx.drawImage(frames[interval + 1], 0, 0);
+          ctx.globalAlpha = 1;
+        }
+
+        document.documentElement.style.setProperty("--age", fraction.toFixed(4));
+        document.documentElement.style.setProperty("--progress", `${fraction * 100}%`);
+        scrubber.value = String(time);
+
+        const year = 1912 + Math.floor(fraction * 300);
+        if (year !== lastYear) {
+          lastYear = year;
+          yearDisplay.textContent = year;
+          plateYear.textContent = year;
+          scrubber.setAttribute("aria-valuetext", String(year));
+          retreat.textContent = `${Math.round(176 * Math.pow(fraction, 1.4))} m`;
+        }
+
+        const phase = Math.min(3, Math.floor(time / 40000));
+        if (phase !== lastPhase) {
+          lastPhase = phase;
+          const entry = stages[phase];
+          document.getElementById("phase").textContent = entry.phase;
+          document.getElementById("note-title").textContent = entry.title;
+          document.getElementById("note-copy").textContent = entry.copy;
+          document.getElementById("lantern").textContent = entry.lantern;
+          canvas.setAttribute("aria-label", entry.image);
+          milestones.forEach((button, index) => {
+            if (index === phase) button.setAttribute("aria-current", "step");
+            else button.removeAttribute("aria-current");
+          });
+        }
+        const seconds = Math.floor(time / 1000);
+        const timestamp = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        const status = time === duration ? "Complete" : running ? "Aging" : "Paused";
+        timeStatus.textContent = `${status} · ${timestamp} / 02:00`;
+      }
+
+      function syncToggle() {
+        const label = running ? "Pause aging" : position === duration ? "Replay observation" : "Resume aging";
+        toggle.setAttribute("aria-label", label);
+        toggle.title = label;
+        toggle.querySelector("svg").innerHTML = running ? icons.pause : icons.play;
+      }
+
+      function tick(now) {
+        if (!running) return;
+        position = Math.min(duration, now - start);
+        if (position >= duration) {
+          running = false;
+          paint(duration);
+          syncToggle();
+          return;
+        }
+        if (now - lastPaint >= (motion.matches ? 1000 : 80)) {
+          paint(position);
+          lastPaint = now;
+        }
+        updateRequest = requestAnimationFrame(tick);
+      }
+
+      function seek(time, play) {
+        cancelAnimationFrame(updateRequest);
+        position = time;
+        running = play && time < duration;
+        start = performance.now() - position;
+        lastPaint = -Infinity;
+        paint(position);
+        syncToggle();
+        if (running) updateRequest = requestAnimationFrame(tick);
+      }
+
+      toggle.addEventListener("click", () => {
+        if (running) seek(Math.min(duration, performance.now() - start), false);
+        else seek(position === duration ? 0 : position, true);
+      });
+      restart.addEventListener("click", () => seek(0, true));
+      scrubber.addEventListener("input", () => seek(Number(scrubber.value), false));
+      milestones.forEach(button => {
+        button.addEventListener("click", () => seek(Number(button.dataset.time), false));
+      });
+      seek(0, true);
+    })();
+  </script>
+</body>
+</html>

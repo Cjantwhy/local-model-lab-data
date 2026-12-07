@@ -1,0 +1,22 @@
+{
+  "severity": "fatal",
+  "flags": [
+    "blank(canvas)"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rc": 0,
+      "seconds": 13.7,
+      "output_tokens": 294,
+      "tool_calls": 0,
+      "changed_lines": 2,
+      "severity_after": "ok",
+      "flags_after": [],
+      "accepted": true
+    }
+  ],
+  "fixed": true,
+  "severity_after": "ok",
+  "flags_after": []
+}

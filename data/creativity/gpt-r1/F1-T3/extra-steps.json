@@ -1,0 +1,14 @@
+[
+ {
+  "do": "clickText",
+  "text": "Find the entrance"
+ },
+ {
+  "do": "wait",
+  "ms": 1000
+ },
+ {
+  "do": "shot",
+  "name": "visit"
+ }
+]

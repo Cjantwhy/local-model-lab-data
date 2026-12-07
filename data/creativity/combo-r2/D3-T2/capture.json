@@ -1,0 +1,22 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "empty": 60,
+    "trees32": 60,
+    "trees8": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D3-T2",
+  "notes": [
+    "clicked \"SPRING\nfirst light  Spring — 1   season\" for /spring/",
+    "clicked \"SUMMER\nhigh gold  Summer — 2   season\" for /summer/",
+    "clicked \"AUTUMN\nlong amber  Autumn — 3   season\" for /autumn|fall/",
+    "clicked \"WINTER\nblue hour  Winter — 4   season\" for /winter/",
+    "clicked \"SUMMER\nhigh gold  Summer — 2   season\" for /summer/",
+    "clicked 32 positions in total (some may miss the ground)"
+  ],
+  "pageErrors": [],
+  "seconds": 83
+}

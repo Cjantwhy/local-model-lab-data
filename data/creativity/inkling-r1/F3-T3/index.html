@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Specimen Nº 047 — An Aging Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f3e9;
+    --ink:#1c2434;
+    --accent:#e4572e;
+    --card:#ffffff;
+    --muted:#5a6478;
+    --line:rgba(28,36,52,.16);
+    --vignette:0;
+    --grain:0;
+    --blur:0px;
+    --noiseOpacity:0;
+    --scan:0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Fraunces',serif;
+    overflow-x:hidden;
+    transition:background .8s linear, color .8s linear;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent);color:var(--bg)}
+
+  /* fixed grain + dust + vignette overlays */
+  #grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:var(--noiseOpacity);mix-blend-mode:multiply;image-rendering:pixelated}
+  #dust{position:fixed;inset:0;pointer-events:none;z-index:55}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:58;
+    background:radial-gradient(ellipse at center, transparent 42%, rgba(20,12,4,.72) 100%);
+    opacity:var(--vignette)}
+  #scanlines{position:fixed;inset:0;pointer-events:none;z-index:57;opacity:var(--scan);
+    background:repeating-linear-gradient(0deg, rgba(30,20,10,.28) 0px, rgba(30,20,10,.28) 1px, transparent 1px, transparent 4px)}
+  #flicker{position:fixed;inset:0;background:#1c1206;pointer-events:none;z-index:59;opacity:0}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:46px 32px 170px;position:relative;z-index:5;filter:blur(var(--blur)) saturate(var(--sat,1));transition:filter .5s linear}
+
+  /* top bar */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;
+    border-bottom:1px solid var(--line);padding-bottom:18px;flex-wrap:wrap}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .kicker b{color:var(--accent);font-weight:600}
+  .topbar .clock{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-align:right}
+  .topbar .clock span{color:var(--ink)}
+
+  /* hero */
+  .hero{padding:64px 0 52px;display:grid;grid-template-columns:1.35fr .65fr;gap:40px;align-items:end;border-bottom:1px solid var(--line)}
+  h1{
+    font-size:clamp(52px,7.4vw,104px);line-height:.96;font-weight:560;letter-spacing:-.02em;
+    transition:letter-spacing .8s linear;
+  }
+  h1 em{font-style:italic;color:var(--accent);font-weight:480;transition:color .8s linear}
+  .hero-side p{font-size:17px;line-height:1.65;color:var(--muted);max-width:32ch;transition:color .8s linear}
+  .hero-side .stagechip{margin-top:22px;display:inline-flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    border:1px solid var(--line);border-radius:100px;padding:9px 16px;color:var(--ink);
+    background:color-mix(in srgb, var(--card) 55%, transparent)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.62);opacity:.55}}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 26px 28px;
+    position:relative;overflow:hidden;box-shadow:0 14px 34px -22px rgba(20,15,5,.45);
+    transition:background .8s linear, border-color .8s linear;
+  }
+  .card h3{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .card h3 i{font-style:normal;color:var(--accent)}
+  .card p.body{font-size:15.5px;line-height:1.62;color:var(--muted);transition:color .8s linear}
+  .provenance{font-size:15px}
+  .provenance .big{font-family:'Fraunces',serif;font-size:24px;line-height:1.3;color:var(--ink);font-weight:560;letter-spacing:-.01em;margin-bottom:12px;transition:color .8s linear}
+  .rule{height:1px;background:var(--line);margin:14px 0}
+  .kv{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--muted);padding:5px 0}
+  .kv b{color:var(--ink);font-weight:500}
+
+  /* condition bars */
+  .bar-row{margin:13px 0}
+  .bar-row label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .bar-row label b{color:var(--ink);font-weight:500}
+  .track{height:8px;border-radius:99px;background:color-mix(in srgb, var(--ink) 12%, transparent);overflow:hidden}
+  .fill{height:100%;border-radius:99px;background:var(--accent);width:100%;transition:width .3s linear}
+
+  /* fossil plate (svg scene) */
+  .plate{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#26314e 0%,#3a3a5e 58%, #b3552e 100%);aspect-ratio:4/3.1}
+  .plate svg{position:absolute;inset:0;width:100%;height:100%}
+  #cracks{opacity:0;transition:opacity .6s linear}
+  .stain{position:absolute;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s linear;
+    background:radial-gradient(ellipse at center, rgba(72,46,18,.5) 0%, rgba(72,46,18,0) 65%)}
+  .stain.s1{width:65%;height:44%;top:52%;left:6%}
+  .stain.s2{width:42%;height:30%;top:12%;right:8%;left:auto}
+
+  /* footer note */
+  .foot{margin-top:38px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end;border-top:1px solid var(--line);padding-top:22px;flex-wrap:wrap}
+  .foot .mono{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .foot .mono span{color:var(--accent)}
+
+  /* bottom console */
+  .console{
+    position:fixed;left:0;right:0;bottom:0;z-index:70;
+    background:color-mix(in srgb, var(--bg) 82%, #000 0%);
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--card) 66%, var(--bg));
+  }
+  .console-inner{max-width:1180px;margin:0 auto;padding:16px 32px 20px;display:grid;grid-template-columns:150px 1fr 210px;gap:26px;align-items:center}
+  .stage-read{font-family:'IBM Plex Mono',monospace}
+  .stage-read .lbl{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .stage-read .val{font-size:20px;font-weight:600;letter-spacing:.05em;color:var(--accent);margin-top:4px;transition:color .8s linear}
+  .stage-read .pct{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.14em}
+
+  .slider-zone{display:flex;flex-direction:column;gap:10px}
+  .slider-top{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--fill,0%), color-mix(in srgb,var(--ink) 16%, transparent) var(--fill,0%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);margin-top:-8px;box-shadow:0 3px 10px rgba(0,0,0,.3);transition:border-color .5s}
+  input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 16%, transparent)}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+
+  .btns{display:flex;gap:10px;justify-content:flex-end}
+  button{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    padding:12px 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);
+    cursor:pointer;transition:transform .15s, background .3s, color .3s, border-color .3s;
+  }
+  button:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent)}
+  button:active{transform:translateY(0)}
+  button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  button.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  @media (max-width:960px){
+    .hero{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .console-inner{grid-template-columns:1fr;gap:14px}
+    .btns{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="dust"></canvas>
+<canvas id="grain"></canvas>
+<div id="vignette"></div>
+<div id="scanlines"></div>
+<div id="flicker"></div>
+
+<div class="wrap jitter" id="jitter">
+  <header class="topbar">
+    <div class="kicker mono">SPECIMEN Nº <b>047</b> — AN AGING DOCUMENT</div>
+    <div class="clock mono">ELAPSED <span id="clock">00:00</span> · AGE <span id="agePct">0.0%</span></div>
+  </header>
+
+  <section class="hero">
+    <h1>This page<br>is <em>aging.</em></h1>
+    <div class="hero-side">
+      <p>Born pristine, it will wear down over the next few minutes — colours fade, ink browns, the layout trembles. Nothing lasts. Scrub the timeline below, or let the clock run.</p>
+      <div class="stagechip"><span class="dot"></span><span id="chipText">STAGE 00 — PRISTINE</span></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Provenance <i>01</i></h3>
+      <p class="big">A living document, catalogued the moment it was born.</p>
+      <div class="rule"></div>
+      <div class="kv"><span>BORN</span><b id="born">—</b></div>
+      <div class="kv"><span>MEDIUM</span><b>HTML / CSS / JS</b></div>
+      <div class="kv"><span>EXPECTED LIFE</span><b>SHORTER THAN PROMISED</b></div>
+    </div>
+
+    <div class="card">
+      <h3>Condition Report <i>02</i></h3>
+      <div class="bar-row"><label>Ink <b id="inkVal">100%</b></label><div class="track"><div class="fill" id="barInk"></div></div></div>
+      <div class="bar-row"><label>Colour <b id="colVal">100%</b></label><div class="track"><div class="fill" id="barCol"></div></div></div>
+      <div class="bar-row"><label>Layout <b id="layVal">100%</b></label><div class="track"><div class="fill" id="barLay"></div></div></div>
+      <p class="body" style="margin-top:14px">Measured hourly by an imaginary conservator who has stopped believing.</p>
+    </div>
+
+    <div class="card">
+      <h3>Fossil Plate <i>03</i></h3>
+      <div class="plate">
+        <svg viewBox="0 0 400 310" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="200" cy="218" r="74" fill="#e8a44a"/>
+          <rect x="0" y="218" width="400" height="92" fill="#1b1430"/>
+          <rect x="0" y="212" width="400" height="8" fill="#120d22"/>
+          <path d="M40 218 L120 120 L180 218 Z" fill="#241a38"/>
+          <path d="M150 218 L250 78 L330 218 Z" fill="#2e2048"/>
+          <g stroke="#0f0a1c" stroke-width="3" fill="none" opacity=".55">
+            <path d="M20 240 H380 M20 262 H380 M20 284 H380"/>
+          </g>
+          <g id="cracks" stroke="#0d0916" stroke-width="2.4" fill="none" stroke-linecap="round">
+            <path d="M200 118 L186 158 L214 178 L196 208 L206 236"/>
+            <path d="M86 176 L118 158 L132 194"/>
+            <path d="M318 152 L286 186 L300 214"/>
+          </g>
+        </svg>
+        <div class="stain s1" id="stain1"></div>
+        <div class="stain s2" id="stain2"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="mono">EVERY PAGE IS A LIVING THING · <span>IT SHALL DIE</span></div>
+    <div class="mono">CONSERVATION NOTE: <span>ONCE DECAYED, NOT REVERSIBLE</span></div>
+  </footer>
+</div>
+
+<div class="console">
+  <div class="console-inner">
+    <div class="stage-read">
+      <div class="lbl">Condition</div>
+      <div class="val" id="stageVal">PRISTINE</div>
+      <div class="pct" id="agePct2">AGE 0.0%</div>
+    </div>
+    <div class="slider-zone">
+      <div class="slider-top"><span>BORN</span><span>FADING</span><span>FOSSIL</span></div>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Age timeline">
+    </div>
+    <div class="btns">
+      <button id="ffBtn">Fast-forward</button>
+      <button id="rebirthBtn" class="primary">Rebirth</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const TAU = Math.PI;
+  const LIFE = 240; // seconds to fully age
+
+  /* ---------- state ---------- */
+  let age = 0;             // 0..1
+  let last = performance.now();
+  let dragging = false;
+  let holdUntil = 0;
+
+  /* ---------- palette keyframes ---------- */
+  const stops = [
+    {a:0.00, bg:[247,243,233], ink:[28,36,52],    accent:[228,87,46],  card:[255,255,255]},
+    {a:0.45, bg:[236,225,201], ink:[46,42,34],     accent:[207,112,64], card:[246,238,218]},
+    {a:0.75, bg:[220,201,165], ink:[51,38,25],     accent:[160,95,56],  card:[230,214,184]},
+    {a:1.00, bg:[156,132,104], ink:[42,29,17],     accent:[110,74,47],  card:[179,154,118]}
+  ];
+  function lerp(a,b,t){return a+(b-a)*t}
+  function mixKey(key, age){
+    let i=0;
+    while(i<stops.length-2 && age > stops[i+1].a) i++;
+    const s0=stops[i], s1=stops[i+1];
+    const t=Math.min(1,Math.max(0,(age-s0.a)/(s1.a-s0.a)));
+    return [0,1,2].map(k=>Math.round(lerp(s0[key][k], s1[key][k], t)));
+  }
+  function rgb(c){return `rgb(${c[0]},${c[1]},${c[2]})`}
+  function smooth(a,b,x){const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+
+  /* ---------- DOM ---------- */
+  const root=document.documentElement;
+  const scrub=document.getElementById('scrub');
+  const clockEl=document.getElementById('clock');
+  const agePct=document.getElementById('agePct');
+  const agePct2=document.getElementById('agePct2');
+  const stageVal=document.getElementById('stageVal');
+  const chipText=document.getElementById('chipText');
+  const bornEl=document.getElementById('born');
+  const bornTime=new Date();
+  bornEl.textContent=bornTime.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  const stages=[
+    {t:0.00,n:'00',name:'PRISTINE'},
+    {t:0.22,n:'01',name:'WORN'},
+    {t:0.45,n:'02',name:'DUSTY'},
+    {t:0.70,n:'03',name:'SUFFERED'},
+    {t:0.88,n:'04',name:'FOSSIL'}
+  ];
+
+  const inkVal=document.getElementById('inkVal'), colVal=document.getElementById('colVal'), layVal=document.getElementById('layVal');
+  const barInk=document.getElementById('barInk'), barCol=document.getElementById('barCol'), barLay=document.getElementById('barLay');
+  const cracks=document.getElementById('cracks'), stain1=document.getElementById('stain1'), stain2=document.getElementById('stain2');
+  const jitterEl=document.getElementById('jitter');
+  const flickerEl=document.getElementById('flicker');
+
+  function stageFor(age){let s=stages[0];for(const st of stages){if(age>=st.t)s=st}return s}
+
+  /* ---------- grain canvas ---------- */
+  const grain=document.getElementById('grain');
+  const gctx=grain.getContext('2d');
+  let noiseCanvas=null;
+  function buildNoise(){
+    noiseCanvas=document.createElement('canvas');
+    noiseCanvas.width=180; noiseCanvas.height=180;
+    const nc=noiseCanvas.getContext('2d');
+    const img=nc.createImageData(180,180);
+    for(let i=0;i<img.data.length;i+=4){
+      const v=Math.random()*255|0;
+      img.data[i]=v; img.data[i+1]=v*0.85; img.data[i+2]=v*0.6; img.data[i+3]=255;
+    }
+    nc.putImageData(img,0,0);
+  }
+  buildNoise();
+  function sizeGrain(){grain.width=innerWidth; grain.height=innerHeight}
+  sizeGrain(); addEventListener('resize',()=>{sizeGrain(); sizeDust();});
+  let lastNoise=0;
+  function drawGrain(now){
+    if(now-lastNoise < 70) return;
+    lastNoise=now;
+    gctx.clearRect(0,0,grain.width,grain.height);
+    gctx.fillStyle='rgba(40,25,8,0)';
+    const ox=(Math.random()*180)|0, oy=(Math.random()*180)|0;
+    for(let y=-180+oy; y<grain.height; y+=180)
+      for(let x=-180+ox; x<grain.width; x+=180)
+        gctx.drawImage(noiseCanvas,x,y);
+  }
+
+  /* ---------- dust canvas ---------- */
+  const dust=document.getElementById('dust');
+  const dctx=dust.getContext('2d');
+  let particles=[];
+  function sizeDust(){dust.width=innerWidth; dust.height=innerHeight}
+  sizeDust();
+  function ensureParticles(n){
+    while(particles.length<n) particles.push({
+      x:Math.random()*dust.width, y:Math.random()*dust.height,
+      r:Math.random()*2.2+0.6, vx:(Math.random()-.5)*.25, vy:Math.random()*.3+.08,
+      tw:Math.random()*TAU
+    });
+  }
+  function drawDust(now){
+    dctx.clearRect(0,0,dust.width,dust.height);
+    const target=Math.round(age*70);
+    ensureParticles(target);
+    for(let i=0;i<target;i++){
+      const p=particles[i];
+      p.x+=p.vx; p.y+=p.vy; p.tw+=.03;
+      if(p.y>dust.height+4){p.y=-4;p.x=Math.random()*dust.width}
+      if(p.x>dust.width+4)p.x=-4; if(p.x<-4)p.x=dust.width+4;
+      const a=.25+.35*Math.abs(Math.sin(p.tw));
+      dctx.beginPath();
+      dctx.fillStyle=`rgba(60,40,16,${a*(0.35+age*0.65)})`;
+      dctx.arc(p.x,p.y,p.r,0,TAU);
+      dctx.fill();
+    }
+  }
+
+  /* ---------- jitter ---------- */
+  let lastJitter=0;
+  function applyJitter(now){
+    if(now-lastJitter<110) return;
+    lastJitter=now;
+    if(age<0.45){jitterEl.style.transform='none'; return}
+    const m=(age-0.45)*2.6; // px amplitude
+    const x=(Math.random()-.5)*m*2;
+    const y=(Math.random()-.5)*m*1.6;
+    const r=(Math.random()-.5)*0.35*m/2;
+    jitterEl.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg)`;
+  }
+
+  /* ---------- flicker ---------- */
+  let lastFlicker=0;
+  function applyFlicker(now){
+    if(now-lastFlicker<260) return;
+    lastFlicker=now;
+    if(age>0.78 && Math.random()<0.32){
+      flickerEl.style.opacity=(Math.random()*0.16).toFixed(2);
+      setTimeout(()=>flickerEl.style.opacity=0, 70);
+    } else {
+      flickerEl.style.opacity=0;
+    }
+  }
+
+  /* ---------- apply age ---------- */
+  function applyAge(){
+    const bg=mixKey('bg',age), ink=mixKey('ink',age), acc=mixKey('accent',age), card=mixKey('card',age);
+    root.style.setProperty('--bg',rgb(bg));
+    root.style.setProperty('--ink',rgb(ink));
+    root.style.setProperty('--accent',rgb(acc));
+    root.style.setProperty('--card',rgb(card));
+    const muted=[0,1,2].map(k=>Math.round(lerp(ink[k],bg[k],0.42)));
+    root.style.setProperty('--muted',rgb(muted));
+    root.style.setProperty('--line',`rgba(${ink[0]},${ink[1]},${ink[2]},.18)`);
+
+    const sat=lerp(1,0.22,smooth(0.1,1,age));
+    root.style.setProperty('--sat',sat.toFixed(3));
+    root.style.setProperty('--blur',(age>0.72?(age-0.72)*10:0).toFixed(2)+'px');
+    root.style.setProperty('--vignette',(0.06+age*0.5).toFixed(3));
+    root.style.setProperty('--noiseOpacity',(age*0.34).toFixed(3));
+    root.style.setProperty('--scan',(smooth(0.6,1,age)*0.5).toFixed(3));
+    root.style.setProperty('--fill',(age*100).toFixed(1)+'%');
+
+    /* stage text */
+    const st=stageFor(age);
+    stageVal.textContent=st.name;
+    stageVal.style.color=rgb(acc);
+    chipText.textContent=`STAGE ${st.n} — ${st.name}`;
+    chipText.style.color=rgb(acc);
+
+    const elapsed=now0()+0;
+    const total=Math.floor(age*LIFE);
+    const mm=String(Math.floor(total/60)).padStart(2,'0'), ss=String(total%60).padStart(2,'0');
+    clockEl.textContent=`${mm}:${ss}`;
+    const pct=(age*100).toFixed(1)+'%';
+    agePct.textContent=pct; agePct2.textContent='AGE '+pct;
+    if(!dragging) scrub.value=Math.round(age*1000);
+
+    /* bars */
+    const inkW=Math.max(4,100-age*92,Math.random()*0+ 100*(1-age*0.92));
+    const inkP=Math.round(100*(1-age*0.92));
+    const colP=Math.round(100*(1-age*0.78));
+    const layP=Math.round(100*(1-age*0.62));
+    barInk.style.width=inkP+'%'; inkVal.textContent=inkP+'%';
+    barCol.style.width=colP+'%'; colVal.textContent=colP+'%';
+    barLay.style.width=layP+'%'; layVal.textContent=layP+'%';
+    cracks.style.opacity=smooth(0.32,0.72,age).toFixed(2);
+    stain1.style.opacity=smooth(0.45,0.9,age).toFixed(2);
+    stain2.style.opacity=smooth(0.62,0.95,age).toFixed(2);
+  }
+  function now0(){return 0}
+
+  /* ---------- controls ---------- */
+  let resumeTimer=null;
+  scrub.addEventListener('pointerdown',()=>{dragging=true;clearTimeout(resumeTimer)});
+  addEventListener('pointerup',()=>{if(dragging){dragging=false;resumeTimer=setTimeout(()=>{holdUntil=0},1500)}});
+  scrub.addEventListener('input',()=>{age=scrub.value/1000; holdUntil=performance.now()+1600});
+  document.getElementById('rebirthBtn').addEventListener('click',()=>{
+    age=0; clearTimeout(resumeTimer); holdUntil=performance.now()+800;
+  });
+  document.getElementById('ffBtn').addEventListener('click',()=>{
+    age=1; holdUntil=performance.now()+999999;
+    setTimeout(()=>holdUntil=performance.now()+4000, 50);
+  });
+
+  /* ---------- loop ---------- */
+  function loop(now){
+    const dt=(now-last)/1000; last=now;
+    if(now>holdUntil && !dragging && age<1){
+      age=Math.min(1, age + dt/LIFE);
+    }
+    if(age<1 && now<holdUntil){ /* hold */ }
+    applyAge();
+    drawGrain(now);
+    drawDust(now);
+    applyJitter(now);
+    applyFlicker(now);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

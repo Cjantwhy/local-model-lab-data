@@ -1,0 +1,16 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {},
+  "gl": null,
+  "id": "F1-T3",
+  "notes": [
+    "page height 3925px, 5 scroll shots",
+    "clicked \"The Rain Cellar — est. on wet days     brand\" for /rain|clear|sun|weather|toggle|open today|switch/",
+    "clicked \"SUMMON THE RAIN    rainBtn btn btn-ghost\" for /Summon the rain/",
+    "clicked \"ENTER THE SHOP    enterBtn btn btn-amber\" for /Enter the shop/"
+  ],
+  "pageErrors": [],
+  "seconds": 25
+}

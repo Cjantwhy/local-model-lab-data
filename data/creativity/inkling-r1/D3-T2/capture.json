@@ -1,0 +1,22 @@
+{
+  "blank": false,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "fps": {
+    "empty": 60,
+    "trees32": 60,
+    "trees8": 60
+  },
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+  "id": "D3-T2",
+  "notes": [
+    "clicked \"SPRING     season-btn active\" for /spring/",
+    "clicked \"SUMMER     season-btn\" for /summer/",
+    "clicked \"AUTUMN     season-btn\" for /autumn|fall/",
+    "clicked \"WINTER     season-btn\" for /winter/",
+    "clicked \"SUMMER     season-btn\" for /summer/",
+    "clicked 32 positions in total (some may miss the ground)"
+  ],
+  "pageErrors": [],
+  "seconds": 63
+}
