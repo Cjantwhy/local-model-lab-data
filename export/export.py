@@ -163,6 +163,10 @@ class Exporter:
                 if self.need(sp):
                     scores = json.loads(sp.read_text())
                     self.copy(sp, f'{base}/scores.json')
+            if run.get('report'):
+                rp = self.src / run['report']
+                if self.need(rp):
+                    self.copy(rp, f'{base}/report.md')
             for extra in run.get('extra_files', []):
                 ep = rdir / extra
                 if self.need(ep):
@@ -244,6 +248,9 @@ class Exporter:
                     continue
                 if any(fnmatch.fnmatch(p.name, g) for g in SPEED_METHOD_GLOBS):
                     self.copy(p, f'methods/speed/{bdir.name}/{p.name}')
+                elif p.name == 'lab.json':
+                    # 网站用的汇总：默认 → 调优后，每个数字都出自同目录的 README 和原始结果
+                    self.copy(p, f'data/speed/{env}/{bdir.name}/summary.json')
                 elif any(fnmatch.fnmatch(p.name, g) for g in SPEED_DATA_GLOBS):
                     self.copy(p, f'data/speed/{env}/{bdir.name}/{p.name}')
 

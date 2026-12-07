@@ -1235,6 +1235,10 @@
     "sha256": "62dc511e86c008c12183513e81187dc6f473e2a0c16fa634b40505921142ded3",
     "source": "llm-capability-test/runs/combo-r1/F3-T3/shots/21-extra-restore-4.png"
   },
+  "data/creativity/combo-r1/report.md": {
+    "sha256": "fa9346f9934e6d648016df7f4b6b47d425a59db7f6b0707d8052f754dce03313",
+    "source": "llm-capability-test/RESULTS-combo-r1.md"
+  },
   "data/creativity/combo-r1/scores.json": {
     "sha256": "da6c144ca573b9b3262ac97631e4c771f1f0a3092c43b638dd1c4c6a484b41a9",
     "source": "llm-capability-test/runs/combo-r1/scores.json"
@@ -2775,6 +2779,10 @@
     "sha256": "594ca6a78f8a154941a9c4255014e8acefe136e96283917b43544485473b125a",
     "source": "llm-capability-test/runs/combo-r2/F3-T3/shots/20-extra-fresh-sheet.png"
   },
+  "data/creativity/combo-r2/report.md": {
+    "sha256": "b0146ed6cae6ed6cd2a14b161e0680505c134fb462a6f7891bc29c07f9e7f3d1",
+    "source": "llm-capability-test/RESULTS-combo-r2.md"
+  },
   "data/creativity/combo-r2/scorers.json": {
     "sha256": "55ffc8e1ec6326c562d2ef21f74980fdc0573de55c72a7c1a6d0a3b99d1f7485",
     "source": "llm-capability-test/runs/combo-r2/scorers.json"
@@ -3779,6 +3787,10 @@
     "sha256": "e8669a1300f2710c7fc72fbedfff65ed4a7cfcee98e05cf4887d9a483d538333",
     "source": "llm-capability-test/runs/gpt-r1/F3-T3/shots/15-extra-about.png"
   },
+  "data/creativity/gpt-r1/report.md": {
+    "sha256": "01b9db685d73e8a9a741af6db84494bf6880ab62fd55479d3e3fe8196243c38d",
+    "source": "llm-capability-test/RESULTS-gpt-r1.md"
+  },
   "data/creativity/gpt-r1/scores.json": {
     "sha256": "1c64500318a6a36ac8f326b694c76eb28e984251227db92fd03740f1350ecb24",
     "source": "llm-capability-test/runs/gpt-r1/scores.json"
@@ -4715,6 +4727,10 @@
     "sha256": "0618d8facd3a0fd6840f3603aaf8b95a7792f7bd5d8c26a03e7c1b4b2451e3fc",
     "source": "llm-capability-test/runs/inkling-r1/F3-T3/shots/14-t600-full.png"
   },
+  "data/creativity/inkling-r1/report.md": {
+    "sha256": "8a71fcbebeddeadc5cf88da0e4dc6350fa15e4bbd37d8778c5c0dd63cc705c4b",
+    "source": "llm-capability-test/RESULTS-inkling-r1.md"
+  },
   "data/creativity/inkling-r1/scores.json": {
     "sha256": "8dfe4794c9fe3c83de872fd9e08343792f8b3b4e29aabcf3b75d2c8e5058fc05",
     "source": "llm-capability-test/runs/inkling-r1/scores.json"
@@ -5623,6 +5639,10 @@
     "sha256": "27b2ae29032a56ad55661b490991e6aeeeb18e5fb180b615d265dacbb1052093",
     "source": "lm-studio-optimization/qwen4-creativity/runs/r1/F3-T3/shots/14-t600-full.png"
   },
+  "data/creativity/qwen4-r1/report.md": {
+    "sha256": "361e97360c21ec0eeee5d2100c4e103be1a7662fddab8e6854eb144845b5f194",
+    "source": "lm-studio-optimization/qwen4-creativity/RESULTS-r1.md"
+  },
   "data/creativity/qwen4-r1/scores.json": {
     "sha256": "89974ac8c18b8eca2a8c2569188efb788fb39de49f4654bb12ce04e4b16df1a7",
     "source": "lm-studio-optimization/qwen4-creativity/runs/r1/scores.json"
@@ -5863,9 +5883,17 @@
     "sha256": "381de40a44af1c111f96480db9ca94e83e6fcc05b2fce0892d96191d4cb4b6ee",
     "source": "lm-studio-optimization/inkling-2-mini-benchmark/speed_results.jsonl"
   },
+  "data/speed/mac-studio-m5max/inkling-2-mini-benchmark/summary.json": {
+    "sha256": "86ce344d8accded97fdfd1c166869194a2d1243f89285a7a8c763a66b13575a1",
+    "source": "lm-studio-optimization/inkling-2-mini-benchmark/lab.json"
+  },
   "data/speed/mac-studio-m5max/lfm3-1.7b-benchmark/results.jsonl": {
     "sha256": "b577ab2f9902127aa8087ba44e8d37f5a366f6e511fc9fb2be4cca3624025e04",
     "source": "lm-studio-optimization/lfm3-1.7b-benchmark/results.jsonl"
+  },
+  "data/speed/mac-studio-m5max/lfm3-1.7b-benchmark/summary.json": {
+    "sha256": "cc005233b6f285627de64b75997b04976b1d63f5d47093db0a6247cbd69ebcfa",
+    "source": "lm-studio-optimization/lfm3-1.7b-benchmark/lab.json"
   },
   "data/speed/mac-studio-m5max/qwen3-4b-2507-voxt-benchmark/lmstudio-default-config.json": {
     "sha256": "45cc7b4ad8037a5886de44ab83a696e135ddbbb21917280bad38b2d0df8948f8",
@@ -5890,6 +5918,10 @@
   "data/speed/mac-studio-m5max/qwen4-35b-a3b-benchmark/longctx_results.jsonl": {
     "sha256": "dfaee06b05babbda7afcc6b8983ea342ab51a39cfb447abf9b6b15be10c65e63",
     "source": "lm-studio-optimization/qwen4-35b-a3b-benchmark/longctx_results.jsonl"
+  },
+  "data/speed/mac-studio-m5max/qwen4-35b-a3b-benchmark/summary.json": {
+    "sha256": "e2f33e58ca1509823e0e62f3bf1a734ed3d3707ad132880dc9ac89d0f5d75e38",
+    "source": "lm-studio-optimization/qwen4-35b-a3b-benchmark/lab.json"
   },
   "methods/creativity/harness/capture.mjs": {
     "sha256": "4f38797398844fa3e4e8f3694e8f980f6ac869158881249e6303b3e32e5b3493",

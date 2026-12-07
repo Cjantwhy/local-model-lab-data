@@ -1,0 +1,72 @@
+{
+  "env": "mac-studio-m5max",
+  "model": "qwen4-35b-a3b",
+  "name": "Qwen4 35B-A3B",
+  "date": "2026-12-04",
+  "file": "unsloth UD-Q4_K_XL (GGUF)",
+  "runtime": "llama.cpp-mac-arm64 2.86.0",
+  "how": "同一运行时，只开投机解码（MTP）",
+  "metric": "写代码 · 生成 tok/s · 8K 上下文",
+  "path": [
+    {
+      "label": "默认 · 不开 MTP",
+      "gen": 85.7,
+      "role": "default"
+    },
+    {
+      "label": "MTP max 2",
+      "gen": 115.8,
+      "role": "best"
+    }
+  ],
+  "tasks": {
+    "labels": [
+      "写代码",
+      "重构",
+      "写测试",
+      "聊天"
+    ],
+    "default": [
+      85.7,
+      85.8,
+      85.7,
+      85.7
+    ],
+    "best": [
+      115.8,
+      104.8,
+      91.8,
+      90.7
+    ]
+  },
+  "stats": [
+    {
+      "label": "预填充 tok/s（128K）",
+      "default": "1800",
+      "best": "1620",
+      "note": "MTP 让读入慢约 10%"
+    },
+    {
+      "label": "长上下文生成 tok/s（8.1 万 token）",
+      "default": "74.9",
+      "best": "84.9"
+    },
+    {
+      "label": "同对话追问等待",
+      "best": "约 0.3 s"
+    }
+  ],
+  "changes": [
+    {
+      "setting": "投机解码",
+      "default": "关",
+      "best": "MTP（模型自带）"
+    },
+    {
+      "setting": "Max draft tokens",
+      "default": "—",
+      "best": "2（3、4 更慢）"
+    }
+  ],
+  "source": "README.md · bench_results.jsonl · longctx_results.jsonl"
+}

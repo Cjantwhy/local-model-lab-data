@@ -7,23 +7,68 @@
         "llm-capability-test/rubric.md"
       ],
       "harness_dir": "llm-capability-test/harness",
-      "harness_globs": ["*.py", "*.mjs", "package.json", "package-lock.json"]
+      "harness_globs": [
+        "*.py",
+        "*.mjs",
+        "package.json",
+        "package-lock.json"
+      ]
     }
   },
   "creativity_runs": [
-    {"id": "qwen4-r1", "src": "lm-studio-optimization/qwen4-creativity/runs/r1", "counted": true,
-     "label": "Qwen4 35B-A3B", "kind": "local", "date": "2026-12-04"},
-    {"id": "gpt-r1", "src": "llm-capability-test/runs/gpt-r1", "counted": true,
-     "label": "GPT-6.2 Sol", "kind": "cloud"},
-    {"id": "combo-r1", "src": "llm-capability-test/runs/combo-r1", "counted": true,
-     "label": "Qwen 设计 × GPT 编码", "kind": "combo"},
-    {"id": "combo-r2", "src": "llm-capability-test/runs/combo-r2", "counted": true,
-     "label": "Qwen 设计 × GPT 编码（含语法修复）", "kind": "combo",
-     "extra_files": ["scores_gemini.json", "scorers.json"]},
-    {"id": "inkling-r1", "src": "llm-capability-test/runs/inkling-r1", "counted": true,
-     "label": "Inkling 2 Mini", "kind": "local"},
-    {"id": "rt-test", "src": "llm-capability-test/runs/rt-test", "counted": false,
-     "label": "Qwen 设计 × GPT 编码（运行时修复试验）", "kind": "combo", "base": "combo-r2"}
+    {
+      "id": "qwen4-r1",
+      "src": "lm-studio-optimization/qwen4-creativity/runs/r1",
+      "counted": true,
+      "label": "Qwen4 35B-A3B",
+      "kind": "local",
+      "date": "2026-12-04",
+      "report": "lm-studio-optimization/qwen4-creativity/RESULTS-r1.md"
+    },
+    {
+      "id": "gpt-r1",
+      "src": "llm-capability-test/runs/gpt-r1",
+      "counted": true,
+      "label": "GPT-6.2 Sol",
+      "kind": "cloud",
+      "report": "llm-capability-test/RESULTS-gpt-r1.md"
+    },
+    {
+      "id": "combo-r1",
+      "src": "llm-capability-test/runs/combo-r1",
+      "counted": true,
+      "label": "Qwen 设计 × GPT 编码",
+      "kind": "combo",
+      "report": "llm-capability-test/RESULTS-combo-r1.md"
+    },
+    {
+      "id": "combo-r2",
+      "src": "llm-capability-test/runs/combo-r2",
+      "counted": true,
+      "label": "Qwen 设计 × GPT 编码（含语法修复）",
+      "kind": "combo",
+      "extra_files": [
+        "scores_gemini.json",
+        "scorers.json"
+      ],
+      "report": "llm-capability-test/RESULTS-combo-r2.md"
+    },
+    {
+      "id": "inkling-r1",
+      "src": "llm-capability-test/runs/inkling-r1",
+      "counted": true,
+      "label": "Inkling 2 Mini",
+      "kind": "local",
+      "report": "llm-capability-test/RESULTS-inkling-r1.md"
+    },
+    {
+      "id": "rt-test",
+      "src": "llm-capability-test/runs/rt-test",
+      "counted": false,
+      "label": "Qwen 设计 × GPT 编码（运行时修复试验）",
+      "kind": "combo",
+      "base": "combo-r2"
+    }
   ],
   "speed_env": "mac-studio-m5max",
   "speed_benchmarks": [

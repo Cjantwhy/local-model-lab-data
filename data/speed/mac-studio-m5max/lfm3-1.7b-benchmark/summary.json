@@ -1,0 +1,58 @@
+{
+  "env": "mac-studio-m5max",
+  "model": "lfm3-1.7b",
+  "name": "LFM3 1.7B",
+  "date": "2026-12-07",
+  "file": "GGUF Q8_0 → MLX 8bit",
+  "runtime": "llama.cpp 2.86.0 → oMLX 0.8.0 (nax)",
+  "how": "同一模型，GGUF 换成 MLX",
+  "metric": "短题平均 · 生成 tok/s · 8K 上下文",
+  "path": [
+    {
+      "label": "默认 · GGUF Q8_0",
+      "gen": 201.3,
+      "role": "default"
+    },
+    {
+      "label": "MLX 8bit · oMLX",
+      "gen": 233.4,
+      "role": "best"
+    }
+  ],
+  "stats": [
+    {
+      "label": "预填充 tok/s（38K）",
+      "default": "7256",
+      "best": "10834"
+    },
+    {
+      "label": "预填充 tok/s（9.8K）",
+      "default": "8670",
+      "best": "7465",
+      "note": "中等长度提示 MLX 反而慢 14%"
+    },
+    {
+      "label": "38K 上下文后生成 tok/s",
+      "default": "141.2",
+      "best": "189.1"
+    },
+    {
+      "label": "多轮续问首 token",
+      "default": "0.02 s",
+      "best": "0.13–0.23 s"
+    }
+  ],
+  "changes": [
+    {
+      "setting": "模型文件",
+      "default": "GGUF Q8_0",
+      "best": "MLX 8bit"
+    },
+    {
+      "setting": "运行时",
+      "default": "llama.cpp 2.86.0",
+      "best": "oMLX 0.8.0 (nax)"
+    }
+  ],
+  "source": "README.md · results.jsonl"
+}

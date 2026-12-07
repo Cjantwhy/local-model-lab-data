@@ -1,0 +1,90 @@
+{
+  "env": "mac-studio-m5max",
+  "model": "inkling-2-mini",
+  "name": "Inkling 2 Mini",
+  "date": "2026-12-06",
+  "file": "GGUF q4_k_m → MLX oQ4e-mtp",
+  "runtime": "llama.cpp 2.86.0 → oMLX 0.8.0 (nax)",
+  "how": "换运行时和模型文件，开 DSpark 投机解码",
+  "metric": "写代码 · 生成 tok/s · 8K 上下文",
+  "path": [
+    {
+      "label": "默认 · GGUF，FA 开",
+      "gen": 29.5,
+      "role": "default"
+    },
+    {
+      "label": "GGUF，FA 关",
+      "gen": 52.1,
+      "role": "step"
+    },
+    {
+      "label": "oMLX + DSpark",
+      "gen": 115,
+      "role": "best"
+    }
+  ],
+  "tasks": {
+    "labels": [
+      "写代码",
+      "重构",
+      "写测试",
+      "聊天"
+    ],
+    "default": [
+      29.5,
+      26.4,
+      26.5,
+      27.4
+    ],
+    "best": [
+      115,
+      97,
+      96,
+      83
+    ]
+  },
+  "stats": [
+    {
+      "label": "10 万 token 首次读入",
+      "default": "405 s",
+      "best": "38 s",
+      "note": "默认一列是 FA 关的 GGUF"
+    },
+    {
+      "label": "冷读入 tok/s",
+      "default": "247–472",
+      "best": "2600–3000",
+      "note": "默认一列是 FA 关的 GGUF"
+    },
+    {
+      "label": "多轮追问（2.4 万 token）",
+      "default": "1–3 s",
+      "best": "0.3–1.3 s",
+      "note": "默认一列是 FA 关的 GGUF"
+    }
+  ],
+  "changes": [
+    {
+      "setting": "运行时",
+      "default": "llama.cpp 2.86.0",
+      "best": "oMLX 0.8.0 (nax)"
+    },
+    {
+      "setting": "模型文件",
+      "default": "GGUF q4_k_m",
+      "best": "MLX oQ4e-mtp（保留 DSpark 权重）"
+    },
+    {
+      "setting": "Flash Attention",
+      "default": "开",
+      "best": "关（GGUF 时）"
+    },
+    {
+      "setting": "投机解码",
+      "default": "无",
+      "best": "DSpark"
+    }
+  ],
+  "source": "README.md · speed_results.jsonl · longctx_results.jsonl · multiturn_results.jsonl"
+}
