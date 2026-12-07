@@ -33,4 +33,5 @@ python3 -I export/export.py           # 导出
 
 ## 许可
 
-待定。
+- 代码（`export/` 和 `methods/` 下的脚本）：MIT，见 `LICENSE`。
+- 数据（`data/` 下的作品、截图、分数、测速结果）和 `methods/` 下的文档：CC BY 4.0，见 `LICENSE-DATA`。
